@@ -1,0 +1,95 @@
+[project]
+name = "cssthema"
+version = "0.9.0"
+description = "Central CSS Theme Builder — backend (API + worker)"
+license = "AGPL-3.0-only"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "structlog>=24.4",
+    "redis>=5.2,<6",  # arq 0.26 ondersteunt redis-py < 6
+    "arq>=0.26",
+    "uuid-utils>=0.10",
+    "tinycss2>=1.4",  # CSS-parser voor linter, minifier en compiler
+    "python-multipart>=0.0.20",  # multipart-uploads (thema-import)
+    "httpx>=0.28",  # nginx-cache-refresh na publicatie
+    "segno>=1.6.6",
+    "anthropic>=2.14.0",
+    "cryptography>=44",
+]
+
+[project.optional-dependencies]
+worker = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest-cov>=7.1.0",
+]
+
+[project.scripts]
+cssthema-openapi = "cssthema.openapi:main"
+cssthema-account = "cssthema.account_cli:main"
+cssthema-ontdek = "cssthema.discover_cli:main"
+cssthema-melding = "cssthema.melding_cli:main"
+cssthema-demo = "cssthema.demo_cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cssthema"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "ASYNC", "S", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"migrations/**" = ["N999"]
+"tests/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src:stubs"
+packages = ["cssthema"]
+
+[[tool.mypy.overrides]]
+module = ["arq.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = ["integration: needs PostgreSQL and Redis (DATABASE_URL / REDIS_URL)"]
+
+# Testdekking (R4-8): CI draait `pytest --cov` en faalt onder deze drempel. Hoger zetten mag
+# zodra de dekking stijgt; lager zetten alleen met een reden in de PR.
+[tool.coverage.run]
+source = ["cssthema"]
+omit = ["src/cssthema/openapi.py"]
+
+[tool.coverage.report]
+fail_under = 80
+skip_covered = true
+show_missing = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]

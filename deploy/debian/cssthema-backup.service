@@ -1,0 +1,12 @@
+[Unit]
+Description=cssthema back-up (database, css-files, configuratie)
+Documentation=https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/installatie-debian.md
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cssthema-backup maak auto
+# Elke nacht ook proefterugzetten in een aparte database: een kapotte dump valt meteen op.
+ExecStartPost=/usr/local/sbin/cssthema-backup controleren
+Nice=10
+IOSchedulingClass=idle

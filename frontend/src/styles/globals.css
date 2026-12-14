@@ -1,0 +1,411 @@
+@import "tailwindcss";
+@import "./ct/ct-tokens.css";
+@import "./ct/ct-themas.css";
+/* De build-config noemt CSS-eigenschappen als tekst; geen utility-klassen daaruit afleiden. */
+@source not "../../vite.config.ts";
+
+/*
+ * cssthema-UI in de stijl van aiverslag: donker, alles monospace, glazen kaarten met een
+ * draaiende rand en een deeltjesnetwerk op de achtergrond.
+ * Zonder gekozen thema: de eigen donkere look. Met <html data-ct-thema="..."> (Beheer-knop
+ * "Thema", of de gedeelde cookie ct_thema) een van de ct-thema's, ook licht.
+ *
+ * De UI draait op de gedeelde --ct-*-tokens (ct/ct-tokens.css, ct/ct-themas.css); --ui-* zijn
+ * korte namen daarvoor en Tailwind krijgt ze via @theme inline (bv. text-muted, bg-btn,
+ * border-line-strong, shadow-glow). Thema's van gebruikers draaien in de preview-iframe en
+ * raken de UI dus niet.
+ *
+ * z-index-schaal: achtergrond 0 · app 1 · dialoog 65 · toasts 66 · effecten 70 ·
+ * flits 75.
+ */
+
+:root {
+  /* De cssthema-UI draait op de gedeelde ct-tokens (ct/ct-tokens.css): elk ct-thema of
+     cssthema-palet werkt zo ook in het dashboard zelf. --ui-* blijven als korte namen. */
+  --ui-bg: var(--ct-bg-image);
+  --ui-text: var(--ct-fg);
+  --ui-text-h: var(--ct-fg-strong);
+  --ui-muted: var(--ct-muted);
+  --ui-dim: var(--ct-dim);
+  --ui-body: color-mix(in oklab, var(--ct-fg) 70%, var(--ct-muted));
+  --ui-btn: var(--ct-accent);
+  --ui-btn-h: color-mix(in oklab, var(--ct-accent) 82%, var(--ct-fg));
+  --ui-btn-text: var(--ct-accent-fg);
+  --ui-danger: color-mix(in oklab, var(--ct-danger) 72%, var(--ct-scheme-min));
+  --ui-ok: var(--ct-success);
+  --ui-err: var(--ct-danger);
+  --ui-mid: var(--ct-warning);
+  --ui-code: color-mix(in oklab, var(--ct-info) 45%, var(--ct-fg));
+  --ui-term: var(--ct-success);
+  --ui-line: var(--ct-border);
+  --ui-line-strong: var(--ct-border-strong);
+  --ui-focus: var(--ct-focus);
+  --ui-glow: 0 0 calc(22px * var(--ct-motion))
+    color-mix(in oklab, var(--ct-scheme-max) 22%, transparent);
+  --ui-card-bg: var(--ct-panel);
+  --ui-card-shadow: var(--ct-shadow);
+  --ui-surface: var(--ct-surface);
+  --ui-input: var(--ct-input-bg);
+  --ui-particle: var(--ct-muted);
+  --ui-shine-lo: var(--ct-muted);
+  /* Tailwinds white/black volgen het kleurschema: bij een licht thema is "white" de donkere
+     inkt en "black" het papier, zodat text-white, bg-white/8 en bg-black/40 kloppen. */
+  --ui-ink: var(--ct-scheme-max);
+  --ui-paper: var(--ct-scheme-min);
+  --ui-mono: var(--ct-font-mono);
+  --ui-font: var(--ct-font);
+}
+
+/* Zonder gekozen thema: de eigen look van cssthema (zoals aiverslag), exact zoals vroeger. */
+:root:not([data-ct-thema]) {
+  color-scheme: dark;
+  --ct-bg: #000;
+  --ct-surface: #101010;
+  --ct-fg: #ddd;
+  --ct-muted: #999;
+  --ct-accent: #7a7a7a;
+  --ct-accent-fg: #eee;
+  --ct-success: #8fd6a4;
+  --ct-warning: #e6b56b;
+  --ct-danger: #e58b8b;
+  --ct-info: #9cc9ff;
+  --ct-bg-image: radial-gradient(circle, #3a3a3a, #2d2d2d, #202020, #141414, #000);
+  --ct-panel-alpha: 80%;
+  --ct-fg-strong: #fff;
+  --ct-dim: #8c8c8c;
+  --ct-border: rgb(255 255 255 / 0.08);
+  --ct-border-strong: rgb(255 255 255 / 0.14);
+  --ct-focus: #aaa;
+  --ct-input-bg: #2a2a2a;
+  --ct-shadow: 0 30px 80px rgb(0 0 0 / 0.65);
+  --ct-font: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --ct-font-mono: var(--ct-font);
+  --ui-body: #bbb;
+  --ui-btn-h: #9b9b9b;
+  --ui-danger: #a84a4a;
+  --ui-code: #d6e6ff;
+  --ui-term: #9cffb0;
+  --ui-glow: 0 0 22px rgb(255 255 255 / 0.22);
+  --ui-particle: #c8c8c8;
+  --ui-shine-lo: #777;
+}
+
+@theme inline {
+  --color-fg: var(--ui-text);
+  --color-heading: var(--ui-text-h);
+  --color-muted: var(--ui-muted);
+  --color-dim: var(--ui-dim);
+  --color-body: var(--ui-body);
+  --color-btn: var(--ui-btn);
+  --color-btn-hover: var(--ui-btn-h);
+  --color-btn-fg: var(--ui-btn-text);
+  --color-surface: var(--ui-surface);
+  --color-input: var(--ui-input);
+  --color-white: var(--ui-ink);
+  --color-black: var(--ui-paper);
+  --color-danger: var(--ui-danger);
+  --color-ok: var(--ui-ok);
+  --color-err: var(--ui-err);
+  --color-mid: var(--ui-mid);
+  --color-code: var(--ui-code);
+  --color-term: var(--ui-term);
+  --color-line: var(--ui-line);
+  --color-line-strong: var(--ui-line-strong);
+  --color-focus: var(--ui-focus);
+  --font-sans: var(--ui-font);
+  --font-mono: var(--ui-mono);
+  --shadow-glow: var(--ui-glow);
+  --shadow-card: var(--ui-card-shadow);
+}
+
+/* Hoek voor de draaiende kaartrand; moet buiten een @layer staan. */
+@property --ui-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background-color: var(--ct-bg);
+    background-image: var(--ui-bg);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: color-mix(in oklab, var(--ct-fg) 28%, var(--ct-bg)) transparent;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--ui-ink) 25%, transparent);
+    color: var(--ui-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ui-ink);
+    outline-offset: 2px;
+  }
+  button,
+  summary,
+  [role="button"],
+  label:has(> input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ui-dim);
+  }
+}
+
+@layer components {
+  /* App-pagina: één gecentreerde kaart zoals aiverslag. */
+  .ui-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: min(5vh, 40px) 14px 50px;
+  }
+  .ui-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1240px;
+    min-width: 0;
+  }
+  .ui-wrap[data-wide="true"] {
+    max-width: none;
+  }
+  .ui-shake {
+    animation: ui-shake 0.45s;
+  }
+
+  /*
+   * Glazen kaart met draaiende conic-gradient-rand.
+   * Geen handgeschreven `-webkit-backdrop-filter`: Lightning CSS (Tailwind) zet het voorvoegsel
+   * zelf, en een voorvoegsel ná de gewone eigenschap laat de build die gewone eigenschap
+   * weggooien (dan geen blur in Chrome/Firefox). `pnpm build` controleert dit (vite.config.ts).
+   */
+  .ui-card {
+    position: relative;
+    isolation: isolate;
+    border-radius: 16px;
+    background: var(--ui-card-bg);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--ui-card-shadow);
+    transition: transform 0.15s ease-out;
+  }
+  .ui-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: 17px;
+    padding: 1px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--ui-angle),
+      color-mix(in oklab, var(--ui-ink) 5%, transparent),
+      color-mix(in oklab, var(--ui-ink) 75%, transparent),
+      color-mix(in oklab, var(--ui-ink) 5%, transparent) 40%,
+      color-mix(in oklab, var(--ui-ink) 5%, transparent)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: ui-spin 6s linear infinite;
+  }
+
+  /* Hoofdtitel met glanzende gradient. */
+  .ui-shine {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    font-size: clamp(18px, 3.4vw, 27px);
+    background: linear-gradient(
+      100deg,
+      var(--ui-shine-lo) 20%,
+      var(--ui-text-h) 45%,
+      var(--ui-shine-lo) 70%
+    );
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ui-shine 5s ease-in-out infinite;
+  }
+
+  /* Knipperende tekstcursor achter een hint-regel. */
+  .ui-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    margin-left: 4px;
+    vertical-align: -2px;
+    background: var(--ui-text-h);
+    animation: ui-blink 1s steps(2) infinite;
+  }
+
+  /* Ripple bij klik op een knop (span wordt door Button geplaatst). */
+  .ui-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--ui-ink) 45%, transparent);
+    transform: scale(0);
+    pointer-events: none;
+    animation: ui-ripple 0.6s ease-out forwards;
+  }
+
+  /* Element dat "weggezapt" wordt (fx.zap). */
+  .ui-zap {
+    animation: ui-zap 0.3s steps(6) forwards;
+  }
+
+  /* details.cat / details.more: eigen ▸/▾-marker. */
+  .ui-summary {
+    list-style: none;
+  }
+  .ui-summary::-webkit-details-marker {
+    display: none;
+  }
+  .ui-summary::before {
+    content: "▸";
+    color: var(--ui-dim);
+    flex: none;
+  }
+  details[open] > .ui-summary::before {
+    content: "▾";
+  }
+
+  .ui-select option,
+  .ui-select optgroup {
+    background: var(--ui-input);
+    color: var(--ui-text-h);
+  }
+
+  .ui-pop {
+    animation: ui-pop 0.18s ease-out;
+  }
+  .ui-toast {
+    animation: ui-toast-in 0.2s ease-out;
+  }
+
+  /* Canvassen en flits (achtergrond + effecten). */
+  .ui-bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .ui-bg-canvas[data-mode="paused"] {
+    opacity: 0.45;
+  }
+  .ui-bg-canvas[data-mode="off"] {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-spin {
+  to {
+    --ui-angle: 360deg;
+  }
+}
+@keyframes ui-shine {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+@keyframes ui-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ui-ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+@keyframes ui-shake {
+  10% {
+    transform: translate(-9px, 5px);
+  }
+  30% {
+    transform: translate(8px, -6px);
+  }
+  50% {
+    transform: translate(-6px, -4px);
+  }
+  70% {
+    transform: translate(5px, 5px);
+  }
+  90% {
+    transform: translate(-2px, 1px);
+  }
+}
+@keyframes ui-zap {
+  0% {
+    background: var(--ui-ink);
+    color: var(--ui-paper);
+  }
+  50% {
+    background: var(--ct-info);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes ui-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Monaco: ook de widgets (suggesties, hover, "hidden lines" in de diff, zoeken) in monospace,
+   zoals de rest van de UI; de code zelf krijgt zijn lettertype uit de editoropties. Buiten
+   @layer en met :root ervoor, want Monaco's eigen (ongelaagde, later geladen) CSS zet hier
+   een systeemlettertype. */
+:root .monaco-editor,
+:root .monaco-diff-editor {
+  font-family: var(--ui-mono);
+}

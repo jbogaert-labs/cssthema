@@ -1,0 +1,85 @@
+# Documentatie (vaste regel publieke release, 14/12): docs/<pagina>.md is Engels,
+# docs/<pagina>.nl.md Nederlands. De publicatie naar de docs-site gebeurt centraal via de
+# workflow .github/public-workflows/release.yml van de publieke repo (bij een gepubliceerde release).
+# Lokaal: pip install -r requirements-docs.txt && mkdocs build --strict (of mkdocs serve).
+# Een taal erbij: <pagina>.<code>.md naast elke pagina en één item onder `languages`.
+site_name: cssthema
+site_description: Central CSS theme builder for self-hosted apps behind a reverse proxy
+site_url: https://docs.jbogaert.be/cssthema/
+repo_url: https://github.com/jbogaert-labs/cssthema
+repo_name: jbogaert-labs/cssthema
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+# In docs/ staan ook de interne ontwerp- en beheerdocumenten (Nederlands); die horen niet op
+# de publieke site.
+exclude_docs: |
+  /README.md
+  /[0-9][0-9]-*.md
+  /functies.md
+  /ops/
+  /releases/
+  /spikes/
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+      toggle: { icon: material/weather-sunny, name: Light mode }
+    - scheme: default
+      primary: indigo
+      accent: cyan
+      toggle: { icon: material/weather-night, name: Dark mode }
+  features:
+    # Geen navigation.instant: dat botst met de taalwissel van mkdocs-static-i18n.
+    - navigation.sections
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: nl
+          name: Nederlands
+          build: true
+          nav_translations:
+            Home: Start
+            Install: Installeren
+            Configuration: Configuratie
+            Reverse proxy: Reverse proxy
+            Themes: Thema's en paletten
+            Updating: Bijwerken
+            Backup and restore: Back-up en terugzetten
+            Security: Beveiliging
+            Privacy: Privacy
+            FAQ: Veelgestelde vragen
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Configuration: configuration.md
+  - Reverse proxy: reverse-proxy.md
+  - Themes: themes.md
+  - Updating: updating.md
+  - Backup and restore: backup.md
+  - Security: security.md
+  - Privacy: privacy.md
+  - FAQ: faq.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.superfences
+  - pymdownx.details
