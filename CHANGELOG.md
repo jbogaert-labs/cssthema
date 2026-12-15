@@ -6,6 +6,13 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+### Fixed
+
+- Signing in (and every other change) over plain `http://<ip>:<port>`, without a reverse proxy
+  in front, no longer fails with "Changes are only possible from the dashboard itself". The
+  built-in nginx now passes the `Host` header with its port to the API, so the `Origin` of the
+  browser matches. Requests from another site or another port are still refused.
+
 ## [0.9.1] - 2026-12-14
 
 A small release that makes the **shared theme set** easy to try: one set of `--ct-*` colour
