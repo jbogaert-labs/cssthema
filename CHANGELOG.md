@@ -6,6 +6,8 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-15
+
 ### Fixed
 
 - Signing in (and every other change) over plain `http://<ip>:<port>`, without a reverse proxy
