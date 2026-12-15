@@ -22,8 +22,10 @@ from cssthema.services.host_service import _is_file, _style_exists
 
 log = get_logger(__name__)
 
-# Waar een thema-naam in de repo staat, in deze volgorde.
-_STYLE_DIRS = ("huisstijl", "modules", "apps", "varianten")
+# Waar een thema-naam in de repo staat, in deze volgorde. De eigen thema's (eigen-<app>) en hun
+# kleurvarianten (eigen-var-*) staan er ook bij, zodat ze bij een update en bij een kleurkeuze op
+# Hosts net zo vanzelf meekomen als de alg-var-*.
+_STYLE_DIRS = ("huisstijl", "modules", "apps", "varianten", "eigen", "eigen/varianten")
 _BASELINE = "hosts-modules.conf"
 _MAX_FILE = 4 * 1024 * 1024
 

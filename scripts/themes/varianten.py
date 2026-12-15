@@ -1,7 +1,10 @@
-"""Maakt kleurvarianten van het algemene thema (stappenplan C4): themes/varianten/alg-var-*.css.
+"""Maakt kleurvarianten van het algemene thema (stappenplan C4): themes/varianten/alg-var-*.css,
+en uit dezelfde paletten die van de eigen thema's: themes/eigen/varianten/eigen-var-*.css.
 
-Een variant overschrijft alleen de `--alg-*`-tokens uit `:root` van algemeen.css; laad hem
-als laatste (op de Hosts-pagina: onderaan de lijst van een host, of bij `*` voor alles).
+Een variant overschrijft alleen de `--alg-*`-tokens uit `:root` van algemeen.css (of de
+`--eigen-*`-tokens van een eigen thema); laad hem als laatste (op de Hosts-pagina: onderaan
+de lijst van een host, of bij `*` voor alles). Ook het netwerk van algemeen.js krijgt het
+accent van het palet (`--alg-netwerk-kleur`).
 Knoppen en statusvlakken worden zo nodig donkerder gemaakt tot de tekst erop minstens 4.5:1
 haalt (WCAG AA). `--check` controleert dat de bestanden up-to-date zijn (CI).
 
@@ -14,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "themes" / "varianten"
+EIGEN_TARGET = ROOT / "themes" / "eigen" / "varianten"
 
 # Per variant: de bronkleuren van het palet; de rest wordt afgeleid.
 PALETTES: dict[str, dict[str, str]] = {
@@ -101,6 +105,363 @@ PALETTES: dict[str, dict[str, str]] = {
         "fout": "#f78c8c",
         "waarschuwing": "#f5c46b",
         "info": "#7cc4ff",
+    },
+    "tokyonight": {
+        "titel": "Tokyo Night (github.com/folke/tokyonight.nvim)",
+        "diep": "#16161e",
+        "basis": "#1a1b26",
+        "vlak": "#1f2335",
+        "vlak2": "#292e42",
+        "tekst": "#c0caf5",
+        "sterk": "#ffffff",
+        "gedempt": "#a9b1d6",
+        "link": "#7aa2f7",
+        "accent": "#7aa2f7",
+        "knop": "#3d59a1",
+        "ok": "#9ece6a",
+        "fout": "#f7768e",
+        "waarschuwing": "#e0af68",
+        "info": "#7dcfff",
+    },
+    "solarized": {
+        "titel": "Solarized dark (ethanschoonover.com/solarized)",
+        "diep": "#00212b",
+        "basis": "#002b36",
+        "vlak": "#073642",
+        "vlak2": "#0d4250",
+        "tekst": "#93a1a1",
+        "sterk": "#fdf6e3",
+        "gedempt": "#839496",
+        "link": "#268bd2",
+        "accent": "#2aa198",
+        "knop": "#268bd2",
+        "ok": "#859900",
+        "fout": "#dc322f",
+        "waarschuwing": "#b58900",
+        "info": "#2aa198",
+    },
+    "onedark": {
+        "titel": "One Dark (Atom)",
+        "diep": "#1b1f27",
+        "basis": "#21252b",
+        "vlak": "#282c34",
+        "vlak2": "#2c313c",
+        "tekst": "#abb2bf",
+        "sterk": "#ffffff",
+        "gedempt": "#9da5b4",
+        "link": "#61afef",
+        "accent": "#61afef",
+        "knop": "#4d78cc",
+        "ok": "#98c379",
+        "fout": "#e06c75",
+        "waarschuwing": "#e5c07b",
+        "info": "#56b6c2",
+    },
+    "monokai": {
+        "titel": "Monokai",
+        "diep": "#1e1f1c",
+        "basis": "#272822",
+        "vlak": "#2d2e27",
+        "vlak2": "#3e3d32",
+        "tekst": "#f8f8f2",
+        "sterk": "#ffffff",
+        "gedempt": "#a59f85",
+        "link": "#66d9ef",
+        "accent": "#a6e22e",
+        "knop": "#75715e",
+        "ok": "#a6e22e",
+        "fout": "#f92672",
+        "waarschuwing": "#e6db74",
+        "info": "#66d9ef",
+    },
+    "rosepine": {
+        "titel": "Rosé Pine (rosepinetheme.com)",
+        "diep": "#191724",
+        "basis": "#1f1d2e",
+        "vlak": "#26233a",
+        "vlak2": "#2a2740",
+        "tekst": "#e0def4",
+        "sterk": "#ffffff",
+        "gedempt": "#908caa",
+        "link": "#9ccfd8",
+        "accent": "#ebbcba",
+        "knop": "#907aa9",
+        "ok": "#9ccfd8",
+        "fout": "#eb6f92",
+        "waarschuwing": "#f6c177",
+        "info": "#c4a7e7",
+    },
+    "everforest": {
+        "titel": "Everforest dark (github.com/sainnhe/everforest)",
+        "diep": "#1e2326",
+        "basis": "#272e33",
+        "vlak": "#2e383c",
+        "vlak2": "#374145",
+        "tekst": "#d3c6aa",
+        "sterk": "#fdf6e3",
+        "gedempt": "#9da9a0",
+        "link": "#7fbbb3",
+        "accent": "#a7c080",
+        "knop": "#5c7a5e",
+        "ok": "#a7c080",
+        "fout": "#e67e80",
+        "waarschuwing": "#dbbc7f",
+        "info": "#7fbbb3",
+    },
+    "kanagawa": {
+        "titel": "Kanagawa (github.com/rebelot/kanagawa.nvim)",
+        "diep": "#16161d",
+        "basis": "#1f1f28",
+        "vlak": "#2a2a37",
+        "vlak2": "#363646",
+        "tekst": "#dcd7ba",
+        "sterk": "#ffffff",
+        "gedempt": "#a6a69c",
+        "link": "#7e9cd8",
+        "accent": "#957fb8",
+        "knop": "#54546d",
+        "ok": "#98bb6c",
+        "fout": "#ff5d62",
+        "waarschuwing": "#e6c384",
+        "info": "#7fb4ca",
+    },
+    "ayu": {
+        "titel": "Ayu Mirage (github.com/ayu-theme)",
+        "diep": "#1a1f29",
+        "basis": "#1f2430",
+        "vlak": "#242936",
+        "vlak2": "#2d3343",
+        "tekst": "#cccac2",
+        "sterk": "#ffffff",
+        "gedempt": "#8a9199",
+        "link": "#73d0ff",
+        "accent": "#ffcc66",
+        "knop": "#4f6a8f",
+        "ok": "#87d96c",
+        "fout": "#f28779",
+        "waarschuwing": "#ffd173",
+        "info": "#5ccfe6",
+    },
+    "github": {
+        "titel": "GitHub Dark",
+        "diep": "#010409",
+        "basis": "#0d1117",
+        "vlak": "#161b22",
+        "vlak2": "#21262d",
+        "tekst": "#c9d1d9",
+        "sterk": "#ffffff",
+        "gedempt": "#8b949e",
+        "link": "#58a6ff",
+        "accent": "#58a6ff",
+        "knop": "#238636",
+        "ok": "#3fb950",
+        "fout": "#f85149",
+        "waarschuwing": "#d29922",
+        "info": "#58a6ff",
+    },
+    "material": {
+        "titel": "Material Ocean",
+        "diep": "#090b10",
+        "basis": "#0f111a",
+        "vlak": "#1a1c25",
+        "vlak2": "#232634",
+        "tekst": "#a6accd",
+        "sterk": "#ffffff",
+        "gedempt": "#8f93a2",
+        "link": "#82aaff",
+        "accent": "#89ddff",
+        "knop": "#3e4a8a",
+        "ok": "#c3e88d",
+        "fout": "#f07178",
+        "waarschuwing": "#ffcb6b",
+        "info": "#89ddff",
+    },
+    "synthwave": {
+        "titel": "Synthwave (neonroze en cyaan op paars)",
+        "diep": "#1a1033",
+        "basis": "#241b2f",
+        "vlak": "#2a2139",
+        "vlak2": "#34294f",
+        "tekst": "#f0e6ff",
+        "sterk": "#ffffff",
+        "gedempt": "#b6a8d0",
+        "link": "#ff7edb",
+        "accent": "#ff7edb",
+        "knop": "#a1338a",
+        "ok": "#72f1b8",
+        "fout": "#fe4450",
+        "waarschuwing": "#fede5d",
+        "info": "#36f9f6",
+    },
+    "cyberpunk": {
+        "titel": "Cyberpunk (cyaan en geel op zwartblauw)",
+        "diep": "#000b0e",
+        "basis": "#05141a",
+        "vlak": "#0a1f27",
+        "vlak2": "#102c36",
+        "tekst": "#d6f7ff",
+        "sterk": "#ffffff",
+        "gedempt": "#7fb7c4",
+        "link": "#00f0ff",
+        "accent": "#fcee0a",
+        "knop": "#b0006b",
+        "ok": "#00ff9f",
+        "fout": "#ff003c",
+        "waarschuwing": "#fcee0a",
+        "info": "#00f0ff",
+    },
+    "matrix": {
+        "titel": "Matrix (groene terminal)",
+        "diep": "#000300",
+        "basis": "#020a03",
+        "vlak": "#061208",
+        "vlak2": "#0b1d0e",
+        "tekst": "#b8f5c0",
+        "sterk": "#e8ffe8",
+        "gedempt": "#6fbf7a",
+        "link": "#39ff6a",
+        "accent": "#00ff41",
+        "knop": "#1f7a35",
+        "ok": "#39ff6a",
+        "fout": "#ff6b6b",
+        "waarschuwing": "#e6e65c",
+        "info": "#7de8ff",
+    },
+    "amber": {
+        "titel": "Amber (oranje terminal)",
+        "diep": "#0d0700",
+        "basis": "#140b00",
+        "vlak": "#1d1103",
+        "vlak2": "#2a1a06",
+        "tekst": "#ffd9a0",
+        "sterk": "#fff3dc",
+        "gedempt": "#c99a55",
+        "link": "#ffb000",
+        "accent": "#ffb000",
+        "knop": "#8a5a00",
+        "ok": "#c8d96a",
+        "fout": "#ff7a5c",
+        "waarschuwing": "#ffcc4d",
+        "info": "#ffd27a",
+    },
+    "bos": {
+        "titel": "Bos (donkergroen)",
+        "diep": "#07110b",
+        "basis": "#0c1a12",
+        "vlak": "#11241a",
+        "vlak2": "#183224",
+        "tekst": "#d4ead9",
+        "sterk": "#ffffff",
+        "gedempt": "#93b59d",
+        "link": "#7ad3a0",
+        "accent": "#4ade80",
+        "knop": "#2f7a4f",
+        "ok": "#86efac",
+        "fout": "#f78c8c",
+        "waarschuwing": "#f5c46b",
+        "info": "#7cc4ff",
+    },
+    "zonsondergang": {
+        "titel": "Zonsondergang (oranje en roze op wijnrood)",
+        "diep": "#140a12",
+        "basis": "#1d0f1a",
+        "vlak": "#2a1424",
+        "vlak2": "#3a1b30",
+        "tekst": "#fbe3ea",
+        "sterk": "#ffffff",
+        "gedempt": "#c79aae",
+        "link": "#ff9e7a",
+        "accent": "#ff7a59",
+        "knop": "#a8325a",
+        "ok": "#8fd6a4",
+        "fout": "#ff6b81",
+        "waarschuwing": "#ffc46b",
+        "info": "#9cc9ff",
+    },
+    "sakura": {
+        "titel": "Sakura (zachtroze)",
+        "diep": "#170d14",
+        "basis": "#21131c",
+        "vlak": "#2b1925",
+        "vlak2": "#3a2232",
+        "tekst": "#f6e1ec",
+        "sterk": "#ffffff",
+        "gedempt": "#c8a2b6",
+        "link": "#ffb7d5",
+        "accent": "#f9a8d4",
+        "knop": "#9d4a74",
+        "ok": "#a7e3b5",
+        "fout": "#ff8aa0",
+        "waarschuwing": "#f5cf86",
+        "info": "#a9c8ff",
+    },
+    "vulkaan": {
+        "titel": "Vulkaan (lava op zwart)",
+        "diep": "#0f0605",
+        "basis": "#170a08",
+        "vlak": "#22100c",
+        "vlak2": "#321812",
+        "tekst": "#f3ddd6",
+        "sterk": "#ffffff",
+        "gedempt": "#c09a8e",
+        "link": "#ff8a5c",
+        "accent": "#ff4d2e",
+        "knop": "#a3361f",
+        "ok": "#8fd6a4",
+        "fout": "#ff6b6b",
+        "waarschuwing": "#ffb347",
+        "info": "#9cc9ff",
+    },
+    "amethist": {
+        "titel": "Amethist (paars)",
+        "diep": "#0e0a17",
+        "basis": "#151023",
+        "vlak": "#1d1630",
+        "vlak2": "#281e42",
+        "tekst": "#e6defa",
+        "sterk": "#ffffff",
+        "gedempt": "#ab9fcb",
+        "link": "#c4a5ff",
+        "accent": "#a78bfa",
+        "knop": "#6d4fc2",
+        "ok": "#86efac",
+        "fout": "#fca5a5",
+        "waarschuwing": "#fcd34d",
+        "info": "#93c5fd",
+    },
+    "ijs": {
+        "titel": "IJs (koel blauwgrijs)",
+        "diep": "#0b1016",
+        "basis": "#10171f",
+        "vlak": "#16202b",
+        "vlak2": "#1d2a38",
+        "tekst": "#dce7f2",
+        "sterk": "#ffffff",
+        "gedempt": "#9fb3c8",
+        "link": "#a5d8ff",
+        "accent": "#a5d8ff",
+        "knop": "#3d6a91",
+        "ok": "#8fe3c0",
+        "fout": "#f4a3a3",
+        "waarschuwing": "#f2d08a",
+        "info": "#a5d8ff",
+    },
+    "oled": {
+        "titel": "OLED (puur zwart, spaart batterij)",
+        "diep": "#000000",
+        "basis": "#000000",
+        "vlak": "#0a0a0a",
+        "vlak2": "#141414",
+        "tekst": "#e6e6e6",
+        "sterk": "#ffffff",
+        "gedempt": "#9a9a9a",
+        "link": "#8ab4f8",
+        "accent": "#8ab4f8",
+        "knop": "#3c5a99",
+        "ok": "#8fd6a4",
+        "fout": "#e58b8b",
+        "waarschuwing": "#e6b56b",
+        "info": "#9cc9ff",
     },
 }
 
@@ -222,6 +583,7 @@ def render(name: str, p: dict[str, str]) -> str:
         "--alg-waarschuwing-rand": rgba(p["waarschuwing"], 0.35),
         "--alg-info-rand": rgba(p["info"], 0.35),
         "--alg-scrollbar": mix(p["vlak2"], p["tekst"], 0.25),
+        "--alg-netwerk-kleur": accent,
     }
     checks = {
         "tekst/vlak-2": contrast(tekst, p["vlak2"]),
@@ -378,6 +740,189 @@ def render_light(auto: bool) -> str:
     return "\n".join(lines)
 
 
+def render_eigen(name: str, p: dict[str, str]) -> str:
+    """Hetzelfde palet als `render`, voor de `--eigen-*`-tokens van themes/eigen/."""
+    basis = p["basis"]
+    tekst = lighten_for(p["tekst"], p["vlak2"], 7.0)
+    gedempt = lighten_for(p["gedempt"], p["vlak2"], 4.5)
+    link = lighten_for(p["link"], p["vlak2"], 4.5)
+    knop = darken_for(p["knop"], WHITE)
+    knop_hover = darken_for(mix(knop, WHITE, 0.08), WHITE)
+    accent = ", ".join(str(c) for c in rgb(p["accent"]))
+    status = {k: lighten_for(p[k], p["vlak2"], 4.5) for k in ("ok", "fout", "waarschuwing", "info")}
+    tokens = {
+        "--eigen-achtergrond": (
+            f"radial-gradient(circle, {p['vlak2']}, {p['vlak']}, {basis}, {p['diep']}) "
+            "center / cover no-repeat fixed"
+        ),
+        "--eigen-achtergrond-kleur": basis,
+        "--eigen-vlak": p["vlak"],
+        "--eigen-vlak-2": p["vlak2"],
+        "--eigen-glas": rgba(mix(p["vlak"], p["diep"], 0.5), 0.8),
+        "--eigen-glas-sterk": rgba(p["vlak"], 0.95),
+        "--eigen-paneel": rgba(p["sterk"], 0.04),
+        "--eigen-rij-hover": rgba(p["sterk"], 0.09),
+        "--eigen-rij-actief": rgba(p["accent"], 0.18),
+        "--eigen-veld": rgba(p["diep"], 0.85),
+        "--eigen-overlay": rgba(p["diep"], 0.7),
+        "--eigen-rand": rgba(p["tekst"], 0.1),
+        "--eigen-rand-sterk": rgba(p["tekst"], 0.17),
+        "--eigen-tekst": tekst,
+        "--eigen-tekst-sterk": p["sterk"],
+        "--eigen-gedempt": gedempt,
+        "--eigen-link": link,
+        "--eigen-accent": accent,
+        "--eigen-focus": p["accent"],
+        "--eigen-knop": knop,
+        "--eigen-knop-hover": knop_hover,
+        "--eigen-knop-tekst": WHITE,
+        "--eigen-knop-zacht": rgba(p["sterk"], 0.06),
+        "--eigen-knop-zacht-hover": rgba(p["sterk"], 0.12),
+        "--eigen-pre": rgba(p["diep"], 0.55),
+        "--eigen-selectie": rgba(p["accent"], 0.3),
+        "--eigen-ok": status["ok"],
+        "--eigen-fout": status["fout"],
+        "--eigen-waarschuwing": status["waarschuwing"],
+        "--eigen-info": status["info"],
+        "--eigen-ok-tint": rgba(p["ok"], 0.12),
+        "--eigen-fout-tint": rgba(p["fout"], 0.12),
+        "--eigen-waarschuwing-tint": rgba(p["waarschuwing"], 0.12),
+        "--eigen-info-tint": rgba(p["info"], 0.12),
+        "--eigen-ok-rand": rgba(p["ok"], 0.35),
+        "--eigen-fout-rand": rgba(p["fout"], 0.35),
+        "--eigen-waarschuwing-rand": rgba(p["waarschuwing"], 0.35),
+        "--eigen-info-rand": rgba(p["info"], 0.35),
+        "--eigen-gloed-knop": f"0 0 22px {rgba(p['accent'], 0.35)}",
+        "--eigen-titel-gloed": f"0 0 18px {rgba(p['accent'], 0.3)}",
+        "--eigen-gloed-kleur": rgba(p["accent"], 0.09),
+        "--alg-netwerk-kleur": accent,
+    }
+    checks = {
+        "tekst/vlak-2": contrast(tekst, p["vlak2"]),
+        "gedempt/vlak-2": contrast(gedempt, p["vlak2"]),
+        "link/vlak-2": contrast(link, p["vlak2"]),
+        "knop": contrast(knop, WHITE),
+        "knop-hover": contrast(knop_hover, WHITE),
+    }
+    return _eigen_file(name, p["titel"], tokens, checks)
+
+
+# Licht voor de eigen thema's: wit glas op lichtgrijs, donkere tekst, netwerk uit.
+EIGEN_LIGHT: dict[str, str] = {
+    "--alg-netwerk": "0",
+    "--eigen-achtergrond": (
+        "radial-gradient(circle at 50% 40%, #ffffff 0%, #f4f5f5 45%, #e6e8ea 100%) "
+        "center / cover no-repeat fixed"
+    ),
+    "--eigen-achtergrond-kleur": "#f4f5f5",
+    "--eigen-vlak": "#ffffff",
+    "--eigen-vlak-2": "#f0f1f2",
+    "--eigen-glas": "rgba(255, 255, 255, .86)",
+    "--eigen-glas-sterk": "rgba(255, 255, 255, .97)",
+    "--eigen-paneel": "rgba(0, 0, 0, .03)",
+    "--eigen-rij-hover": "rgba(0, 0, 0, .06)",
+    "--eigen-rij-actief": "rgba(0, 0, 0, .1)",
+    "--eigen-veld": "#ffffff",
+    "--eigen-overlay": "rgba(0, 0, 0, .35)",
+    "--eigen-rand": "rgba(0, 0, 0, .1)",
+    "--eigen-rand-sterk": "rgba(0, 0, 0, .18)",
+    "--eigen-tekst": "#24292e",
+    "--eigen-tekst-sterk": "#111111",
+    "--eigen-gedempt": "#5f6368",
+    "--eigen-link": "#1f62e0",
+    "--eigen-accent": "90, 90, 90",
+    "--eigen-focus": "#111111",
+    "--eigen-knop": "#5a5e62",
+    "--eigen-knop-hover": "#45494d",
+    "--eigen-knop-tekst": "#ffffff",
+    "--eigen-knop-zacht": "rgba(0, 0, 0, .05)",
+    "--eigen-knop-zacht-hover": "rgba(0, 0, 0, .1)",
+    "--eigen-pre": "rgba(0, 0, 0, .05)",
+    "--eigen-selectie": "rgba(31, 98, 224, .2)",
+    "--eigen-ok": "#1d7a3e",
+    "--eigen-fout": "#b42318",
+    "--eigen-waarschuwing": "#8a5a00",
+    "--eigen-info": "#1f62e0",
+    "--eigen-ok-tint": "rgba(29, 122, 62, .1)",
+    "--eigen-fout-tint": "rgba(180, 35, 24, .08)",
+    "--eigen-waarschuwing-tint": "rgba(245, 196, 107, .18)",
+    "--eigen-info-tint": "rgba(31, 98, 224, .08)",
+    "--eigen-ok-rand": "rgba(29, 122, 62, .35)",
+    "--eigen-fout-rand": "rgba(180, 35, 24, .35)",
+    "--eigen-waarschuwing-rand": "rgba(138, 90, 0, .35)",
+    "--eigen-info-rand": "rgba(31, 98, 224, .35)",
+    "--eigen-schaduw": "0 18px 50px rgba(0, 0, 0, .16)",
+    "--eigen-schaduw-klein": "0 4px 14px rgba(0, 0, 0, .08)",
+    "--eigen-gloed-knop": "0 0 0 transparent",
+    "--eigen-titel-gloed": "none",
+    "--eigen-gloed-kleur": "rgba(0, 0, 0, .04)",
+    "color-scheme": "light",
+}
+EIGEN_LIGHT_CHECKS = {
+    "tekst/vlak-2": ("--eigen-tekst", "--eigen-vlak-2"),
+    "gedempt/vlak": ("--eigen-gedempt", "--eigen-vlak"),
+    "link/vlak": ("--eigen-link", "--eigen-vlak"),
+    "knop": ("--eigen-knop", "--eigen-knop-tekst"),
+    "knop-hover": ("--eigen-knop-hover", "--eigen-knop-tekst"),
+    "ok/vlak": ("--eigen-ok", "--eigen-vlak"),
+    "fout/vlak": ("--eigen-fout", "--eigen-vlak"),
+    "waarschuwing/vlak": ("--eigen-waarschuwing", "--eigen-vlak"),
+}
+
+
+def render_eigen_light() -> str:
+    checks = {
+        label: contrast(EIGEN_LIGHT[a], EIGEN_LIGHT[b])
+        for label, (a, b) in EIGEN_LIGHT_CHECKS.items()
+    }
+    return _eigen_file(
+        "licht", "licht (wit glas, donkere tekst, zonder netwerk)", EIGEN_LIGHT, checks
+    )
+
+
+def _eigen_file(name: str, titel: str, tokens: dict[str, str], checks: dict[str, float]) -> str:
+    failing = [label for label, value in checks.items() if value < 4.5]
+    if failing:
+        raise SystemExit(f"eigen-{name}: te weinig contrast voor {', '.join(failing)}")
+    lines = [
+        f"/* eigen-var-{name}.css: kleurvariant {titel} van de eigen thema's.",
+        " * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.",
+        " * Laad als laatste, na eigen-<app>.css (Vault-X, ClusterForge, media, Lokale AI,",
+        " * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens (en de netwerkkleur).",
+        " * Contrast (WCAG): "
+        + ", ".join(f"{label} {value:.1f}:1" for label, value in checks.items()),
+        " */",
+        ":root {",
+        *(f"  {key}: {value};" for key, value in tokens.items()),
+        "}",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _sync(target: Path, pattern: str, expected: dict[str, str], check: bool) -> bool:
+    """Schrijft `expected` naar `target` (of controleert het); True als alles klopt."""
+    if check:
+        stale = [
+            n
+            for n, text in expected.items()
+            if not (target / n).is_file() or (target / n).read_text() != text
+        ]
+        extra = sorted(p.name for p in target.glob(pattern) if p.name not in expected)
+        if stale or extra:
+            print(f"{target.name}: verouderd: {stale}, overbodig: {extra}", file=sys.stderr)
+            return False
+        return True
+    target.mkdir(parents=True, exist_ok=True)
+    for old in target.glob(pattern):
+        if old.name not in expected:
+            old.unlink()
+    for filename, text in expected.items():
+        (target / filename).write_text(text)
+        print(f"{filename}: {len(text)} bytes")
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="alleen controleren (CI)")
@@ -385,25 +930,13 @@ def main() -> int:
     expected = {f"alg-var-{name}.css": render(name, p) for name, p in PALETTES.items()}
     expected["alg-var-licht.css"] = render_light(auto=False)
     expected["alg-var-auto.css"] = render_light(auto=True)
-    if args.check:
-        stale = [
-            n
-            for n, text in expected.items()
-            if not (TARGET / n).is_file() or (TARGET / n).read_text() != text
-        ]
-        extra = sorted(p.name for p in TARGET.glob("alg-var-*.css") if p.name not in expected)
-        if stale or extra:
-            print(f"verouderd: {stale}, overbodig: {extra}", file=sys.stderr)
-            print("Draai: python scripts/themes/varianten.py", file=sys.stderr)
-            return 1
-        return 0
-    TARGET.mkdir(parents=True, exist_ok=True)
-    for old in TARGET.glob("alg-var-*.css"):
-        if old.name not in expected:
-            old.unlink()
-    for filename, text in expected.items():
-        (TARGET / filename).write_text(text)
-        print(f"{filename}: {len(text)} bytes")
+    eigen = {f"eigen-var-{name}.css": render_eigen(name, p) for name, p in PALETTES.items()}
+    eigen["eigen-var-licht.css"] = render_eigen_light()
+    ok = _sync(TARGET, "alg-var-*.css", expected, args.check)
+    ok = _sync(EIGEN_TARGET, "eigen-var-*.css", eigen, args.check) and ok
+    if not ok:
+        print("Draai: python scripts/themes/varianten.py", file=sys.stderr)
+        return 1
     return 0
 
 
