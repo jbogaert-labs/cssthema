@@ -26,6 +26,8 @@ log = get_logger(__name__)
 # kleurvarianten (eigen-var-*) staan er ook bij, zodat ze bij een update en bij een kleurkeuze op
 # Hosts net zo vanzelf meekomen als de alg-var-*.
 _STYLE_DIRS = ("huisstijl", "modules", "apps", "varianten", "eigen", "eigen/varianten")
+# En de scripts: algemeen.js bovenaan, eigen-gloed.js en de effecten (eff-*.js) in hun map.
+_SCRIPT_DIRS = ("", "eigen", "effecten")
 _BASELINE = "hosts-modules.conf"
 _MAX_FILE = 4 * 1024 * 1024
 
@@ -42,6 +44,14 @@ def _read(path: Path) -> bytes | None:
 def _repo_style(themes_dir: Path, name: str) -> Path | None:
     for sub in _STYLE_DIRS:
         path = themes_dir / sub / f"{name}.css"
+        if path.is_file():
+            return path
+    return None
+
+
+def _repo_script(themes_dir: Path, name: str) -> Path | None:
+    for sub in _SCRIPT_DIRS:
+        path = themes_dir / sub / f"{name}.js"
         if path.is_file():
             return path
     return None
@@ -142,11 +152,11 @@ async def _availability(
     for name in sorted(scripts):
         if await run_in_threadpool(_is_file, css_dir / f"{name}.js"):
             continue
-        source = themes_dir / f"{name}.js"
+        script = await run_in_threadpool(_repo_script, themes_dir, name)
         label = f"{name}.js"
-        if await run_in_threadpool(source.is_file):
+        if script is not None:
             publish.append(label)
-            sources[label] = source
+            sources[label] = script
         else:
             missing.append(label)
     return publish, missing, sources
@@ -262,7 +272,37 @@ nginx-proxy-manager/stylus.css
   Het beheer van NPM zelf (krijgt nooit de regel): in de browserextensie Stylus een nieuwe
   stijl voor je NPM-adres met deze inhoud.
 
-Meer uitleg: docs/ops/huisstijl.md in de cssthema-repo.
+Meer uitleg: themes/huisstijl/README.nl.md in de cssthema-repo. In het Engels: README.txt.
+"""
+
+_PACKAGE_README_EN = """cssthema theme package: the house style where the NPM rule does not reach
+========================================================================
+
+authentik/custom.css
+  The login screen and the admin interface of Authentik. Authentik > Admin interface >
+  System > Brands > (your brand) > Edit > Other global settings > Custom CSS: paste the
+  contents.
+
+authentik/cssthema-brand-blueprint.yaml
+  The same without pasting (Authentik 2025.4 or newer): Customization > Blueprints > Create,
+  or put the file in Authentik's blueprints folder. It sets custom.css on the brand
+  "authentik-default"; for another brand, change brand_domain at the top.
+
+authentik/email/*.html
+  Emails from Authentik (password reset, account confirmation, invitation), in English and
+  Dutch (cssthema-password-reset.html, cssthema-wachtwoord-vergeten.html, ...).
+  1. Copy the .html files to the folder mounted on /templates in the Authentik container
+     (docker compose: ./custom-templates:/templates, for server and worker).
+  2. Restart the Authentik worker.
+  3. Flows and Stages > Stages > (your email stage) > Edit > Template: choose the cssthema
+     template.
+  4. Test with "Forgot password" on the login screen.
+
+nginx-proxy-manager/stylus.css
+  The admin interface of NPM itself (never gets the rule): in the Stylus browser extension,
+  a new style for your NPM address with these contents.
+
+More: themes/huisstijl/README.md in the cssthema repository. In Dutch: LEESMIJ.txt.
 """
 
 
@@ -285,6 +325,7 @@ def build_package(themes_dir: Path) -> bytes:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("LEESMIJ.txt", _PACKAGE_README)
+        archive.writestr("README.txt", _PACKAGE_README_EN)
         for name, path in files.items():
             data = _read(path)
             if data is not None:

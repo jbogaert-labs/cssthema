@@ -318,9 +318,23 @@ def test_docs_show_the_exact_rule() -> None:
         hosts.snippet_own_domain("https://css.jouwdomein.be", script=True),
     ):
         assert rule in install
-    themes = (root / "themes/README.md").read_text()
-    assert hosts.snippet("https://css.example.com") in themes
-    assert hosts.snippet_own_domain("https://css.example.com") in themes
+    themes_nl = (root / "themes/README.nl.md").read_text()
+    assert hosts.snippet("https://css.example.com") in themes_nl
+    assert hosts.snippet_own_domain("https://css.example.com") in themes_nl
+
+
+def test_english_theme_readme_shows_the_english_rule() -> None:
+    """themes/README.md is Engels: daar staat de regel met Engelse commentaar."""
+    from cssthema import locales
+
+    root = Path(__file__).parents[4]
+    themes_en = (root / "themes/README.md").read_text()
+    locales.set_current("en")
+    try:
+        assert hosts.snippet("https://css.example.com") in themes_en
+        assert hosts.snippet_own_domain("https://css.example.com") in themes_en
+    finally:
+        locales.set_current(locales.SOURCE_LANGUAGE)
 
 
 def test_snippet_comments_follow_the_request_language() -> None:

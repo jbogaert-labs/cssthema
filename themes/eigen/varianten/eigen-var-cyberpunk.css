@@ -1,7 +1,7 @@
 /* eigen-var-cyberpunk.css: kleurvariant Cyberpunk (cyaan en geel op zwartblauw) van de eigen thema's.
  * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
  * Laad als laatste, na eigen-<app>.css (Vault-X, ClusterForge, media, Lokale AI,
- * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens (en de netwerkkleur).
+ * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens; het netwerk blijft grijs.
  * Contrast (WCAG): tekst/vlak-2 13.0:1, gedempt/vlak-2 6.6:1, link/vlak-2 10.4:1, knop 6.9:1, knop-hover 6.3:1
  */
 :root {
@@ -46,5 +46,4 @@
   --eigen-gloed-knop: 0 0 22px rgba(252, 238, 10, 0.35);
   --eigen-titel-gloed: 0 0 18px rgba(252, 238, 10, 0.3);
   --eigen-gloed-kleur: rgba(252, 238, 10, 0.09);
-  --alg-netwerk-kleur: 252, 238, 10;
 }

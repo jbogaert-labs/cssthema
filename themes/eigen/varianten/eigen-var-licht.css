@@ -1,7 +1,7 @@
 /* eigen-var-licht.css: kleurvariant licht (wit glas, donkere tekst, zonder netwerk) van de eigen thema's.
  * Gemaakt met scripts/themes/varianten.py; pas dat script aan, niet dit bestand.
  * Laad als laatste, na eigen-<app>.css (Vault-X, ClusterForge, media, Lokale AI,
- * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens (en de netwerkkleur).
+ * ModLab, pentest). Overschrijft alleen de --eigen-*-tokens; het netwerk blijft grijs.
  * Contrast (WCAG): tekst/vlak-2 13.0:1, gedempt/vlak 6.0:1, link/vlak 5.4:1, knop 6.5:1, knop-hover 9.1:1, ok/vlak 5.4:1, fout/vlak 6.6:1, waarschuwing/vlak 5.9:1
  */
 :root {

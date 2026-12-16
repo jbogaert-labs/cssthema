@@ -297,6 +297,12 @@ export const COLOR_VARIANTS = [
   "amethist",
   "ijs",
   "oled",
+  "kosmos",
+  "noorderlicht",
+  "kerst",
+  "woestijn",
+  "storm",
+  "koffie",
 ] as const;
 export type ColorVariant = (typeof COLOR_VARIANTS)[number];
 

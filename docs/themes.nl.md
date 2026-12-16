@@ -31,6 +31,25 @@ Op de pagina **Hosts** heeft elke proxy host een stapel thema's, in volgorde: me
 algemene huisstijl, dan het thema van die app. Hosts zonder eigen rij volgen `*`. De proxy laadt
 `/host/<hostnaam>.css`: die stapel in één bestand, met ETag en caching.
 
+## Kant-en-klare thema's, kleuren en effecten
+
+De repository heeft een themabibliotheek in [`themes/`](https://github.com/jbogaert-labs/cssthema/tree/main/themes) die je uploadt op **Import**:
+
+- **Algemeen thema**: `algemeen.css` (of de lichtere modules) werkt op bijna elke app, met de
+  netwerkachtergrond van `algemeen.js` die de muis volgt.
+- **Kleurvarianten**: 32 donkere paletten (`alg-var-nord`, `alg-var-tokyonight`,
+  `alg-var-matrix`, `alg-var-kerst` ...) plus een lichte en een automatische variant. Kies er
+  per host een in de kolom **Kleur** op **Hosts**; het netwerk blijft grijs.
+- **Eigen thema's** voor Vault-X, ClusterForge, het mediaplatform, Lokale AI, ModLab en de
+  pentest-interface (`eigen-*`), met dezelfde paletten als `eigen-var-*`.
+- **Effecten**: 14 scripts die op de muis reageren, zoals sneeuw, sterren, matrix-regen,
+  vuurvliegjes, noorderlicht, een synthwave-raster, vonken, regen met een paraplu rond de
+  cursor, een cursorspoor en kantelende kaarten (`eff-*`).
+
+CSS en JS blijven gescheiden: op **Hosts** krijgt een host zijn thema's (vorm en kleuren) en
+zijn scripts (netwerk en effecten) los van elkaar, terwijl de regel in de proxy voor elke host
+dezelfde blijft. Meer in de [README van de themabibliotheek](https://github.com/jbogaert-labs/cssthema/blob/main/themes/README.nl.md).
+
 ## Een thema starten
 
 - **Importeer** bestaande CSS-bestanden, of een pagina via URL of upload, op **Import** en

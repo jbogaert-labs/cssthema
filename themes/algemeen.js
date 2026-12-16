@@ -8,8 +8,8 @@
  *
  * Laden: via dezelfde sub_filter als de CSS, na de stylesheet-link, met defer.
  * Uitzetten per app (zonder NPM aan te passen): in CSS  :root { --alg-netwerk: 0; }
- * Kleur: :root { --alg-netwerk-kleur: 136, 192, 208; } (r, g, b; de kleurvarianten zetten hem),
- * zonder die variabele grijs zoals altijd. Wordt elke KIJK_MS opnieuw gelezen.
+ * Kleur: standaard grijs, ook met een kleurvariant. Wil je het toch in een kleur:
+ * :root { --alg-netwerk-kleur: 136, 192, 208; } (r, g, b), wordt elke KIJK_MS opnieuw gelezen.
  * Bij prefers-reduced-motion: één stilstaand beeld, geen muiseffect.
  * Draait niet in iframes. Staat stil en leeg zolang de app een eigen vaste canvas over het
  * hele venster heeft (allow, aiverslag), en stil als het tabblad verborgen is of de app het
@@ -73,11 +73,14 @@
   // Een vaste canvas van de app zelf over (bijna) het hele venster: allow en aiverslag tekenen
   // hetzelfde netwerk, dan geen tweede erbij. Alleen position: fixed telt: een grote canvas in
   // de pagina (pdf.js, een grafiek, een kaart) scrolt mee en valt hoogstens onder bedekt().
+  // De effecten van cssthema (themes/effecten/, data-cssthema-laag) tellen niet: die komen
+  // erbij, het netwerk blijft.
   function eigenCanvas(mijn) {
     var lijst = document.getElementsByTagName("canvas");
     for (var i = 0; i < lijst.length; i++) {
+      if (lijst[i] === mijn || lijst[i].hasAttribute("data-cssthema-laag")) continue;
       var stijl = getComputedStyle(lijst[i]);
-      if (lijst[i] === mijn || stijl.position !== "fixed" || stijl.visibility === "hidden") continue;
+      if (stijl.position !== "fixed" || stijl.visibility === "hidden") continue;
       var r = lijst[i].getBoundingClientRect();
       var w = Math.min(r.right, window.innerWidth) - Math.max(r.left, 0);
       var h = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
