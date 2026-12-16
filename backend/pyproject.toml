@@ -1,6 +1,6 @@
 [project]
 name = "cssthema"
-version = "0.9.2"
+version = "0.10.0"
 description = "Central CSS Theme Builder — backend (API + worker)"
 license = "AGPL-3.0-only"
 readme = "README.md"

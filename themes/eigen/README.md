@@ -1,34 +1,87 @@
-# Eigen thema's
+# Own themes
 
-Thema's voor Jonas' eigen applicaties, in de stijl van aiverslag: donker verloop, het netwerk dat
-de muis volgt, glazen kaarten en grijze knoppen met gloed, geen scanlijnen. Anders dan de
-`alg-*`-thema's staan ze **op zichzelf**: ze hebben `algemeen.css` of `alg-kern` niet nodig.
+[Nederlands](README.nl.md)
 
-| Bestand | Wat |
+Themes for Jonas' own applications, in the style of aiverslag: a dark gradient, the network that
+follows the mouse, glass cards and grey buttons with a glow, no scan lines. Unlike the `alg-*`
+themes they are **standalone**: they do not need `algemeen.css` or `alg-kern`.
+
+| File | What |
 |---|---|
-| `eigen-vaultx.css` | Vault-X (React, variabelen op `:root`) |
+| `eigen-vaultx.css` | Vault-X (React, variables on `:root`) |
 | `eigen-clusterforge.css` | ClusterForge (Next.js, Tailwind 4) |
-| `eigen-gloed.js` | JS-overlay: zachte gloed onder de muis op kaarten en knoppen |
-| `../algemeen.js` | JS-overlay: het netwerk achter de app, met lijnen naar de muis |
+| `eigen-media.css` | Media platform (React, tokens in `web/src/tokens.css`; light, dark and system) |
+| `eigen-lokale-ai.css` | Lokale AI (`lokaleai/static/app.css`, ten variables on `:root`) |
+| `eigen-modlab.css` | ModLab (`ui/*.html`, both generations of variables; the orange becomes the accent) |
+| `eigen-pentest.css` | Pentest interface (Jinja templates with fixed colors; the client report stays light) |
+| `varianten/eigen-var-*.css` | Color variants of all own themes (see below) |
+| `eigen-gloed.js` | JS overlay: a soft glow under the mouse on cards and buttons |
+| `../algemeen.js` | JS overlay: the network behind the app, with lines to the mouse (always grey) |
+| `../effecten/eff-*.js` | Extra JS effects that follow the mouse (snow, stars, matrix ...), see [effecten/README.md](../effecten/README.md) |
 
-## In gebruik nemen
+The Homepage does not need an own theme: it already has the aiverslag style and takes a theme
+from cssthema itself (*Settings › Appearance › Theme from cssthema*, for example
+`https://css.example.com/alg-var-tokyonight.css`). So every `alg-var-*` works there.
 
-1. Dashboard › **Import** › **Uploaden**: de map `themes/eigen/` (of de losse bestanden) plus
-   `themes/algemeen.js`, met **Ja, publiceren** en **Nieuwe versie van het bestaande thema**.
-2. **Hosts** › de host van de app (bv. `vaultx.example.com`) › thema's `eigen-vaultx`, scripts
-   `algemeen.js` en `eigen-gloed.js`. Voor ClusterForge: `eigen-clusterforge` met dezelfde twee
-   scripts.
-3. Ctrl+F5 in de app.
+All own themes are built on the source code of the app, not on a running installation (only
+tested on screen with recreated pages). If something looks different after logging in, adjust
+the block of that app.
 
-ClusterForge: zet in ClusterForge het donkere thema aan (knop rechtsboven of Instellingen ›
-Donker). Vault-X weigert stylesheets van een ander domein (CSP `style-src 'self'`): laad het
-thema daar via `/alg-thema/` zoals bij `alg-vaultx.css`.
+## Using them
 
-## Aanpassen
+You pick CSS (the themes) and JS (the scripts) separately, per host, on the **Hosts** page of
+the dashboard. In NPM every proxy host has the same rule; nothing changes there.
 
-- Kleuren: de `--eigen-*`-tokens bovenaan elk bestand (zelfde grijzen als `algemeen.css`).
-- Gloed: `:root { --eigen-gloed: ".card, .btn"; }` kiest de elementen; `none` zet hem uit.
-  `--eigen-gloed-kleur` en `--eigen-gloed-maat` regelen kleur en grootte.
-- Netwerk uit: `:root { --alg-netwerk: 0; }`.
-- Een nieuwe eigen app: kopieer het tokenblok en de achtergrond uit een van de twee, en zet de
-  kleuren van de app (variabelen of klassen) op de tokens.
+1. Dashboard › **Import** › **Upload**: the `themes/eigen/` folder (or the single files, also
+   from `varianten/`), `themes/algemeen.js` and the effects you want from `themes/effecten/`,
+   with **Yes, publish** and **New version of the existing theme**.
+2. **Hosts** › the host of the app › theme `eigen-<app>` (optionally with a color in the
+   **Color** column), scripts `algemeen` and `eigen-gloed` (and optionally an `eff-*`):
+
+   | Host (example) | Theme | Scripts |
+   |---|---|---|
+   | `vaultx.example.com` | `eigen-vaultx` | none (see below) |
+   | `clusterforge.example.com` | `eigen-clusterforge` | `algemeen`, `eigen-gloed` |
+   | `media.example.com` | `eigen-media` | `algemeen`, `eigen-gloed` |
+   | `lokaleai.example.com` | `eigen-lokale-ai` | `algemeen`, `eigen-gloed` |
+   | `modlab.example.com` | `eigen-modlab` | `algemeen`, `eigen-gloed` |
+   | `pentest.example.com` | `eigen-pentest` | `algemeen`, `eigen-gloed` |
+
+3. Ctrl+F5 in the app.
+
+- ClusterForge: turn on the dark theme in ClusterForge (button top right or Settings › Dark).
+- Vault-X refuses stylesheets from another domain (CSP `style-src 'self'`): load the theme
+  there through `/alg-thema/` as with `alg-vaultx.css`, and without scripts: a password vault
+  gets no JavaScript from cssthema.
+- Pentest: if you consider the interface sensitive, leave out the scripts; the theme works
+  without them (then without network and mouse glow).
+
+## Color variants
+
+Every own theme colors with the same `--eigen-*` tokens. A variant from `varianten/` only
+overrides those tokens and loads **last**, after `eigen-<app>`. On the *Hosts* page you pick it
+in the **Color** column: for a host with an `eigen-*` theme it sets `eigen-var-<name>`, for the
+others `alg-var-<name>`. The network of `algemeen.js` stays grey.
+
+Dark: `nord`, `dracula`, `catppuccin`, `gruvbox`, `oceaan` (ocean), `tokyonight`, `solarized`,
+`onedark`, `monokai`, `rosepine`, `everforest`, `kanagawa`, `ayu`, `github`, `material`,
+`synthwave`, `cyberpunk`, `matrix`, `amber`, `bos` (forest), `zonsondergang` (sunset), `sakura`,
+`vulkaan` (volcano), `amethist` (amethyst), `ijs` (ice), `oled`, `kosmos` (cosmos),
+`noorderlicht` (northern lights), `kerst` (Christmas), `woestijn` (desert), `storm`, `koffie`
+(coffee). Light: `eigen-var-licht` (white glass, dark text, without network).
+
+The same palettes exist as `alg-var-*` for the general theme. They come from
+`scripts/themes/varianten.py`: add a palette there and run the script; it keeps text, links and
+buttons at a contrast of at least 4.5:1, and `--check` verifies that the files are up to date.
+
+## Adjusting
+
+- Colors: the `--eigen-*` tokens at the top of each file (same greys as `algemeen.css`), or an
+  `eigen-var-*` after it.
+- Glow: `:root { --eigen-gloed: ".card, .btn"; }` picks the elements; `none` turns it off.
+  `--eigen-gloed-kleur` and `--eigen-gloed-maat` set color and size.
+- Network off: `:root { --alg-netwerk: 0; }`. A color after all:
+  `:root { --alg-netwerk-kleur: 136, 192, 208; }`.
+- A new own app: copy the token block and the background from one of the files, map the colors
+  of the app (variables or classes) to the tokens, and use no fixed colors: then the variants
+  work by themselves.
