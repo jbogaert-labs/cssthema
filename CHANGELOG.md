@@ -6,6 +6,39 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-17
+
+The dashboard and the server now speak English or Dutch all the way through, not only in the
+screens.
+
+### Fixed
+
+- **Server messages in your language.** About 100 texts from the server still reached the
+  dashboard in Dutch when you had picked English: errors from *Import page by URL*, page and
+  capture-zip uploads and script uploads, the reasons on *Hosts* (bulk changes, house style,
+  NPM config, import of bindings), the reasons for skipped files and drafts, the pitfalls in the
+  page analysis, the result of the ntfy test, the status and step of a self-update, and the
+  version message of a rollback or a bulk publish. They now follow the language of the
+  dashboard, like the other error messages.
+- The **AI proposal** writes its CSS comments and its explanation in your language instead of
+  always in Dutch.
+- The **theme-check webhook** (`HOST_CHECK_WEBHOOK_URL`) uses the default language of the
+  installation, like the ntfy notifications.
+- "Server cannot be reached" is shown in your language on every screen, instead of the
+  browser's "Failed to fetch".
+- A stack with two base themes on *Hosts* now names them as `a + b` (no Dutch "en" in the English
+  message).
+
+### Changed
+
+- **Server commands print English**, like `install.sh` and `cssthema-account` already did:
+  `cssthema-backup`, `cssthema-ontdek`, `cssthema-melding`, `cssthema-update` and the container
+  start-up. The Dutch command names and options keep working; new English options are
+  `cssthema-ontdek --list/--insecure` and `cssthema-update --request`, and `cssthema-backup
+  restore` accepts `yes` as well as `ja`.
+- A test now checks every server text that ends up in an answer (also through helper functions
+  and reason fields), so a new text without an English translation fails the build.
+
 ## [0.10.0] - 2026-12-16
 
 ### Added

@@ -381,8 +381,10 @@ export function toRequestError(error: unknown): unknown {
   return new ApiError({
     status: 0,
     code: NETWORK_ERROR,
-    title: "Server niet bereikbaar",
-    detail: error instanceof Error ? error.message : null,
+    // In de taal van de gebruiker: schermen die `detail ?? title` tonen, krijgen zo geen
+    // "Failed to fetch" van de browser.
+    title: t("themes.errorNetwork"),
+    detail: null,
     cause: error,
   });
 }
