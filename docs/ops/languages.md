@@ -13,6 +13,9 @@ cssthema is bilingual (English and Dutch) and ready for more languages.
 | Theme package (download on *Hosts*) | `README.txt` and `LEESMIJ.txt` in the zip | Both in `huisstijl_service.py`. |
 | Generated CSS template and starter template of a new theme | `frontend/src/features/editor/template/english.ts`, `features/themes/lib/template.ts` | Follow the language of the dashboard. |
 | Rule for NPM (*Hosts* page) | `backend/src/cssthema/domain/hosts.py` | The comments in the rule follow the language of the request. |
+| Reasons and notes in API answers (skipped, pitfalls, update status) | `backend/src/cssthema/locales/teksten/<language>.json` | A field of type `Translated` (`schemas/text.py`) is translated when the answer is written. The test also finds texts passed through helper functions and reason fields. |
+| AI proposal | `services/ai_proposal.py` | CSS comments and explanation in the language of the request. |
+| Server commands (`install.sh`, `cssthema-backup`, `cssthema-account`, `cssthema-ontdek`, `cssthema-melding`, `cssthema-update`) | `deploy/debian/`, `backend/src/cssthema/*_cli.py` | English output; Dutch and English command names and options both work. |
 
 Comments in the source code, in the themes (CSS/JS) and in the internal documents (`docs/ops/`,
 design documents) are Dutch; that is not text for users.

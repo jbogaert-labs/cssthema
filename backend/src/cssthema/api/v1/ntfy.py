@@ -16,6 +16,7 @@ from cssthema.api.deps import DbSession, client_ip
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.api.v1.sso_settings import AdminSession
 from cssthema.config import Settings
+from cssthema.schemas.text import Translated
 from cssthema.db.models import AuditLog
 from cssthema.services import ntfy
 
@@ -60,7 +61,7 @@ class NtfySettingsUpdate(BaseModel):
 
 class NtfyTestResult(BaseModel):
     sent: bool
-    error: str | None = None
+    error: Translated | None = None
 
 
 def _origin(request: Request) -> str:
