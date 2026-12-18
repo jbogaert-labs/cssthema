@@ -21,6 +21,14 @@ themes: the CSS sets the look and colors, the script adds the movement. The netw
 | `eff-vonken` | glowing sparks rising | they swirl in the heat; moving fast leaves a trail of sparks | a shower of sparks | `vulkaan`, `amber` |
 | `eff-regen` | slanting rain with splashes | an invisible umbrella above the cursor; the mouse sets the wind | lightning (not on a button or link) | `storm`, `tokyonight` |
 | `eff-zoeklicht` | a soft spotlight behind the page | follows with a delay; searches by itself when the mouse rests | a flash | `woestijn`, `koffie`, `zonsondergang` |
+| `eff-vuurwerk` | fireworks: rockets that burst into colored sparks | the rockets aim near the cursor | fires one that bursts right there (on a button or link just a few sparks) | `middernacht`, `kosmos`, `oled` |
+| `eff-vissen` | a school of small fish | they dart away from the cursor | drops food that they come and eat | `oceaan`, `koraal` |
+| `eff-golven` | a sea along the bottom, in four layers | the water rises under the mouse; moving fast makes the sea rougher | a pebble that splashes and sends out waves | `oceaan`, `koraal`, `ijs` |
+| `eff-circuit` | circuit-board traces with light pulses | traces near the mouse light up and send out pulses | a burst of pulses from that spot | `printplaat`, `matrix`, `oxocarbon` |
+| `eff-radar` | a radar screen with a rotating beam and blips | the range ring follows the mouse; the beam pings the cursor | a target that stays for a few sweeps | `matrix`, `limoen`, `noorderlicht` |
+| `eff-stroming` | particles that follow a flow and leave silky trails | a whirlpool around the cursor | blows the particles apart | `nightowl`, `amethist`, `poimandres` |
+| `eff-mist` | fog banks drifting by | the fog opens around the mouse and closes again; moving fast stirs it | blows a hole | `halloween`, `storm`, `zenburn` |
+| `eff-kompas` | a field of needles, like iron filings around a magnet | they all point at the mouse | a shock wave that sets them spinning | `cobalt`, `storm`, `flexoki` |
 | `eff-spoor` | a comet trail behind the pointer | the trail itself | a ring with sparkles | any variant |
 | `eff-kantel` | cards tilt along with the mouse (no canvas) | the card under the mouse turns toward you | | any variant |
 
@@ -83,7 +91,8 @@ Example: no effects on phones, and less snow everywhere else:
 - Every effect checks every two seconds whether its CSS changed (color, on/off, amount): a
   different variant takes effect without reloading.
 - Cost: about as much as the network of `algemeen.js` (measured 15 to 55 ms of script per second
-  on a 1280×800 window, without GPU); the heaviest (`eff-aurora`) draws at 30 frames per second.
+  on a 1280×800 window, without GPU); the heaviest (`eff-aurora` and `eff-mist`) draw at 30
+  frames per second.
 - `eff-kantel` leaves large areas alone and does not tilt a card while you type in it.
 
 ## Making or changing an effect

@@ -66,8 +66,10 @@ andere `alg-var-<naam>`. Het netwerk van `algemeen.js` blijft grijs.
 
 Donker: `nord`, `dracula`, `catppuccin`, `gruvbox`, `oceaan`, `tokyonight`, `solarized`,
 `onedark`, `monokai`, `rosepine`, `everforest`, `kanagawa`, `ayu`, `github`, `material`,
+`nightowl`, `palenight`, `horizon`, `cobalt`, `zenburn`, `oxocarbon`, `poimandres`, `flexoki`,
 `synthwave`, `cyberpunk`, `matrix`, `amber`, `bos`, `zonsondergang`, `sakura`, `vulkaan`,
-`amethist`, `ijs`, `oled`, `kosmos`, `noorderlicht`, `kerst`, `woestijn`, `storm`, `koffie`.
+`amethist`, `ijs`, `oled`, `kosmos`, `noorderlicht`, `kerst`, `woestijn`, `storm`, `koffie`,
+`middernacht`, `koraal`, `robijn`, `limoen`, `printplaat`, `halloween`.
 Licht: `eigen-var-licht` (wit glas, donkere tekst, zonder netwerk).
 
 Dezelfde paletten bestaan als `alg-var-*` voor het algemene thema. Ze komen uit

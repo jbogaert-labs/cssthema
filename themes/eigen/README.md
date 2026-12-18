@@ -65,10 +65,13 @@ others `alg-var-<name>`. The network of `algemeen.js` stays grey.
 
 Dark: `nord`, `dracula`, `catppuccin`, `gruvbox`, `oceaan` (ocean), `tokyonight`, `solarized`,
 `onedark`, `monokai`, `rosepine`, `everforest`, `kanagawa`, `ayu`, `github`, `material`,
+`nightowl`, `palenight`, `horizon`, `cobalt`, `zenburn`, `oxocarbon`, `poimandres`, `flexoki`,
 `synthwave`, `cyberpunk`, `matrix`, `amber`, `bos` (forest), `zonsondergang` (sunset), `sakura`,
 `vulkaan` (volcano), `amethist` (amethyst), `ijs` (ice), `oled`, `kosmos` (cosmos),
 `noorderlicht` (northern lights), `kerst` (Christmas), `woestijn` (desert), `storm`, `koffie`
-(coffee). Light: `eigen-var-licht` (white glass, dark text, without network).
+(coffee), `middernacht` (midnight), `koraal` (coral), `robijn` (ruby), `limoen` (lime),
+`printplaat` (circuit board), `halloween`. Light: `eigen-var-licht` (white glass, dark text,
+without network).
 
 The same palettes exist as `alg-var-*` for the general theme. They come from
 `scripts/themes/varianten.py`: add a palette there and run the script; it keeps text, links and
