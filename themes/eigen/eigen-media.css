@@ -13,6 +13,9 @@
    waarden, in licht, donker en "systeem", zodat ook de pagina's die hier niet genoemd worden
    (foto's, boeken, agenda ...) meekleuren. Een eigen achtergrond uit /beheer blijft werken.
    Gebouwd op de broncode (web/src/tokens.css, base.css), niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/media.css:
+   pas die aan en draai het script, niet dit bestand.
    ========================================================================== */
 
 /* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */

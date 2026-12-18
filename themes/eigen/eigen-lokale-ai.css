@@ -12,6 +12,9 @@
    --panel, --text, --accent, --chip ...), licht of donker naar het toestel. Dit bestand geeft
    ze onze waarden, altijd donker. Klassen: .nav (zijbalk), .card, .stat, .chip, .seg, dialog.
    Gebouwd op de broncode, niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/lokale-ai.css:
+   pas die aan en draai het script, niet dit bestand.
    ========================================================================== */
 
 /* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */

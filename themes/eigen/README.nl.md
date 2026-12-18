@@ -14,6 +14,8 @@ de muis volgt, glazen kaarten en grijze knoppen met gloed, geen scanlijnen. Ande
 | `eigen-lokale-ai.css` | Lokale AI (`lokaleai/static/app.css`, tien variabelen op `:root`) |
 | `eigen-modlab.css` | ModLab (`ui/*.html`, beide generaties variabelen; het oranje wordt het accent) |
 | `eigen-pentest.css` | Pentest-interface (Jinja-templates met vaste kleuren; het klantrapport blijft licht) |
+| `eigen-aiverslag.css` | AI-verslag GUI V2 (variabelen op `:root`; zijn eigen netwerk en zonder scanlijnen) |
+| `eigen-cssthema.css` | Het dashboard van cssthema zelf (de `--ct-*`-tokens) |
 | `varianten/eigen-var-*.css` | Kleurvarianten van alle eigen thema's (zie hieronder) |
 | `eigen-gloed.js` | JS-overlay: zachte gloed onder de muis op kaarten en knoppen |
 | `../algemeen.js` | JS-overlay: het netwerk achter de app, met lijnen naar de muis (altijd grijs) |
@@ -46,6 +48,8 @@ het dashboard. In NPM staat bij elke proxy host dezelfde regel; daar verandert n
    | `lokaleai.example.com` | `eigen-lokale-ai` | `algemeen`, `eigen-gloed` |
    | `modlab.example.com` | `eigen-modlab` | `algemeen`, `eigen-gloed` |
    | `pentest.example.com` | `eigen-pentest` | `algemeen`, `eigen-gloed` |
+   | `aiverslag.example.com` | `eigen-aiverslag` | `eigen-gloed` (heeft een eigen netwerk) |
+   | `cssthema.example.com` | `eigen-cssthema` | `eigen-gloed` (heeft een eigen netwerk) |
 
 3. Ctrl+F5 in de app.
 
@@ -76,14 +80,38 @@ Dezelfde paletten bestaan als `alg-var-*` voor het algemene thema. Ze komen uit
 `scripts/themes/varianten.py`: voeg daar een palet toe en draai het script; het houdt tekst,
 links en knoppen op minstens 4.5:1 contrast en `--check` controleert dat de bestanden kloppen.
 
+## Gemaakt met een script
+
+De bestanden `eigen-<app>.css` maak je niet met de hand: `scripts/themes/eigen.py` zet ze in
+elkaar uit twee soorten bronnen in `scripts/themes/eigen/`.
+
+- **De stijl** (`stijlen/glas/`), voor alle apps dezelfde: `tokens.css` (de `--eigen-*`-tokens),
+  `basis.css` (achtergrond, muisgloed, selectie) en `rollen.css`, met per soort element een
+  bouwsteen: `@rol glas`, `@rol knop`, `@rol veld`, `@rol titel` ...
+- **De projecten** (`projecten/<app>.css`), per app de eigen elementen: gewone CSS met de
+  selectors en variabelen van die app, met `@tokens;`, `@basis;` en `@rol <naam>;` op de
+  plaatsen waar de stijl komt.
+
+```sh
+python3 scripts/themes/eigen.py              # alle eigen thema's opnieuw maken
+python3 scripts/themes/eigen.py --check      # klopt themes/eigen/ met de bronnen?
+python3 scripts/themes/eigen.py --stijl nieuw --uit /tmp/proef   # een nieuwe stijl bekijken
+```
+
+- **Grote GUI-update in een app** (andere classes of variabelen): pas `projecten/<app>.css` aan
+  en draai het script.
+- **Nieuw ontwerp voor alle apps**: kopieer `stijlen/glas/` naar `stijlen/<nieuw>/`, geef de
+  rollen en de basis de nieuwe stijl (dezelfde rolnamen) en draai `--stijl <nieuw>`: elk eigen
+  thema krijgt die stijl in één keer. Kleuren voor `alg-var-*` én `eigen-var-*` komen uit
+  `scripts/themes/varianten.py`, zodat een nieuw palet meteen in het algemene thema en in alle
+  eigen thema's staat.
+- **Een nieuwe eigen app**: een nieuw bestand in `projecten/`, met de elementen van die app en de
+  rollen; geen vaste kleuren, dan werken de varianten vanzelf.
+
 ## Aanpassen
 
-- Kleuren: de `--eigen-*`-tokens bovenaan elk bestand (zelfde grijzen als `algemeen.css`), of
-  een `eigen-var-*` erachter.
+- Kleuren: de `--eigen-*`-tokens (in `stijlen/glas/tokens.css`), of een `eigen-var-*` erachter.
 - Gloed: `:root { --eigen-gloed: ".card, .btn"; }` kiest de elementen; `none` zet hem uit.
   `--eigen-gloed-kleur` en `--eigen-gloed-maat` regelen kleur en grootte.
 - Netwerk uit: `:root { --alg-netwerk: 0; }`. Toch een kleur:
   `:root { --alg-netwerk-kleur: 136, 192, 208; }`.
-- Een nieuwe eigen app: kopieer het tokenblok en de achtergrond uit een van de bestanden, zet de
-  kleuren van de app (variabelen of klassen) op de tokens, en gebruik geen vaste kleuren: dan
-  werken de varianten vanzelf.

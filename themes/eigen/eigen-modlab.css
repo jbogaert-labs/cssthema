@@ -13,6 +13,9 @@
    (de startpagina en enkele oudere), plus --accent, --p, --a op een paar pagina's. Dit bestand
    geeft ze allemaal onze waarden, en de vaste kleuren (#eee, #0d0b12, #211e2b ...) via de
    elementen. Gebouwd op de broncode, niet op een draaiende installatie.
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/modlab.css:
+   pas die aan en draai het script, niet dit bestand.
    ========================================================================== */
 
 /* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */

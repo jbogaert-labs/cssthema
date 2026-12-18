@@ -16,8 +16,8 @@ from cssthema.api.deps import DbSession, client_ip
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.api.v1.sso_settings import AdminSession
 from cssthema.config import Settings
-from cssthema.schemas.text import Translated
 from cssthema.db.models import AuditLog
+from cssthema.schemas.text import Translated
 from cssthema.services import ntfy
 
 router = APIRouter(prefix="/settings/ntfy", tags=["settings"])

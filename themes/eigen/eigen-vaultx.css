@@ -13,6 +13,9 @@
    niet vastgelegd zijn meekleuren. Klassen uit de stylesheet van Vault-X (login-card, card,
    stat, sidebar, btn, modal).
    CSP: style-src 'self' weigert css.example.com; via /alg-thema/ laden (zie alg-vaultx.css).
+
+   Gemaakt met scripts/themes/eigen.py uit de stijl (stijlen/) en projecten/vaultx.css:
+   pas die aan en draai het script, niet dit bestand.
    ========================================================================== */
 
 /* ---------- Tokens (zelfde grijzen als algemeen.css en aiverslag) -------- */

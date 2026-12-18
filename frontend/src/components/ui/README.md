@@ -17,17 +17,17 @@ does not exist in a production build).
 
 On `:root` in `src/styles/globals.css` as `--ui-*`, available in Tailwind as:
 
-| Tailwind | Value | Use |
-| --- | --- | --- |
-| `text-fg` | `#ddd` | normal text |
-| `text-heading` | `#fff` | headings, emphasis |
-| `text-muted` / `text-dim` | `#999` / `#8c8c8c` | hints, labels / meta |
-| `bg-btn` / `bg-btn-hover` | `#7a7a7a` / `#9b9b9b` | primary button |
-| `text-ok` / `text-err` / `text-mid` | `#8fd6a4` / `#e58b8b` / `#e6b56b` | status (status only) |
-| `text-code` / `text-term` | `#d6e6ff` / `#9cffb0` | code / terminal |
-| `border-line` / `border-line-strong` | white 8 % / 14 % | borders |
-| `shadow-glow` / `shadow-card` | | button hover / card |
-| `font-mono` (= `font-sans`) | `ui-monospace, "Cascadia Code", …` | everything |
+| Tailwind                             | Value                              | Use                  |
+| ------------------------------------ | ---------------------------------- | -------------------- |
+| `text-fg`                            | `#ddd`                             | normal text          |
+| `text-heading`                       | `#fff`                             | headings, emphasis   |
+| `text-muted` / `text-dim`            | `#999` / `#8c8c8c`                 | hints, labels / meta |
+| `bg-btn` / `bg-btn-hover`            | `#7a7a7a` / `#9b9b9b`              | primary button       |
+| `text-ok` / `text-err` / `text-mid`  | `#8fd6a4` / `#e58b8b` / `#e6b56b`  | status (status only) |
+| `text-code` / `text-term`            | `#d6e6ff` / `#9cffb0`              | code / terminal      |
+| `border-line` / `border-line-strong` | white 8 % / 14 %                   | borders              |
+| `shadow-glow` / `shadow-card`        |                                    | button hover / card  |
+| `font-mono` (= `font-sans`)          | `ui-monospace, "Cascadia Code", …` | everything           |
 
 z-index: background 0 · app 1 · dialog 65 · toasts 66 · effects 70 · flash 75. The `--ct-*`
 variables belong to users' themes, not to this UI.
