@@ -1,5 +1,6 @@
 """FastAPI app factory."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -15,6 +16,7 @@ from cssthema.api.middleware import RequestContextMiddleware
 from cssthema.config import Settings, get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
+from cssthema.services import bundled_themes
 from cssthema.services.css_delivery import REFRESH_TIMEOUT_S, CssDelivery
 
 log = get_logger(__name__)
@@ -46,6 +48,14 @@ def create_app(
             app.state.redis, refresh_http, settings.css_refresh_url, app.state.sessionmaker
         )
         app.state.background_tasks = set()  # bv. de host-controle (services/host_health.py)
+        if settings.bundled_themes and settings.environment != "test":
+            task = asyncio.create_task(
+                bundled_themes.sync_at_startup(
+                    app.state.sessionmaker, app.state.redis, app.state.css_delivery, settings
+                )
+            )
+            app.state.background_tasks.add(task)
+            task.add_done_callback(app.state.background_tasks.discard)
         log.info("startup", version=__version__, environment=settings.environment)
         try:
             yield

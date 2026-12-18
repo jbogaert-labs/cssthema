@@ -14,6 +14,8 @@ themes they are **standalone**: they do not need `algemeen.css` or `alg-kern`.
 | `eigen-lokale-ai.css` | Lokale AI (`lokaleai/static/app.css`, ten variables on `:root`) |
 | `eigen-modlab.css` | ModLab (`ui/*.html`, both generations of variables; the orange becomes the accent) |
 | `eigen-pentest.css` | Pentest interface (Jinja templates with fixed colors; the client report stays light) |
+| `eigen-aiverslag.css` | AI-verslag GUI V2 (variables on `:root`; its own network, no scanlines) |
+| `eigen-cssthema.css` | The cssthema dashboard itself (the `--ct-*` tokens) |
 | `varianten/eigen-var-*.css` | Color variants of all own themes (see below) |
 | `eigen-gloed.js` | JS overlay: a soft glow under the mouse on cards and buttons |
 | `../algemeen.js` | JS overlay: the network behind the app, with lines to the mouse (always grey) |
@@ -46,6 +48,8 @@ the dashboard. In NPM every proxy host has the same rule; nothing changes there.
    | `lokaleai.example.com` | `eigen-lokale-ai` | `algemeen`, `eigen-gloed` |
    | `modlab.example.com` | `eigen-modlab` | `algemeen`, `eigen-gloed` |
    | `pentest.example.com` | `eigen-pentest` | `algemeen`, `eigen-gloed` |
+   | `aiverslag.example.com` | `eigen-aiverslag` | `eigen-gloed` (has its own network) |
+   | `cssthema.example.com` | `eigen-cssthema` | `eigen-gloed` (has its own network) |
 
 3. Ctrl+F5 in the app.
 
@@ -77,14 +81,36 @@ The same palettes exist as `alg-var-*` for the general theme. They come from
 `scripts/themes/varianten.py`: add a palette there and run the script; it keeps text, links and
 buttons at a contrast of at least 4.5:1, and `--check` verifies that the files are up to date.
 
+## Made by a script
+
+You do not write the `eigen-<app>.css` files by hand: `scripts/themes/eigen.py` builds them from
+two kinds of sources in `scripts/themes/eigen/`.
+
+- **The style** (`stijlen/glas/`), the same for every app: `tokens.css` (the `--eigen-*` tokens),
+  `basis.css` (background, mouse glow, selection) and `rollen.css`, with a building block per
+  kind of element: `@rol glas`, `@rol knop` (button), `@rol veld` (field), `@rol titel` ...
+- **The projects** (`projecten/<app>.css`), the elements of each app: plain CSS with that app's
+  selectors and variables, with `@tokens;`, `@basis;` and `@rol <name>;` where the style goes.
+
+```sh
+python3 scripts/themes/eigen.py              # rebuild all own themes
+python3 scripts/themes/eigen.py --check      # does themes/eigen/ match the sources?
+python3 scripts/themes/eigen.py --stijl new --uit /tmp/try   # preview a new style
+```
+
+- **Big GUI update in an app** (other classes or variables): edit `projecten/<app>.css` and run
+  the script.
+- **New design for all apps**: copy `stijlen/glas/` to `stijlen/<new>/`, give the roles and the
+  base the new look (same role names) and run `--stijl <new>`: every own theme gets that style at
+  once. Colors for `alg-var-*` and `eigen-var-*` come from `scripts/themes/varianten.py`, so a new
+  palette lands in the general theme and in all own themes at the same time.
+- **A new own app**: a new file in `projecten/`, with that app's elements and the roles; no fixed
+  colors, then the variants work by themselves.
+
 ## Adjusting
 
-- Colors: the `--eigen-*` tokens at the top of each file (same greys as `algemeen.css`), or an
-  `eigen-var-*` after it.
+- Colors: the `--eigen-*` tokens (in `stijlen/glas/tokens.css`), or an `eigen-var-*` after it.
 - Glow: `:root { --eigen-gloed: ".card, .btn"; }` picks the elements; `none` turns it off.
   `--eigen-gloed-kleur` and `--eigen-gloed-maat` set color and size.
 - Network off: `:root { --alg-netwerk: 0; }`. A color after all:
   `:root { --alg-netwerk-kleur: 136, 192, 208; }`.
-- A new own app: copy the token block and the background from one of the files, map the colors
-  of the app (variables or classes) to the tokens, and use no fixed colors: then the variants
-  work by themselves.

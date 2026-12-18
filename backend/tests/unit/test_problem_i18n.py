@@ -55,9 +55,12 @@ def error_helpers() -> set[str]:
     for path in SRC.rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
-            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.returns:
-                if ast.unparse(node.returns).split(".")[-1].endswith("Error"):
-                    found.add(node.name)
+            if (
+                isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+                and node.returns
+                and ast.unparse(node.returns).split(".")[-1].endswith("Error")
+            ):
+                found.add(node.name)
     return found
 
 
@@ -271,14 +274,12 @@ def reason_texts() -> set[str]:
             values: list[ast.AST] = []
             if isinstance(node, ast.Call) and _call_name(node.func) in REASON_CALLS:
                 values = list(node.args) + [k.value for k in node.keywords]
-            elif isinstance(node, ast.keyword) and node.arg in ("pitfalls", "skip", "reason"):
-                values = [node.value]
-            elif isinstance(node, ast.Assign) and any(
-                isinstance(t, ast.Name) and t.id.startswith("REASON_") for t in node.targets
-            ):
-                values = [node.value]
-            elif isinstance(node, ast.Assign) and any(
-                isinstance(t, ast.Name) and t.id == "reason" for t in node.targets
+            elif (isinstance(node, ast.keyword) and node.arg in ("pitfalls", "skip", "reason")) or (
+                isinstance(node, ast.Assign)
+                and any(
+                    isinstance(t, ast.Name) and (t.id.startswith("REASON_") or t.id == "reason")
+                    for t in node.targets
+                )
             ):
                 values = [node.value]
             stack = list(values)

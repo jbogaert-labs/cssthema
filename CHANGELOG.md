@@ -6,8 +6,30 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
+More colours and effects, own themes built by a script, and every bundled theme ready to pick
+right after installing or updating.
+
 ### Added
 
+- **All bundled themes selectable out of the box.** On startup the api publishes every theme
+  from `themes/` that is not on the server yet (`alg-*`, `alg-var-*`, `eigen-*`, `eigen-var-*`,
+  house style) and puts the scripts (`algemeen.js`, `eigen-gloed.js`, `eff-*.js`) next to the
+  hand-made CSS, so they show up on *Hosts* without importing anything. Existing themes are left
+  alone, and each name is offered once: a theme you delete does not come back. Turn it off with
+  `BUNDLED_THEMES=false`.
+- **Own themes built by a script**: `scripts/themes/eigen.py` builds every `eigen-<app>.css` from
+  one shared style (`scripts/themes/eigen/stijlen/glas/`: tokens, base and building blocks per
+  kind of element) and one file per app with that app's own selectors
+  (`scripts/themes/eigen/projecten/`). After a GUI change in an app you edit its project file;
+  for a new design you add a style and run `--stijl <name>`, and every own theme gets it at once.
+  The output is the same as the hand-written themes of 0.10.1.
+- **Two more own themes**: `eigen-aiverslag` (AI-verslag GUI V2) and `eigen-cssthema` (the
+  cssthema dashboard itself). Both map the app's own variables to the `--eigen-*` tokens, so every
+  `eigen-var-*` colour variant works there too.
+- `make themes` and `make themes-check` (also part of `make lint`), and the release workflow
+  checks that all generated themes match their scripts.
 - **14 more colour variants** (46 dark variants in all): Night Owl, Palenight, Horizon, Cobalt2,
   Zenburn, Oxocarbon, Poimandres and Flexoki, plus six of my own: Midnight (gold on night blue),
   Coral, Ruby, Lime, Circuit board and Halloween. Each as `alg-var-*` for the general theme and
@@ -21,6 +43,14 @@ a new major version. Release notes of each version are the section below with it
   compass needles that point at the mouse (`eff-kompas`). Built on the same shared core as the
   other effects: they take the accent of the colour variant, respect `prefers-reduced-motion`
   and can be tuned or switched off in CSS (`--eff-*`).
+
+### Fixed
+
+- `make lint typecheck test` is green again: import order and two simplifications flagged by
+  ruff, two README tables formatted by prettier, and a backend test that read an install guide
+  that is not part of the public repository.
+- Frontend upload tests on Node 24.20 and later: the tests now use Node's own `Blob`, `File` and
+  `FormData`, because Node's `fetch` dropped the contents of a jsdom file.
 
 ## [0.10.1] - 2026-12-17
 

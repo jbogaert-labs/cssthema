@@ -7,18 +7,18 @@ it by hand; `types.ts` gives short names for it (`Theme`, `Draft`, `Version`, `P
 
 ## `client.ts`
 
-| Export | What |
-| --- | --- |
-| `api` | openapi-fetch client (on POST/PUT/PATCH/DELETE it sends `X-CSRF-Token` from cookie `cssthema_csrf`, if present) |
-| `send(api.GET(…))` | `{ data, response }`; every error becomes `ApiError` (an `AbortError` stays an `AbortError`) |
-| `sendLocked(call, fallback?)` | `Locked<T> = { data, etag, lockVersion }` from `ETag: "lv-<n>"` (otherwise `lock_version` from the body) |
-| `lockEtag(n)`, `parseLockEtag(s)`, `ifMatch(n)`, `readLock(res, body)` | `"lv-<n>"` helpers (`W/"lv-n"` counts too) |
-| `ApiError` | `status` (0 = network), `code`, `title`, `detail`, `message`, `errors[]`, `current` (on 412), `requestId`, `problem` |
-| `isApiError`, `isPreconditionFailed`, `isNetworkError`, `isAbortError` | type guards |
-| `lintIssuesOf(err)`, `fieldErrorsOf(err)` | lint errors from 422 `theme_lint_failed`; field errors from 422 `validation_error` |
-| `toFormData`, `multipart<B>(fields)` | multipart upload (`{ blob, filename }` for an explicit file name) |
-| `sendDownload(call, fallbackName)`, `filenameFromContentDisposition`, `saveBlob` | downloads |
-| `shouldRetry` | `retry` for queries: only network/502/503/504, at most 2 times |
+| Export                                                                           | What                                                                                                                 |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `api`                                                                            | openapi-fetch client (on POST/PUT/PATCH/DELETE it sends `X-CSRF-Token` from cookie `cssthema_csrf`, if present)      |
+| `send(api.GET(…))`                                                               | `{ data, response }`; every error becomes `ApiError` (an `AbortError` stays an `AbortError`)                         |
+| `sendLocked(call, fallback?)`                                                    | `Locked<T> = { data, etag, lockVersion }` from `ETag: "lv-<n>"` (otherwise `lock_version` from the body)             |
+| `lockEtag(n)`, `parseLockEtag(s)`, `ifMatch(n)`, `readLock(res, body)`           | `"lv-<n>"` helpers (`W/"lv-n"` counts too)                                                                           |
+| `ApiError`                                                                       | `status` (0 = network), `code`, `title`, `detail`, `message`, `errors[]`, `current` (on 412), `requestId`, `problem` |
+| `isApiError`, `isPreconditionFailed`, `isNetworkError`, `isAbortError`           | type guards                                                                                                          |
+| `lintIssuesOf(err)`, `fieldErrorsOf(err)`                                        | lint errors from 422 `theme_lint_failed`; field errors from 422 `validation_error`                                   |
+| `toFormData`, `multipart<B>(fields)`                                             | multipart upload (`{ blob, filename }` for an explicit file name)                                                    |
+| `sendDownload(call, fallbackName)`, `filenameFromContentDisposition`, `saveBlob` | downloads                                                                                                            |
+| `shouldRetry`                                                                    | `retry` for queries: only network/502/503/504, at most 2 times                                                       |
 
 Texts: `message` is the server's text, in the user's language (`Accept-Language`). For a text of
 your own, translate on `code` (`network_error`, `precondition_failed`, `slug_conflict`,
