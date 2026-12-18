@@ -286,6 +286,14 @@ export const COLOR_VARIANTS = [
   "ayu",
   "github",
   "material",
+  "nightowl",
+  "palenight",
+  "horizon",
+  "cobalt",
+  "zenburn",
+  "oxocarbon",
+  "poimandres",
+  "flexoki",
   "synthwave",
   "cyberpunk",
   "matrix",
@@ -303,6 +311,12 @@ export const COLOR_VARIANTS = [
   "woestijn",
   "storm",
   "koffie",
+  "middernacht",
+  "koraal",
+  "robijn",
+  "limoen",
+  "printplaat",
+  "halloween",
 ] as const;
 export type ColorVariant = (typeof COLOR_VARIANTS)[number];
 

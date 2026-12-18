@@ -21,6 +21,14 @@ de CSS bepaalt de vorm en de kleuren, het script voegt de beweging toe. Het netw
 | `eff-vonken` | opstijgende gloeiende vonken | ze wervelen in de warmte; snel bewegen trekt een vonkenspoor | een vonkenregen | `vulkaan`, `amber` |
 | `eff-regen` | schuine regen met spatjes | een onzichtbare paraplu boven de cursor; de muis bepaalt de wind | bliksem (niet op een knop of link) | `storm`, `tokyonight` |
 | `eff-zoeklicht` | een zachte lichtvlek achter de pagina | volgt met wat vertraging; zoekt zelf als de muis stilstaat | een flits | `woestijn`, `koffie`, `zonsondergang` |
+| `eff-vuurwerk` | vuurpijlen die openspatten in gekleurde vonken | de pijlen mikken op de buurt van de cursor | schiet er een af die daar ontploft (op een knop of link alleen wat vonkjes) | `middernacht`, `kosmos`, `oled` |
+| `eff-vissen` | een school visjes | ze schieten weg voor de cursor | strooit voer waar ze op afkomen | `oceaan`, `koraal` |
+| `eff-golven` | een zee onderaan het scherm, in vier lagen | het water komt omhoog onder de muis; snel bewegen maakt de zee ruwer | een steentje dat opspat en golven uitstuurt | `oceaan`, `koraal`, `ijs` |
+| `eff-circuit` | printplaat-sporen met lichtpulsen | de sporen bij de muis lichten op en sturen pulsen uit | een stoot pulsen vanaf die plek | `printplaat`, `matrix`, `oxocarbon` |
+| `eff-radar` | een radarscherm met een draaiende straal en stipjes | de afstandsring volgt de muis; de straal pingt de cursor | een doelwit dat een paar rondes blijft staan | `matrix`, `limoen`, `noorderlicht` |
+| `eff-stroming` | deeltjes die een stroming volgen en een zijden spoor nalaten | een draaikolk rond de cursor | blaast de deeltjes uit elkaar | `nightowl`, `amethist`, `poimandres` |
+| `eff-mist` | mistbanken die traag voorbijdrijven | de mist trekt open rond de muis en loopt weer dicht; snel bewegen roert erin | blaast een gat | `halloween`, `storm`, `zenburn` |
+| `eff-kompas` | een veld naaldjes, als ijzervijlsel rond een magneet | ze wijzen allemaal naar de muis | een schokgolf waarop ze tollen | `cobalt`, `storm`, `flexoki` |
 | `eff-spoor` | een komeetstaart achter de aanwijzer | het spoor zelf | een kring met sterretjes | elke variant |
 | `eff-kantel` | kaarten kantelen mee met de muis (geen canvas) | de kaart onder de muis draait naar je toe | | elke variant |
 
@@ -83,8 +91,8 @@ Voorbeeld: op een gsm geen effecten, en elders minder sneeuw:
 - Elk effect kijkt elke twee seconden of zijn CSS veranderde (kleur, aan/uit, hoeveelheid): een
   andere variant werkt zonder herladen.
 - Kost ongeveer evenveel als het netwerk van `algemeen.js` (gemeten 15 tot 55 ms script per
-  seconde op een venster van 1280×800, zonder GPU); het zwaarste (`eff-aurora`) tekent 30 beelden
-  per seconde.
+  seconde op een venster van 1280×800, zonder GPU); de zwaarste (`eff-aurora` en `eff-mist`)
+  tekenen 30 beelden per seconde.
 - `eff-kantel` laat grote vlakken met rust en kantelt geen kaart waarin je aan het typen bent.
 
 ## Een effect maken of aanpassen

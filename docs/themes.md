@@ -38,14 +38,15 @@ The repository comes with a theme library in [`themes/`](https://github.com/jbog
 
 - **General theme**: `algemeen.css` (or its lighter modules) works on almost any app, with the
   network background of `algemeen.js` that follows the mouse.
-- **Color variants**: 32 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
+- **Color variants**: 46 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
   `alg-var-kerst` ...) plus a light and an automatic variant. Pick one per host in the **Color**
   column on **Hosts**; the network stays grey.
 - **Own themes** for Vault-X, ClusterForge, the media platform, Lokale AI, ModLab and the pentest
   interface (`eigen-*`), with the same palettes as `eigen-var-*`.
-- **Effects**: 14 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
-  northern lights, a synthwave grid, sparks, rain with an umbrella around the cursor, a cursor
-  trail and tilting cards (`eff-*`).
+- **Effects**: 22 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
+  northern lights, a synthwave grid, sparks, rain with an umbrella around the cursor,
+  fireworks, a school of fish, circuit-board traces, a radar, a cursor trail and tilting cards
+  (`eff-*`).
 
 CSS and JS stay separate: on **Hosts** a host gets its themes (look and colors) and its scripts
 (network and effects) independently, while the rule in the proxy stays the same for every host.
