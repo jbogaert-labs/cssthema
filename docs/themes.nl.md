@@ -57,6 +57,27 @@ dezelfde blijft. Meer in de [README van de themabibliotheek](https://github.com/
   **Services**.
 - **Services** bewaart van elke app een snapshot van de pagina (HTML en CSS, zonder scripts),
   zodat de editor op de echte opmaak kan previewen.
+
+### Een pagina klonen met je browser
+
+De beste manier om een pagina binnen te halen is **Services › Kloon met je browser**: je legt
+ze vast zoals jij ze ziet, aangemeld en na JavaScript, met het menu of de dialoog open die je wil
+stijlen. Ook voor apps achter Authentik en apps die alles met JavaScript opbouwen.
+
+1. Sleep de knop **cssthema-kloon** naar je bladwijzerbalk.
+2. Open de pagina van de app en klik op de bladwijzer. Rechtsboven verschijnt een paneel.
+3. Kies **Opslaan in cssthema**: een venster van het dashboard bewaart de pagina met jouw sessie
+   (in de bladwijzer staat geen wachtwoord of API-key). Lukt dat niet (pop-ups geblokkeerd, of
+   de app laat geen venster naar een andere site toe), kies dan **Downloaden** en upload het
+   `.cssthema.json`-bestand bij **Webpagina uploaden**.
+
+De CSS van de app, de afbeeldingen en de fonts komen mee, zodat de preview er net zo uitziet.
+Scripts, wachtwoorden en wat je in velden typte niet. Werkt een bladwijzer niet op een pagina,
+plak dan het script (knop **Script kopiëren**) in de console van de browser (F12).
+
+Een pagina via haar URL of door ClusterForge opgehaald, ziet alleen de HTML van de server: van een
+app die haar pagina met JavaScript opbouwt, is dat een lege pagina. Die krijgt de status
+**lege pagina**; leg ze dan vast met de bladwijzer.
 - Optionele plugins voegen AI-voorstellen, versiedetectie na een app-update en een
   contrastcontrole toe.
 

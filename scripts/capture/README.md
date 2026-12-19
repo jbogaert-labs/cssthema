@@ -73,6 +73,12 @@ stays and the script reports "vorige behouden" (previous kept). The new capture 
 `.start-nieuw/` first and is not included in the zips. cssthema itself also keeps the previous
 snapshot on import when the new one failed or is empty.
 
+Capturing one page also works without this script: **Services › Clone with your browser** in the
+dashboard is a bookmark with the same capture script (`frontend/public/kloon/pagina.js`). That
+script is copied into `vastleggen.py`: edit `pagina.js` and run `python3 scripts/capture/sync.py`.
+Images and fonts the page uses are included in the snapshot; `--zonder-bestanden` leaves them out
+(smaller zips).
+
 ## 3. Extra pages (optional)
 
 The start page does not show everything: settings, dialogs, open menus. Capture those by hand:

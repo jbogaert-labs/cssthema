@@ -16,7 +16,7 @@ from cssthema.api.middleware import RequestContextMiddleware
 from cssthema.config import Settings, get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import bundled_themes
+from cssthema.services import bundled_themes, crashlog
 from cssthema.services.css_delivery import REFRESH_TIMEOUT_S, CssDelivery
 
 log = get_logger(__name__)
@@ -29,7 +29,14 @@ def create_app(
 ) -> FastAPI:
     """Bouwt de app; `css_refresh_transport` vervangt in tests de nginx-refresh-calls."""
     settings = settings or get_settings()
-    configure_logging(settings.log_level, json=settings.log_json)
+    configure_logging(
+        settings.log_level,
+        json=settings.log_json,
+        crash_dir=None
+        if settings.environment == "test"
+        else crashlog.directory(settings.storage_dir),
+        role="api",
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

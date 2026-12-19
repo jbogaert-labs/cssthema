@@ -56,6 +56,12 @@ python vastleggen.py alles --opnieuw --alleen proxmox,homeassistant
 
 Opnieuw vastleggen (`--opnieuw`) overschrijft een goede opname nooit met een mislukte of lege: lukt de nieuwe niet (status `fout`, `geen-html`, `authentik-login`, `http-5xx`) of is de pagina leeg (geen tekst en geen beeld, typisch een app die nog niet geladen was: status `leeg`), dan blijft de vorige map staan en meldt het script "vorige behouden". De nieuwe opname komt eerst in `.start-nieuw/` en gaat niet mee in de zips. Ook cssthema zelf houdt bij het importeren de vorige snapshot als de nieuwe mislukt of leeg is.
 
+Eén pagina vastleggen gaat ook zonder dit script: **Services › Kloon met je browser** in het
+dashboard is een bladwijzer met hetzelfde vastlegscript (`frontend/public/kloon/pagina.js`). Dat
+script staat als kopie in `vastleggen.py`: pas `pagina.js` aan en draai
+`python3 scripts/capture/sync.py`. Afbeeldingen en fonts die de pagina gebruikt komen mee in de
+snapshot; `--zonder-bestanden` laat ze weg (kleinere zips).
+
 ## 3. Extra pagina's (optioneel)
 
 De startpagina toont niet alles: instellingen, dialogen, open menu's. Leg die met de hand vast:

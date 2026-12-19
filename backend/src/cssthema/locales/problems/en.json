@@ -392,7 +392,6 @@
   "Het bestand is leeg.": "The file is empty.",
   "Het bronadres is een http(s)-adres zonder pad, zoals http://198.51.100.10.": "The source address is an http(s) address without a path, such as http://198.51.100.10.",
   "Je rol ({user.role.value}) mag niet: {', '.join(too_much)}.": "Your role ({user.role.value}) may not use: {', '.join(too_much)}.",
-  "Kies een .html-bestand of een .zip met de pagina en zijn bestanden.": "Choose an .html file or a .zip with the page and its files.",
   "Kies een ander wachtwoord dan het huidige (tijdelijke).": "Choose a password other than the current (temporary) one.",
   "Niet gevonden van welke app deze pagina is. Vul de hostnaam in (bv. portainer.example.com).": "Could not tell which app this page belongs to. Fill in the hostname (e.g. portainer.example.com).",
   "Ongeldig bestand": "Invalid file",
@@ -412,5 +411,10 @@
   "{info.filename} is versleuteld; maak de zip zonder wachtwoord.": "{info.filename} is encrypted; make the zip without a password.",
   "{url[:200]} antwoordde niet binnen {REQUEST_TIMEOUT} s.": "{url[:200]} did not answer within {REQUEST_TIMEOUT} s.",
   "De URL": "The URL",
-  "Het adres van het dashboard": "The dashboard address"
+  "Het adres van het dashboard": "The dashboard address",
+  "Kies een .html-bestand, een .zip met de pagina en zijn bestanden, of het .cssthema.json-bestand van de bladwijzer.": "Choose an .html file, a .zip with the page and its files, or the .cssthema.json file from the bookmarklet.",
+  "Dit bestand van de cssthema-bladwijzer is onvolledig of beschadigd.": "This file from the cssthema bookmarklet is incomplete or damaged.",
+  "De pagina heeft {len(sheets)} stylesheets; de limiet is {MAX_BROWSER_SHEETS}.": "The page has {len(sheets)} stylesheets; the limit is {MAX_BROWSER_SHEETS}.",
+  "De pagina is met haar afbeeldingen groter dan 16 MB en past niet in de preview. Leg ze opnieuw vast op een pagina met minder of kleinere afbeeldingen.": "With its images the page is larger than 16 MB and does not fit in the preview. Capture it again on a page with fewer or smaller images.",
+  "Crashlog niet te wijzigen": "Crash log cannot be changed"
 }
