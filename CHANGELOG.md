@@ -6,6 +6,43 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-19
+
+Clone any page with your own browser: signed in, after JavaScript, with its own CSS, images and
+fonts, so the editor preview looks like the real app.
+
+### Added
+
+- **Clone with your browser** (*Services*): drag the bookmark to your bookmarks bar, open a page
+  of an app (with the menu or dialog open that you want to style) and click it. A panel shows
+  what was captured; *Save to cssthema* opens a small window of the dashboard that stores the page
+  as a snapshot with your own session, so the bookmark holds no password or API key. When the
+  app does not allow that window or pop-ups are blocked, *Download* gives a `.cssthema.json` file
+  for *Upload a web page*. The same script can be pasted into the browser console. Works for apps
+  behind Authentik and for apps that build everything with JavaScript (shadow DOM, CSS-in-JS,
+  lazy-loaded stylesheets, canvas).
+- nginx serves the bookmark's files under `/kloon/` with their own headers (no
+  Cross-Origin-Opener-Policy, a strict CSP of their own); see `docker/nginx/snippets/kloon-headers.conf`.
+- Pages fetched without JavaScript (URL import, ClusterForge, a saved HTML file) that come out
+  empty get the status **empty page**, with a hint to use the browser clone.
+- **Crash log** (*Admin › About & updates*): the errors of the api and the worker are kept on the
+  server (`STORAGE_DIR/crashlog/`, secrets masked, nothing sent anywhere). Turn it on or off,
+  export it as a file, clear it, and open a bug report on GitHub with your version filled in.
+- *About & updates* shows the update log live while an update runs, and every installation (not
+  only one detected as ClusterForge) says how to update when you use ClusterForge, so the nodes
+  stay in step.
+
+### Changed
+
+- `vastleggen.py` uses the same capture script as the bookmark (`frontend/public/kloon/pagina.js`;
+  `scripts/capture/sync.py` keeps the copy in step). Stylesheets now come from the app's own source
+  instead of the browser's rules, which lost declarations such as `border: 1px solid var(--x)`;
+  images and fonts the page really uses are embedded, so the preview shows them; a canvas keeps
+  its transparency. `--zonder-bestanden` leaves images and fonts out.
+- The editor preview keeps the order of the app's stylesheets and `<style>` blocks and honours
+  their `media` attribute, so a print stylesheet no longer colours the screen.
+
+
 ## [0.11.0] - 2026-12-18
 
 More colours and effects, own themes built by a script, and every bundled theme ready to pick

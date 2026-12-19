@@ -70,7 +70,6 @@
   "Meldingen (ntfy)": "Notifications (ntfy)",
   "Meldt een mislukte back-up, een fout in de worker of api en een thema dat breekt na een app-update op ntfy (topic cssthema), met een melding als het weer in orde is.": "Reports a failed backup, an error in the worker or api and a theme that breaks after an app update on ntfy (topic cssthema), with a message when it is fine again.",
   "Over & updates": "About & updates",
-  "Versie en commit, nieuwe releases op GitHub met hun release-notes, de links naar de documentatie en 'Buy me a coffee', en de zelfupdate (met back-up en automatisch terugzetten) voor installaties zonder ClusterForge.": "Version and commit, new releases on GitHub with their release notes, the links to the documentation and 'Buy me a coffee', and the self-update (with backup and automatic rollback) for installs without ClusterForge.",
   "Gedeelde themaset": "Shared theme set",
   "ct-tokens en ct-thema's (auto, donker, licht, hoog contrast, nachtwolk, terminal en de paletten) voor al je eigen apps op /ct/, met per host het standaardthema, een vast thema, de adapter en extra CSS/JS, en het NPM-blok dat ze via /_ct/ invoegt.": "ct tokens and ct themes (auto, dark, light, high contrast, night cloud, terminal and the palettes) for all your own apps on /ct/, with per host the default theme, a fixed theme, the adapter and extra CSS/JS, and the NPM block that inserts them via /_ct/. Includes a demo page.",
   "Markering 'NIET getest'": "'NOT tested' marker",
@@ -171,5 +170,6 @@
   "tag {tag} niet gevonden op origin": "tag {tag} not found on origin",
   "{tag} draait al": "{tag} is already running",
   "te weinig vrije ruimte ({size} MB)": "too little free space ({size} MB)",
-  "ook na het terugzetten niet gezond": "still not healthy after restoring"
+  "ook na het terugzetten niet gezond": "still not healthy after restoring",
+  "Versie en commit, nieuwe releases op GitHub met hun release-notes, de links naar de documentatie en 'Buy me a coffee', en de zelfupdate (met back-up en automatisch terugzetten) voor installaties zonder ClusterForge, en het crashlog om een bug te melden.": "Version and commit, new releases on GitHub with their release notes, the links to the documentation and 'Buy me a coffee', and the self-update (with backup and automatic rollback) for installs without ClusterForge, and the crash log for reporting a bug."
 }
