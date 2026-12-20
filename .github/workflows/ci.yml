@@ -296,7 +296,8 @@ jobs:
             runuser -u postgres -- createdb -E SQL_ASCII -T template0 --locale=C -O cssthema cssthema
             git -C /opt/cssthema rev-parse HEAD > /root/nieuwe-versie
             git -C /opt/cssthema checkout -q --detach "$OUDE_VERSIE"
-            TRUSTED_PROXIES=192.0.2.10 bash /opt/cssthema/deploy/debian/install.sh
+            # Open install (no sign-in), like the oldest servers; the update must turn sign-in on.
+            AUTH_MODE=geen TRUSTED_PROXIES=192.0.2.10 bash /opt/cssthema/deploy/debian/install.sh
             # Data via de api van de oude versie: een gepubliceerd thema (met é), een script en
             # een handgemaakt bestand.
             id=$(curl -fsS -H "Content-Type: application/json" -d "{\"name\":\"Oud thema\",\"slug\":\"oud-thema\",\"css\":\".oud{--naam:café;color:red}\"}" http://127.0.0.1/api/v1/themes | python3 -c "import json, sys; print(json.load(sys.stdin)[\"id\"])")
