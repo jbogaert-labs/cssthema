@@ -5,12 +5,13 @@ from collections.abc import AsyncIterator
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from cssthema.config import Settings
 from cssthema.db.models import Setting
+from cssthema.db.models.enums import UserRole
 from cssthema.main import create_app
-from cssthema.services import taal
+from cssthema.services import accounts, taal
 from tests.integration.test_oidc import _local_login, _ready_local
 
 
@@ -65,3 +66,24 @@ async def test_environment_wins(settings: Settings, engine: AsyncEngine) -> None
         assert (await c.get("/api/v1/settings/taal")).json()["source"] == "omgeving"
         refused = await c.put("/api/v1/settings/taal", json={"language": "en"})
         assert refused.status_code == 409
+
+
+async def test_viewer_may_change_own_language_only(
+    client: AsyncClient, engine: AsyncEngine
+) -> None:
+    """A Viewer cannot change shared data, but their own dashboard language is theirs."""
+    email, secret = await _ready_local(engine, mfa=True)
+    async with async_sessionmaker(engine, expire_on_commit=False)() as session:
+        user = await accounts.find_local(session, email)
+        assert user is not None
+        user.role = UserRole.VIEWER
+        await session.commit()
+    await _local_login(client, engine, email, secret)
+
+    mine = await client.put("/api/v1/account/taal", json={"language": "nl"})
+    assert mine.status_code == 200, mine.text
+    assert (await client.get("/api/v1/auth/me")).json()["user"]["language"] == "nl"
+    shared = await client.put("/api/v1/settings/taal", json={"language": "nl"})
+    assert shared.status_code == 403
+    theme = await client.post("/api/v1/themes", json={"name": "x", "slug": "x"})
+    assert theme.status_code == 403

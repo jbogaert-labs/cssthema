@@ -156,7 +156,11 @@ async def require_login(request: Request, user: CurrentUser) -> None:
             f"{api_keys_domain.PUSH_PATH} gebruiken.",
         )
     role = user.role if scopes is None else api_key_service.effective_role(user, scopes)
-    if request.method not in SAFE_METHODS and role == UserRole.VIEWER:
+    if (
+        request.method not in SAFE_METHODS
+        and role == UserRole.VIEWER
+        and not (scopes is None and (request.method, request.url.path) in OWN_PREFERENCES)
+    ):
         raise ProblemError(
             403,
             "forbidden_role",
@@ -167,6 +171,9 @@ async def require_login(request: Request, user: CurrentUser) -> None:
 
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
+# Eigen voorkeuren van het account (geen gedeelde gegevens): ook een Viewer mag ze wijzigen,
+# met zijn sessie; een API-key niet.
+OWN_PREFERENCES = frozenset({("PUT", "/api/v1/account/taal")})
 # `none`: door de gebruiker zelf gestart (adresbalk, bladwijzer), geen andere pagina.
 _OWN_SITES = frozenset({"same-origin", "none"})
 
