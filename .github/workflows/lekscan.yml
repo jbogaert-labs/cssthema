@@ -1,0 +1,48 @@
+name: Lekscan
+
+# Geen geheimen, interne IP's, eigen hostnamen of privé-accountnamen in deze publieke repo.
+# Zelfde regels als de vroegere publicatiescan (scripts/ci/lekscan.sh, uitzonderingen in
+# .release-allow) plus gitleaks over de volledige geschiedenis van de PR.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lekscan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  adressen:
+    name: Interne adressen en namen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/ci/lekscan.sh
+
+  gitleaks:
+    name: Geheimen (gitleaks)
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.28.0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: gitleaks installeren
+        run: |
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+      - name: gitleaks
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts="$BASE..HEAD" .
+          else
+            "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+          fi

@@ -1,0 +1,2 @@
+# Bewuste testwaarden, geen echte geheimen (gitleaks-vingerafdrukken).
+b8654114f459ca18efba8ba95cc76724b2b5b41d:frontend/src/features/services/lib/bookmarklet.test.ts:generic-api-key:20

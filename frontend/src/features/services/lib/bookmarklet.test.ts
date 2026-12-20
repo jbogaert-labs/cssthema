@@ -17,7 +17,7 @@ import {
   resetCaptureScripts,
 } from "./bookmarklet";
 
-const KEY = "0123456789abcdef0123456789abcdef";
+const KEY = "0123456789abcdef0123456789abcdef"; // gitleaks:allow (testsleutel)
 
 function snippet(locale = "nl"): string {
   return captureSnippet({ capture, panel, origin: "https://css.example", key: KEY, locale });
