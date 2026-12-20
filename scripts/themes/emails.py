@@ -119,9 +119,7 @@ def _text(value: str) -> str:
     return "".join(out)
 
 
-def render(
-    title: str, heading: str, before: str, button: str, after: str, lang: str = "nl"
-) -> str:
+def render(title: str, heading: str, before: str, button: str, after: str, lang: str = "nl") -> str:
     k = KLEUR
     return f"""<!DOCTYPE html>
 <!-- Gemaakt met scripts/themes/emails.py (cssthema, themapakket); pas dat script aan. -->
