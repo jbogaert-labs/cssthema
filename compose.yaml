@@ -34,6 +34,10 @@ services:
   nginx:
     image: ${CSSTHEMA_IMAGES:-ghcr.io/jbogaert-labs/cssthema}-web:${CSSTHEMA_VERSION:-latest}
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # The nginx master starts as root to bind port 80 and switch the workers to the nginx user.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID, NET_BIND_SERVICE]
     ports:
       - "${HTTP_PORT:-8080}:80"
     environment:
@@ -59,6 +63,9 @@ services:
   api:
     image: ${CSSTHEMA_IMAGES:-ghcr.io/jbogaert-labs/cssthema}-api:${CSSTHEMA_VERSION:-latest}
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # Runs as uid 10001 and needs no Linux capabilities.
+    cap_drop: [ALL]
     environment:
       <<: *backend-env
       RUN_MIGRATIONS_ON_START: "true"
@@ -80,6 +87,9 @@ services:
   worker:
     image: ${CSSTHEMA_IMAGES:-ghcr.io/jbogaert-labs/cssthema}-worker:${CSSTHEMA_VERSION:-latest}
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # Runs as uid 10001 and needs no Linux capabilities.
+    cap_drop: [ALL]
     environment:
       <<: *backend-env
     volumes:
@@ -101,6 +111,7 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cssthema}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -117,6 +128,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
