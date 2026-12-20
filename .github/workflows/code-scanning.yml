@@ -1,0 +1,64 @@
+name: Code scanning
+
+# Static analysis of the code and the workflows. Results appear under Security > Code scanning
+# and as annotations on pull requests. Also weekly, because the rule sets get new checks.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-scanning-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Interpreted languages: no build step needed.
+        language: [actions, python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v5
+      # Community rules only; no Semgrep account or token. Findings are reported to code
+      # scanning instead of failing the job, so they can be triaged there.
+      - name: Scan
+        run: >-
+          semgrep scan --metrics=off --sarif --output=semgrep.sarif
+          --config p/default --config p/python --config p/typescript
+          --config p/dockerfile --config p/github-actions
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
