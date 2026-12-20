@@ -1,4 +1,7 @@
-"""Sessiecookie: `v1.<user-id>.<sessieversie>.<verloopt>.<handtekening>` (HMAC-SHA256).
+"""Sessiecookie: `v2.<user-id>.<sessieversie>.<verloopt>.<willekeurig>.<handtekening>`
+(HMAC-SHA256). Het willekeurige deel maakt elke aanmelding uniek, zodat "Afmelden" precies die
+ene cookie kan intrekken (services/session_revocation.py). Cookies `v1` (zonder dat deel)
+blijven geldig tot ze verlopen.
 
 Geen tabel nodig: een reset of nieuw wachtwoord verhoogt `users.session_version`, en dan
 klopt geen enkele oude cookie meer.
@@ -7,6 +10,7 @@ klopt geen enkele oude cookie meer.
 import base64
 import hashlib
 import hmac
+import secrets
 import time
 import uuid
 from dataclasses import dataclass
@@ -28,7 +32,8 @@ def _sign(secret: str, payload: str) -> str:
 
 
 def issue(secret: str, user_id: uuid.UUID, version: int, ttl_seconds: int) -> str:
-    payload = f"v1.{user_id.hex}.{version}.{int(time.time()) + ttl_seconds}"
+    nonce = secrets.token_urlsafe(12)
+    payload = f"v2.{user_id.hex}.{version}.{int(time.time()) + ttl_seconds}.{nonce}"
     return f"{payload}.{_sign(secret, payload)}"
 
 
@@ -39,10 +44,12 @@ def read(secret: str, token: str | None, now: float | None = None) -> SessionCla
     if not hmac.compare_digest(_sign(secret, payload), signature):
         return None
     try:
-        tag, user_hex, version, expires = payload.split(".")
+        tag, user_hex, version, expires, *rest = payload.split(".")
         claims = SessionClaims(uuid.UUID(hex=user_hex), int(version), int(expires))
     except ValueError:
         return None
-    if tag != "v1" or claims.expires_at < (time.time() if now is None else now):
+    if (tag, len(rest)) not in (("v1", 0), ("v2", 1)) or claims.expires_at < (
+        time.time() if now is None else now
+    ):
         return None
     return claims
