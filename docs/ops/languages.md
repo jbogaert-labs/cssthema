@@ -1,6 +1,6 @@
 # Languages (English, Dutch, …)
 
-[Nederlands](talen.md)
+[Nederlands](languages.nl.md)
 
 cssthema is bilingual (English and Dutch) and ready for more languages.
 

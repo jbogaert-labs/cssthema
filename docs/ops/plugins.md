@@ -1,51 +1,50 @@
 # Plugins
 
-[English](plugins.en.md)
+[Nederlands](plugins.nl.md)
 
-cssthema bestaat uit een **kern** die altijd werkt (thema's en hun versies, de editor, hosts,
-scripts, diensten en snapshots bekijken, aanmelden, API-keys en audit) en **plugins** die je in
-**Beheer › Plugins** aan- of uitzet. Alles staat standaard aan; een update zet nooit iets uit.
+cssthema consists of a **core** that always works (themes and their versions, the editor, hosts,
+scripts, viewing services and snapshots, signing in, API keys and audit) and **plugins** that you
+turn on or off in **Admin › Plugins**. Everything is on by default; an update never turns
+anything off.
 
-| Plugin | Sleutel | Wat |
+| Plugin | Key | What |
 |---|---|---|
-| Huisstijl | `huisstijl` | Huisstijl op alle hosts, themapakket voor Authentik, e-mails |
-| Nginx Proxy Manager | `npm` | Proxy hosts uit NPM lezen, vast Advanced-blok per app |
-| Hostcontrole en thema-drift | `hostcontrole` | Controle op de achtergrond, melding als een app-update het thema breekt |
-| AI-voorstellen | `ai` | CSS-voorstel van Claude (vraagt `ANTHROPIC_API_KEY`) |
-| ClusterForge-koppeling | `clusterforge` | Agents leveren de pagina's van hun app aan |
-| Importer | `importer` | Capture-zips, opgeslagen webpagina's, URL, opnieuw ophalen |
-| Paletten | `paletten` | Kleurpaletten als tokens |
-| Lokale CSS-bestanden | `lokale-bestanden` | Thema's importeren uit de map op de server |
-| Nieuwe app-versie | `versiedetectie` | Versiewissel in agent-snapshots, nieuwe regels die het thema niet dekt, automatisch voorstel in de draft |
-| Stapelcontrole | `stapelcontrole` | Waarschuwing op Hosts voor scanlijnen, een tweede overlay of twee basisthema's |
-| Contrastcheck | `contrastcheck` | Knop *Contrast* in de editor-preview: tekst onder 4,5:1 (WCAG AA) met selector en kleuren |
-| Meldingen (ntfy) | `ntfy` | Eigen functionele problemen (thema breekt, publicatie bereikt de apps niet, Authentik-koppeling faalt, fout in worker/api) met vaste probleem-ID en "Opgelost"; infra meldt ClusterForge |
-| Over & updates | `updates` | Versie/commit/builddatum, GitHub-releases met release-notes, docs- en coffee-link, zelfupdate zonder ClusterForge |
-| Markering "NIET getest" | `ongetest` | Label en dashboardmelding voor thema's met "NIET getest" in de kop |
-| Gedeelde themaset | `themaset` | ct-tokens en ct-thema's voor al je eigen apps op `/ct/`, per host standaardthema/vast thema/adapter/extra's en het NPM-blok |
+| House style | `huisstijl` | House style on all hosts, theme package for Authentik, emails |
+| Nginx Proxy Manager | `npm` | Read proxy hosts from NPM, fixed Advanced block per app |
+| Host check and theme drift | `hostcontrole` | Background check, notification when an app update breaks the theme |
+| AI suggestions | `ai` | CSS suggestion from Claude (needs `ANTHROPIC_API_KEY`) |
+| ClusterForge link | `clusterforge` | Agents deliver the pages of their app |
+| Importer | `importer` | Capture zips, saved web pages, URL, fetch again |
+| Palettes | `paletten` | Color palettes as tokens |
+| Local CSS files | `lokale-bestanden` | Import themes from the folder on the server |
+| New app version | `versiedetectie` | Version change in agent snapshots, new rules the theme does not cover, automatic suggestion in the draft |
+| Stack check | `stapelcontrole` | Warning on Hosts for scan lines, a second overlay or two base themes |
+| Contrast check | `contrastcheck` | *Contrast* button in the editor preview: text below 4.5:1 (WCAG AA) with selector and colors |
+| Notifications (ntfy) | `ntfy` | Own functional problems (theme breaks, publication does not reach the apps, Authentik link fails, error in worker/api) with a fixed problem ID and "Resolved"; infrastructure is reported by ClusterForge |
+| About & updates | `updates` | Version/commit/build date, GitHub releases with release notes, docs and coffee link, self-update without ClusterForge |
+| "NOT tested" marker | `ongetest` | Label and dashboard notice for themes with "NIET getest" in the header |
+| Shared theme set | `themaset` | ct tokens and ct themes for all your own apps on `/ct/`, per host default theme/fixed theme/adapter/extras and the NPM block |
 
-Staat een plugin uit:
+When a plugin is off:
 
-- verdwijnen zijn knoppen en navigatie-items in het dashboard;
-- antwoorden zijn API-routes `404` met code `plugin_uit` (ook voor API-keys);
-- slaat de worker zijn jobs over (bv. de hostcontrole elke 15 minuten);
-- slaat de kern de stappen van de plugin over (bv. geen versiewissel bewaren bij een push).
+- its buttons and navigation items disappear from the dashboard;
+- its API routes answer `404` with code `plugin_uit` (for API keys too);
+- the worker skips its jobs (for example the host check every 15 minutes);
+- the core skips the plugin's steps (for example no version change stored on a push).
 
-Gegevens blijven staan: weer aanzetten en alles is terug. Op een cluster geldt een wijziging op
-alle nodes binnen 5 seconden, zonder herstart. Elke wijziging komt in de audit
-(`settings.plugin_updated`).
+Data stays: turn it back on and everything is back. On a cluster a change applies on all nodes
+within 5 seconds, without a restart. Every change goes into the audit (`settings.plugin_updated`).
 
-**Vast uit via de omgeving:** `PLUGINS_UIT=ai,npm` (komma-gescheiden sleutels) in de env zet die
-plugins uit; het scherm toont ze dan grijs. In ClusterForge staat de env in
+**Fixed off through the environment:** `PLUGINS_UIT=ai,npm` (comma-separated keys) in the env
+turns those plugins off; the screen then shows them greyed out. In ClusterForge the env is in
 `/opt/cf-cssthema/files/.cf/cssthema.env`.
 
-**Regel (6/12):** elke nieuwe functie is meteen een plugin. Staat hij uit, dan doet de kern er
-niets mee: geen routes, geen jobs, geen berekening, geen knoppen.
+**Rule (6/12):** every new feature is a plugin right away. When it is off, the core does nothing
+with it: no routes, no jobs, no computation, no buttons.
 
-**Voor ontwikkelaars:** de registry staat in `backend/src/cssthema/plugins/__init__.py`. Een
-plugin noemt de operation-id's van zijn routes en de namen van zijn worker-jobs; een dependency op
-de beschermde API-router weigert ze als de plugin uit staat. Een nieuwe plugin = een regel in
-`PLUGINS`, zijn sleutel in `PluginKey` (`frontend/src/api/queries/plugins.ts`) en `usePluginOn`
-rond zijn knoppen. Kerncode die een stap van een plugin uitvoert, vraagt eerst
-`await plugins.enabled(session, settings, "<sleutel>")`. De test `test_every_plugin_operation_exists` vangt een tikfout in een
-operation-id op.
+**For developers:** the registry is in `backend/src/cssthema/plugins/__init__.py`. A plugin names
+the operation ids of its routes and the names of its worker jobs; a dependency on the protected API
+router refuses them when the plugin is off. A new plugin = a line in `PLUGINS`, its key in
+`PluginKey` (`frontend/src/api/queries/plugins.ts`) and `usePluginOn` around its buttons. Core
+code that runs a step of a plugin first asks `await plugins.enabled(session, settings, "<key>")`.
+The test `test_every_plugin_operation_exists` catches a typo in an operation id.
