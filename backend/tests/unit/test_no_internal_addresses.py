@@ -37,8 +37,9 @@ def _tracked() -> list[Path]:
 def test_no_internal_domain_or_addresses() -> None:
     hits: list[str] = []
     for path in _tracked():
-        # .release-allow is de uitzonderingslijst van de publicatiescan zelf (regex-vorm).
-        if path.name in (Path(__file__).name, ".release-allow"):
+        # .release-allow and lekscan.sh are the exception list and the rules of the leak scan
+        # itself (regex form).
+        if path.name in (Path(__file__).name, ".release-allow", "lekscan.sh"):
             continue
         try:
             text = path.read_text(encoding="utf-8")
