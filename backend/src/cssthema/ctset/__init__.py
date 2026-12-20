@@ -35,7 +35,7 @@ from tinycss2.ast import AtRule, Declaration, QualifiedRule
 
 from cssthema import locales
 from cssthema.domain.hosts import HOSTNAME_RE, SCRIPT_NAME_RE, STYLE_NAME_RE
-from cssthema.domain.palettes.builtin import validate_tokens
+from cssthema.domain.palettes.builtin import unsafe_token, validate_tokens
 
 FILES_DIR = Path(__file__).parent / "files"
 
@@ -217,6 +217,9 @@ def palette_theme(slug: str, name: str, tokens: Mapping[str, Any]) -> CtTheme | 
     try:
         validate_tokens(clean)
     except ValueError:
+        return None
+    # Geserveerd zonder publicatie of lint: een palet dat een externe URL laadt, valt weg.
+    if unsafe_token(clean) is not None:
         return None
     if not NAME_RE.fullmatch(slug):
         return None
