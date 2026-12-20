@@ -488,6 +488,9 @@ jobs:
             curl -fsS http://127.0.0.1/host/ha.example.test.css | grep -qF "Home_Assistant (bestand)"
             curl -fsS http://127.0.0.1/host/ha.example.test.css | grep -qF "\"ontbreekt\" niet gevonden"
             test "$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1/host/Bad_Host.css")" = 404
+            # Cache poisoning: a non-canonical path must not store a 404 under the real cache key.
+            for i in 1 2 3; do curl -s --path-as-is -o /dev/null "http://127.0.0.1/host/./ha.example.test.css"; done
+            curl -fsS http://127.0.0.1/host/ha.example.test.css | grep -qF "Home_Assistant (bestand)"
             # Capture-zip importeren: dienst, snapshot met CSS, screenshot in storage (D1).
             curl -fsS -F "file=@/root/cap.zip" http://127.0.0.1/api/v1/captures | grep -qF "\"snapshots\":1"
             curl -fsS http://127.0.0.1/api/v1/services | grep -qF "\"hostname\":\"ci.example.test\""
