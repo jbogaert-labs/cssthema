@@ -1,2 +1,2 @@
-# Bewuste testwaarden, geen echte geheimen (gitleaks-vingerafdrukken).
+# Deliberate test values, not real secrets (gitleaks fingerprints).
 b8654114f459ca18efba8ba95cc76724b2b5b41d:frontend/src/features/services/lib/bookmarklet.test.ts:generic-api-key:20

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Lekscan: geen interne adressen, eigen hostnamen of privé-accountnamen in de repo.
-# Zelfde regels als de publicatiescan van de organisatie (publish-to-public.yml), nu deze repo
-# de bron is: draait op elke PR (.github/workflows/lekscan.yml) en lokaal met
+# Leak scan: no internal IP addresses, private host names or private account names in the repo.
+# Same rules as the organisation's former publish scan (publish-to-public.yml), now that this
+# repo is the source: runs on every PR (.github/workflows/lekscan.yml) and locally with
 #   bash scripts/ci/lekscan.sh
-# Uitzonderingen staan als extended regex, één per regel, in .release-allow; een treffer
-# telt niet als de hele regel op een van die patronen past (grep -vEf).
+# Exceptions are extended regexes, one per line, in .release-allow; a hit does not count when
+# its line matches one of them (grep -vEf).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -19,9 +19,9 @@ if [ -n "$treffers" ] && [ -s .release-allow ]; then
 fi
 
 if [ -n "$treffers" ]; then
-  echo "Mogelijk lek (intern adres, eigen hostnaam of privé-account):" >&2
+  echo "Possible leak (internal address, private host name or private account):" >&2
   printf '%s\n' "$treffers" | head -n 50 >&2
-  echo "Gebruik example.com / 192.0.2.x, of voeg een bewuste uitzondering toe aan .release-allow." >&2
+  echo "Use example.com / 192.0.2.x, or add a deliberate exception to .release-allow." >&2
   exit 1
 fi
-echo "Lekscan: geen treffers."
+echo "Leak scan: no hits."
