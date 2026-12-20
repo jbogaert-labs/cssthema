@@ -82,7 +82,10 @@ INLINE_TYPES = {
 }
 HTML_SUFFIXES = (".html", ".htm", ".xhtml")
 
-_SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\s*>", re.I | re.S)
+# Een eindtag mag attributen of rommel bevatten (`</script foo>` sluit voor de browser ook);
+# een `<script>` zonder eindtag gaat er daarna los uit.
+_SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\b[^>]*>", re.I | re.S)
+_SCRIPT_TAG_RE = re.compile(r"</?script\b[^>]*>", re.I)
 _LINK_TAG_RE = re.compile(r"<link\b[^>]*>", re.I)
 # Wat de preview naar een andere pagina of het netwerk kan sturen: doorsturen, een andere basis
 # voor relatieve links, en ingebedde pagina's of plugins.
@@ -530,7 +533,7 @@ def _strip_code(html: str) -> str:
         tag = _HANDLER_ATTR_RE.sub("", match.group(0))
         return _JS_URL_ATTR_RE.sub(lambda m: f'{m.group(1)}"#"', tag)
 
-    html = _SCRIPT_RE.sub("", html)
+    html = _SCRIPT_TAG_RE.sub("", _SCRIPT_RE.sub("", html))
     html = _EMBED_TAG_RE.sub("", _EMBED_BLOCK_RE.sub("", html))
     html = _BASE_TAG_RE.sub("", _REFRESH_RE.sub("", html))
     return _OPEN_TAG_RE.sub(clean, html)
