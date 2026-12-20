@@ -29,9 +29,27 @@ export function browserLocale(): Locale | null {
   return isLocale(value) ? value : null;
 }
 
+/**
+ * De eerste taal uit de taalinstellingen van de browser (`navigator.languages`) die dit
+ * dashboard kent: `nl-BE` telt als `nl`. Null als geen enkele past.
+ */
+export function navigatorLocale(
+  languages: readonly string[] | undefined = typeof navigator === "undefined"
+    ? undefined
+    : navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language],
+): Locale | null {
+  for (const tag of languages ?? []) {
+    const primary = tag?.split("-")[0]?.toLowerCase();
+    if (isLocale(primary)) return primary;
+  }
+  return null;
+}
+
 function startLocale(): Locale {
   const fallback = readStorage(DEFAULT_LOCALE_STORAGE_KEY);
-  return browserLocale() ?? (isLocale(fallback) ? fallback : DEFAULT_LOCALE);
+  return browserLocale() ?? navigatorLocale() ?? (isLocale(fallback) ? fallback : DEFAULT_LOCALE);
 }
 
 applyLocale(startLocale());

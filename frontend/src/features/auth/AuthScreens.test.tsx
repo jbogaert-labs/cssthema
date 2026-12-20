@@ -1,7 +1,7 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "@/features/themes/testing";
-import { setLocale } from "@/lib/i18n";
+import { getLocale, setLocale } from "@/lib/i18n";
 import { LoginScreen, SetupScreen } from "./AuthScreens";
 import type { AuthState } from "./queries";
 
@@ -60,5 +60,16 @@ describe("SetupScreen (testinstallatie 14/12: geen Nederlands in de Engelse UI)"
   it("in het Nederlands", () => {
     renderPage(<SetupScreen state={state({ must_change_password: true })} />);
     expect(screen.getByText(/account instellen/)).toBeInTheDocument();
+  });
+});
+
+describe("LoginScreen language", () => {
+  it("has a language switch before signing in", () => {
+    setLocale("en");
+    renderPage(<LoginScreen mode="lokaal" />);
+    expect(screen.getByRole("form", { name: "Local sign-in" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Schakel naar Nederlands" }));
+    expect(getLocale()).toBe("nl");
+    expect(screen.getByRole("form", { name: "Lokaal aanmelden" })).toBeInTheDocument();
   });
 });

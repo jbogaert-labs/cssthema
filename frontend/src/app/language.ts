@@ -5,19 +5,26 @@ import { AUTH_KEY, type AuthState, useAuthState } from "@/features/auth/queries"
 import { useMeta } from "@/features/themes/hooks/use-meta";
 import { isLocale, type Locale, setLocale as applyLocale } from "@/lib/i18n";
 import { writeStorage } from "@/lib/storage";
-import { browserLocale, DEFAULT_LOCALE_STORAGE_KEY, LOCALE_STORAGE_KEY } from "./ui-store";
+import {
+  browserLocale,
+  DEFAULT_LOCALE_STORAGE_KEY,
+  LOCALE_STORAGE_KEY,
+  navigatorLocale,
+} from "./ui-store";
 
 /**
  * Welke taal geldt: de keuze van het account (Mijn account), anders de keuze in deze browser
- * (knop in de balk), anders de standaardtaal van de installatie (Beheer > Systeem of
- * DEFAULT_LANGUAGE, via `/meta`). Een taal die dit dashboard niet kent, telt niet.
+ * (taalknop), anders de taal van de browser zelf (`navigator.languages`), anders de
+ * standaardtaal van de installatie (Beheer > Systeem of DEFAULT_LANGUAGE, via `/meta`). Een taal
+ * die dit dashboard niet kent, telt niet.
  */
 export function pickLocale(
   own: string | null | undefined,
   browser: string | null,
   installation: string | null | undefined,
+  system: string | null = null,
 ): Locale | null {
-  for (const candidate of [own, browser, installation]) {
+  for (const candidate of [own, browser, system, installation]) {
     if (isLocale(candidate)) return candidate;
   }
   return null;
@@ -31,7 +38,7 @@ export function useLanguageSync(): void {
   const installation = meta.data?.default_language;
   useEffect(() => {
     if (isLocale(installation)) writeStorage(DEFAULT_LOCALE_STORAGE_KEY, installation);
-    const locale = pickLocale(own, browserLocale(), installation);
+    const locale = pickLocale(own, browserLocale(), installation, navigatorLocale());
     if (locale) applyLocale(locale);
   }, [own, installation]);
 }
