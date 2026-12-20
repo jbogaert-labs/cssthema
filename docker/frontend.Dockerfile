@@ -12,7 +12,9 @@ RUN pnpm build
 
 # nginx >= 1.27.3 is nodig voor `server api:8000 resolve` in de upstream.
 FROM nginx:1.31-alpine AS web
-RUN rm /etc/nginx/conf.d/default.conf
+# Security fixes from Alpine that the nginx base image does not carry yet (e.g. busybox).
+RUN apk upgrade --no-cache \
+    && rm /etc/nginx/conf.d/default.conf
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY docker/nginx/conf.d/ /etc/nginx/conf.d/
 COPY docker/nginx/snippets/ /etc/nginx/snippets/
