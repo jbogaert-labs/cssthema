@@ -1,4 +1,6 @@
 {
+  "Scripts (extra_js) in de themaset wijzigen vraagt de rol Admin, aangemeld in het dashboard.": "Changing scripts (extra_js) in the theme set requires the Admin role, signed in to the dashboard.",
+  "Scripts en de scripts van een host wijzigen vraagt de rol Admin, aangemeld in het dashboard.": "Changing scripts or the scripts of a host requires the Admin role, signed in to the dashboard.",
   "'{domain[:100]}' is geen hostnaam.": "'{domain[:100]}' is not a host name.",
   "'{name}' is gereserveerd: /{name}.js is een script van het dashboard.": "'{name}' is reserved: /{name}.js is a script of the dashboard.",
   "'{raw.strip()[:80]}' is geen geldige naam van een thema of CSS-bestand (letters, cijfers, - _ en ., zonder .css).": "'{raw.strip()[:80]}' is not a valid theme or CSS file name (letters, digits, - _ and ., without .css).",

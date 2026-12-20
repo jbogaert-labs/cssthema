@@ -43,3 +43,9 @@ on *HSTS* for the host in Nginx Proxy Manager (SSL tab), or in the proxy you use
 Themes and scripts that an admin publishes run inside your apps on purpose. Only give the
 Admin and Editor roles to people you trust, and do not load scripts into sensitive apps such as
 a password manager.
+
+Because a script runs in the session of whoever opens a themed app, only an **Admin signed in to
+the dashboard** can upload, replace or delete scripts, add or remove scripts on a host binding
+(including `*` and the bulk, import and house-style actions), turn on or rename a binding that
+carries scripts, or change `extra_js` in the shared theme set. Editors manage themes, palettes
+and the CSS of hosts. API keys can never change scripts.

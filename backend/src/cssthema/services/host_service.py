@@ -27,7 +27,7 @@ from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.schemas.hosts import HealthLevel
-from cssthema.services import audit, host_health
+from cssthema.services import audit, host_health, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.css_delivery import CssDelivery, HostBindingView
 from cssthema.services.errors import NotFoundError, ServiceError
@@ -87,6 +87,8 @@ async def create_binding(
 ) -> schemas.HostBinding:
     if await host_repo.get_by_hostname(ctx.session, data.hostname) is not None:
         raise _conflict(data.hostname)
+    if data.scripts and data.enabled:
+        script_rights.require(ctx)
     binding = HostBinding(
         hostname=data.hostname,
         styles=data.styles,
@@ -119,6 +121,8 @@ async def update_binding(
         and await host_repo.get_by_hostname(ctx.session, data.hostname) is not None
     ):
         raise _conflict(data.hostname)
+    if _scripts_change(binding, data.hostname, data.scripts, data.enabled):
+        script_rights.require(ctx)
     changes = {
         key: [old, new]
         for key, old, new in (
@@ -140,6 +144,23 @@ async def update_binding(
     await ctx.session.refresh(binding)
     await ctx.delivery.refresh_hosts([old_hostname, binding.hostname])
     return _view(ctx.settings, binding)
+
+
+def _scripts_change(
+    binding: HostBinding, hostname: str, scripts: list[str], enabled: bool | None
+) -> bool:
+    """Gaan er door deze wijziging andere scripts live op een host?
+
+    Ja als de lijst verandert, of als een koppeling met scripts aangezet wordt of een andere
+    hostnaam krijgt (dan draaien dezelfde scripts in een andere app).
+    """
+    current = [str(name) for name in binding.scripts]
+    if scripts != current:
+        return True
+    if not current:
+        return False
+    turned_on = enabled is True and not binding.enabled
+    return turned_on or hostname != binding.hostname
 
 
 async def delete_binding(ctx: ServiceContext, binding_id: uuid.UUID) -> None:
@@ -172,6 +193,14 @@ async def import_config(
     created: list[str] = []
     updated: list[str] = []
     unchanged: list[str] = []
+    for host in imported:
+        existing = await host_repo.get_by_hostname(ctx.session, host.hostname)
+        if (existing is None and host.scripts and host.enabled is not False) or (
+            existing is not None
+            and data.replace
+            and _scripts_change(existing, host.hostname, host.scripts, host.enabled)
+        ):
+            script_rights.require(ctx)
     for host in imported:
         binding = await host_repo.get_by_hostname(ctx.session, host.hostname)
         if binding is None:
@@ -251,6 +280,14 @@ async def bulk_update(ctx: ServiceContext, data: schemas.HostBulkRequest) -> sch
     vervangen in de thema's of scripts, of aan/uit. Hosts die nooit iets krijgen, slaan we over.
     Daarna één refresh van de gewijzigde bundels, op de achtergrond."""
     bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session)}
+    if data.kind == "scripts" and data.action not in ("enable", "disable"):
+        script_rights.require(ctx)
+    if data.action == "enable" and any(
+        b.scripts and not b.enabled
+        for name, b in bindings.items()
+        if data.hostnames is None or name in data.hostnames
+    ):
+        script_rights.require(ctx)
     excluded = ctx.settings.never_inject_hosts
     limit = domain.MAX_STYLES if data.kind == "styles" else domain.MAX_SCRIPTS
     changed: list[str] = []
