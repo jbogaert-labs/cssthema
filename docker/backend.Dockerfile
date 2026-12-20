@@ -5,30 +5,34 @@
 FROM python:3.12-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never \
     PATH="/app/.venv/bin:$PATH"
-RUN pip install --no-cache-dir "uv>=0.8,<0.9"
 WORKDIR /app
 
+# uv is only needed to build the virtualenv; it does not end up in the api or worker image.
 FROM base AS deps
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+RUN pip install --no-cache-dir "uv>=0.13.4,<0.14"
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
-FROM deps AS app
+FROM deps AS build
 COPY backend/ ./
-# De thema's uit de repo, voor "Huisstijl op alle hosts" (zie Settings.themes_dir).
-COPY themes/ /app/themes/
-ENV THEMES_DIR=/app/themes
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
+
+FROM base AS app
 # /data/storage bestaat al in de image met de juiste eigenaar, zodat een nieuw
 # named volume op dat pad die eigenaar overneemt (anders root:root).
 RUN useradd --system --uid 10001 --home /app cssthema \
     && mkdir -p /data/storage \
-    && chown -R cssthema /app /data/storage
+    && chown cssthema /app /data/storage
+COPY --from=build --chown=cssthema /app /app
+# De thema's uit de repo, voor "Huisstijl op alle hosts" (zie Settings.themes_dir).
+COPY --chown=cssthema themes/ /app/themes/
+ENV THEMES_DIR=/app/themes
 USER cssthema
 
 # Versie-info voor Beheer > Over & updates: `docker build --build-arg BUILD_COMMIT=$(git rev-parse
