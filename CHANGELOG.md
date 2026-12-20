@@ -6,6 +6,21 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+### Security
+
+- Frontend dependencies updated to close 9 known vulnerabilities reported by `pnpm audit`, two of
+  them critical (`vite` and `cross-spawn`). Only build and test tooling was affected; the served
+  dashboard did not change.
+
+### Changed
+
+- Development moved to this repository. Every pull request now runs the full test suite (backend,
+  frontend, end-to-end, Docker and Debian installs), a dependency audit, and a leak scan that
+  rejects secrets, private network addresses and private host names.
+- The contributor guides for plugins and translations are English (`docs/ops/plugins.md`,
+  `docs/ops/languages.md`), with the Dutch versions as `.nl.md`.
+- Unit tests run on Vitest 5.
+
 ## [0.12.0] - 2026-12-19
 
 Clone any page with your own browser: signed in, after JavaScript, with its own CSS, images and
