@@ -36,7 +36,7 @@ ROL_DEF = re.compile(r"^@rol ([a-z0-9-]+) \{\n(.*?)^\}\n", re.M | re.S)
 ROL_GEBRUIK = re.compile(r"^([ \t]*)@rol ([a-z0-9-]+);\n", re.M)
 
 
-class BronFout(Exception):
+class BronFoutError(Exception):
     pass
 
 
@@ -44,7 +44,7 @@ def lees_stijl(naam: str) -> tuple[str, str, dict[str, list[str]]]:
     """(tokens, basis, rollen) van een stijl; rollen als declaratieregels zonder inspringing."""
     map_ = BRON / "stijlen" / naam
     if not map_.is_dir():
-        raise BronFout(f"stijl {naam!r} bestaat niet ({map_})")
+        raise BronFoutError(f"stijl {naam!r} bestaat niet ({map_})")
     tokens = (map_ / "tokens.css").read_text()
     basis = (map_ / "basis.css").read_text()
     rollen: dict[str, list[str]] = {}
@@ -53,18 +53,20 @@ def lees_stijl(naam: str) -> tuple[str, str, dict[str, list[str]]]:
     return tokens, basis, rollen
 
 
-def render(sjabloon: str, project: str, tokens: str, basis: str, rollen: dict[str, list[str]]) -> str:
+def render(
+    sjabloon: str, project: str, tokens: str, basis: str, rollen: dict[str, list[str]]
+) -> str:
     def rol(m: re.Match[str]) -> str:
         inspring, naam = m.group(1), m.group(2)
         if naam not in rollen:
-            raise BronFout(f"{project}: onbekende rol {naam!r}")
+            raise BronFoutError(f"{project}: onbekende rol {naam!r}")
         return "".join(f"{inspring}{regel}\n" for regel in rollen[naam])
 
     tekst = ROL_GEBRUIK.sub(rol, sjabloon)
     tekst = re.sub(r"^@tokens;\n", lambda _: tokens, tekst, flags=re.M)
     tekst = re.sub(r"^@basis;\n", lambda _: basis, tekst, flags=re.M)
     if "@rol " in tekst or "@tokens;" in tekst or "@basis;" in tekst:
-        raise BronFout(f"{project}: aanwijzing niet op een eigen regel")
+        raise BronFoutError(f"{project}: aanwijzing niet op een eigen regel")
     return tekst
 
 
@@ -78,13 +80,15 @@ def bouw(stijl: str) -> dict[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stijl", default=STANDAARD, help=f"map in stijlen/ (standaard {STANDAARD})")
+    parser.add_argument(
+        "--stijl", default=STANDAARD, help=f"map in stijlen/ (standaard {STANDAARD})"
+    )
     parser.add_argument("--uit", type=Path, default=TARGET, help="doelmap (standaard themes/eigen)")
     parser.add_argument("--check", action="store_true", help="alleen controleren (CI)")
     args = parser.parse_args()
     try:
         expected = bouw(args.stijl)
-    except BronFout as exc:
+    except BronFoutError as exc:
         print(f"fout: {exc}", file=sys.stderr)
         return 1
     if args.check:

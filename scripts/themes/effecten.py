@@ -42,7 +42,9 @@ def effecten() -> dict[str, tuple[str, str]]:
             continue
         m = KOP.match(pad.read_text())
         if not m:
-            raise SystemExit(f"{pad.name}: verwacht /* uitleg */ gevolgd door function () {{ ... }}")
+            raise SystemExit(
+                f"{pad.name}: verwacht /* uitleg */ gevolgd door function () {{ ... }}"
+            )
         uitleg = "\n".join(
             regel.strip().removeprefix("*").strip() for regel in m["uitleg"].strip().splitlines()
         )
@@ -71,15 +73,15 @@ def render(naam: str, uitleg: str, code: str, kerncode: str) -> str:
         " *",
         " * Laden: op de pagina Hosts als script bij een host, los van de thema's (CSS) en naast",
         " * algemeen.js (het netwerk blijft). Meer dan één effect per host kan.",
-        f" * Uit: :root {{ --eff-{naam}: 0; }} (dit effect) of :root {{ --eff: none; }} (alle effecten).",
-        " * Kleur: het accent van de kleurvariant (alg-var-*, eigen-var-*), anders de eigen kleur van",
-        " * het effect; zelf kiezen met --eff-kleur en --eff-kleur-2 (r, g, b). Verder --eff-dichtheid",
+        f" * Uit: :root {{ --eff-{naam}: 0; }} (dit effect) of :root {{ --eff: none; }} (alle effecten).",  # noqa: E501
+        " * Kleur: het accent van de kleurvariant (alg-var-*, eigen-var-*), anders de eigen kleur van",  # noqa: E501
+        " * het effect; zelf kiezen met --eff-kleur en --eff-kleur-2 (r, g, b). Verder --eff-dichtheid",  # noqa: E501
         f" * en --eff-snelheid (0.1 tot 3, ook per effect: --eff-{naam}-dichtheid) en --eff-zicht",
         f" * (doorzichtigheid van de laag, 0 tot 1; ook --eff-{naam}-zicht).",
         " * Bij prefers-reduced-motion één stilstaand beeld (of niets). Draait niet in iframes, en",
         " * staat stil als het tabblad verborgen is of de app het hele venster bedekt.",
         " *",
-        f" * Gemaakt met scripts/themes/effecten.py uit scripts/themes/effecten/kern.js en {naam}.js;",
+        f" * Gemaakt met scripts/themes/effecten.py uit scripts/themes/effecten/kern.js en {naam}.js;",  # noqa: E501
         " * pas die aan, niet dit bestand.",
         " */",
     ]
