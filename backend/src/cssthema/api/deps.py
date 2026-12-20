@@ -15,7 +15,7 @@ from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
-from cssthema.services import accounts, sso_settings
+from cssthema.services import accounts, session_revocation, sso_settings
 from cssthema.services import api_keys as api_key_service
 from cssthema.services.context import Actor, ServiceContext
 from cssthema.services.errors import PreconditionRequiredError
@@ -62,9 +62,12 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
     if authorization:
         return await _api_key_user(request, session, authorization)
     if settings.login_required:
-        claims = session_token.read(
-            settings.secret_key.get_secret_value(), request.cookies.get(session_token.COOKIE_NAME)
-        )
+        token = request.cookies.get(session_token.COOKIE_NAME)
+        claims = session_token.read(settings.secret_key.get_secret_value(), token)
+        if claims is not None and token is not None:
+            redis = getattr(request.app.state, "redis", None)
+            if await session_revocation.is_revoked(redis, token):
+                claims = None
         user = await user_repo.get_user(session, claims.user_id) if claims else None
         if (
             claims is None

@@ -156,3 +156,32 @@ async def test_recent_logins_of_own_account(client: AsyncClient, engine: AsyncEn
     events = (await client.get("/api/v1/auth/logins")).json()
     assert [event["action"] for event in events] == ["account.login", "account.login_denied"]
     assert all(event["at"] for event in events)
+
+
+async def test_logout_invalidates_a_copied_cookie(client: AsyncClient, engine: AsyncEngine) -> None:
+    """After "Sign out" a copy of that session cookie no longer works (until then it stayed
+    valid for the whole session lifetime); other sessions of the account stay signed in."""
+    email, temp = await _new_account(engine)
+    assert (
+        await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
+    ).status_code == 200
+    other = dict(client.cookies)
+    assert (
+        await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
+    ).status_code == 200
+    stolen = dict(client.cookies)
+    assert stolen != other
+
+    done = await client.post("/api/v1/auth/logout")
+    assert done.status_code == 200, done.text
+    cleared = done.headers["set-cookie"].lower()
+    assert "httponly" in cleared and "samesite=strict" in cleared
+
+    client.cookies.clear()
+    client.cookies.update(stolen)
+    assert (await client.get("/api/v1/auth/me")).json()["user"] is None
+    assert (await client.get("/api/v1/themes")).status_code == 401
+
+    client.cookies.clear()
+    client.cookies.update(other)
+    assert (await client.get("/api/v1/auth/me")).json()["user"]["email"] == email

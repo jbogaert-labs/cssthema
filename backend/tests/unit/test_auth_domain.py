@@ -1,3 +1,4 @@
+import time
 import uuid
 
 from cssthema.domain.auth import oidc, passwords, session_token, totp
@@ -32,6 +33,21 @@ def test_session_token() -> None:
     assert session_token.read("andere-sleutel", token) is None
     assert session_token.read("s", token[:-2] + "xx") is None
     assert session_token.read("s", token, now=claims.expires_at + 1) is None
+
+
+def test_session_token_is_unique_per_sign_in_and_reads_v1() -> None:
+    user_id = uuid.uuid4()
+    first = session_token.issue("s", user_id, 1, 60)
+    assert first.startswith("v2.")
+    assert first != session_token.issue("s", user_id, 1, 60)
+    # A cookie from before the upgrade stays valid until it expires.
+    payload = f"v1.{user_id.hex}.1.{int(time.time()) + 60}"
+    legacy = f"{payload}.{session_token._sign('s', payload)}"
+    claims = session_token.read("s", legacy)
+    assert claims is not None and claims.user_id == user_id
+    # Any other shape is refused, even when it is signed.
+    odd = f"v1.{user_id.hex}.1.{int(time.time()) + 60}.extra"
+    assert session_token.read("s", f"{odd}.{session_token._sign('s', odd)}") is None
 
 
 def test_common_passwords_are_refused() -> None:

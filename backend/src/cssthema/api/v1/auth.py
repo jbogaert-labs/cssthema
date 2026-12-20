@@ -22,7 +22,7 @@ from cssthema.db.models import AuditLog, User
 from cssthema.domain.auth import oidc, session_token
 from cssthema.logging import get_logger
 from cssthema.repositories import users as user_repo
-from cssthema.services import accounts, ntfy, oidc_login
+from cssthema.services import accounts, ntfy, oidc_login, session_revocation
 
 Mode = Literal["geen", "lokaal", "oidc"]
 
@@ -136,6 +136,26 @@ def _set_cookie(request: Request, response: Response, settings: AppSettings, use
     )
 
 
+def _clear_cookie(request: Request, response: Response) -> None:
+    """De sessiecookie wissen, met dezelfde attributen als waarmee hij gezet werd."""
+    response.delete_cookie(
+        session_token.COOKIE_NAME,
+        path="/",
+        httponly=True,
+        samesite="strict",
+        secure=request.url.scheme == "https",
+    )
+
+
+async def _revoke_cookie(request: Request, settings: AppSettings) -> None:
+    """Deze cookie ongeldig maken, ook als iemand hem gekopieerd heeft."""
+    token = request.cookies.get(session_token.COOKIE_NAME)
+    claims = session_token.read(settings.secret_key.get_secret_value(), token)
+    if claims is not None and token is not None:
+        redis = getattr(request.app.state, "redis", None)
+        await session_revocation.revoke(redis, token, claims.expires_at)
+
+
 @router.get("/me", response_model=AuthState, operation_id="auth_me")
 async def me(request: Request, session: DbSession, settings: AppSettings) -> AuthState:
     """Wie is aangemeld (`user: null` als niemand), en wat moet nog ingesteld worden."""
@@ -236,7 +256,7 @@ async def logout_everywhere(
         )
     redirect_to = await _provider_logout(request, settings, user)
     await accounts.logout_everywhere(session, user, ip=client_ip(request))
-    response.delete_cookie(session_token.COOKIE_NAME, path="/")
+    _clear_cookie(request, response)
     return LogoutResult(redirect_to=redirect_to)
 
 
@@ -265,7 +285,8 @@ async def _logout(
         except ProblemError:
             user = None
     redirect_to = await _provider_logout(request, settings, user)
-    response.delete_cookie(session_token.COOKIE_NAME, path="/")
+    await _revoke_cookie(request, settings)
+    _clear_cookie(request, response)
     return LogoutResult(redirect_to=redirect_to)
 
 
