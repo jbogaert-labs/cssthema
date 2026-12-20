@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { resetSessionExpired } from "@/api/client";
 import { App } from "@/app/App";
 import { AppShell } from "@/app/AppShell";
@@ -188,6 +188,9 @@ describe("Taal", () => {
   beforeEach(() => stubHealth());
 
   it("start in het Nederlands en wisselt naar het Engels", () => {
+    // A Dutch browser without a saved choice starts in Dutch.
+    const languages = vi.spyOn(navigator, "languages", "get").mockReturnValue(["nl-BE", "en"]);
+    onTestFinished(() => languages.mockRestore());
     render(<App />);
     expect(document.documentElement.lang).toBe("nl");
     const main = document.getElementById("main");

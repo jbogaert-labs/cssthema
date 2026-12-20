@@ -1,5 +1,6 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { api, fieldErrorsOf, isApiError, send } from "@/api/client";
+import { LanguageToggle } from "@/app/ShellControls";
 import { BackgroundCanvas } from "@/components/BackgroundCanvas";
 import {
   Button,
@@ -31,6 +32,9 @@ function AuthFrame({ command, children }: { command: string; children: ReactNode
         <Card>
           <TerminalBar command={command} />
           <CardBody>
+            <div className="mb-2 flex justify-end">
+              <LanguageToggle />
+            </div>
             <main id="main" className="min-w-0">
               {children}
             </main>
