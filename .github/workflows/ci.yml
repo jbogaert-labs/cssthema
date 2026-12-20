@@ -258,7 +258,7 @@ jobs:
         # (OUDE_VERSIE, met een SQL_ASCII-database en data), dan deze versie erover.
         scenario: [nieuw, bijwerken]
     env:
-      OUDE_VERSIE: ab3b5b96a29376e5a30e01be230d3bb070de0026
+      OUDE_VERSIE: d50609d0e9e73db32a979f8ad7f1acc3ce823e64  # v0.9.0, first public release
     steps:
       - uses: actions/checkout@v7
         with:
@@ -495,7 +495,7 @@ jobs:
             test -s /var/lib/cssthema/laatste-backup
             # Proefterugzetting in een aparte database (ook elke nacht na de back-up).
             cssthema-backup controleren "$dir" | tee /root/controle.log
-            grep -q "Back-up is bruikbaar" /root/controle.log
+            grep -q "The backup is usable" /root/controle.log
             test -s /var/lib/cssthema/laatste-controle
             ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'cssthema_controle'" | grep -q 1
             rm /var/lib/cssthema/css-files/proxmox.css
