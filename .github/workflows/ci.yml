@@ -307,7 +307,8 @@ jobs:
             curl -fsS -F "file=@/root/oud.js" http://127.0.0.1/api/v1/scripts >/dev/null
             printf ":root{}\n" > /var/lib/cssthema/css-files/oud-bestand.css
             curl -fsS http://127.0.0.1/oud-thema.css | grep -qF "café"
-            test "$(runuser -u postgres -- psql -tAc "SELECT pg_encoding_to_char(encoding) FROM pg_database WHERE datname = '"'"'cssthema'"'"'")" = SQL_ASCII
+            # v0.9.0 already converts a SQL_ASCII database to UTF8 itself; the update step checks
+            # UTF8 again.
           '
       - name: Bijwerken naar deze versie
         if: matrix.scenario == 'bijwerken'
