@@ -60,7 +60,7 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
     """
     authorization = request.headers.get("authorization")
     if authorization:
-        return await _api_key_user(request, session, authorization)
+        return await _api_key_user(request, session, settings, authorization)
     if settings.login_required:
         token = request.cookies.get(session_token.COOKIE_NAME)
         claims = session_token.read(settings.secret_key.get_secret_value(), token)
@@ -91,11 +91,19 @@ async def get_session_user(request: Request, session: DbSession, settings: AppSe
     return user
 
 
-async def _api_key_user(request: Request, session: AsyncSession, authorization: str) -> User:
+async def _api_key_user(
+    request: Request, session: AsyncSession, settings: Settings, authorization: str
+) -> User:
     scheme, _, token = authorization.partition(" ")
     found = (
         await api_key_service.authenticate(session, token) if scheme.lower() == "bearer" else None
     )
+    # Een key handelt als zijn eigenaar: kan die zich nu niet aanmelden (het ingebouwde
+    # account uit de modus zonder login, of een Authentik-account terwijl Authentik uit
+    # staat), dan geldt zijn key ook niet. Zo blijven keys uit AUTH_MODE=geen niet geldig
+    # nadat de login aangezet is.
+    if found is not None and settings.login_required and not _may_log_in(found[1], settings):
+        found = None
     if found is None:
         raise ProblemError(
             401,
