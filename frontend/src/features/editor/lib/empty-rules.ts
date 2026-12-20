@@ -33,7 +33,7 @@ function stringEnd(css: string, start: number): number {
   const quote = css[start];
   let i = start + 1;
   while (i < css.length) {
-    const ch = css[i];
+    const ch = css.charAt(i);
     if (ch === "\\") i += 2;
     else if (ch === quote || ch === "\n") return i + 1;
     else i++;
@@ -48,7 +48,7 @@ function stringEnd(css: string, start: number): number {
 function emptyBlockEnd(css: string, open: number): number {
   let i = open + 1;
   while (i < css.length) {
-    const ch = css[i];
+    const ch = css.charAt(i);
     if (ch === "}") return i;
     if (ch === "/" && css[i + 1] === "*") {
       const end = css.indexOf("*/", i + 2);
@@ -74,7 +74,7 @@ function removePass(css: string): { css: string; removed: number } {
   let copied = 0;
   let i = 0;
   while (i < css.length) {
-    const ch = css[i];
+    const ch = css.charAt(i);
     if (ch === "/" && css[i + 1] === "*") {
       plain = false;
       i = commentEnd(css, i);
