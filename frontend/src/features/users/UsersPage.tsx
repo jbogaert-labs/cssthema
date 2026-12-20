@@ -27,6 +27,7 @@ import {
   usersToCsv,
 } from "./filter";
 import { useState } from "react";
+import { UserNameCell } from "./UserNameCell";
 import {
   type LoginEvent,
   type UserRow,
@@ -96,11 +97,12 @@ export function UsersPage() {
       key: "name",
       header: t("users.name"),
       cell: (user) => (
-        <>
-          {user.display_name}
-          {user.is_me && <Tag className="ml-1.5">{t("users.me")}</Tag>}
-          {user.email && <div className="text-muted">{user.email}</div>}
-        </>
+        <UserNameCell
+          name={user.display_name}
+          email={user.email}
+          isMe={user.is_me}
+          meLabel={t("users.me")}
+        />
       ),
     },
     {
