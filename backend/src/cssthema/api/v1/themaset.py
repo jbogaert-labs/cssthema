@@ -6,7 +6,6 @@ of Admin stelt een host in, alleen een Admin het cookie-domein, het bronadres en
 """
 
 from typing import Annotated
-from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, Field
@@ -129,19 +128,9 @@ async def update_settings(
     except ctset.InvalidSettingError as exc:
         raise _bad(str(exc)) from exc
     bron = body.bron.strip().rstrip("/")
-    if bron:
-        parts = urlsplit(bron)
-        if (
-            parts.scheme not in ("http", "https")
-            or not parts.hostname
-            or parts.username
-            or parts.password
-            or parts.path
-            or parts.query
-            or parts.fragment
-            or any(ch in bron for ch in "'\"; {}\\")
-        ):
-            raise _bad("Het bronadres is een http(s)-adres zonder pad, zoals http://198.51.100.10.")
+    # Komt letterlijk in `proxy_pass` van het NPM-blok: alleen schema, hostnaam of IPv4 en poort.
+    if bron and not ctset.SOURCE_RE.fullmatch(bron):
+        raise _bad("Het bronadres is een http(s)-adres zonder pad, zoals http://198.51.100.10.")
     config = await ctset_service.load_config(session)
     config.domein, config.bron = domein, bron
     await ctset_service.save_config(

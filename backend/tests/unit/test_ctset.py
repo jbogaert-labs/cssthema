@@ -121,3 +121,40 @@ def test_demopagina_gebruikt_alleen_eigen_bestanden() -> None:
     assert "<script>" not in html and "<style" not in html and " style=" not in html
     for name in ("ct-tokens.css", "ct-themas.css", "ct-base.css", "ct-thema.js", "demo.js"):
         assert f'"{name}"' in html
+
+
+@pytest.mark.parametrize(
+    "bron",
+    [
+        "http://$host",
+        "http://$http_x_evil",
+        "http://198.51.100.7\n",
+        "http://198.51.100.7\tx",
+        "http://198.51.100.7/pad",
+        "javascript://x",
+        "http://user@198.51.100.7",
+        "http://[::1]",
+        "http://a b",
+    ],
+)
+def test_source_address_allowlist_refuses_anything_odd(bron: str) -> None:
+    """CT-19: het bronadres komt letterlijk in `proxy_pass`."""
+    assert not ctset.SOURCE_RE.fullmatch(bron)
+
+
+@pytest.mark.parametrize(
+    "bron", ["http://198.51.100.7", "https://css.example.org", "http://cssthema.lan:8080"]
+)
+def test_source_address_allowlist_accepts_plain_origins(bron: str) -> None:
+    assert ctset.SOURCE_RE.fullmatch(bron)
+
+
+def test_stored_odd_source_falls_back_to_the_public_address() -> None:
+    host = ctset.HostSetting(hostname="app.example.org", alg=True)
+    block = ctset.npm_fragment(
+        host, domein="", bron="http://$http_x_evil", public_base_url="https://css.example.be"
+    )
+    assert "proxy_pass https://css.example.be/ct/;" in block
+    assert "$http_x_evil" not in block
+    # Met de alg-stapel: dezelfde hostnaamcontrole als de regel van de pagina Hosts.
+    assert "set $ct_host $host;" in block and "/host/$ct_host.css" in block

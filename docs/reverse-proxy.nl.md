@@ -22,7 +22,7 @@ host hetzelfde, want het gebruikt `$host`:
 
 - het vraagt de app om een niet-gecomprimeerde pagina, alleen voor HTML-pagina's, zodat
   `sub_filter` `</head>` vindt;
-- het zet `<link rel="stylesheet" href="https://css.example.com/host/$host.css">` vóór
+- het zet `<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css">` vóór
   `</head>`.
 
 Plak het in de tab **Advanced** van een proxy host en bewaar. Welke thema's een host krijgt,
