@@ -23,11 +23,12 @@ Regels en kolommen zijn 1-based, zoals in Monaco. Puur: geen I/O.
 """
 
 import bisect
+import posixpath
 import re
 from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 import tinycss2
 from tinycss2.ast import (
@@ -174,13 +175,41 @@ def classify_url(raw: str, allowed_hosts: Collection[str]) -> tuple[str, str] | 
     elif lower.startswith("//"):
         authority = value.lstrip("/")
     else:
-        return None  # relatief pad: dezelfde host als de CSS zelf
+        # Relatief pad: dezelfde host als de CSS zelf.
+        return _internal_path(value)
 
     host = _hostname(authority)
     if host is not None and host in allowed_hosts:
-        return None
+        return _internal_path(value)
     shown = host or "een onbekende host"
     return "external-url", f"Een URL naar {shown} is niet toegestaan (niet in de allowlist)."
+
+
+# Paden op de CSS-host die een thema nooit nodig heeft: elke opgevraagde /host/<naam>.css
+# komt in "laatst gezien" (een lek-kanaal zonder externe server) en /api/ is de api zelf.
+_INTERNAL_PATH_RE = re.compile(r"^/(?:host/[^/]+\.(?:css|js)|api(?:/.*)?)$", re.IGNORECASE)
+# Waar een thema vandaan komt: een relatief pad wordt tegen elk van deze opgelost. /host/
+# zelf staat er niet bij: anders zou elke relatieve `@import "x.css"` geweigerd worden.
+_CSS_BASES = (
+    "https://css.invalid/a.css",
+    "https://css.invalid/themes/a.css",
+)
+
+
+def _internal_path(value: str) -> tuple[str, str] | None:
+    """Wijst deze URL (relatief of naar de CSS-host) naar /host/<naam>.css|js of /api/?
+
+    nginx decodeert %-tekens en `..` vóór het een location kiest, dus hier ook.
+    """
+    for base in _CSS_BASES:
+        path = posixpath.normpath(unquote(urlsplit(urljoin(base, value)).path))
+        if _INTERNAL_PATH_RE.match(path):
+            return (
+                "internal-path",
+                f"Een URL naar {path} is niet toegestaan: "
+                "/host/ en /api/ zijn geen themabestanden.",
+            )
+    return None
 
 
 def _normalize_url(raw: str) -> str:

@@ -180,6 +180,32 @@ def test_allowed_urls(css: str) -> None:
 @pytest.mark.parametrize(
     "css",
     [
+        # /host/<naam>.css is a recording sink ("last seen"), /api/ is the API itself.
+        'input[value^="a"] { background: url(/host/a.leak.example.css) }',
+        "a { background: url(../host/x.css) }",
+        "a { background: url(/%68ost/x.css) }",
+        "a { background: url(/./host/x.js) }",
+        "a { background: url(https://css.example.be/host/x.css) }",
+        "a { background: url(/api/v1/auth/logout) }",
+        "@import url(/api/v1/meta);",
+    ],
+)
+def test_internal_paths_on_the_css_host(css: str) -> None:
+    found = rules(run(css))
+    assert "internal-path" in found or "external-import" in found, found
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["/host/img/a.png", "/hostess.png", "img/api.png", "/fonts/api.woff2", "/apidocs.png"],
+)
+def test_paths_that_only_look_internal_are_allowed(url: str) -> None:
+    assert classify_url(url, HOSTS) is None
+
+
+@pytest.mark.parametrize(
+    "css",
+    [
         # Strings die via substitutie in image-set()/src() belanden (op elk nestniveau).
         'a{background-image:image-set(var(--n,"https://evil.example/x.png") 1x)}',
         ':root{--y:var(--nope,"https://evil.example/a.png")}'
