@@ -21,8 +21,9 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Het dashboard is niet publiek**: het antwoordt alleen op de hostnamen in `DASHBOARD_HOST`
   en op de IP-adressen van de machine. De api aanvaardt alleen verzoeken van
   `TRUSTED_PROXIES`; `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
-- **Verzoeken van andere sites worden geweigerd** (CSRF-token, controle op `Origin` en
-  `Sec-Fetch-Site`).
+- **Verzoeken van andere sites worden geweigerd**: elk verzoek dat iets wijzigt, moet een
+  passende `Origin` en `Sec-Fetch-Site: same-origin` meesturen, en het sessiecookie is
+  `SameSite=Strict`.
 - **Limieten** op aanmelden, de api en de publieke CSS.
 - **Content-Security-Policy zonder `'unsafe-inline'`** voor scripts en stijlblokken: nginx zet
   per verzoek een nieuwe nonce. Alleen `style`-attributen blijven toegestaan, omdat de
