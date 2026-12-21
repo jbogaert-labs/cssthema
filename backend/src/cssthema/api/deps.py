@@ -287,6 +287,7 @@ def get_service_context(
             user_agent=user_agent[:MAX_USER_AGENT] if user_agent else None,
             request_id=getattr(request.state, "request_id", None),
             api_key_id=getattr(request.state, "api_key_id", None),
+            may_change_scripts=user.role == UserRole.ADMIN and api_key_scopes(request) is None,
         ),
         delivery=request.app.state.css_delivery,
     )

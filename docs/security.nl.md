@@ -51,3 +51,9 @@ in bij de reverse proxy of op de host, niet in elke app. cssthema stuurt zelf ge
 Thema's en scripts die een admin publiceert, draaien bewust in je apps. Geef de rollen Admin en
 Editor dus alleen aan mensen die je vertrouwt, en laad geen scripts in gevoelige apps zoals een
 wachtwoordkluis.
+
+Omdat een script draait in de sessie van wie een gethemede app opent, kan alleen een **Admin die
+aangemeld is in het dashboard** scripts uploaden, vervangen of verwijderen, scripts aan een
+host-koppeling toevoegen of weghalen (ook `*` en de acties bulk, import en huisstijl), een
+koppeling met scripts aanzetten of hernoemen, of `extra_js` in de gedeelde themaset wijzigen.
+Een Editor beheert thema's, paletten en de CSS van hosts. Een API-key kan nooit scripts wijzigen.
