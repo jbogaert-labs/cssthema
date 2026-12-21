@@ -11,7 +11,8 @@ from cssthema.domain.hosts import normalize_hostname, per_app_marker
 
 RuleState = Literal["active", "old", "none"]
 
-_HOST_RULE = re.compile(r"/host/\$host\.(css|js)")
+# `$ct_host` sinds de hostnaamcontrole; `$host` in blokken van daarvoor.
+_HOST_RULE = re.compile(r"/host/\$(?:ct_)?host\.(css|js)")
 _OLD_RULE = re.compile(r"sub_filter[^;]*\.(css|js)", re.IGNORECASE)
 
 

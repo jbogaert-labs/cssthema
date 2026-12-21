@@ -392,3 +392,18 @@ async def test_authentik_connection_problem_and_resolved(
             "cssthema-authentik-koppeling",
         )
         assert len(sent) == 2
+
+
+async def test_token_does_not_follow_a_new_server(
+    client: tuple[AsyncClient, FakeNtfy], engine: AsyncEngine
+) -> None:
+    """Changing only the URL to another server drops the stored token."""
+    c, _ = client
+    email, secret = await _ready_local(engine, mfa=True)
+    await _local_login(c, engine, email, secret)
+    saved = await c.put("/api/v1/settings/ntfy", json={"url": "http://ntfy.test", "token": TOKEN})
+    assert saved.status_code == 200 and saved.json()["token_set"] is True
+    same = (await c.put("/api/v1/settings/ntfy", json={"url": "http://ntfy.test/"})).json()
+    assert same["token_set"] is True
+    moved = (await c.put("/api/v1/settings/ntfy", json={"url": "http://elders.test"})).json()
+    assert moved["token_set"] is False

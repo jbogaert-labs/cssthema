@@ -17,8 +17,8 @@ Only the latest release receives security fixes. Update via *Admin › About & u
 ## Scope
 
 In scope: the API, the dashboard, the published CSS/JS endpoints, the installer and the
-self-update. Out of scope: the apps you theme, and themes or scripts that an admin publishes on
-purpose (they run in your apps by design).
+self-update. Out of scope: the apps you theme, and themes or scripts that you publish on purpose
+(they run in your apps by design).
 
 ---
 

@@ -24,6 +24,9 @@ class Actor:
     request_id: str | None = None
     # Gezet als de request met een API-key kwam (audit_logs.actor_api_key_id).
     api_key_id: uuid.UUID | None = None
+    # Mag scripts en de scripts van host-koppelingen wijzigen (services/script_rights.py):
+    # in het dashboard alleen een Admin met een sessie; CLI's en interne taken wel.
+    may_change_scripts: bool = True
 
 
 @dataclass(frozen=True, slots=True)

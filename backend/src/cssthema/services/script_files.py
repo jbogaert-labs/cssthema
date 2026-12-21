@@ -36,7 +36,7 @@ from cssthema.config import Settings
 from cssthema.domain.css.slugs import SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, SLUG_PATTERN
 from cssthema.logging import get_logger
 from cssthema.schemas.scripts import ScriptFile
-from cssthema.services import audit
+from cssthema.services import audit, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import (
     InvalidInputError,
@@ -543,6 +543,7 @@ async def upload_script(
     ctx: ServiceContext, *, filename: str, data: bytes, name: str | None, replace: bool
 ) -> tuple[ScriptFile, bool]:
     """Nieuw of (met `replace`) vervangen script; geeft het script en of het nieuw is."""
+    script_rights.require(ctx)
     script = script_name(filename, name)
     check_content(data)
     directory = ctx.settings.css_files_dir
@@ -578,6 +579,7 @@ async def read_script(ctx: ServiceContext, name: str) -> tuple[str, bytes]:
 
 async def delete_script(ctx: ServiceContext, name: str) -> str:
     """Verplaatst het script naar `.scripts-archief/`; geeft het archiefpad."""
+    script_rights.require(ctx)
     if not is_served_name(name):
         raise _not_found(name)
     directory = ctx.settings.css_files_dir

@@ -23,15 +23,25 @@ In the folder with `compose.yaml` (`/opt/cssthema`):
 mkdir -p backups
 docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > backups/database.dump
 tar czf backups/files.tar.gz .env css-files
+docker compose exec -T api tar -C /data -czf - storage > backups/storage.tar.gz
 ```
 
 Restore into a fresh install (same version):
 
 ```bash
+tar xzf backups/files.tar.gz
 docker compose up -d postgres
 docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
 docker compose up -d
+docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
+docker compose restart api worker
 ```
+
+`storage` holds the page snapshots, captured assets and screenshots that the database refers to.
+
+A backup contains `.env` with `SECRET_KEY`, which signs sessions. Anyone who can read a backup
+can take over the installation: keep backups on storage only you can read, and encrypt them
+before they leave the machine (for example with `age` or `gpg`).
 
 ## ClusterForge
 

@@ -6,11 +6,12 @@ live bij de volgende publicatie van de thema's die het gebruiken (de editor toon
 """
 
 import uuid
+from collections.abc import Collection
 from datetime import UTC, datetime
 
 from cssthema.db.models import Palette as PaletteModel
 from cssthema.domain.css.slugs import is_valid_slug, slugify
-from cssthema.domain.palettes.builtin import ordered_tokens, validate_tokens
+from cssthema.domain.palettes.builtin import ordered_tokens, unsafe_token, validate_tokens
 from cssthema.repositories import palettes as palette_repo
 from cssthema.schemas.palettes import MAX_TOKENS, Palette, PaletteCreate, PaletteUpdate
 from cssthema.services import audit
@@ -47,7 +48,7 @@ async def get_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> Palette:
     return _view(*found)
 
 
-def _clean_tokens(tokens: dict[str, str]) -> dict[str, str]:
+def _clean_tokens(tokens: dict[str, str], allowed_hosts: Collection[str]) -> dict[str, str]:
     if len(tokens) > MAX_TOKENS:
         raise InvalidInputError(
             "Te veel tokens", detail=f"Een palet heeft hoogstens {MAX_TOKENS} tokens."
@@ -57,6 +58,9 @@ def _clean_tokens(tokens: dict[str, str]) -> dict[str, str]:
         validate_tokens(cleaned)
     except ValueError as exc:
         raise InvalidInputError("Ongeldig token", detail=str(exc)) from exc
+    problem = unsafe_token(cleaned, allowed_hosts)
+    if problem is not None:
+        raise InvalidInputError("Ongeldig token", detail=problem)
     return ordered_tokens(cleaned)
 
 
@@ -80,7 +84,7 @@ async def _free_slug(ctx: ServiceContext, base: str) -> str:
 async def create_palette(ctx: ServiceContext, data: PaletteCreate) -> Palette:
     source = await _active(ctx, data.from_palette_id) if data.from_palette_id else None
     tokens = data.tokens if data.tokens is not None else dict(source.tokens or {}) if source else {}
-    tokens = _clean_tokens(tokens)
+    tokens = _clean_tokens(tokens, ctx.settings.css_allowed_hosts)
     if data.slug:
         slug = data.slug.strip()
         if not is_valid_slug(slug):
@@ -124,7 +128,7 @@ async def update_palette(
         changes["name"] = data.name.strip()
         palette.name = data.name.strip()
     if data.tokens is not None:
-        tokens = _clean_tokens(data.tokens)
+        tokens = _clean_tokens(data.tokens, ctx.settings.css_allowed_hosts)
         if tokens != ordered_tokens(palette.tokens or {}):
             changes["tokens"] = sorted(tokens)
             palette.tokens = tokens
