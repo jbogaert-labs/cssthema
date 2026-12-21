@@ -8,11 +8,11 @@ from urllib.parse import urlsplit
 from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from cssthema.api import key_policy
 from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.db.models import User
 from cssthema.db.models.enums import UserRole
-from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
 from cssthema.services import accounts, session_revocation, sso_settings
@@ -150,26 +150,32 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 async def require_login(request: Request, user: CurrentUser) -> None:
     """Op elke api-router behalve /auth: met AUTH_MODE lokaal of oidc alleen na aanmelden.
 
-    Een Viewer mag alles bekijken maar niets wijzigen (rol uit de Authentik-groepen); een
-    API-key zonder schrijf-scope ook niet.
+    Een Viewer mag alles bekijken maar niets wijzigen (rol uit de Authentik-groepen). Een
+    API-key moet bovendien een scope hebben die dit endpoint opent (`api/key_policy.py`);
+    een endpoint zonder scope weigert elke key.
     """
     scopes = api_key_scopes(request)
-    if (
-        scopes is not None
-        and api_keys_domain.push_only(scopes)
-        and not (request.method == "POST" and request.url.path == api_keys_domain.PUSH_PATH)
-    ):
-        raise ProblemError(
-            403,
-            "forbidden_scope",
-            "Key mag alleen pagina's aanleveren",
-            detail="Een key met alleen scope snapshots:push kan enkel POST "
-            f"{api_keys_domain.PUSH_PATH} gebruiken.",
-        )
-    role = user.role if scopes is None else api_key_service.effective_role(user, scopes)
+    if scopes is not None:
+        operation_id = getattr(request.scope.get("route"), "operation_id", None)
+        needed = key_policy.scopes_for(operation_id)
+        if not needed:
+            raise ProblemError(
+                403,
+                "session_required",
+                "Alleen vanuit het dashboard",
+                detail="Dit kan niet met een API-key; meld je aan op het dashboard.",
+            )
+        if not key_policy.allows(operation_id, scopes):
+            wanted = ", ".join(sorted(scope.value for scope in needed))
+            raise ProblemError(
+                403,
+                "forbidden_scope",
+                "Scope ontbreekt",
+                detail=f"Deze key mist een scope voor dit endpoint: {wanted}.",
+            )
     if (
         request.method not in SAFE_METHODS
-        and role == UserRole.VIEWER
+        and user.role == UserRole.VIEWER
         and not (scopes is None and (request.method, request.url.path) in OWN_PREFERENCES)
     ):
         raise ProblemError(
