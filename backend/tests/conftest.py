@@ -9,6 +9,8 @@ from cssthema.config import Settings
 def settings() -> Settings:
     return Settings(
         environment="test",
+        # Zonder login: elke request is de geseede admin (tests met login maken hun eigen app).
+        auth_mode="geen",
         log_json=False,
         database_url=os.environ.get(
             "DATABASE_URL", "postgresql+asyncpg://cssthema:cssthema@localhost:5432/cssthema"

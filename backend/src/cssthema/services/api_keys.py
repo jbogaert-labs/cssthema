@@ -1,7 +1,7 @@
 """API-keys voor scripts en monitoring: maken, oplijsten, intrekken en controleren.
 
 Een key handelt als zijn eigenaar, met hoogstens de scopes die bij diens rol passen
-(domain/auth/api_keys.py). Zonder schrijf-scope mag hij alleen lezen.
+(domain/auth/api_keys.py); welke endpoints een scope opent staat in api/key_policy.py.
 """
 
 import uuid
@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.db.models import ApiKey, User
-from cssthema.db.models.enums import ApiKeyScope, UserRole
+from cssthema.db.models.enums import ApiKeyScope
 from cssthema.domain.auth import api_keys as keys
 from cssthema.services import audit
 from cssthema.services.context import ServiceContext, utcnow
@@ -148,8 +148,3 @@ async def authenticate(session: AsyncSession, token: str) -> tuple[ApiKey, User]
         row.last_used_at = now
         await session.commit()
     return row, user
-
-
-def effective_role(user: User, scopes: list[str]) -> UserRole:
-    """Een key zonder schrijf-scope gedraagt zich als Viewer."""
-    return user.role if keys.may_write(scopes) else UserRole.VIEWER
