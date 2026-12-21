@@ -56,7 +56,9 @@ elke host zonder eigen koppeling. Elke proxy host in NPM krijgt dezelfde regel b
 
 ```nginx
 # cssthema: zelfde regel in elke proxy host
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css"><script src="https://css.example.com/host/$ct_host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
@@ -71,15 +73,20 @@ script**: zo krijgt een wachtwoordkluis nooit JavaScript van cssthema op haar ei
 
 ```nginx
 # cssthema: zelfde regel in elke proxy host (eigen domein, alleen CSS)
-sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$host.css"></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$ct_host.css"></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
 more_set_input_headers "Accept-Encoding: $ct_ae";
 location ^~ /alg-thema/ {
     limit_except GET HEAD { deny all; }
+    if ($uri !~ "\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") { return 404; }
+    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }
     proxy_set_header Cookie "";
     proxy_set_header Authorization "";
+    proxy_hide_header Set-Cookie;
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
@@ -91,7 +98,7 @@ location ^~ /alg-thema/ {
 Wil je bij een app die scripts van een ander domein weigert toch het netwerk (of een effect) (Portainer, dat alleen
 het script weigert; ook qBittorrent en Pi-hole, die ook de stylesheet weigeren), gebruik dan de
 variant *(eigen domein, CSS en script)* van de pagina *Hosts*: dezelfde regels, met in de
-`sub_filter` ook `<script src="/alg-thema/host/$host.js" defer></script>`. Nooit bij een
+`sub_filter` ook `<script src="/alg-thema/host/$ct_host.js" defer></script>`. Nooit bij een
 wachtwoordkluis of een andere app waar je geheimen intypt.
 
 ### Nooit de regel

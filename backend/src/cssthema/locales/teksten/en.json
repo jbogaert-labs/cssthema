@@ -4,6 +4,7 @@
   "String wordt niet afgesloten.": "String is not closed.",
   "url( wordt niet afgesloten met ).": "url( is not closed with ).",
   "Ongeldige CSS ({message}).": "Invalid CSS ({message}).",
+  "Een URL naar {path} is niet toegestaan: /host/ en /api/ zijn geen themabestanden.": "A URL to {path} is not allowed: /host/ and /api/ are not theme files.",
   "Een URL naar {shown} is niet toegestaan (niet in de allowlist).": "A URL to {shown} is not allowed (not in the allowlist).",
   "een onbekende host": "an unknown host",
   "Onverwachte '{error.kind}' zonder bijbehorende '{_OPENERS[error.kind]}'.": "Unexpected '{error.kind}' without matching '{_OPENERS[error.kind]}'.",

@@ -16,16 +16,27 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **Sign-in** with email address, password and MFA (TOTP) for every account. Authentik (OIDC)
   can be added as an extra way to sign in; it never replaces the local login and never creates
   or links accounts by itself.
-- **Roles**: Admin, Editor and Viewer. API keys have scopes and can never do more than the role
-  of the person who made them.
+- **Roles**: Admin, Editor and Viewer. API keys can never do more than the role of the person
+  who made them, and each scope only opens its own endpoints: `themes:read` reads themes,
+  palettes, scripts and hosts; `themes:write` changes theme drafts and palettes;
+  `themes:publish` publishes and rolls back; `services:read`/`services:write` read and change
+  services and pages; `snapshots:push` only delivers pages; `audit:read` reads the audit log and
+  system information (Admin keys only). Users, sign-ins, API keys, settings, plugins, updates, scripts, host
+  bindings and the shared theme set are only available from a signed-in dashboard session,
+  never with an API key. An endpoint without a listed scope refuses every key.
 - **The dashboard is not public**: it only answers on the host names in `DASHBOARD_HOST` and on
   the IP addresses of the machine. The API only accepts requests from `TRUSTED_PROXIES`;
   `HTTP_ALLOW_FROM` limits who may reach port 80 at all.
-- **Requests from other sites are refused** (CSRF token, `Origin` and `Sec-Fetch-Site` checks).
+- **Requests from other sites are refused**: every request that changes something must carry a
+  matching `Origin` and `Sec-Fetch-Site: same-origin`, and the session cookie is `SameSite=Strict`.
 - **Rate limits** on sign-in, the API and the public CSS.
 - **Content-Security-Policy without `'unsafe-inline'`** for scripts and style blocks: nginx
   sets a fresh nonce per request. Only `style` attributes stay allowed, because the code
   editor (Monaco) draws its lines with them. The dashboard may not be framed by other sites.
+- **No API docs pages in production**: Swagger UI and ReDoc load scripts from a public CDN, so
+  `/api/docs`, `/api/redoc` and `/api/v1/openapi.json` are only served when `ENVIRONMENT` is not
+  `production`. The schema is in the repository (`backend/openapi.json`). API responses without a
+  policy of their own get `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
 - **Other headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
 - **Secrets** (Authentik client secret, notification token) are stored encrypted.
@@ -43,3 +54,9 @@ on *HSTS* for the host in Nginx Proxy Manager (SSL tab), or in the proxy you use
 Themes and scripts that an admin publishes run inside your apps on purpose. Only give the
 Admin and Editor roles to people you trust, and do not load scripts into sensitive apps such as
 a password manager.
+
+Because a script runs in the session of whoever opens a themed app, only an **Admin signed in to
+the dashboard** can upload, replace or delete scripts, add or remove scripts on a host binding
+(including `*` and the bulk, import and house-style actions), turn on or rename a binding that
+carries scripts, or change `extra_js` in the shared theme set. Editors manage themes, palettes
+and the CSS of hosts. API keys can never change scripts.

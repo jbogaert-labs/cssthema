@@ -64,6 +64,7 @@ def regel_blok(basis: str, *, eigen_domein: bool = False, met_script: bool = Fal
     if not eigen_domein:
         return (
             f"{MARKER_BEGIN}: zelfde regel in elke proxy host\n"
+            f"{_HOST_CHECK}"
             f"sub_filter '</head>' '{_tags(basis, script=True)}';\n"
             "sub_filter_once on;\n"
             f"{_ACCEPT_ENCODING}"
@@ -72,6 +73,7 @@ def regel_blok(basis: str, *, eigen_domein: bool = False, met_script: bool = Fal
     label = "CSS en script" if met_script else "alleen CSS"
     return (
         f"{MARKER_BEGIN}: zelfde regel in elke proxy host (eigen domein, {label})\n"
+        f"{_HOST_CHECK}"
         f"sub_filter '</head>' '{_tags(EIGEN_PREFIX, script=met_script)}';\n"
         "sub_filter_once on;\n"
         f"{_ACCEPT_ENCODING}"
@@ -80,10 +82,18 @@ def regel_blok(basis: str, *, eigen_domein: bool = False, met_script: bool = Fal
     )
 
 
+# $host komt uit de Host-header van de bezoeker: nginx maakt hem klein, maar laat aanhalingstekens
+# en < > door. Alleen een gewone hostnaam komt in de pagina; iets anders krijgt geen thema.
+_HOST_CHECK = (
+    "set $ct_host $host;\n"
+    'if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }\n'
+)
+
+
 def _tags(base: str, *, script: bool) -> str:
-    tags = f'<link rel="stylesheet" href="{base}/host/$host.css">'
+    tags = f'<link rel="stylesheet" href="{base}/host/$ct_host.css">'
     if script:
-        tags += f'<script src="{base}/host/$host.js" defer></script>'
+        tags += f'<script src="{base}/host/$ct_host.js" defer></script>'
     return tags + "</head>"
 
 
@@ -147,8 +157,14 @@ def _eigen_location(basis: str) -> str:
     return (
         f"location ^~ {EIGEN_PREFIX}/ {{\n"
         "    limit_except GET HEAD { deny all; }\n"
+        # Alleen de publieke bestanden (CSS, scripts, fonts, afbeeldingen); nooit de api, de
+        # health-checks of het dashboard van cssthema via het domein van de app.
+        '    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") '
+        "{ return 404; }\n"
+        '    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }\n'
         '    proxy_set_header Cookie "";\n'
         '    proxy_set_header Authorization "";\n'
+        "    proxy_hide_header Set-Cookie;\n"
         "    proxy_connect_timeout 2s;\n"
         "    proxy_read_timeout 5s;\n"
         "    proxy_ssl_server_name on;\n"
@@ -344,7 +360,7 @@ def _host_en_pad(url: str) -> tuple[str, str]:
 
 def is_oude_link(url: str, oude_hosts: set[str]) -> bool:
     """Een link uit een oude thema-regel: naar het CSS-domein, cssthema, /alg-thema/ of $host."""
-    if "$host" in url or "cssthema" in url.lower():
+    if "$host" in url or "$ct_host" in url or "cssthema" in url.lower():
         return True
     netloc, pad = _host_en_pad(url)
     if netloc and (netloc in oude_hosts or netloc.split(":", 1)[0] in oude_hosts):

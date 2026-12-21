@@ -1,5 +1,7 @@
-# cssthema — productie-stack. Start vanuit de repo-root:
-#   cp .env.example .env && docker compose -f docker/compose/docker-compose.yml --env-file .env up -d
+# cssthema — bouwt de images uit deze checkout (ontwikkeling, CI en `make`). Voor een gewone
+# installatie: compose.yaml in de repo-root (gepubliceerde images, docs/install.sh).
+# Start vanuit de repo-root, met een .env met eigen POSTGRES_PASSWORD en SECRET_KEY:
+#   docker compose -f docker/compose/docker-compose.yml --env-file .env up -d
 name: cssthema
 
 x-backend-env: &backend-env
@@ -9,6 +11,9 @@ x-backend-env: &backend-env
   # EXCLUDED_HOSTS (bv. Authentik en NPM zelf) krijgen op /host/ de lege bundel.
   DASHBOARD_HOST: ${DASHBOARD_HOST:-localhost}
   EXCLUDED_HOSTS: ${EXCLUDED_HOSTS:-}
+  # Login met wachtwoord en MFA; AUTH_MODE=geen alleen als bewuste keuze (zie .env.example).
+  AUTH_MODE: ${AUTH_MODE:-lokaal}
+  DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-}
   # De api bouwt de database-URL zelf uit deze delen (wachtwoord URL-gecodeerd).
   POSTGRES_HOST: postgres
   POSTGRES_USER: ${POSTGRES_USER:-cssthema}

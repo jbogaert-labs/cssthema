@@ -1,6 +1,7 @@
 """Diensten en snapshots uit de capture-zips van vastleggen.py (stappenplan D1/D2)."""
 
 import hashlib
+import time
 import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -8,9 +9,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile, status
 
 from cssthema.api.deps import Ctx
-from cssthema.api.deps import api_key_scopes as api_key_scope_list
 from cssthema.api.errors import Problem, ProblemError
-from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.logging import get_logger
 from cssthema.schemas.captures import (
     AgentCleanupRequest,
@@ -59,10 +58,29 @@ async def _start_drift_check(request: Request, ctx: Ctx) -> bool:
         return False
 
 
+# Teller per key in dit proces, voor als Redis niet antwoordt: (start van het venster, aantal).
+_local_push_counts: dict[str, tuple[float, int]] = {}
+
+
+def _local_push_allowed(name: str) -> int | None:
+    """Zelfde grens als in Redis, maar per api-proces; geeft de wachttijd of None."""
+    now = time.monotonic()
+    if len(_local_push_counts) > 10_000:
+        _local_push_counts.clear()  # nooit onbegrensd groeien
+    start, count = _local_push_counts.get(name, (now, 0))
+    if now - start >= AGENT_PUSH_WINDOW:
+        start, count = now, 0
+    count += 1
+    _local_push_counts[name] = (start, count)
+    if count <= AGENT_PUSH_LIMIT:
+        return None
+    return max(1, int(AGENT_PUSH_WINDOW - (now - start)))
+
+
 async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
     """Telt de push van deze key; geeft de wachttijd in seconden als de grens bereikt is.
 
-    Zonder Redis (of bij een fout) laat hij door: de grens beschermt, ze mag niets breken.
+    Zonder Redis (of bij een fout) telt elk api-proces zelf: de grens valt nooit weg.
     """
     if key_id is None:
         return None
@@ -77,7 +95,7 @@ async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
         ttl = int(await redis.ttl(name))
     except Exception:
         log.warning("agent_push_limit_unavailable", exc_info=True)
-        return None
+        return _local_push_allowed(name)
     return ttl if ttl > 0 else AGENT_PUSH_WINDOW
 
 
@@ -154,14 +172,6 @@ async def push_agent_snapshot(
     cluster: Annotated[str | None, Form(max_length=120)] = None,
     path: Annotated[str | None, Form(max_length=500, description="Opgevraagd pad")] = None,
 ) -> AgentSnapshotResult:
-    scopes = api_key_scope_list(request)
-    if scopes is not None and not api_keys_domain.may_push(scopes):
-        raise ProblemError(
-            403,
-            "forbidden_scope",
-            "Scope ontbreekt",
-            detail="Deze key mag geen pagina's aanleveren: geef hem scope snapshots:push.",
-        )
     wait = await _agent_push_allowed(ctx, getattr(request.state, "api_key_id", None))
     if wait is not None:
         raise ProblemError(
@@ -218,8 +228,10 @@ async def push_agent_snapshot(
     responses={422: {"model": Problem, "description": "URL niet op te halen of geweigerd"}},
 )
 async def import_url(ctx: Ctx, body: UrlImportRequest) -> UrlImportResult:
+    # Een API-key mag de certificaatcontrole niet uitzetten; alleen iemand in het dashboard.
+    verify_tls = body.verify_tls or ctx.actor.api_key_id is not None
     return await url_import.import_url(
-        ctx, body.url, body.hostname, body.page, verify_tls=body.verify_tls
+        ctx, body.url, body.hostname, body.page, verify_tls=verify_tls
     )
 
 
