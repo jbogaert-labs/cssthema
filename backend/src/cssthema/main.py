@@ -74,13 +74,17 @@ def create_app(
             await app.state.redis.aclose()
             await engine.dispose()
 
+    api_docs_off = settings.environment == "production"
     app = FastAPI(
         title="cssthema API",
         version=__version__,
         description="Central CSS Theme Builder — zie docs/05-api-specificatie.md",
-        openapi_url="/api/v1/openapi.json",
-        docs_url="/api/docs",
-        redoc_url="/api/redoc",
+        # De docs-pagina's laden Swagger UI en ReDoc van een publiek CDN: in productie uit, zodat
+        # er nooit vreemde scripts op het dashboard-domein draaien. Het schema staat in de repo
+        # (backend/openapi.json, `make openapi`).
+        openapi_url=None if api_docs_off else "/api/v1/openapi.json",
+        docs_url=None if api_docs_off else "/api/docs",
+        redoc_url=None if api_docs_off else "/api/redoc",
         lifespan=lifespan,
         responses={500: {"model": Problem, "description": "Interne fout"}},
     )

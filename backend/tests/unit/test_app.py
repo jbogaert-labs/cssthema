@@ -164,3 +164,23 @@ def test_version_is_the_same_everywhere() -> None:
     assert pyproject["project"]["version"] == __version__
     assert package["version"] == __version__
     assert f"## [{__version__}]" in (root / "CHANGELOG.md").read_text()
+
+
+async def test_api_docs_are_off_in_production(settings: Settings) -> None:
+    """CT-14: Swagger UI en ReDoc laden scripts van een CDN; niet op een productie-dashboard."""
+    app = create_app(settings.model_copy(update={"environment": "production"}))
+    paths = set(app.openapi()["paths"])  # het schema zelf blijft te maken (make openapi)
+    assert "/api/v1/meta" in paths
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        for path in ("/api/docs", "/api/redoc", "/api/v1/openapi.json"):
+            assert (await client.get(path)).status_code == 404, path
+
+
+def test_nginx_gives_api_responses_a_strict_csp() -> None:
+    from pathlib import Path
+
+    conf = (Path(__file__).parents[3] / "docker/nginx/conf.d/cssthema.conf").read_text()
+    assert "map $upstream_http_content_security_policy $ct_api_csp {" in conf
+    api = conf.split("location /api/ {", 1)[1].split("\n    }", 1)[0]
+    assert "add_header Content-Security-Policy $ct_api_csp always;" in api
+    assert "include /etc/nginx/snippets/security-headers.conf;" in api
