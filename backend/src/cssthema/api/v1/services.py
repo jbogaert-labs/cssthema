@@ -218,8 +218,10 @@ async def push_agent_snapshot(
     responses={422: {"model": Problem, "description": "URL niet op te halen of geweigerd"}},
 )
 async def import_url(ctx: Ctx, body: UrlImportRequest) -> UrlImportResult:
+    # Een API-key mag de certificaatcontrole niet uitzetten; alleen iemand in het dashboard.
+    verify_tls = body.verify_tls or ctx.actor.api_key_id is not None
     return await url_import.import_url(
-        ctx, body.url, body.hostname, body.page, verify_tls=body.verify_tls
+        ctx, body.url, body.hostname, body.page, verify_tls=verify_tls
     )
 
 

@@ -63,8 +63,13 @@ def _blocked(address: str) -> bool:
     return bool(ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified)
 
 
-async def check_url(url: str) -> None:
-    """Weigert wat geen http(s) is of naar de machine zelf / link-local wijst (SSRF)."""
+async def check_url(url: str) -> list[str]:
+    """Weigert wat geen http(s) is of naar de machine zelf / link-local wijst (SSRF).
+
+    Geeft de gecontroleerde adressen; `PinnedTransport` verbindt met precies die adressen,
+    zodat een DNS-naam die tussen controle en verbinding een ander antwoord geeft (DNS
+    rebinding) niet alsnog bij de machine zelf uitkomt.
+    """
     try:
         parts = urlsplit(url)
         port = parts.port
@@ -87,6 +92,28 @@ async def check_url(url: str) -> None:
             f"{host} wijst naar de cssthema-server zelf of een geblokkeerd adres; "
             "gebruik het adres van de app op het LAN."
         )
+    return sorted(addresses)
+
+
+class PinnedTransport(httpx.AsyncHTTPTransport):
+    """Lost de naam één keer op, controleert het adres en verbindt met dát adres.
+
+    De `Host`-header en de TLS-naam (SNI en certificaatcontrole) blijven de hostnaam. Een
+    geweigerd adres wordt een `httpx.ConnectError`, zoals een host die niet antwoordt.
+    """
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        host = request.url.host
+        try:
+            addresses = await check_url(str(request.url))
+        except InvalidInputError as exc:
+            raise httpx.ConnectError(exc.detail or exc.title, request=request) from exc
+        try:
+            ipaddress.ip_address(host)
+        except ValueError:
+            request.extensions = {**request.extensions, "sni_hostname": host}
+            request.url = request.url.copy_with(host=addresses[0])
+        return await super().handle_async_request(request)
 
 
 @dataclass
@@ -202,7 +229,7 @@ class _Fetcher:
 async def fetch(url: str, *, verify_tls: bool = True) -> Fetched:
     """De pagina met haar CSS, afbeeldingen en fonts (geen scripts)."""
     async with httpx.AsyncClient(
-        verify=verify_tls,
+        transport=PinnedTransport(verify=verify_tls),
         follow_redirects=False,
         timeout=REQUEST_TIMEOUT,
         headers={"User-Agent": USER_AGENT, "Accept-Language": "nl,en;q=0.8"},
