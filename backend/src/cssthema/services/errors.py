@@ -50,6 +50,12 @@ class ScriptConflictError(ServiceError):
     status, code = 409, "script_conflict"
 
 
+class ForbiddenRoleError(ServiceError):
+    """De rol van de gebruiker volstaat niet voor deze wijziging."""
+
+    status, code = 403, "forbidden_role"
+
+
 class PreconditionFailedError(ServiceError):
     status, code = 412, "precondition_failed"
 

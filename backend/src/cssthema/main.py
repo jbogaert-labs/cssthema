@@ -13,7 +13,7 @@ from cssthema.api import ct_public, health, public, well_known
 from cssthema.api import v1 as api_v1
 from cssthema.api.errors import Problem, install_error_handlers
 from cssthema.api.middleware import RequestContextMiddleware
-from cssthema.config import Settings, get_settings
+from cssthema.config import MIN_SECRET_LENGTH, Settings, get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
 from cssthema.services import bundled_themes, crashlog
@@ -40,6 +40,16 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        problem = settings.serving_problem()
+        if problem is not None:
+            log.error("startup_refused", reason=problem)
+            raise RuntimeError(problem)
+        if settings.environment != "test" and (
+            len(settings.secret_key.get_secret_value()) < MIN_SECRET_LENGTH
+        ):
+            log.warning("secret_key_short", minimum=MIN_SECRET_LENGTH)
+        if not settings.login_required:
+            log.warning("login_disabled", detail="AUTH_MODE=geen: every request is the admin")
         engine = create_engine(settings)
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
@@ -74,13 +84,17 @@ def create_app(
             await app.state.redis.aclose()
             await engine.dispose()
 
+    api_docs_off = settings.environment == "production"
     app = FastAPI(
         title="cssthema API",
         version=__version__,
         description="Central CSS Theme Builder — zie docs/05-api-specificatie.md",
-        openapi_url="/api/v1/openapi.json",
-        docs_url="/api/docs",
-        redoc_url="/api/redoc",
+        # De docs-pagina's laden Swagger UI en ReDoc van een publiek CDN: in productie uit, zodat
+        # er nooit vreemde scripts op het dashboard-domein draaien. Het schema staat in de repo
+        # (backend/openapi.json, `make openapi`).
+        openapi_url=None if api_docs_off else "/api/v1/openapi.json",
+        docs_url=None if api_docs_off else "/api/docs",
+        redoc_url=None if api_docs_off else "/api/redoc",
         lifespan=lifespan,
         responses={500: {"model": Problem, "description": "Interne fout"}},
     )
