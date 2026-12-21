@@ -39,7 +39,7 @@ from cssthema.domain.hosts import (
 )
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
-from cssthema.services import ntfy, taal
+from cssthema.services import ntfy, taal, url_import
 
 log = get_logger(__name__)
 
@@ -238,12 +238,13 @@ def check_hostnames(
 
 def check_client(*, transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
     """HTTP-client van de controle; `transport` is voor tests."""
+    # Verbindt alleen met het gecontroleerde adres (nooit de machine zelf of link-local, ook
+    # niet via DNS rebinding); verify=False: alleen HTML lezen, interne certificaten mogen.
     return httpx.AsyncClient(
-        verify=False,  # noqa: S501 (alleen HTML lezen; interne certificaten mogen)
         follow_redirects=False,
         timeout=CHECK_TIMEOUT_S,
         headers=CHECK_HEADERS,
-        transport=transport,
+        transport=transport or url_import.PinnedTransport(verify=False),
     )
 
 
