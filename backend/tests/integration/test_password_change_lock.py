@@ -16,6 +16,8 @@ from cssthema.db.models.user import User
 from cssthema.main import create_app
 from cssthema.services import accounts
 
+NEW_PASSWORD = "Een-nieuw-wachtwoord-7"  # gitleaks:allow (test value)
+
 
 @pytest.fixture
 async def client(settings: Settings) -> AsyncIterator[AsyncClient]:
@@ -40,7 +42,7 @@ async def test_wrong_current_password_locks_the_account(
     login = await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
     assert login.status_code == 200, login.text
 
-    new_password = "Een-nieuw-wachtwoord-7"  # gitleaks:allow (test value)
+    new_password = NEW_PASSWORD
     for _ in range(accounts.MAX_FAILED):
         wrong = await client.post(
             "/api/v1/auth/password",
@@ -73,12 +75,12 @@ async def test_success_resets_the_failure_counter(client: AsyncClient, engine: A
     await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
     wrong = await client.post(
         "/api/v1/auth/password",
-        json={"current_password": "fout-" + "x" * 12, "new_password": "Een-nieuw-wachtwoord-7"},
+        json={"current_password": "fout-" + "x" * 12, "new_password": NEW_PASSWORD},
     )
     assert wrong.status_code == 422
     ok = await client.post(
         "/api/v1/auth/password",
-        json={"current_password": temp, "new_password": "Een-nieuw-wachtwoord-7"},
+        json={"current_password": temp, "new_password": NEW_PASSWORD},
     )
     assert ok.status_code == 200, ok.text
     async with async_sessionmaker(engine, expire_on_commit=False)() as session:
