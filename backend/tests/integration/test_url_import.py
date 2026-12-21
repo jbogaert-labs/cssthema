@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -145,3 +146,27 @@ async def test_refetch_refuses_uploads_and_unknown_snapshots(api: Api) -> None:
     assert refused.status_code == 422, refused.text
     missing = await api.client.post(f"/api/v1/snapshots/{uuid.uuid4()}/refetch")
     assert missing.status_code == 404, missing.text
+
+
+async def test_api_key_cannot_switch_off_certificate_checks(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Alleen iemand in het dashboard mag een intern certificaat aanvaarden (CT-08)."""
+    seen: list[bool] = []
+
+    async def fake_import(ctx: Any, url: str, hostname: str, page: str, *, verify_tls: bool) -> Any:
+        seen.append(verify_tls)
+        raise url_import._invalid("gestopt in de test")
+
+    monkeypatch.setattr(url_import, "import_url", fake_import)
+    body = {"url": "https://app.example.test/", "hostname": "app.example.test", "verify_tls": False}
+    await api.client.post("/api/v1/pages/url", json=body)
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "it-url", "scopes": ["discovery:run", "services:write"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    try:
+        await api.client.post("/api/v1/pages/url", json=body, headers=headers)
+    finally:
+        await api.client.delete(f"/api/v1/api-keys/{created.json()['id']}")
+    assert seen == [False, True]

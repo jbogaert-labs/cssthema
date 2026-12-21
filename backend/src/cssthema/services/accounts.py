@@ -215,13 +215,22 @@ async def authenticate(
     stored = user.password_hash if user is not None else None
     ok = await to_thread.run_sync(passwords.verify_password, password, stored)
     now = _now()
-    if (
-        user is None
-        or not user.is_active
-        or not ok
-        or (user.locked_until is not None and user.locked_until > now)
-    ):
-        if user is not None and not ok:
+    locked = user is not None and user.locked_until is not None and user.locked_until > now
+    if locked and user is not None and ok and user.is_active:
+        # Tijdens een blokkering komt alleen binnen wie wachtwoord én een geldige MFA-code in
+        # één keer geeft: zo kan iemand met alleen het e-mailadres de eigenaar niet buitensluiten.
+        # Zonder code volgt de gewone foutmelding, zodat de blokkering niet verraadt of het
+        # wachtwoord klopte.
+        step = (
+            totp.verify(user.totp_secret, code, last_step=user.totp_last_step)
+            if user.totp_secret is not None and code and code.strip()
+            else None
+        )
+        if step is None:
+            raise failed
+    elif user is None or not user.is_active or not ok or locked:
+        # Fouten tijdens een lopende blokkering tellen niet: ze verlengen de blokkering niet.
+        if user is not None and not ok and not locked:
             _register_failure(user, now)
             _audit(session, "account.login_denied", user, None, ip, {"reden": "wachtwoord"})
             await session.commit()
@@ -373,7 +382,20 @@ async def enable_local_temporary(
 async def change_password(
     session: AsyncSession, user: User, current: str, new: str, *, ip: str | None
 ) -> None:
+    now = _now()
+    if user.locked_until is not None and user.locked_until > now:
+        raise InvalidInputError(
+            "Account tijdelijk geblokkeerd",
+            errors=[
+                field_error("current_password", "Te veel foute pogingen; probeer later opnieuw.")
+            ],
+        )
     if not await to_thread.run_sync(passwords.verify_password, current, user.password_hash):
+        # Een fout huidig wachtwoord telt mee voor de blokkering, zoals bij aanmelden:
+        # anders kan een gekaapte sessie het wachtwoord onbeperkt raden.
+        _register_failure(user, now)
+        _audit(session, "account.login_denied", user, user.id, ip, {"reden": "wachtwoord-wijzigen"})
+        await session.commit()
         raise InvalidInputError(
             "Huidig wachtwoord klopt niet",
             errors=[field_error("current_password", "Het huidige wachtwoord klopt niet.")],
@@ -387,6 +409,7 @@ async def change_password(
     user.must_change_password = False
     user.password_expires_at = None
     user.session_version = (user.session_version or 0) + 1
+    user.failed_logins = 0
     _audit(session, "account.password", user, user.id, ip)
     await session.commit()
 

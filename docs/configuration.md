@@ -11,9 +11,9 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `DASHBOARD_HOST` | `localhost` | Host name(s) of the dashboard. Other host names only get CSS and scripts. The dashboard is always reachable on the IP of the host. |
 | `TRUSTED_PROXIES` | `172.16.0.0/12` | Networks that may use the dashboard and the API: your reverse proxy and/or the network of your PC. |
 | `EXCLUDED_HOSTS` | empty | Hosts that never get a theme, such as your identity provider. |
-| `AUTH_MODE` | `lokaal` (install scripts) | `lokaal` = accounts with password + MFA (Authentik can be added on top). `geen` = no login, for testing only. |
+| `AUTH_MODE` | `lokaal` | `lokaal` = accounts with password + MFA (Authentik can be added on top). `geen` = no login, for testing only: every request acts as the administrator. |
 | `DEFAULT_LANGUAGE` | `en` | Language for new users and the login screen (`en`, `nl`). |
-| `SECRET_KEY` | generated | Signs sessions. Keep it secret; changing it logs everyone out. |
+| `SECRET_KEY` | generated | Signs sessions. Keep it secret; changing it logs everyone out. The API refuses to start with an empty or example value; use at least 32 random characters (`openssl rand -hex 32`). |
 | `ENCRYPTION_KEY` | empty | Encrypts secrets stored in the database. Empty = derived from `SECRET_KEY`. |
 | `HTTP_PORT` | `8080` | Docker only: port on the host. |
 | `UPDATE_REPO` | this repository | `owner/name` on GitHub for the release check. |

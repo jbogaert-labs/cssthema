@@ -19,7 +19,7 @@ from cssthema.db.models import Theme, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus, VersionSource
 from cssthema.domain.css.compiler import compile_css
 from cssthema.domain.css.linter import LintIssue, LintResult, issues_to_dicts
-from cssthema.domain.palettes.builtin import ordered_tokens
+from cssthema.domain.palettes.builtin import ordered_tokens, unsafe_token
 from cssthema.repositories import palettes as palette_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import themes as schemas
@@ -81,6 +81,13 @@ async def create_version(
     thema, zodat lock_version maar één stap zet. Verwacht CSS die door de linter kwam.
     Flusht, maar commit niet.
     """
+    if tokens:
+        # De linter zag alleen de bron; de paletwaarden komen er pas bij het compileren bij.
+        problem = await run_in_threadpool(unsafe_token, tokens, ctx.settings.css_allowed_hosts)
+        if problem is not None:
+            raise LintFailedError(
+                "CSS bevat fouten", detail=f"Publiceren geweigerd door het palet: {problem}"
+            )
     number = theme.latest_version_number + 1
     published_at: datetime = utcnow()
     compiled = await run_in_threadpool(
