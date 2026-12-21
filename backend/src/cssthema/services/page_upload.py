@@ -606,7 +606,12 @@ def _rewrite_html(
     return html, list(sheets.items()), missing
 
 
-def _read_zip(data: bytes) -> tuple[str, bytes, dict[str, bytes]]:
+# Uitgepakte grootte van wat een agent aanlevert: een agent stuurt één pagina met zijn
+# bestanden, nooit honderden MB. Zo houdt een zip vol nullen de api niet onderuit.
+MAX_AGENT_UNPACKED_BYTES = 50 * 1024 * 1024
+
+
+def _read_zip(data: bytes, max_total: int = MAX_TOTAL_BYTES) -> tuple[str, bytes, dict[str, bytes]]:
     """(pad van de HTML, HTML, alle bestanden) uit een zip met een opgeslagen pagina."""
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
@@ -614,11 +619,13 @@ def _read_zip(data: bytes) -> tuple[str, bytes, dict[str, bytes]]:
         raise _invalid("Dit is geen geldig zip-bestand.") from exc
     with archive:
         infos = [i for i in archive.infolist() if not i.is_dir()]
+        mb = max_total >> 20
         if len(infos) > MAX_ENTRIES:
             raise _invalid(f"De zip heeft {len(infos)} bestanden; de limiet is {MAX_ENTRIES}.")
-        if sum(i.file_size for i in infos) > MAX_TOTAL_BYTES:
-            raise _invalid("De zip is uitgepakt groter dan 400 MB.")
+        if sum(i.file_size for i in infos) > max_total:
+            raise _invalid(f"De zip is uitgepakt groter dan {mb} MB.")
         files: dict[str, bytes] = {}
+        total = 0
         for info in infos:
             path = _safe_name(info.filename)
             if path is None or info.file_size > MAX_FILE_BYTES:
@@ -627,9 +634,14 @@ def _read_zip(data: bytes) -> tuple[str, bytes, dict[str, bytes]]:
                 continue
             try:
                 with archive.open(info) as handle:
-                    files[str(path)] = handle.read(MAX_FILE_BYTES + 1)
+                    content = handle.read(min(MAX_FILE_BYTES, max_total - total) + 1)
             except (NotImplementedError, RuntimeError, zipfile.BadZipFile, OSError, EOFError):
                 continue
+            total += len(content)
+            if total > max_total:
+                # Ook als de kop van de zip kleinere bestanden belooft dan erin zitten.
+                raise _invalid(f"De zip is uitgepakt groter dan {mb} MB.")
+            files[str(path)] = content
     pages = [p for p in files if p.lower().endswith(HTML_SUFFIXES)]
     if not pages:
         raise _invalid("Geen .html-bestand in de zip.")
@@ -664,7 +676,8 @@ async def import_page(
         html_path, files, html = "index.html", browser.files, _text(browser.html)
     else:
         if data[:4] == b"PK\x03\x04":
-            html_path, raw, files = _read_zip(data)
+            limit = MAX_TOTAL_BYTES if agent is None else MAX_AGENT_UNPACKED_BYTES
+            html_path, raw, files = _read_zip(data, limit)
         elif filename.lower().endswith(HTML_SUFFIXES) or b"<" in data[:2048]:
             html_path, raw, files = PurePosixPath(filename).name, data, {}
         else:

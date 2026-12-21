@@ -385,6 +385,7 @@
   "De zip heeft {len(infos)} bestanden; de limiet is {MAX_ENTRIES}.": "The zip has {len(infos)} files; the limit is {MAX_ENTRIES}.",
   "De zip is groter dan 25 MB; upload de delen van vastleggen.py apart.": "The zip is larger than 25 MB; upload the parts made by vastleggen.py separately.",
   "De zip is uitgepakt groter dan 400 MB.": "Unpacked, the zip is larger than 400 MB.",
+  "De zip is uitgepakt groter dan {mb} MB.": "Unpacked, the zip is larger than {mb} MB.",
   "Dit is geen zip-bestand.": "This is not a zip file.",
   "Dit lijkt een zip van vastleggen.py; upload die bij 'Zips uploaden'.": "This looks like a zip made by vastleggen.py; upload it under 'Upload zips'.",
   "Er bestaat al een script met deze naam.": "A script with this name already exists.",

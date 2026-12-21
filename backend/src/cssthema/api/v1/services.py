@@ -1,6 +1,7 @@
 """Diensten en snapshots uit de capture-zips van vastleggen.py (stappenplan D1/D2)."""
 
 import hashlib
+import time
 import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -57,10 +58,29 @@ async def _start_drift_check(request: Request, ctx: Ctx) -> bool:
         return False
 
 
+# Teller per key in dit proces, voor als Redis niet antwoordt: (start van het venster, aantal).
+_local_push_counts: dict[str, tuple[float, int]] = {}
+
+
+def _local_push_allowed(name: str) -> int | None:
+    """Zelfde grens als in Redis, maar per api-proces; geeft de wachttijd of None."""
+    now = time.monotonic()
+    if len(_local_push_counts) > 10_000:
+        _local_push_counts.clear()  # nooit onbegrensd groeien
+    start, count = _local_push_counts.get(name, (now, 0))
+    if now - start >= AGENT_PUSH_WINDOW:
+        start, count = now, 0
+    count += 1
+    _local_push_counts[name] = (start, count)
+    if count <= AGENT_PUSH_LIMIT:
+        return None
+    return max(1, int(AGENT_PUSH_WINDOW - (now - start)))
+
+
 async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
     """Telt de push van deze key; geeft de wachttijd in seconden als de grens bereikt is.
 
-    Zonder Redis (of bij een fout) laat hij door: de grens beschermt, ze mag niets breken.
+    Zonder Redis (of bij een fout) telt elk api-proces zelf: de grens valt nooit weg.
     """
     if key_id is None:
         return None
@@ -75,7 +95,7 @@ async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
         ttl = int(await redis.ttl(name))
     except Exception:
         log.warning("agent_push_limit_unavailable", exc_info=True)
-        return None
+        return _local_push_allowed(name)
     return ttl if ttl > 0 else AGENT_PUSH_WINDOW
 
 

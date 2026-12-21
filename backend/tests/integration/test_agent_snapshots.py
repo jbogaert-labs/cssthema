@@ -638,3 +638,47 @@ async def test_version_detection_off_records_and_analyses_nothing(api: Api) -> N
         assert changes.json()["themes"] == [] and changes.json()["uncovered"] == []
         gone = await api.client.post(f"/api/v1/snapshots/{first['snapshot_id']}/version-proposal")
         assert gone.status_code == 404 and gone.json()["code"] == "plugin_uit"
+
+
+async def test_push_limit_still_holds_when_redis_fails(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without Redis each API process counts itself; the limit never disappears."""
+    from cssthema.api.v1 import services as services_api
+
+    class BrokenRedis:
+        async def incr(self, name: str) -> int:
+            raise ConnectionError("redis down")
+
+    class Ctx:
+        class delivery:  # noqa: N801 - mirrors ctx.delivery.redis
+            redis = BrokenRedis()
+
+    monkeypatch.setattr(services_api, "AGENT_PUSH_LIMIT", 2)
+    monkeypatch.setattr(services_api, "_local_push_counts", {})
+    key = uuid.uuid4()
+    waits = [await services_api._agent_push_allowed(Ctx(), key) for _ in range(3)]  # type: ignore[arg-type]
+    assert waits[:2] == [None, None]
+    assert waits[2] is not None and 0 < waits[2] <= services_api.AGENT_PUSH_WINDOW
+
+
+async def test_agent_zip_that_unpacks_too_large_is_refused(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A small zip full of zeros must not unpack to hundreds of MB in memory."""
+    from cssthema.services import page_upload
+
+    monkeypatch.setattr(page_upload, "MAX_AGENT_UNPACKED_BYTES", 1024 * 1024)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("index.html", "<html><body>x</body></html>")
+        archive.writestr("index_files/nul.bin", b"\0" * (2 * 1024 * 1024))
+    data = buffer.getvalue()
+    assert len(data) < 64 * 1024
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", data, "application/zip")},
+        data={"hostname": host()},
+    )
+    assert response.status_code == 422, response.text
+    assert "MB" in response.json()["detail"]
