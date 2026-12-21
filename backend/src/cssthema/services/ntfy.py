@@ -42,6 +42,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -220,6 +221,11 @@ async def load_config(session: AsyncSession, settings: Settings) -> Config:
     )
 
 
+def _server(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme.lower()}://{parts.netloc.lower()}" if parts.netloc else ""
+
+
 async def save_config(
     session: AsyncSession,
     settings: Settings,
@@ -233,6 +239,7 @@ async def save_config(
     actor: Any,
 ) -> None:
     row = await _row(session, KEY)
+    previous_url = str((row.value or {}).get("url") or "") if row else ""
     value = {
         "url": url.strip().rstrip("/"),
         "topic": topic.strip(),
@@ -249,6 +256,9 @@ async def save_config(
         row.encrypted_value = None
     elif token:
         row.encrypted_value = encrypt(settings, token.strip())
+    elif _server(previous_url) != _server(value["url"]):
+        # Het bewaarde token gaat nooit mee naar een andere server.
+        row.encrypted_value = None
     await session.commit()
 
 
