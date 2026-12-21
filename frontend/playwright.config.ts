@@ -96,6 +96,9 @@ export default defineConfig({
             LOG_LEVEL: "WARNING",
             // De e2e-tests lezen Nederlandse teksten; een verse installatie start in het Engels.
             DEFAULT_LANGUAGE: "nl",
+            // Zonder login (de login staat standaard aan); alleen voor de test.
+            AUTH_MODE: "geen",
+            SECRET_KEY: "e2e-open-000000000000000000000000000000000000000000000000000000000",
           },
         },
         {

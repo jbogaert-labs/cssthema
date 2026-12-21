@@ -16,18 +16,29 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Aanmelden** met e-mailadres, wachtwoord en MFA (TOTP) voor elk account. Authentik (OIDC)
   kan erbij als extra manier om aan te melden; het vervangt de lokale login nooit en maakt of
   koppelt nooit zelf accounts.
-- **Rollen**: Admin, Editor en Viewer. API-keys hebben scopes en kunnen nooit meer dan de rol
-  van wie ze maakte.
+- **Rollen**: Admin, Editor en Viewer. API-keys kunnen nooit meer dan de rol van wie ze
+  maakte, en elke scope opent alleen zijn eigen endpoints: `themes:read` leest thema's,
+  paletten, scripts en hosts; `themes:write` wijzigt conceptthema's en paletten;
+  `themes:publish` zet live en rolt terug; `services:read`/`services:write` lezen en wijzigen
+  services en pagina's; `snapshots:push` levert alleen pagina's aan; `audit:read` leest de
+  audit-log en de systeeminfo (alleen keys van een Admin). Gebruikers, aanmeldingen, API-keys, instellingen,
+  plugins, updates, scripts, host-koppelingen en de gedeelde themaset kan je alleen aangemeld
+  in het dashboard beheren, nooit met een API-key. Een endpoint zonder scope weigert elke key.
 - **Het dashboard is niet publiek**: het antwoordt alleen op de hostnamen in `DASHBOARD_HOST`
   en op de IP-adressen van de machine. De api aanvaardt alleen verzoeken van
   `TRUSTED_PROXIES`; `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
-- **Verzoeken van andere sites worden geweigerd** (CSRF-token, controle op `Origin` en
-  `Sec-Fetch-Site`).
+- **Verzoeken van andere sites worden geweigerd**: elk verzoek dat iets wijzigt, moet een
+  passende `Origin` en `Sec-Fetch-Site: same-origin` meesturen, en het sessiecookie is
+  `SameSite=Strict`.
 - **Limieten** op aanmelden, de api en de publieke CSS.
 - **Content-Security-Policy zonder `'unsafe-inline'`** voor scripts en stijlblokken: nginx zet
   per verzoek een nieuwe nonce. Alleen `style`-attributen blijven toegestaan, omdat de
   code-editor (Monaco) zijn regels daarmee tekent. Andere sites mogen het dashboard niet in een
   frame tonen.
+- **Geen api-docspagina's in productie**: Swagger UI en ReDoc laden scripts van een publiek CDN,
+  dus `/api/docs`, `/api/redoc` en `/api/v1/openapi.json` zijn er alleen als `ENVIRONMENT` niet
+  `production` is. Het schema staat in de repo (`backend/openapi.json`). Api-antwoorden zonder
+  eigen policy krijgen `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
 - **Andere headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` en `Cross-Origin-Opener-Policy`.
 - **Geheimen** (client secret van Authentik, token voor meldingen) staan versleuteld bewaard.
@@ -45,3 +56,9 @@ in bij de reverse proxy of op de host, niet in elke app. cssthema stuurt zelf ge
 Thema's en scripts die een admin publiceert, draaien bewust in je apps. Geef de rollen Admin en
 Editor dus alleen aan mensen die je vertrouwt, en laad geen scripts in gevoelige apps zoals een
 wachtwoordkluis.
+
+Omdat een script draait in de sessie van wie een gethemede app opent, kan alleen een **Admin die
+aangemeld is in het dashboard** scripts uploaden, vervangen of verwijderen, scripts aan een
+host-koppeling toevoegen of weghalen (ook `*` en de acties bulk, import en huisstijl), een
+koppeling met scripts aanzetten of hernoemen, of `extra_js` in de gedeelde themaset wijzigen.
+Een Editor beheert thema's, paletten en de CSS van hosts. Een API-key kan nooit scripts wijzigen.
