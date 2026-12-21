@@ -16,8 +16,14 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **Sign-in** with email address, password and MFA (TOTP) for every account. Authentik (OIDC)
   can be added as an extra way to sign in; it never replaces the local login and never creates
   or links accounts by itself.
-- **Roles**: Admin, Editor and Viewer. API keys have scopes and can never do more than the role
-  of the person who made them.
+- **Roles**: Admin, Editor and Viewer. API keys can never do more than the role of the person
+  who made them, and each scope only opens its own endpoints: `themes:read` reads themes,
+  palettes, scripts and hosts; `themes:write` changes theme drafts and palettes;
+  `themes:publish` publishes and rolls back; `services:read`/`services:write` read and change
+  services and pages; `snapshots:push` only delivers pages; `audit:read` reads the audit log and
+  system information (Admin keys only). Users, sign-ins, API keys, settings, plugins, updates, scripts, host
+  bindings and the shared theme set are only available from a signed-in dashboard session,
+  never with an API key. An endpoint without a listed scope refuses every key.
 - **The dashboard is not public**: it only answers on the host names in `DASHBOARD_HOST` and on
   the IP addresses of the machine. The API only accepts requests from `TRUSTED_PROXIES`;
   `HTTP_ALLOW_FROM` limits who may reach port 80 at all.

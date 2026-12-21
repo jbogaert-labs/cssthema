@@ -16,8 +16,14 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Aanmelden** met e-mailadres, wachtwoord en MFA (TOTP) voor elk account. Authentik (OIDC)
   kan erbij als extra manier om aan te melden; het vervangt de lokale login nooit en maakt of
   koppelt nooit zelf accounts.
-- **Rollen**: Admin, Editor en Viewer. API-keys hebben scopes en kunnen nooit meer dan de rol
-  van wie ze maakte.
+- **Rollen**: Admin, Editor en Viewer. API-keys kunnen nooit meer dan de rol van wie ze
+  maakte, en elke scope opent alleen zijn eigen endpoints: `themes:read` leest thema's,
+  paletten, scripts en hosts; `themes:write` wijzigt conceptthema's en paletten;
+  `themes:publish` zet live en rolt terug; `services:read`/`services:write` lezen en wijzigen
+  services en pagina's; `snapshots:push` levert alleen pagina's aan; `audit:read` leest de
+  audit-log en de systeeminfo (alleen keys van een Admin). Gebruikers, aanmeldingen, API-keys, instellingen,
+  plugins, updates, scripts, host-koppelingen en de gedeelde themaset kan je alleen aangemeld
+  in het dashboard beheren, nooit met een API-key. Een endpoint zonder scope weigert elke key.
 - **Het dashboard is niet publiek**: het antwoordt alleen op de hostnamen in `DASHBOARD_HOST`
   en op de IP-adressen van de machine. De api aanvaardt alleen verzoeken van
   `TRUSTED_PROXIES`; `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
