@@ -6,11 +6,60 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- `AUTH_MODE` now defaults to `lokaal` (sign-in required). An installation that should stay open
+  must set `AUTH_MODE=geen` explicitly. The API refuses to start with a missing or placeholder
+  `SECRET_KEY`; keys shorter than 32 characters only log a warning.
+- API keys are now limited to the endpoints of their scopes, and administration (users, API keys,
+  settings, plugins) needs a dashboard session. Check that each key has the scopes it uses, for
+  example `snapshots:push` for agents.
+- Only an Admin signed in to the dashboard can change scripts and the scripts of a host; Editors
+  and API keys get `403 forbidden_role`.
+- The generated Nginx Proxy Manager blocks changed (host name check, stricter `/alg-thema/`
+  location). Copy the blocks again from *Hosts*, or run `scripts/npm/regel.py`, after updating.
+- Saving the Authentik settings with an issuer on another host, or the ntfy settings with another
+  server, now clears the stored client secret or token: enter it again.
+
 ### Security
 
+- API-key scopes are enforced per endpoint, deny by default; keys can no longer manage users,
+  keys or settings.
+- API keys of an account that is disabled, locked or still has to finish its first sign-in are
+  refused.
+- Scripts that run in themed apps can only be changed by an Admin in a dashboard session.
+- Palette tokens and the compiled palette CSS pass the same URL rules as themes.
+- Theme URLs that point at `/host/` or `/api/` on the CSS host are refused by the linter.
+- Sign-in is rate limited per connection address in nginx; during a lockout only the password
+  together with a valid MFA code gets in, and failed attempts no longer extend the lock.
+- A wrong current password on *Change password* counts towards the account lock.
+- Server-side fetches (URL import, host checks) connect only to the address that passed the
+  private-network check, closing a DNS-rebinding window.
+- Public bundles are cached under their canonical path only, and error responses are never
+  cached.
+- The OpenAPI pages are off in production; API responses carry a strict Content-Security-Policy
+  and the usual security headers.
+- The OIDC issuer must use https (loopback excepted), and discovered endpoints must use https or
+  the issuer's origin. Stored SSO and ntfy secrets no longer follow a changed server.
+- nginx takes `X-Forwarded-Proto` only from trusted proxies and does not follow symbolic links in
+  the css-files directory owned by someone else.
+- Agent pushes are capped at 50 MB unpacked, and the per-key push limit keeps working when Redis
+  is unavailable.
+- Signing out invalidates the session cookie on the server, not only in the browser.
+- Uploaded pages lose script tags with loose end tags as well.
 - Frontend dependencies updated to close 9 known vulnerabilities reported by `pnpm audit`, two of
   them critical (`vite` and `cross-spawn`). Only build and test tooling was affected; the served
   dashboard did not change.
+
+### Fixed
+
+- Removing empty rules in the editor no longer hangs on large stylesheets and keeps declarations
+  between comments.
+- Viewers can change their own dashboard language.
+- The sign-in page follows the browser language and offers a language switch.
+- The user list shows the name and the "you" label separately.
+- The Docker backup instructions include the `storage` volume; the security page describes the
+  actual cross-site request protection.
 
 ### Changed
 
