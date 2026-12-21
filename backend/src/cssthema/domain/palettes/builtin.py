@@ -7,8 +7,10 @@ Tokens volgens docs/03 § 4.8.
 
 import re
 import uuid
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
+
+from cssthema.domain.css import linter
 
 TOKEN_NAMES = (
     "bg",
@@ -30,6 +32,8 @@ CSS_VAR_PREFIX = "--ct-"
 _TOKEN_NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,62}$")
 # Een tokenwaarde mag de declaratie of het blok niet kunnen beëindigen.
 _FORBIDDEN_IN_VALUE = re.compile(r"[;{}<>\\\n\r]|/\*|\*/")
+# Kleurwaarden, lettertypes en gradiënten zijn kort; een data:-afbeelding als behang mag wat meer.
+MAX_TOKEN_VALUE = 2_000
 
 _MONO_STACK = 'ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace'
 _SANS_STACK = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
@@ -206,6 +210,29 @@ def validate_tokens(tokens: Mapping[str, str]) -> None:
             raise ValueError(f"lege of ongeldige waarde voor token {name!r}")
         if _FORBIDDEN_IN_VALUE.search(value):
             raise ValueError(f"ongeldige tekens in de waarde van token {name!r}")
+        if len(value) > MAX_TOKEN_VALUE:
+            raise ValueError(
+                f"de waarde van token {name!r} is te lang (hoogstens {MAX_TOKEN_VALUE} tekens)"
+            )
+
+
+def unsafe_token(tokens: Mapping[str, str], allowed_hosts: Collection[str] = ()) -> str | None:
+    """Melding voor het eerste token dat de CSS-linter weigert (bv. `url()` naar een host
+    buiten de allowlist), of `None`.
+
+    Paletwaarden komen na de lint van het thema in de CSS (`:root{--ct-…}`) en, via de
+    gedeelde themaset, zonder publicatie in `/ct/`. Daarom dezelfde regels als voor de CSS
+    van een thema: `data:`-afbeeldingen en relatieve paden mogen, een externe URL niet.
+    """
+    for name, value in tokens.items():
+        result = linter.lint(
+            f":root{{{CSS_VAR_PREFIX}{name}:{value}}}",
+            allowed_hosts=allowed_hosts,
+            max_bytes=MAX_TOKEN_VALUE * 4,
+        )
+        if result.errors:
+            return f"token {name!r}: {result.errors[0].message}"
+    return None
 
 
 def palette_to_css_vars(tokens: Mapping[str, str]) -> str:
