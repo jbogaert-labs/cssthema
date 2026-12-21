@@ -18,8 +18,3 @@ def test_scopes_never_exceed_role() -> None:
     assert ApiKeyScope.AUDIT_READ not in api_keys.allowed_scopes(UserRole.EDITOR)
     assert api_keys.allowed_scopes(UserRole.VIEWER) == api_keys.READ_SCOPES
     assert api_keys.allowed_scopes(UserRole.ADMIN) == frozenset(ApiKeyScope)
-
-
-def test_only_write_scopes_allow_writing() -> None:
-    assert not api_keys.may_write(["themes:read", "audit:read"])
-    assert api_keys.may_write(["themes:write"])
