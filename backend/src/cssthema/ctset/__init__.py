@@ -34,8 +34,8 @@ import tinycss2
 from tinycss2.ast import AtRule, Declaration, QualifiedRule
 
 from cssthema import locales
-from cssthema.domain.hosts import HOSTNAME_RE, SCRIPT_NAME_RE, STYLE_NAME_RE
-from cssthema.domain.palettes.builtin import validate_tokens
+from cssthema.domain.hosts import HOST_CHECK_LINES, HOSTNAME_RE, SCRIPT_NAME_RE, STYLE_NAME_RE
+from cssthema.domain.palettes.builtin import unsafe_token, validate_tokens
 
 FILES_DIR = Path(__file__).parent / "files"
 
@@ -217,6 +217,9 @@ def palette_theme(slug: str, name: str, tokens: Mapping[str, Any]) -> CtTheme | 
     try:
         validate_tokens(clean)
     except ValueError:
+        return None
+    # Geserveerd zonder publicatie of lint: een palet dat een externe URL laadt, valt weg.
+    if unsafe_token(clean) is not None:
         return None
     if not NAME_RE.fullmatch(slug):
         return None
@@ -411,6 +414,15 @@ def check_host(host: HostSetting, *, themes: Iterable[str], adapters: Iterable[s
 
 # Zelfde regels als het vaste blok van de pagina Hosts (domain/hosts.py): Accept-Encoding leeg
 # voor HTML, via headers-more (werkt in NPM ook naast zijn eigen `location /`).
+# Bronadres van /_ct/ (komt in `proxy_pass`): http(s), hostnaam of IPv4, optioneel een poort.
+# Geen pad, geen witruimte, geen nginx-variabelen.
+SOURCE_RE = re.compile(
+    r"^https?://"
+    r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    r"(?::[0-9]{1,5})?$",
+    re.IGNORECASE,
+)
+
 _ACCEPT_ENCODING_LINES = (
     "set $ct_ae $http_accept_encoding;\n"
     'if ($http_accept ~* "text/html") { set $ct_ae ""; }\n'
@@ -439,8 +451,8 @@ def tags(host: HostSetting, *, domein: str, public_base_url: str) -> str:
     out += [f'<script src="{p}/eigen/{name}.js" defer></script>' for name in host.extra_js]
     if host.alg:
         base = public_base_url.rstrip("/")
-        out.append(f'<link rel="stylesheet" href="{base}/host/$host.css">')
-        out.append(f'<script src="{base}/host/$host.js" defer></script>')
+        out.append(f'<link rel="stylesheet" href="{base}/host/$ct_host.css">')
+        out.append(f'<script src="{base}/host/$ct_host.js" defer></script>')
     return "".join(out)
 
 
@@ -456,7 +468,8 @@ def npm_fragment(host: HostSetting, *, domein: str, bron: str, public_base_url: 
     `sub_filter_once` en één Accept-Encoding-regel per server. Wie op die host ook de
     alg-*-thema's wil, zet `alg` aan; die tags komen dan in dezelfde regel.
     """
-    source = (bron or public_base_url).rstrip("/")
+    # Een bewaard bronadres van vóór de strengere controle valt terug op PUBLIC_BASE_URL.
+    source = (bron if SOURCE_RE.fullmatch(bron) else public_base_url).rstrip("/")
     html = tags(host, domein=domein, public_base_url=public_base_url)
     title = _t("gedeelde themaset")
     replaces = _t(
@@ -477,6 +490,7 @@ def npm_fragment(host: HostSetting, *, domein: str, bron: str, public_base_url: 
         "    proxy_ssl_server_name on;\n"
         f"    proxy_pass {source}/ct/;\n"
         "}\n"
+        f"{HOST_CHECK_LINES if host.alg else ''}"
         f"sub_filter '</head>' '{html}</head>';\n"
         "sub_filter_once on;\n"
         f"{_ACCEPT_ENCODING_LINES}"

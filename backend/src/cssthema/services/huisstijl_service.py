@@ -16,7 +16,7 @@ from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import hosts as schemas
-from cssthema.services import audit, import_export, script_files
+from cssthema.services import audit, import_export, script_files, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.host_service import _is_file, _style_exists
 
@@ -204,6 +204,15 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
             applied=False, hosts=[_view(p) for p in plans], publish=publish, missing=missing
         )
 
+    # Andere scripts op een host, of een nieuw script uit de repo: alleen een Admin.
+    if any(label.endswith(".js") for label in sources) or any(
+        plan.after is not None
+        and plan.action in ("create", "update")
+        and list(plan.after.scripts)
+        != ([str(n) for n in bindings[plan.hostname].scripts] if plan.hostname in bindings else [])
+        for plan in plans
+    ):
+        script_rights.require(ctx)
     # Eerst de thema's, zodat geen host even naar een ontbrekend thema wijst.
     await _publish(ctx, sources)
     changed: list[str] = []
