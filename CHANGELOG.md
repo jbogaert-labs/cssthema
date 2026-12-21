@@ -6,7 +6,13 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
-### Upgrade notes
+## [0.13.0] - 2026-12-21
+
+Security release: fixes for all findings of an external security review that need no new
+feature, plus stricter defaults. Read *Changed* before updating: some defaults and permissions
+are stricter now.
+
+### Changed
 
 - `AUTH_MODE` now defaults to `lokaal` (sign-in required). An installation that should stay open
   must set `AUTH_MODE=geen` explicitly. The API refuses to start with a missing or placeholder
@@ -20,6 +26,22 @@ a new major version. Release notes of each version are the section below with it
   location). Copy the blocks again from *Hosts*, or run `scripts/npm/regel.py`, after updating.
 - Saving the Authentik settings with an issuer on another host, or the ntfy settings with another
   server, now clears the stored client secret or token: enter it again.
+- Development moved to this repository. Every pull request now runs the full test suite (backend,
+  frontend, end-to-end, Docker and Debian installs), a dependency audit, and a leak scan that
+  rejects secrets, private network addresses and private host names.
+- The contributor guides for plugins and translations are English (`docs/ops/plugins.md`,
+  `docs/ops/languages.md`), with the Dutch versions as `.nl.md`.
+- Unit tests run on Vitest 5.
+
+### Fixed
+
+- Removing empty rules in the editor no longer hangs on large stylesheets and keeps declarations
+  between comments.
+- Viewers can change their own dashboard language.
+- The sign-in page follows the browser language and offers a language switch.
+- The user list shows the name and the "you" label separately.
+- The Docker backup instructions include the `storage` volume; the security page describes the
+  actual cross-site request protection.
 
 ### Security
 
@@ -50,25 +72,6 @@ a new major version. Release notes of each version are the section below with it
 - Frontend dependencies updated to close 9 known vulnerabilities reported by `pnpm audit`, two of
   them critical (`vite` and `cross-spawn`). Only build and test tooling was affected; the served
   dashboard did not change.
-
-### Fixed
-
-- Removing empty rules in the editor no longer hangs on large stylesheets and keeps declarations
-  between comments.
-- Viewers can change their own dashboard language.
-- The sign-in page follows the browser language and offers a language switch.
-- The user list shows the name and the "you" label separately.
-- The Docker backup instructions include the `storage` volume; the security page describes the
-  actual cross-site request protection.
-
-### Changed
-
-- Development moved to this repository. Every pull request now runs the full test suite (backend,
-  frontend, end-to-end, Docker and Debian installs), a dependency audit, and a leak scan that
-  rejects secrets, private network addresses and private host names.
-- The contributor guides for plugins and translations are English (`docs/ops/plugins.md`,
-  `docs/ops/languages.md`), with the Dutch versions as `.nl.md`.
-- Unit tests run on Vitest 5.
 
 ## [0.12.0] - 2026-12-19
 

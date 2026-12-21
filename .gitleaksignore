@@ -1,2 +1,6 @@
 # Deliberate test values, not real secrets (gitleaks fingerprints).
 b8654114f459ca18efba8ba95cc76724b2b5b41d:frontend/src/features/services/lib/bookmarklet.test.ts:generic-api-key:20
+9e3a01ce7f2c6c00e11da6b95f77b1bd839a3ce3:backend/tests/integration/test_password_change_lock.py:generic-api-key:76
+9e3a01ce7f2c6c00e11da6b95f77b1bd839a3ce3:backend/tests/integration/test_password_change_lock.py:generic-api-key:81
+73d6873d311bfe64ac99c629c28b14d70bd77446:backend/tests/integration/test_password_change_lock.py:generic-api-key:76
+73d6873d311bfe64ac99c629c28b14d70bd77446:backend/tests/integration/test_password_change_lock.py:generic-api-key:81
