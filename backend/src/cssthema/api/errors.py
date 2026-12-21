@@ -100,6 +100,9 @@ def problem_response(
         errors = [_translate_item(err, language) for err in errors]
     response_headers = dict(headers or {})
     response_headers.setdefault("Content-Language", language)
+    # Een fout is nooit cachebaar: anders kan een proxy-cache (nginx voor de publieke bundels)
+    # een 404 voor een rare variant van een pad bewaren onder de sleutel van het echte pad.
+    response_headers.setdefault("Cache-Control", "no-store")
     if request_id:
         # Ook voor responses die buiten de request-ID-middleware worden verstuurd (500).
         response_headers.setdefault(REQUEST_ID_HEADER, request_id)

@@ -82,6 +82,14 @@ async def test_domain_error_is_problem_details(client: AsyncClient) -> None:
     assert body["request_id"] == "req-1"
 
 
+async def test_problem_responses_are_never_cached(client: AsyncClient) -> None:
+    """An error must not end up in the nginx cache under the key of a real public file."""
+    for path in ("/_probe/conflict", "/host/./app.example.test.css", "/bestaat-niet"):
+        response = await client.get(path)
+        assert response.status_code >= 400
+        assert response.headers["cache-control"] == "no-store", path
+
+
 async def test_not_found_is_problem_details(client: AsyncClient) -> None:
     response = await client.get("/bestaat-niet")
     assert response.status_code == 404

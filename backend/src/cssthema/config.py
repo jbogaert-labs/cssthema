@@ -15,6 +15,12 @@ from cssthema.domain.hosts import DEFAULT_HOST, normalize_hostname
 LogLevel = Literal["CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"]
 
 
+# Voorbeeldwaarden uit oude .env-bestanden en de code: wie de bron leest, kent ze.
+PLACEHOLDER_SECRETS = frozenset({"", "change-me", "changeme", "verander-mij", "secret"})
+# Korter dan dit is te raden; de installers maken 64 hex-tekens.
+MIN_SECRET_LENGTH = 32
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -42,13 +48,13 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     ai_model: str = "claude-opus-5-5"
 
-    # Aanmelden op het dashboard. `geen` (standaard): geen login, elke request is de beheerder
-    # (dashboard alleen op het LAN of achter Authentik). `lokaal`: eigen accounts met wachtwoord
-    # en verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. Authentik (of een
-    # andere OIDC-provider) komt erbij zodra OIDC_ISSUER, OIDC_CLIENT_ID en OIDC_CLIENT_SECRET
-    # ingevuld zijn (S6); de lokale accounts blijven altijd werken. `oidc` is een alias van
-    # `lokaal` met Authentik erbij, en vraagt die drie dan ook verplicht.
-    auth_mode: Literal["geen", "lokaal", "oidc"] = "geen"
+    # Aanmelden op het dashboard. `lokaal` (standaard): eigen accounts met wachtwoord en
+    # verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. `geen`: geen login,
+    # elke request is de beheerder; alleen als bewuste keuze (ontwikkeling, tests). Authentik
+    # (of een andere OIDC-provider) komt erbij zodra OIDC_ISSUER, OIDC_CLIENT_ID en
+    # OIDC_CLIENT_SECRET ingevuld zijn (S6); de lokale accounts blijven altijd werken. `oidc` is
+    # een alias van `lokaal` met Authentik erbij, en vraagt die drie dan ook verplicht.
+    auth_mode: Literal["geen", "lokaal", "oidc"] = "lokaal"
     # OIDC (AUTH_MODE=oidc). OIDC_ISSUER is de "OpenID Configuration Issuer" van de provider in
     # Authentik, bv. https://auth.example.be/application/o/cssthema/
     oidc_issuer: str = ""
@@ -223,17 +229,24 @@ class Settings(BaseSettings):
     def _lower_auth_mode(cls, value: object) -> object:
         return value.strip().lower() if isinstance(value, str) else value
 
-    @model_validator(mode="after")
-    def _check_secret_for_login(self) -> "Settings":
-        # Met de standaard-SECRET_KEY kan iedereen een sessiecookie namaken.
-        if (
-            self.auth_mode != "geen"
-            and self.environment == "production"
-            and self.secret_key.get_secret_value() in {"", "change-me"}
+    def serving_problem(self) -> str | None:
+        """Waarom de api zo niet mag starten, of `None`.
+
+        Geen validator op de instellingen zelf: migraties en CLI's lezen dezelfde instellingen
+        en hebben de sleutel niet nodig. De api wel: met een bekende SECRET_KEY kan iedereen
+        een sessiecookie namaken, en de sleutel beschermt ook de geheimen in de database.
+        """
+        if self.environment == "test":
+            return None
+        secret = self.secret_key.get_secret_value()
+        if secret.strip().lower() in PLACEHOLDER_SECRETS and (
+            self.login_required or self.environment == "production"
         ):
-            raise ValueError(
-                f"AUTH_MODE={self.auth_mode} vraagt een eigen SECRET_KEY (openssl rand -hex 32)"
-            )
+            return "SECRET_KEY is leeg of een voorbeeldwaarde; zet een eigen (openssl rand -hex 32)"
+        return None
+
+    @model_validator(mode="after")
+    def _check_auth_settings(self) -> "Settings":
         if self.auth_mode == "oidc":
             missing = [
                 name

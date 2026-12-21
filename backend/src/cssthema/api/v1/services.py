@@ -8,9 +8,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile, status
 
 from cssthema.api.deps import Ctx
-from cssthema.api.deps import api_key_scopes as api_key_scope_list
 from cssthema.api.errors import Problem, ProblemError
-from cssthema.domain.auth import api_keys as api_keys_domain
 from cssthema.logging import get_logger
 from cssthema.schemas.captures import (
     AgentCleanupRequest,
@@ -154,14 +152,6 @@ async def push_agent_snapshot(
     cluster: Annotated[str | None, Form(max_length=120)] = None,
     path: Annotated[str | None, Form(max_length=500, description="Opgevraagd pad")] = None,
 ) -> AgentSnapshotResult:
-    scopes = api_key_scope_list(request)
-    if scopes is not None and not api_keys_domain.may_push(scopes):
-        raise ProblemError(
-            403,
-            "forbidden_scope",
-            "Scope ontbreekt",
-            detail="Deze key mag geen pagina's aanleveren: geef hem scope snapshots:push.",
-        )
     wait = await _agent_push_allowed(ctx, getattr(request.state, "api_key_id", None))
     if wait is not None:
         raise ProblemError(
