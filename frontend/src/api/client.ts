@@ -24,40 +24,8 @@ export const api = createClient<paths>({
   fetch: (request: Request) => globalThis.fetch(request),
 });
 
-// --- CSRF -------------------------------------------------------------------------------------
-
-const CSRF_COOKIE = "cssthema_csrf";
-const CSRF_HEADER = "X-CSRF-Token";
-const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
-
-/** Waarde van een cookie, of `null`. */
-export function readCookie(name: string): string | null {
-  if (typeof document === "undefined") return null;
-  for (const part of document.cookie.split(";")) {
-    const index = part.indexOf("=");
-    if (index < 0 || part.slice(0, index).trim() !== name) continue;
-    try {
-      return decodeURIComponent(part.slice(index + 1).trim());
-    } catch {
-      return part.slice(index + 1).trim();
-    }
-  }
-  return null;
-}
-
-/**
- * Stuurt bij muterende calls de CSRF-token uit cookie `cssthema_csrf` mee (docs/05 § 1).
- * Fase 1 heeft nog geen login en dus geen cookie: dan gebeurt er niets.
- */
-const csrfMiddleware: Middleware = {
-  onRequest({ request }) {
-    if (SAFE_METHODS.has(request.method.toUpperCase())) return undefined;
-    const token = readCookie(CSRF_COOKIE);
-    if (token && !request.headers.has(CSRF_HEADER)) request.headers.set(CSRF_HEADER, token);
-    return undefined;
-  },
-};
-api.use(csrfMiddleware);
+// Bescherming tegen verzoeken van andere sites zit in de api (controle op `Origin` en
+// `Sec-Fetch-Site`) en in het `SameSite=Strict`-sessiecookie; de client hoeft niets mee te sturen.
 
 /**
  * De taal van de gebruiker als `Accept-Language`: de api schrijft zijn foutmeldingen dan in die

@@ -27,7 +27,8 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **The dashboard is not public**: it only answers on the host names in `DASHBOARD_HOST` and on
   the IP addresses of the machine. The API only accepts requests from `TRUSTED_PROXIES`;
   `HTTP_ALLOW_FROM` limits who may reach port 80 at all.
-- **Requests from other sites are refused** (CSRF token, `Origin` and `Sec-Fetch-Site` checks).
+- **Requests from other sites are refused**: every request that changes something must carry a
+  matching `Origin` and `Sec-Fetch-Site: same-origin`, and the session cookie is `SameSite=Strict`.
 - **Rate limits** on sign-in, the API and the public CSS.
 - **Content-Security-Policy without `'unsafe-inline'`** for scripts and style blocks: nginx
   sets a fresh nonce per request. Only `style` attributes stay allowed, because the code

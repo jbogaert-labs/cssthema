@@ -36,7 +36,6 @@ const THEME_ID = testId(1);
 describe("api client", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.cookie = "cssthema_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
   });
 
   it("uses a fetch stubbed after import and calls the absolute API path", async () => {
@@ -59,8 +58,7 @@ describe("api client", () => {
     expect(new URL(request.url).origin).toBe(globalThis.location.origin);
   });
 
-  it("sends the CSRF cookie as X-CSRF-Token on mutating calls only", async () => {
-    document.cookie = "cssthema_csrf=tok%3D123";
+  it("sends no CSRF header: the API relies on Origin and Sec-Fetch-Site", async () => {
     const server = createFetchMock()
       .on("GET", "/api/v1/themes/:id", json(makeTheme()))
       .on("DELETE", "/api/v1/themes/:id", new Response(null, { status: 204 }));
@@ -70,7 +68,7 @@ describe("api client", () => {
     await api.DELETE("/api/v1/themes/{theme_id}", { params: { path: { theme_id: THEME_ID } } });
 
     expect(server.calls[0]!.headers.has("X-CSRF-Token")).toBe(false);
-    expect(server.calls[1]!.headers.get("X-CSRF-Token")).toBe("tok=123");
+    expect(server.calls[1]!.headers.has("X-CSRF-Token")).toBe(false);
   });
 });
 
