@@ -158,6 +158,9 @@ function LocalLogin({ sso }: { sso?: ReactNode }) {
       } else {
         setError(errorText(err));
         if (needCode) setCode("");
+        // Tijdens een blokkering komt alleen binnen wie wachtwoord en code samen geeft;
+        // de server zegt dan niet "code nodig", dus het codeveld komt na elke mislukte poging.
+        if (isApiError(err) && err.code === "invalid_credentials") setNeedCode(true);
       }
     } finally {
       setBusy(false);

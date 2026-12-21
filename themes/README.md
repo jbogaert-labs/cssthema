@@ -56,7 +56,9 @@ every host without a link of its own. Every proxy host in NPM gets the same rule
 
 ```nginx
 # cssthema: same rule in every proxy host
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css"><script src="https://css.example.com/host/$ct_host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
@@ -71,15 +73,20 @@ script**: that way a password vault never gets JavaScript from cssthema on its o
 
 ```nginx
 # cssthema: same rule in every proxy host (own domain, CSS only)
-sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$host.css"></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$ct_host.css"></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
 more_set_input_headers "Accept-Encoding: $ct_ae";
 location ^~ /alg-thema/ {
     limit_except GET HEAD { deny all; }
+    if ($uri !~ "\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") { return 404; }
+    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }
     proxy_set_header Cookie "";
     proxy_set_header Authorization "";
+    proxy_hide_header Set-Cookie;
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
@@ -91,7 +98,7 @@ location ^~ /alg-thema/ {
 If you still want the network (or an effect) on an app that refuses scripts from another domain
 (Portainer, which only refuses the script; also qBittorrent and Pi-hole, which refuse the
 stylesheet too), use the variant *(own domain, CSS and script)* from the *Hosts* page: the same
-rules, with `<script src="/alg-thema/host/$host.js" defer></script>` in the `sub_filter` as
+rules, with `<script src="/alg-thema/host/$ct_host.js" defer></script>` in the `sub_filter` as
 well. Never on a password vault or another app where you type secrets.
 
 ### Never the rule

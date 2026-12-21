@@ -89,7 +89,7 @@ location ^~ /alg-thema/ {
 }
 sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/algemeen.css"><link rel="stylesheet" href="/alg-thema/alg-nextcloud.css"></head>';
 
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"></head>';
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css"></head>';
 """
 
 
@@ -138,7 +138,9 @@ def test_parse_npm_config_without_hostname() -> None:
 # De regel ligt vast (getest op NPM 2.16): docs en scripts/regel.py geven exact dezelfde tekst.
 MAIN_RULE = """\
 # cssthema: zelfde regel in elke proxy host
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css"><script src="https://css.example.com/host/$ct_host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
@@ -148,15 +150,20 @@ more_set_input_headers "Accept-Encoding: $ct_ae";
 
 OWN_DOMAIN_RULE = """\
 # cssthema: zelfde regel in elke proxy host (eigen domein, alleen CSS)
-sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$host.css"></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$ct_host.css"></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
 more_set_input_headers "Accept-Encoding: $ct_ae";
 location ^~ /alg-thema/ {
     limit_except GET HEAD { deny all; }
+    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") { return 404; }
+    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }
     proxy_set_header Cookie "";
     proxy_set_header Authorization "";
+    proxy_hide_header Set-Cookie;
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
@@ -167,15 +174,20 @@ location ^~ /alg-thema/ {
 
 OWN_DOMAIN_SCRIPT_RULE = """\
 # cssthema: zelfde regel in elke proxy host (eigen domein, CSS en script)
-sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$host.css"><script src="/alg-thema/host/$host.js" defer></script></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$ct_host.css"><script src="/alg-thema/host/$ct_host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
 more_set_input_headers "Accept-Encoding: $ct_ae";
 location ^~ /alg-thema/ {
     limit_except GET HEAD { deny all; }
+    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") { return 404; }
+    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }
     proxy_set_header Cookie "";
     proxy_set_header Authorization "";
+    proxy_hide_header Set-Cookie;
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
@@ -350,3 +362,30 @@ def test_snippet_comments_follow_the_request_language() -> None:
     )
     assert app.startswith("# cssthema: pve.example.com (fixed links)\n# Copy this block again")
     assert hosts.snippet("https://css.example.com") == MAIN_RULE
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        hosts.snippet("https://css.example.com"),
+        hosts.snippet_own_domain("https://css.example.com"),
+        hosts.snippet_own_domain("https://css.example.com", script=True),
+    ],
+)
+def test_host_header_is_checked_before_it_reaches_the_page(rule: str) -> None:
+    """CT-10: `$host` komt van de bezoeker; alleen een gewone hostnaam mag in de HTML."""
+    assert hosts.HOST_CHECK_LINES in rule
+    assert rule.index(hosts.HOST_CHECK_LINES) < rule.index("sub_filter '</head>'")
+    sub_filter = next(line for line in rule.splitlines() if line.startswith("sub_filter '"))
+    assert "$ct_host." in sub_filter and "$host." not in sub_filter
+
+
+def test_own_domain_location_only_passes_public_files() -> None:
+    """CT-18: via /alg-thema/ nooit de api, health-checks of het dashboard van cssthema."""
+    rule = hosts.snippet_own_domain("https://css.example.com")
+    location = rule[rule.index("location ^~ /alg-thema/ {") :]
+    assert 'if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }' in location
+    assert (
+        '\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") { return 404; }' in location
+    )
+    assert "proxy_hide_header Set-Cookie;" in location
