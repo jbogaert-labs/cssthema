@@ -178,7 +178,7 @@ async def test_read_only_key_cannot_clean_up(api: Api) -> None:
         "/api/v1/services/agent-cleanup", json={"days": 30}, headers=headers
     )
     assert denied.status_code == 403
-    assert denied.json()["code"] == "forbidden_role"
+    assert denied.json()["code"] == "forbidden_scope"
 
 
 async def test_theme_key_cannot_push_and_big_zip_is_refused(api: Api) -> None:
