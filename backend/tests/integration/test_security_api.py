@@ -32,7 +32,7 @@ async def test_read_key_reads_but_cannot_write(api: Api) -> None:
         "/api/v1/themes", json={"name": "x", "slug": "it-key-ro"}, headers=_bearer(key)
     )
     assert write.status_code == 403
-    assert write.json()["code"] == "forbidden_role"
+    assert write.json()["code"] == "forbidden_scope"
 
 
 async def test_write_key_writes_and_is_in_audit(api: Api) -> None:
