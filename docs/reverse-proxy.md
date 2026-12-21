@@ -21,7 +21,7 @@ proxy host, because it uses `$host`:
 
 - it asks the app for an uncompressed page, only for HTML navigations, so `sub_filter` can
   find `</head>`;
-- it inserts `<link rel="stylesheet" href="https://css.example.com/host/$host.css">` before
+- it inserts `<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css">` before
   `</head>`.
 
 Paste it in the **Advanced** tab of a proxy host and save. Which themes a host gets is decided

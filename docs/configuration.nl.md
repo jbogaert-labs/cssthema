@@ -11,9 +11,9 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `DASHBOARD_HOST` | `localhost` | Hostna(a)m(en) van het dashboard. Andere namen krijgen alleen CSS en scripts. Op het IP van de host staat het dashboard altijd. |
 | `TRUSTED_PROXIES` | `172.16.0.0/12` | Netwerken die het dashboard en de api mogen gebruiken: je reverse proxy en/of het netwerk van je pc. |
 | `EXCLUDED_HOSTS` | leeg | Hosts die nooit een thema krijgen, zoals je identity provider. |
-| `AUTH_MODE` | `lokaal` (installscripts) | `lokaal` = accounts met wachtwoord + MFA (Authentik kan erbij). `geen` = geen login, alleen om te testen. |
+| `AUTH_MODE` | `lokaal` | `lokaal` = accounts met wachtwoord + MFA (Authentik kan erbij). `geen` = geen login, alleen om te testen: elke request is de beheerder. |
 | `DEFAULT_LANGUAGE` | `en` | Taal voor nieuwe gebruikers en het aanmeldscherm (`en`, `nl`). |
-| `SECRET_KEY` | gegenereerd | Ondertekent sessies. Geheim houden; wijzigen meldt iedereen af. |
+| `SECRET_KEY` | gegenereerd | Ondertekent sessies. Geheim houden; wijzigen meldt iedereen af. De api start niet met een lege waarde of een voorbeeldwaarde; gebruik minstens 32 willekeurige tekens (`openssl rand -hex 32`). |
 | `ENCRYPTION_KEY` | leeg | Versleutelt geheimen in de database. Leeg = afgeleid van `SECRET_KEY`. |
 | `HTTP_PORT` | `8080` | Alleen Docker: poort op de host. |
 | `UPDATE_REPO` | deze repository | `eigenaar/naam` op GitHub voor de releasecheck. |

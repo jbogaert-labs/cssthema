@@ -20,7 +20,9 @@ BASIS = "https://css.example.com"
 OUDE_HOSTS = {"css.example.com", "cssthema.example.com"}
 
 HOOFDREGEL = """# cssthema: zelfde regel in elke proxy host
-sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$host.css"><script src="https://css.example.com/host/$host.js" defer></script></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="https://css.example.com/host/$ct_host.css"><script src="https://css.example.com/host/$ct_host.js" defer></script></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
@@ -29,15 +31,20 @@ more_set_input_headers "Accept-Encoding: $ct_ae";
 """
 
 EIGEN_DOMEIN = """# cssthema: zelfde regel in elke proxy host (eigen domein, alleen CSS)
-sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$host.css"></head>';
+set $ct_host $host;
+if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }
+sub_filter '</head>' '<link rel="stylesheet" href="/alg-thema/host/$ct_host.css"></head>';
 sub_filter_once on;
 set $ct_ae $http_accept_encoding;
 if ($http_accept ~* "text/html") { set $ct_ae ""; }
 more_set_input_headers "Accept-Encoding: $ct_ae";
 location ^~ /alg-thema/ {
     limit_except GET HEAD { deny all; }
+    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") { return 404; }
+    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }
     proxy_set_header Cookie "";
     proxy_set_header Authorization "";
+    proxy_hide_header Set-Cookie;
     proxy_connect_timeout 2s;
     proxy_read_timeout 5s;
     proxy_ssl_server_name on;
@@ -49,7 +56,8 @@ location ^~ /alg-thema/ {
 EIGEN_DOMEIN_SCRIPT = EIGEN_DOMEIN.replace(
     "(eigen domein, alleen CSS)", "(eigen domein, CSS en script)"
 ).replace(
-    '$host.css"></head>', '$host.css"><script src="/alg-thema/host/$host.js" defer></script></head>'
+    '$ct_host.css"></head>',
+    '$ct_host.css"><script src="/alg-thema/host/$ct_host.js" defer></script></head>',
 )
 
 OUD = (
@@ -773,7 +781,7 @@ def test_per_app_plan() -> None:
         "hoofdregel, vaste links (proxmox100.example.com)",
     )
     assert f'href="{BASIS}/hs-proxmox.css"' in proxmox.nieuw
-    assert "/host/$host.css" not in proxmox.nieuw
+    assert "/host/$ct_host.css" not in proxmox.nieuw
     # Volgt * (geen eigen rij); Authentik blijft letterlijk staan.
     nieuw = plannen["nieuw.example.com"]
     assert nieuw.reden == "hoofdregel, vaste links (*)"

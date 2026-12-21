@@ -291,3 +291,59 @@ async def test_only_admin_sessions(client: AsyncClient, engine: AsyncEngine) -> 
     client.cookies.clear()
     assert (await client.get("/api/v1/settings/sso")).status_code == 401
     assert (await client.get("/api/v1/settings/sso", headers=key)).status_code == 403
+
+
+async def test_secret_does_not_follow_a_new_issuer_host(
+    client: AsyncClient, engine: AsyncEngine
+) -> None:
+    """The stored client secret is never sent to a server other than the one it was set for."""
+    await _admin(client, engine)
+    on = await client.put("/api/v1/settings/sso", json=_body(client_secret=SECRET))
+    assert on.status_code == 200 and on.json()["secret_set"] is True
+
+    # Same host, other path: the secret stays.
+    same_host = await client.put(
+        "/api/v1/settings/sso",
+        json=_body(issuer="https://auth.example.be/application/o/ander/"),
+    )
+    assert same_host.status_code == 200, same_host.text
+    assert same_host.json()["secret_set"] is True
+
+    # Another host without a new secret: refused, the secret must be pasted again.
+    moved = await client.put(
+        "/api/v1/settings/sso", json=_body(issuer="https://evil.example.net/o/x/")
+    )
+    assert moved.status_code == 422 and "client secret" in moved.json()["detail"]
+    off = await client.put(
+        "/api/v1/settings/sso",
+        json=_body(enabled=False, issuer="https://evil.example.net/o/x/"),
+    )
+    assert off.status_code == 200 and off.json()["secret_set"] is False
+
+
+async def test_issuer_must_use_https_except_on_loopback(
+    client: AsyncClient, engine: AsyncEngine
+) -> None:
+    await _admin(client, engine)
+    plain = await client.put(
+        "/api/v1/settings/sso",
+        json=_body(issuer="http://auth.example.be/o/x/", client_secret=SECRET),
+    )
+    assert plain.status_code == 422 and "https" in plain.json()["detail"]
+    local = await client.put(
+        "/api/v1/settings/sso",
+        json=_body(issuer="http://localhost:9000/o/x/", client_secret=SECRET),
+    )
+    assert local.status_code == 200, local.text
+
+
+def test_discovered_endpoints_must_be_https_or_on_the_issuer() -> None:
+    issuer = "https://auth.example.be/o/x"
+    assert oidc_login._endpoint(issuer, "https://other.example.be/token") == (
+        "https://other.example.be/token"
+    )
+    assert oidc_login._endpoint("http://localhost:9000/o/x", "http://localhost:9000/token")
+    with pytest.raises(ValueError):
+        oidc_login._endpoint(issuer, "http://auth.example.be/token")
+    with pytest.raises(ValueError):
+        oidc_login._endpoint(issuer, "javascript:alert(1)")
