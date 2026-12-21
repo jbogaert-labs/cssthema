@@ -382,7 +382,20 @@ async def enable_local_temporary(
 async def change_password(
     session: AsyncSession, user: User, current: str, new: str, *, ip: str | None
 ) -> None:
+    now = _now()
+    if user.locked_until is not None and user.locked_until > now:
+        raise InvalidInputError(
+            "Account tijdelijk geblokkeerd",
+            errors=[
+                field_error("current_password", "Te veel foute pogingen; probeer later opnieuw.")
+            ],
+        )
     if not await to_thread.run_sync(passwords.verify_password, current, user.password_hash):
+        # Een fout huidig wachtwoord telt mee voor de blokkering, zoals bij aanmelden:
+        # anders kan een gekaapte sessie het wachtwoord onbeperkt raden.
+        _register_failure(user, now)
+        _audit(session, "account.login_denied", user, user.id, ip, {"reden": "wachtwoord-wijzigen"})
+        await session.commit()
         raise InvalidInputError(
             "Huidig wachtwoord klopt niet",
             errors=[field_error("current_password", "Het huidige wachtwoord klopt niet.")],
@@ -396,6 +409,7 @@ async def change_password(
     user.must_change_password = False
     user.password_expires_at = None
     user.session_version = (user.session_version or 0) + 1
+    user.failed_logins = 0
     _audit(session, "account.password", user, user.id, ip)
     await session.commit()
 
