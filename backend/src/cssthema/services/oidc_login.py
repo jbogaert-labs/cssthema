@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import httpx
 from sqlalchemy import func, or_, select
@@ -50,6 +50,26 @@ def client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClie
     return httpx.AsyncClient(timeout=TIMEOUT, transport=transport, follow_redirects=False)
 
 
+def _origin(url: str) -> tuple[str, str]:
+    parts = urlsplit(url)
+    return parts.scheme.lower(), parts.netloc.lower()
+
+
+def _endpoint(issuer: str, value: object) -> str:
+    """Een endpoint uit de discovery: https, of dezelfde origin als de issuer.
+
+    Anders kan een gewijzigd of vervalst discovery-document het client secret of de
+    browser naar een onversleuteld adres op een andere server sturen.
+    """
+    url = str(value)
+    scheme, netloc = _origin(url)
+    if not netloc or scheme not in {"http", "https"}:
+        raise ValueError(f"ongeldig endpoint {url}")
+    if scheme != "https" and (scheme, netloc) != _origin(issuer):
+        raise ValueError(f"endpoint {url} is geen https en niet op de issuer")
+    return url
+
+
 async def provider(settings: Settings, http: httpx.AsyncClient) -> Provider:
     """De endpoints uit `<issuer>/.well-known/openid-configuration` (een uur bewaard)."""
     issuer = settings.oidc_issuer.rstrip("/")
@@ -61,10 +81,10 @@ async def provider(settings: Settings, http: httpx.AsyncClient) -> Provider:
         response.raise_for_status()
         data = response.json()
         found = Provider(
-            authorization_endpoint=str(data["authorization_endpoint"]),
-            token_endpoint=str(data["token_endpoint"]),
-            userinfo_endpoint=str(data["userinfo_endpoint"]),
-            end_session_endpoint=str(data["end_session_endpoint"])
+            authorization_endpoint=_endpoint(issuer, data["authorization_endpoint"]),
+            token_endpoint=_endpoint(issuer, data["token_endpoint"]),
+            userinfo_endpoint=_endpoint(issuer, data["userinfo_endpoint"]),
+            end_session_endpoint=_endpoint(issuer, data["end_session_endpoint"])
             if data.get("end_session_endpoint")
             else None,
         )

@@ -238,7 +238,10 @@ def _clean_groups(groups: list[str]) -> list[str]:
     return seen[:20]
 
 
-def validate_url(value: str, name: str) -> str:
+LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def validate_url(value: str, name: str, *, https_only: bool = False) -> str:
     value = value.strip()
     if not value:
         return ""
@@ -247,7 +250,14 @@ def validate_url(value: str, name: str) -> str:
         raise InvalidSsoSettingsError(f"{name} moet een volledige URL zijn (https://...)")
     if any(ch.isspace() for ch in value) or len(value) > 500:
         raise InvalidSsoSettingsError(f"{name} is geen geldige URL")
+    if https_only and parts.scheme != "https" and (parts.hostname or "") not in LOOPBACK_HOSTS:
+        raise InvalidSsoSettingsError(f"{name} moet https gebruiken")
     return value
+
+
+def _host(url: str) -> str:
+    parts = urlsplit(url)
+    return f"{parts.scheme.lower()}://{parts.netloc.lower()}" if parts.netloc else ""
 
 
 async def save(
@@ -260,7 +270,7 @@ async def save(
     ip: str | None,
 ) -> Loaded:
     """Bewaren. `client_secret` None of leeg: het bestaande secret blijft staan."""
-    new.issuer = validate_url(new.issuer, "Issuer")
+    new.issuer = validate_url(new.issuer, "Issuer", https_only=True)
     new.redirect_uri = validate_url(new.redirect_uri, "Redirect-URI")
     new.client_id = new.client_id.strip()[:200]
     new.admin_groups = _clean_groups(new.admin_groups)
@@ -275,10 +285,13 @@ async def save(
         new.client_id = new.client_id or before.client_id
         new.redirect_uri = new.redirect_uri or before.redirect_uri
     secret_changed = bool(client_secret and client_secret.strip())
+    # Een bewaard secret volgt nooit naar een andere server: wie de issuer naar een
+    # andere host verzet, moet het secret opnieuw plakken.
+    issuer_moved = bool(before.issuer) and _host(new.issuer) != _host(before.issuer)
     blob = (
         encrypt(settings, client_secret.strip())
         if client_secret and secret_changed
-        else (row.encrypted_value if row else None)
+        else (row.encrypted_value if row and not issuer_moved else None)
     )
     if new.enabled:
         if not new.issuer:
