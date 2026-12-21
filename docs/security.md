@@ -32,6 +32,10 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **Content-Security-Policy without `'unsafe-inline'`** for scripts and style blocks: nginx
   sets a fresh nonce per request. Only `style` attributes stay allowed, because the code
   editor (Monaco) draws its lines with them. The dashboard may not be framed by other sites.
+- **No API docs pages in production**: Swagger UI and ReDoc load scripts from a public CDN, so
+  `/api/docs`, `/api/redoc` and `/api/v1/openapi.json` are only served when `ENVIRONMENT` is not
+  `production`. The schema is in the repository (`backend/openapi.json`). API responses without a
+  policy of their own get `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
 - **Other headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
 - **Secrets** (Authentik client secret, notification token) are stored encrypted.

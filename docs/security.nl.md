@@ -34,6 +34,10 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
   per verzoek een nieuwe nonce. Alleen `style`-attributen blijven toegestaan, omdat de
   code-editor (Monaco) zijn regels daarmee tekent. Andere sites mogen het dashboard niet in een
   frame tonen.
+- **Geen api-docspagina's in productie**: Swagger UI en ReDoc laden scripts van een publiek CDN,
+  dus `/api/docs`, `/api/redoc` en `/api/v1/openapi.json` zijn er alleen als `ENVIRONMENT` niet
+  `production` is. Het schema staat in de repo (`backend/openapi.json`). Api-antwoorden zonder
+  eigen policy krijgen `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
 - **Andere headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` en `Cross-Origin-Opener-Policy`.
 - **Geheimen** (client secret van Authentik, token voor meldingen) staan versleuteld bewaard.
