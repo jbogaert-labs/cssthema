@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends
 
-from cssthema.api.deps import require_login, require_same_origin
+from cssthema.api.deps import refuse_api_key, require_login, require_same_origin
 from cssthema.api.v1 import (
     auth,
     dashboard,
@@ -27,8 +27,9 @@ from cssthema.plugins import require_enabled
 # Elke muterende call (POST/PUT/PATCH/DELETE) alleen vanaf het dashboard zelf (CSRF).
 router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_same_origin)])
 # Aanmelden zelf kan zonder login; al de rest vraagt een login als AUTH_MODE=lokaal.
+# Een API-key komt op /auth nergens binnen (refuse_api_key).
 # /meta (naam, versie) ook: geen geheimen.
-router.include_router(auth.router)
+router.include_router(auth.router, dependencies=[Depends(refuse_api_key)])
 router.include_router(meta.router)
 # Na de login: een route van een plugin die uit staat, antwoordt 404 (cssthema.plugins).
 _protected = APIRouter(dependencies=[Depends(require_login), Depends(require_enabled)])
