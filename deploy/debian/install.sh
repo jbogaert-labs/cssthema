@@ -2,7 +2,8 @@
 # cssthema: install or update on Debian 13 (or 12) without Docker: nginx + FastAPI in a venv,
 # PostgreSQL and Redis from Debian, systemd services.
 #
-# One line, as root in an empty container or VM (installs git, clones into /opt/cssthema, main):
+# One line, as root in an empty container or VM (installs git, clones into /opt/cssthema and
+# checks out the newest release):
 #   curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | bash
 # Settings go in front of `bash`, for example:
 #   curl -fsSL .../deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
@@ -12,7 +13,8 @@
 # DASHBOARD_HOST is optional: set it only when you also open the dashboard through a name in your
 # reverse proxy (behind Authentik), e.g. DASHBOARD_HOST=cssthema.example.com.
 #
-# Updating: run the same command again (or: git -C /opt/cssthema pull && bash .../install.sh).
+# Updating: run the same command again, or `cssthema-update <tag>` (also from the dashboard).
+# The checkout is on a release tag (a detached HEAD), so `git pull` does not apply there.
 # Before every update the script makes a backup (cssthema-backup lijst); restore with
 # cssthema-backup terugzetten <folder>. A backup also runs every night (systemd timer).
 # Running it again is safe: configuration, secrets and data stay. Settings you pass again
