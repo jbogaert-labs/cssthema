@@ -173,5 +173,16 @@
   "{tag} draait al": "{tag} is already running",
   "te weinig vrije ruimte ({size} MB)": "too little free space ({size} MB)",
   "ook na het terugzetten niet gezond": "still not healthy after restoring",
-  "Versie en commit, nieuwe releases op GitHub met hun release-notes, de links naar de documentatie en 'Buy me a coffee', en de zelfupdate (met back-up en automatisch terugzetten) voor installaties zonder ClusterForge, en het crashlog om een bug te melden.": "Version and commit, new releases on GitHub with their release notes, the links to the documentation and 'Buy me a coffee', and the self-update (with backup and automatic rollback) for installs without ClusterForge, and the crash log for reporting a bug."
+  "Versie en commit, nieuwe releases op GitHub met hun release-notes, de links naar de documentatie en 'Buy me a coffee', en de zelfupdate (met back-up en automatisch terugzetten) voor installaties zonder ClusterForge, en het crashlog om een bug te melden.": "Version and commit, new releases on GitHub with their release notes, the links to the documentation and 'Buy me a coffee', and the self-update (with backup and automatic rollback) for installs without ClusterForge, and the crash log for reporting a bug.",
+  "Volgt het systeem: licht overdag, donker 's avonds.": "Follows the system: light by day, dark in the evening.",
+  "Donker": "Dark",
+  "Neutraal donker, standaard voor alle apps.": "Neutral dark, the default for all apps.",
+  "Licht": "Light",
+  "Licht thema voor overdag.": "Light theme for daytime.",
+  "Hoog contrast": "High contrast",
+  "Maximaal leesbaar, dikke randen, geen effecten.": "As readable as possible, thick borders, no effects.",
+  "Nachtwolk": "Night cloud",
+  "Diep nachtblauw met gloeiende wolk en glazen panelen.": "Deep night blue with a glowing cloud and glass panels.",
+  "Zwart en grijs met monospace, zoals een terminal.": "Black and grey with monospace, like a terminal.",
+  "Palet uit cssthema.": "Palette from LookForge."
 }

@@ -48,6 +48,8 @@ async def test_set_op_ct(api: Api, clean: None) -> None:
 
     index = (await api.client.get("/ct/themas/index.json")).json()
     assert index["wolk"]["bron"] == "ingebouwd" and index["nord"]["bron"] == "palet"
+    assert index["donker"]["label_en"] == "Dark" and index["donker"]["label"] == "Donker"
+    assert index["wolk"]["desc_en"].startswith("Deep night blue")
     one = await api.client.get("/ct/themas/auto.css")
     assert one.status_code == 200 and "prefers-color-scheme: light" in one.text
     assert (await api.client.get("/ct/adapters/aiverslag.css")).status_code == 200
