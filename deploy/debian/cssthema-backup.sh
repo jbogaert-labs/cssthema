@@ -14,6 +14,9 @@
 #   BACKUP_DIR=/var/backups/cssthema   point this at a shared folder (NFS, SMB, Proxmox bind
 #                                      mount) for a copy outside the container
 #   BACKUP_KEEP=14                     this many backups are kept, the oldest are removed
+#   BACKUP_AGE_RECIPIENT=age1...       encrypt the configuration in each backup (it holds
+#                                      SECRET_KEY and ENCRYPTION_KEY) to this age public key;
+#                                      keep the private key off this server
 # After each successful backup the time is in /var/lib/cssthema/laatste-backup.
 set -euo pipefail
 
@@ -32,6 +35,8 @@ set -a
 set +a
 BACKUP_DIR=${BACKUP_DIR:-$STANDAARD_BACKUP_DIR}
 BACKUP_KEEP=${BACKUP_KEEP:-14}
+BACKUP_AGE_RECIPIENT=${BACKUP_AGE_RECIPIENT:-}
+case $BACKUP_AGE_RECIPIENT in '' | age1*) ;; *) die "BACKUP_AGE_RECIPIENT must be an age public key (age1...)" ;; esac
 case $BACKUP_KEEP in '' | *[!0-9]*) die "BACKUP_KEEP must be a number" ;; esac
 [ "$BACKUP_KEEP" -ge 1 ] || die "BACKUP_KEEP must be at least 1"
 
@@ -86,9 +91,16 @@ maak() {
     if [ -d "$DATA_DIR/storage" ]; then
         pak storage "$tmp/storage.tar.gz"
     fi
-    # Bevat SECRET_KEY en het databasewachtwoord: zonder dit bestand is een terugzetting op
-    # een nieuwe container lastiger. De back-upmap is daarom alleen leesbaar voor root.
-    cp "$ENV_FILE" "$tmp/cssthema.env"
+    # Bevat SECRET_KEY, ENCRYPTION_KEY en het databasewachtwoord: zonder dit bestand is een
+    # terugzetting op een nieuwe container lastiger. De back-upmap is daarom alleen leesbaar
+    # voor root; met BACKUP_AGE_RECIPIENT staat het bestand er alleen versleuteld in, zodat wie
+    # de back-upmap kan lezen er geen sessie mee kan namaken.
+    if [ -n "$BACKUP_AGE_RECIPIENT" ]; then
+        command -v age >/dev/null || die "BACKUP_AGE_RECIPIENT is set but age is not installed (apt install age)"
+        age -r "$BACKUP_AGE_RECIPIENT" -o "$tmp/cssthema.env.age" "$ENV_FILE"
+    else
+        cp "$ENV_FILE" "$tmp/cssthema.env"
+    fi
     # De code die nu draait (install.sh noteert die), niet wat er al binnengehaald is.
     if [ -s "$DATA_DIR/geinstalleerde-commit" ]; then
         cp "$DATA_DIR/geinstalleerde-commit" "$tmp/commit"
@@ -176,7 +188,10 @@ terugzetten() {
     rm -rf /var/cache/nginx/css/*
     systemctl reload nginx || true
 
-    if ! cmp -s "$src/cssthema.env" "$ENV_FILE"; then
+    if [ -f "$src/cssthema.env.age" ]; then
+        echo "Note: the configuration in the backup is encrypted and $ENV_FILE was not changed."
+        echo "To compare: age -d -i <your key file> $src/cssthema.env.age | diff - $ENV_FILE"
+    elif ! cmp -s "$src/cssthema.env" "$ENV_FILE"; then
         echo "Note: the configuration in the backup differs from $ENV_FILE (which was not changed)."
         echo "Compare with: diff $src/cssthema.env $ENV_FILE"
     fi
@@ -226,7 +241,11 @@ controleren() {
         tar -tzf "$src/storage.tar.gz" >/dev/null || die "storage.tar.gz is damaged"
         echo "  storage.tar.gz: $(tar -tzf "$src/storage.tar.gz" | grep -vc '/$') files"
     fi
-    [ -s "$src/cssthema.env" ] || die "cssthema.env is missing from the backup"
+    if [ -s "$src/cssthema.env.age" ]; then
+        echo "  cssthema.env: encrypted (cssthema.env.age)"
+    else
+        [ -s "$src/cssthema.env" ] || die "cssthema.env is missing from the backup"
+    fi
     runuser -u postgres -- dropdb --if-exists "$db"
     runuser -u postgres -- createdb -E UTF8 -T template0 --locale=C.UTF-8 "$db"
     if ! runuser -u postgres -- pg_restore --no-owner --exit-on-error -d "$db" <"$src/database.dump" 2>"$BACKUP_DIR/.controle.log"; then
@@ -254,6 +273,6 @@ case $cmd in
     lijst | list) lijst ;;
     terugzetten | restore) shift; terugzetten "$@" ;;
     controleren | verify) shift; controleren "$@" ;;
-    -h | --help | help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+    -h | --help | help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' ;;
     *) maak "$cmd" ;;
 esac

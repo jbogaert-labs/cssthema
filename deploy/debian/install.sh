@@ -203,7 +203,7 @@ fi
 step "Installing packages (nginx, PostgreSQL, Redis, Python)"
 apt_install() { apt-get install -y -qq --no-install-recommends "$@" >/dev/null; }
 apt-get update -qq
-apt_install ca-certificates curl git xz-utils openssl nginx postgresql python3 python3-venv
+apt_install ca-certificates curl git xz-utils openssl nginx postgresql python3 python3-venv age
 if apt-cache show redis-server >/dev/null 2>&1; then
     REDIS_SERVICE=redis-server
 else
