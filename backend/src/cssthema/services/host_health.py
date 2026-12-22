@@ -17,7 +17,7 @@ import hashlib
 import inspect
 import json
 import time
-from collections.abc import Awaitable, Callable, Collection, Iterable
+from collections.abc import Awaitable, Callable, Collection, Iterable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
@@ -39,7 +39,7 @@ from cssthema.domain.hosts import (
 )
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
-from cssthema.services import ntfy, taal, url_import
+from cssthema.services import ntfy, script_files, taal, url_import
 
 log = get_logger(__name__)
 
@@ -301,7 +301,14 @@ async def run_check(
                         return name, _result(verdict, None)
 
             results = await asyncio.gather(*(one(name) for name in hostnames))
-            results = per_app_check(results, {b.hostname: (b.styles, b.scripts) for b in bindings})
+            integrity = await asyncio.to_thread(
+                script_files.integrity,
+                settings.css_files_dir,
+                [str(name) for b in bindings for name in b.scripts],
+            )
+            results = per_app_check(
+                results, {b.hostname: (b.styles, b.scripts) for b in bindings}, integrity
+            )
             previous, _ = await check_results(redis)
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
@@ -454,6 +461,7 @@ PER_APP_FIELD = "per_app"
 def per_app_check(
     results: Iterable[tuple[str, dict[str, Any]]],
     bindings: dict[str, tuple[Iterable[str], Iterable[str]]],
+    integrity: Mapping[str, str] | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
     """Klopt het vaste blok (NPM-config per host) nog met de koppeling (eigen rij of `*`)?
 
@@ -467,7 +475,7 @@ def per_app_check(
         binding = bindings.get(name) or bindings.get(DEFAULT_HOST)
         if found and binding is not None:
             styles, scripts = (list(map(str, part)) for part in binding)
-            expected = per_app_fingerprint(styles, scripts)
+            expected = per_app_fingerprint(styles, scripts, integrity)
             if found != expected:
                 verdict = domain.per_app_outdated(str(found), expected)
                 result = {**result, "level": str(verdict.level), "detail": verdict.detail}

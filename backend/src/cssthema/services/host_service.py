@@ -9,6 +9,7 @@ import os
 import re
 import stat
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,7 @@ from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.schemas.hosts import HealthLevel
-from cssthema.services import audit, host_health, script_rights
+from cssthema.services import audit, host_health, script_files, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.css_delivery import CssDelivery, HostBindingView
 from cssthema.services.errors import NotFoundError, ServiceError
@@ -420,17 +421,23 @@ async def _missing(
     return missing
 
 
+async def _integrity(ctx: ServiceContext, scripts: Sequence[str]) -> dict[str, str]:
+    return await run_in_threadpool(script_files.integrity, ctx.settings.css_files_dir, scripts)
+
+
 async def _resolved(
     ctx: ServiceContext, binding: HostBinding, cache: dict[str, bool]
 ) -> schemas.HostResolved:
     styles = [str(n) for n in binding.styles]
     scripts = [str(n) for n in binding.scripts]
+    integrity = await _integrity(ctx, scripts)
     return schemas.HostResolved(
         hostname=binding.hostname,
         enabled=binding.enabled,
         styles=styles,
         scripts=scripts,
-        fingerprint=domain.per_app_fingerprint(styles, scripts),
+        integrity=integrity,
+        fingerprint=domain.per_app_fingerprint(styles, scripts, integrity),
         missing=await _missing(ctx, styles, scripts, cache),
     )
 
@@ -451,6 +458,7 @@ async def npm_config(
     binding = own or default
     styles = [str(n) for n in binding.styles] if binding else []
     scripts = [str(n) for n in binding.scripts] if binding else []
+    integrity = await _integrity(ctx, scripts)
     excluded = name in ctx.settings.never_inject_hosts
     reason = ""
     block = ""
@@ -462,7 +470,12 @@ async def npm_config(
         reason = f"De koppeling {binding.hostname} staat uit."
     else:
         block = domain.snippet_per_app(
-            ctx.settings.public_base_url, name, styles, scripts, variant=variant
+            ctx.settings.public_base_url,
+            name,
+            styles,
+            scripts,
+            variant=variant,
+            integrity=integrity,
         )
         if not block:
             reason = "Niets te laden: de koppeling heeft geen thema's" + (
@@ -478,7 +491,8 @@ async def npm_config(
         variant=variant,
         styles=styles,
         scripts=scripts,
-        fingerprint=domain.per_app_fingerprint(styles, scripts),
+        integrity=integrity,
+        fingerprint=domain.per_app_fingerprint(styles, scripts, integrity),
         block=block,
         reason=reason,
         missing=await _missing(ctx, styles, scripts) if block else [],

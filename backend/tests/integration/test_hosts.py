@@ -835,6 +835,37 @@ async def test_check_flags_an_outdated_per_app_block(api: Api) -> None:
     assert "verouderd" in old["check"]["detail"]
 
 
+async def test_npm_config_pins_the_script_content(api: Api) -> None:
+    from cssthema.domain import hosts as hosts_domain
+
+    script = f"vast-{uuid.uuid4().hex[:8]}"
+    (api.css_dir / f"{script}.js").write_text("alert(1)\n")
+    own = await create(api, styles=[], scripts=[script])
+    params = {"hostname": own["hostname"]}
+    first = (await api.client.get(f"{HOSTS}/npm-config", params=params)).json()
+    sri = hosts_domain.script_integrity(b"alert(1)\n")
+    assert first["integrity"] == {script: sri}
+    assert f'integrity="{sri}" crossorigin="anonymous"' in first["block"]
+    overview = (await api.client.get(f"{HOSTS}/npm-config/overview")).json()
+    mine = next(h for h in overview["hosts"] if h["hostname"] == own["hostname"])
+    assert (mine["integrity"], mine["fingerprint"]) == (first["integrity"], first["fingerprint"])
+
+    async def fetch(name: str) -> dict[str, Any]:
+        verdict = host_health_domain.Verdict(
+            host_health_domain.Level.OK, host_health_domain.Code.PER_APP_RULE, ""
+        )
+        return {**host_health._result(verdict, 200), "per_app": first["fingerprint"]}
+
+    state = api.app.state
+    only = [own["hostname"]]
+    for content, level in (("alert(1)\n", "ok"), ("alert(2)\n", "warn")):
+        (api.css_dir / f"{script}.js").write_text(content)
+        await host_health.run_check(
+            state.sessionmaker, state.redis, state.settings, fetch=fetch, only=only
+        )
+        assert entry(await health(api), own["hostname"])["check"]["level"] == level
+
+
 async def test_npm_fetch_with_2fa_and_huisstijl_extra(api: Api) -> None:
     import httpx
 

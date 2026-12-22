@@ -3614,6 +3614,13 @@ export interface components {
              */
             scripts: string[];
             /**
+             * Integrity
+             * @description Per script de SRI-waarde (`sha384-…`) van de inhoud op de server.
+             */
+            integrity?: {
+                [key: string]: string;
+            };
+            /**
              * Fingerprint
              * @description Staat in het blok; de hostcontrole vergelijkt hem.
              */
@@ -3694,6 +3701,13 @@ export interface components {
             styles: string[];
             /** Scripts */
             scripts: string[];
+            /**
+             * Integrity
+             * @description Per script de SRI-waarde (`sha384-…`) van de inhoud op de server.
+             */
+            integrity?: {
+                [key: string]: string;
+            };
             /** Fingerprint */
             fingerprint: string;
             /**

@@ -25,7 +25,7 @@ import stat
 import tempfile
 import threading
 import unicodedata
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -34,6 +34,7 @@ from starlette.concurrency import run_in_threadpool
 
 from cssthema.config import Settings
 from cssthema.domain.css.slugs import SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, SLUG_PATTERN
+from cssthema.domain.hosts import script_integrity
 from cssthema.logging import get_logger
 from cssthema.schemas.scripts import ScriptFile
 from cssthema.services import audit, script_rights
@@ -44,6 +45,7 @@ from cssthema.services.errors import (
     NotFoundError,
     PayloadTooLargeError,
     ScriptConflictError,
+    ServiceError,
     StateConflictError,
     StorageError,
     StorageUnavailableError,
@@ -575,6 +577,19 @@ async def read_script(ctx: ServiceContext, name: str) -> tuple[str, bytes]:
     directory = ctx.settings.css_files_dir
     data = await _storage(directory, _read_script, directory, name)
     return f"{name}{SCRIPT_SUFFIX}", data
+
+
+def integrity(directory: Path, names: Iterable[str]) -> dict[str, str]:
+    """SRI per script dat er staat en leesbaar is (blokkerend: in een thread aanroepen)."""
+    found: dict[str, str] = {}
+    for name in dict.fromkeys(names):
+        if not is_served_name(name):
+            continue
+        try:
+            found[name] = script_integrity(_read_script(directory, name))
+        except (ServiceError, OSError) as exc:
+            log.debug("script_integrity_skipped", script=name, error=repr(exc))
+    return found
 
 
 async def delete_script(ctx: ServiceContext, name: str) -> str:

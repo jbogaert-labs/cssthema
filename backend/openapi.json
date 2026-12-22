@@ -11154,6 +11154,14 @@
             "title": "Scripts",
             "description": "Wat de koppeling heeft; zie `block` voor wat erin staat."
           },
+          "integrity": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Integrity",
+            "description": "Per script de SRI-waarde (`sha384-…`) van de inhoud op de server."
+          },
           "fingerprint": {
             "type": "string",
             "title": "Fingerprint",
@@ -11310,6 +11318,14 @@
             },
             "type": "array",
             "title": "Scripts"
+          },
+          "integrity": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Integrity",
+            "description": "Per script de SRI-waarde (`sha384-…`) van de inhoud op de server."
           },
           "fingerprint": {
             "type": "string",
