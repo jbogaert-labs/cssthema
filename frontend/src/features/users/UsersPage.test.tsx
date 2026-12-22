@@ -86,7 +86,7 @@ describe("UsersPage accounts", () => {
             is_me: false,
             mfa: false,
           }),
-          one_time_password: "tijdelijk-1234-abcd",
+          one_time_password: "tijdelijk-wachtwoord",
           valid_hours: 24,
         },
         { status: 201 },
@@ -108,7 +108,7 @@ describe("UsersPage accounts", () => {
       display_name: null,
     });
     const shown = await screen.findByTestId("one-time-password");
-    expect(shown).toHaveTextContent("tijdelijk-1234-abcd");
+    expect(shown).toHaveTextContent("tijdelijk-wachtwoord");
     expect(shown).toHaveTextContent("24 uur geldig");
     expect(toastTexts()).toContainEqual({
       tone: "ok",
