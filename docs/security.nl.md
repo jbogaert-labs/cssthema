@@ -63,5 +63,6 @@ wachtwoordkluis.
 Omdat een script draait in de sessie van wie een gethemede app opent, kan alleen een **Admin die
 aangemeld is in het dashboard** scripts uploaden, vervangen of verwijderen, scripts aan een
 host-koppeling toevoegen of weghalen (ook `*` en de acties bulk, import en huisstijl), een
-koppeling met scripts aanzetten of hernoemen, of `extra_js` in de gedeelde themaset wijzigen.
+koppeling met scripts aanzetten of hernoemen, een koppeling weghalen of hernoemen
+waardoor die host de scripts van `*` krijgt, of `extra_js` in de gedeelde themaset wijzigen.
 Een Editor beheert thema's, paletten en de CSS van hosts. Een API-key kan nooit scripts wijzigen.

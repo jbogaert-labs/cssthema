@@ -121,7 +121,9 @@ async def update_binding(
         and await host_repo.get_by_hostname(ctx.session, data.hostname) is not None
     ):
         raise _conflict(data.hostname)
-    if _scripts_change(binding, data.hostname, data.scripts, data.enabled):
+    if _scripts_change(binding, data.hostname, data.scripts, data.enabled) or (
+        data.hostname != old_hostname and await _falls_back_to_scripts(ctx, binding)
+    ):
         script_rights.require(ctx)
     changes = {
         key: [old, new]
@@ -163,11 +165,37 @@ def _scripts_change(
     return turned_on or hostname != binding.hostname
 
 
+async def _falls_back_to_scripts(ctx: ServiceContext, binding: HostBinding) -> bool:
+    """Krijgt de host van deze koppeling andere scripts zodra de koppeling er niet meer is?
+
+    Zonder eigen koppeling volgt een host `*`; heeft die scripts, dan gaan ze daar live.
+    """
+    if binding.hostname == domain.DEFAULT_HOST:
+        return False
+    default = await host_repo.get_by_hostname(ctx.session, domain.DEFAULT_HOST)
+    if default is None or not default.enabled or not default.scripts:
+        return False
+    if binding.hostname in ctx.settings.never_inject_hosts:
+        return False
+    return not binding.enabled or list(binding.scripts) != list(default.scripts)
+
+
 async def delete_binding(ctx: ServiceContext, binding_id: uuid.UUID) -> None:
     binding = await _load(ctx, binding_id)
     hostname = binding.hostname
+    if await _falls_back_to_scripts(ctx, binding):
+        script_rights.require(ctx)
     audit.record(
-        ctx, "host.delete", entity_type="host", entity_id=binding.id, changes={"hostname": hostname}
+        ctx,
+        "host.delete",
+        entity_type="host",
+        entity_id=binding.id,
+        changes={
+            "hostname": hostname,
+            "styles": list(binding.styles),
+            "scripts": list(binding.scripts),
+            "enabled": binding.enabled,
+        },
     )
     await ctx.session.delete(binding)
     await ctx.session.commit()
