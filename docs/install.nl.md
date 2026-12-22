@@ -71,14 +71,14 @@ Het script:
 - biedt aan Docker te installeren met het officiële script van get.docker.com als het ontbreekt
   (de vraag staat standaard op ja, `[Y/n]`; `NONINTERACTIVE=1` vóór `bash` zegt ja zonder te
   vragen), en controleert Compose v2;
-- haalt `compose.yaml` naar `/opt/cssthema` en schrijft een `.env` met willekeurige geheimen
+- haalt `compose.yaml` van de nieuwste release naar `/opt/cssthema` en schrijft een `.env` met willekeurige geheimen
   (`chmod 600`);
 - draait `docker compose pull` en `docker compose up -d`;
 - toont het adres van het dashboard, het CSS-adres, een eerste admin-account `admin@cssthema` met een tijdelijk
   wachtwoord en de link naar deze documentatie.
 
-**Bijwerken**: draai hetzelfde commando opnieuw. Je `.env` en je gegevens worden nooit
-overschreven.
+**Bijwerken**: draai hetzelfde commando opnieuw. Het installeert de nieuwste release; je
+gegevens en de instellingen in `.env` blijven, alleen `CSSTHEMA_VERSION` gaat mee.
 
 Wil je het script eerst lezen? Download het, lees het, en draai dan `bash install.sh`.
 Instellingen voor de eerste keer zet je vóór `bash`, bijvoorbeeld
@@ -104,8 +104,9 @@ opties staan bovenaan [install.ps1](install.ps1).
 
 Alles rechtstreeks op de host (nginx, PostgreSQL, Redis, geen containers), als root in een lege
 container (LXC) of VM. Dit is een ander script dan de Docker-regel hierboven: het installeert git,
-haalt LookForge binnen in `/opt/cssthema` (branch `main`) en zet alles op. Dezelfde regel opnieuw
-draaien = bijwerken.
+haalt LookForge binnen in `/opt/cssthema` (de nieuwste release) en zet alles op. Dezelfde regel opnieuw
+draaien = bijwerken. Met `CSSTHEMA_VERSION=v1.2.3` vóór `bash` kies je een release;
+`CSSTHEMA_BRANCH=main` volgt de ontwikkelbranch.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash

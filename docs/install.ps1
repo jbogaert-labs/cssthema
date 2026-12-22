@@ -11,7 +11,8 @@
 #   4. writes .env with random secrets (only the current user can read it), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
 #      a new install and opens the dashboard in the browser.
-# Running the same command again updates cssthema. An existing .env is never overwritten.
+# Running the same command again updates cssthema to the newest release. An existing .env keeps
+# your settings; only CSSTHEMA_VERSION moves along, unless you chose a version there yourself.
 #
 # Optional environment variables (set them first, e.g. $env:HTTP_PORT = "8081"):
 #   NONINTERACTIVE=1   no questions: install Docker Desktop without asking when it is missing
@@ -19,7 +20,7 @@
 #   HTTP_PORT          port on this PC (default 8080; first install only)
 #   DEFAULT_LANGUAGE   en or nl (default en; first install only)
 #   ADMIN_EMAIL        first admin account (default admin@cssthema)
-#   CSSTHEMA_VERSION   image version, e.g. v1.2.3 (default latest; first install only)
+#   CSSTHEMA_VERSION   release to install, e.g. v1.2.3 (default the newest release)
 #   SKIP_CHECKS=1      continue even when the PC is below the minimum requirements
 #
 # Nothing is sent anywhere except the downloads from GitHub, GHCR and Docker.
@@ -37,12 +38,11 @@
     $MinCompose = [version]'2.20.0'
 
     $Repo = 'jbogaert-labs/cssthema'
-    $ComposeUrl = "https://raw.githubusercontent.com/$Repo/main/compose.yaml"
     $DocsUrl = 'https://docs.jbogaert.be/cssthema/'
     $Dir = if ($env:CSSTHEMA_DIR) { $env:CSSTHEMA_DIR } else { Join-Path $env:USERPROFILE 'cssthema' }
     $HttpPort = if ($env:HTTP_PORT) { $env:HTTP_PORT } else { '8080' }
     $AdminEmail = if ($env:ADMIN_EMAIL) { $env:ADMIN_EMAIL } else { 'admin@cssthema' }
-    $Version = if ($env:CSSTHEMA_VERSION) { $env:CSSTHEMA_VERSION } else { 'latest' }
+    $Version = if ($env:CSSTHEMA_VERSION) { $env:CSSTHEMA_VERSION } else { '' }
     $Language = if ($env:DEFAULT_LANGUAGE) { $env:DEFAULT_LANGUAGE } else { 'en' }
 
     function Say([string]$Text) { Write-Host "==> $Text" -ForegroundColor Cyan }
@@ -138,8 +138,43 @@
         }
         Say "Docker Compose $composeText"
 
-        # --- 3. compose.yaml -----------------------------------------------------------------
-        Say "Installing in $Dir"
+        # --- 3. Release and compose.yaml -----------------------------------------------------
+        # A fixed release (compose.yaml and images), never the branch main or the tag `latest`:
+        # those can change at any moment. .release holds the version this script chose; a
+        # different CSSTHEMA_VERSION in .env is your own choice and stays.
+        $releasePattern = '^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$'
+        $envFile = Join-Path $Dir '.env'
+        $releaseFile = Join-Path $Dir '.release'
+        $envVersion = ''
+        if (Test-Path -LiteralPath $envFile) {
+            $line = @(Get-Content -LiteralPath $envFile | Where-Object { $_ -match '^CSSTHEMA_VERSION=' }) | Select-Object -Last 1
+            if ($line) { $envVersion = $line.Substring('CSSTHEMA_VERSION='.Length).Trim() }
+        }
+        $chosen = if (Test-Path -LiteralPath $releaseFile) { "$(Get-Content -LiteralPath $releaseFile -TotalCount 1)".Trim() } else { '' }
+        $manageVersion = $true
+        if ($env:CSSTHEMA_LOCAL_COMPOSE) {
+            if (-not $Version) { $Version = 'latest' }
+            $manageVersion = $false
+        } elseif (-not $Version -and $envVersion -and $envVersion -ne 'latest' -and $envVersion -ne $chosen) {
+            $Version = $envVersion
+            $manageVersion = $false
+            Say "Staying on version $Version, set in $envFile"
+        }
+        if ($Version -match '^\d') { $Version = "v$Version" }
+        $composeRef = $Version
+        if (-not $env:CSSTHEMA_LOCAL_COMPOSE -and $Version -notmatch $releasePattern) {
+            # Empty, `latest` or a series such as v1.2: compose.yaml comes from the newest release.
+            try {
+                $composeRef = [string](Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/$Repo/releases/latest").tag_name
+            } catch {
+                throw "could not look up the newest release on github.com ($($_.Exception.Message))"
+            }
+            if ($composeRef -notmatch $releasePattern) { throw "could not look up the newest release on github.com (got: $composeRef)" }
+            if (-not $Version) { $Version = $composeRef }
+        }
+        $ComposeUrl = "https://raw.githubusercontent.com/$Repo/$composeRef/compose.yaml"
+
+        Say "Installing cssthema $Version in $Dir"
         New-Item -ItemType Directory -Force -Path (Join-Path $Dir 'css-files') | Out-Null
         $composeFile = Join-Path $Dir 'compose.yaml'
         $tmp = "$composeFile.download"
@@ -154,14 +189,13 @@
         }
         Move-Item -LiteralPath $tmp -Destination $composeFile -Force
 
-        # --- 4. .env with random secrets (never overwritten) ---------------------------------
-        $envFile = Join-Path $Dir '.env'
+        # --- 4. .env with random secrets (only the first time) --------------------------------
         $newInstall = -not (Test-Path -LiteralPath $envFile)
         if ($newInstall) {
             Say "Writing $envFile with random secrets"
             $lines = @(
                 "# Written by install.ps1 on $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')). Settings: $DocsUrl"
-                '# This file is never overwritten by install.ps1. After a change: docker compose up -d'
+                '# install.ps1 only changes CSSTHEMA_VERSION here. After a change: docker compose up -d'
                 "PUBLIC_BASE_URL=http://localhost:$HttpPort"
                 'DASHBOARD_HOST=localhost'
                 'TRUSTED_PROXIES=172.16.0.0/12,10.0.0.0/8,192.168.0.0/16'
@@ -187,7 +221,14 @@
             }
         } else {
             Say "Keeping the existing $envFile"
+            if ($manageVersion -and $envVersion -ne $Version) {
+                Say "Version: $(if ($envVersion) { $envVersion } else { 'not set' }) -> $Version"
+                $kept = @(Get-Content -LiteralPath $envFile | Where-Object { $_ -notmatch '^CSSTHEMA_VERSION=' })
+                $text = ((@($kept) + "CSSTHEMA_VERSION=$Version") -join "`n") + "`n"
+                [System.IO.File]::WriteAllText($envFile, $text, (New-Object System.Text.UTF8Encoding($false)))
+            }
         }
+        if ($manageVersion) { Set-Content -LiteralPath $releaseFile -Value $Version -Encoding ASCII }
 
         # --- 5. Start ------------------------------------------------------------------------
         Push-Location $Dir

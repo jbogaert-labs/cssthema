@@ -36,6 +36,8 @@ class FakeServer:
         backup_fails: bool = False,
         healthy_after: str | None = NEW,
         restore_fails: bool = False,
+        moved_tag: bool = False,
+        on_main: bool = True,
     ) -> None:
         self.app = tmp / "app"
         (self.app / ".git").mkdir(parents=True)
@@ -49,6 +51,8 @@ class FakeServer:
         self.backup_fails = backup_fails
         self.healthy_after = healthy_after
         self.restore_fails = restore_fails
+        self.moved_tag = moved_tag
+        self.on_main = on_main
 
     def __call__(
         self, cmd: Sequence[str], env: dict[str, str] | None, timeout: int
@@ -60,7 +64,10 @@ class FakeServer:
             if args[:1] == ["rev-parse"] and args[-1] == "HEAD":
                 return 0, self.head + "\n"
             if args[:1] == ["fetch"]:
-                return 0, ""
+                assert "--force" not in args
+                return (1, "would clobber existing tag") if self.moved_tag else (0, "")
+            if args[:1] == ["merge-base"]:
+                return (0 if self.on_main else 1), ""
             if args[:2] == ["rev-parse", "--verify"]:
                 return (0, NEW + "\n") if "v1.2.0" in args[2] else (128, "fatal: onbekend")
             if args[:2] == ["checkout", "--detach"]:
@@ -135,6 +142,20 @@ def test_unknown_tag_and_invalid_tag_fail_at_check(tmp_path: Path) -> None:
     assert "ongeldige tag" in str(_status(tmp_path)["message"])
     assert server.head == OLD
     assert not any(c[0] == "bash" for c in server.calls)
+
+
+@pytest.mark.parametrize(
+    ("server_args", "message"),
+    [({"moved_tag": True}, "na publicatie veranderd"), ({"on_main": False}, "niet bij de branch")],
+)
+def test_changed_or_foreign_release_is_refused(
+    tmp_path: Path, server_args: dict[str, bool], message: str
+) -> None:
+    server = FakeServer(tmp_path, **server_args)
+    assert server.updater(tmp_path).run("v1.2.0") == "mislukt"
+    assert message in str(_status(tmp_path)["message"])
+    assert server.head == OLD
+    assert not any(c[0] == "bash" or c[1] == "maak" for c in server.calls)
 
 
 def test_failed_backup_stops_before_anything_changes(tmp_path: Path) -> None:

@@ -22,14 +22,23 @@ Vink *Proefdraaien* aan om alleen te controleren of een update zou lukken. Met d
 
 ## Docker
 
-Draai het installatiescript opnieuw, of in de map met `compose.yaml` (`/opt/cssthema`):
+Draai het installatiescript opnieuw: het zet `CSSTHEMA_VERSION` in `.env` op de nieuwste release,
+neemt `compose.yaml` uit diezelfde release en start alles. Je andere instellingen blijven. Met de
+hand: pas `CSSTHEMA_VERSION` aan en draai in de map met `compose.yaml` (`/opt/cssthema`):
 
 ```bash
 docker compose pull && docker compose up -d
 ```
 
-Wil je op een vaste versie blijven, zet dan `CSSTHEMA_VERSION` in `.env` op een release-tag zoals
+Een versie die je zelf in `.env` zet, blijft staan: een release-tag zoals
 `v1.2.3` (`1.2.3` werkt ook; `v1.2` of `1.2` volgt de patchreleases van die versie). Databasemigraties lopen automatisch als de api start.
+
+De images hebben een ondertekende verklaring van waar ze gebouwd zijn. Controleren met de
+[GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify oci://ghcr.io/jbogaert-labs/cssthema-api:v1.2.3 --repo jbogaert-labs/cssthema
+```
 
 ## ClusterForge
 
