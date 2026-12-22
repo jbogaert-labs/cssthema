@@ -17,6 +17,27 @@ ExecStart=@VENV@/bin/arq cssthema.worker.WorkerSettings
 Restart=always
 RestartSec=3
 NoNewPrivileges=yes
+# Sandbox: the service writes only below /var/lib/cssthema (or the folders set in the env file
+# outside /usr, /etc and /boot), needs no privileges and only talks over IP and local sockets.
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 
 [Install]
 WantedBy=multi-user.target

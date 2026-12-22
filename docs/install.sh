@@ -8,7 +8,8 @@
 #   1. checks the CPU architecture, RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker (get.docker.com) when it is missing, and checks Compose v2;
 #   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into /opt/cssthema;
-#   4. writes /opt/cssthema/.env with random secrets (chmod 600), only the first time;
+#   4. writes /opt/cssthema/.env with random secrets (chmod 600), only the first time (later
+#      runs only add what is missing, such as REDIS_PASSWORD);
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
 #      a new install, and prints the address and the documentation link.
 # Running the same command again updates cssthema to the newest release. An existing .env keeps
@@ -221,6 +222,12 @@ if as_root test -e "$DIR/.env"; then
             echo "CSSTHEMA_VERSION=$version" | as_root tee -a "$DIR/.env" >/dev/null
         fi
     fi
+    # Installs from before 0.14 run Redis without a password; give it one.
+    if ! as_root grep -q '^REDIS_PASSWORD=.' "$DIR/.env"; then
+        say "Adding a Redis password to $DIR/.env"
+        as_root sed -i '/^REDIS_PASSWORD=/d' "$DIR/.env"
+        echo "REDIS_PASSWORD=$(random_hex)" | as_root tee -a "$DIR/.env" >/dev/null
+    fi
 else
     say "Writing $DIR/.env with random secrets"
     umask 077
@@ -235,6 +242,7 @@ else
         echo "POSTGRES_PASSWORD=$(random_hex)"
         echo "SECRET_KEY=$(random_hex)"
         echo "ENCRYPTION_KEY=$(random_hex)"
+        echo "REDIS_PASSWORD=$(random_hex)"
         echo "AUTH_MODE=lokaal"
         echo "DEFAULT_LANGUAGE=${DEFAULT_LANGUAGE:-en}"
         echo "CSSTHEMA_VERSION=$version"

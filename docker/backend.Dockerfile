@@ -2,7 +2,7 @@
 # Eén backend-codebase, twee targets: `api` (slank) en `worker`.
 # Vanaf fase 2 krijgt `worker` Playwright/Chromium (zie docs/02 § 1.1).
 
-FROM python:3.12-slim AS base
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"

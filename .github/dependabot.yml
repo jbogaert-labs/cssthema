@@ -47,3 +47,15 @@ updates:
       # Node 22 zoals in deploy/debian/install.sh (NODE_MAJOR) en in CI.
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+  # Postgres and Redis in the compose files are pinned by digest; this moves the digests.
+  - package-ecosystem: docker-compose
+    directories: [/, /docker/compose]
+    schedule: { interval: monthly }
+    groups:
+      compose:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: redis
+        update-types: ["version-update:semver-major"]
