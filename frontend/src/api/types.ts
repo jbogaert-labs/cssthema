@@ -8,6 +8,7 @@ type Schemas = components["schemas"];
 
 export type Theme = Schemas["Theme"];
 export type ThemePage = Schemas["ThemePage"];
+export type ThemeIndexEntry = Schemas["ThemeIndexEntry"];
 export type ThemeStatus = Schemas["ThemeStatus"];
 export type ThemeCreate = Schemas["ThemeCreate"];
 export type ThemeUpdate = Schemas["ThemeUpdate"];

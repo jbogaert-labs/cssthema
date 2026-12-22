@@ -376,6 +376,29 @@ describe("PreviewPane: stapel van de host", () => {
     );
   });
 
+  it("'Only this theme' leaves out what the host already gets", async () => {
+    serveStack();
+    const theme = makeTheme({ slug: "alg-pve", service_id: null });
+    const { container } = renderPane(
+      <PreviewPane session={undefined} paletteTokens={null} theme={theme} />,
+    );
+    await waitFor(() => expect(picker()).toHaveValue(proxmoxSnapshot.id));
+    expect(await frameDoc(container)).toContain('data-ct-part="alg-kern"');
+    const only = screen.getByRole("button", { name: "Alleen dit thema" });
+    expect(only).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(only);
+    expect(only).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(container.querySelector("iframe")?.getAttribute("srcdoc") ?? "").not.toContain(
+        'data-ct-part="alg-kern"',
+      ),
+    );
+    expect(container.querySelector("iframe")?.getAttribute("srcdoc") ?? "").toContain(
+      'id="ct-live"',
+    );
+    expect(screen.queryByText("+ 3 onderdelen van de host")).toBeNull();
+  });
+
   it("shows the snapshot without the stack when it cannot be loaded", async () => {
     serveStack(problem(500, "internal_error", { title: "Stuk" }));
     const theme = makeTheme({ slug: "alg-pve", service_id: null });

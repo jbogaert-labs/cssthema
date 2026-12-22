@@ -1,5 +1,6 @@
 """Applicatie-instellingen uit omgevingsvariabelen (12-factor)."""
 
+import ipaddress
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -10,7 +11,7 @@ from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator, m
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy.engine import URL
 
-from cssthema.domain.hosts import DEFAULT_HOST, normalize_hostname
+from cssthema.domain.hosts import DEFAULT_HOST, INVALID_HOST, normalize_hostname
 
 LogLevel = Literal["CRITICAL", "ERROR", "WARNING", "INFO", "DEBUG"]
 
@@ -25,6 +26,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     environment: Literal["development", "test", "production"] = "production"
+    # API-docs (/api/docs, /api/redoc, /api/v1/openapi.json): leeg = alleen buiten productie.
+    # Een eigen schakelaar, zodat ENVIRONMENT er niet ongemerkt over beslist.
+    api_docs: bool | None = None
     public_base_url: str = "http://localhost:8080"
     log_level: LogLevel = "INFO"
     log_json: bool = True
@@ -47,6 +51,13 @@ class Settings(BaseSettings):
     # AI-voorstellen (stappenplan D6): zonder sleutel staat de knop in de editor uit.
     anthropic_api_key: SecretStr | None = None
     ai_model: str = "claude-opus-5-5"
+    # Elk voorstel kost geld bij Anthropic: per gebruiker per uur en voor de hele installatie per
+    # dag. 0 = geen limiet.
+    ai_max_per_hour: int = Field(default=10, ge=0)
+    ai_max_per_day: int = Field(default=50, ge=0)
+    # Nieuwe hosts die één API-key (agent, snapshots:push) per dag mag aanmaken; hosts die al
+    # bestaan tellen niet. 0 = geen limiet.
+    agent_max_new_hosts_per_day: int = Field(default=25, ge=0)
 
     # Aanmelden op het dashboard. `lokaal` (standaard): eigen accounts met wachtwoord en
     # verplichte MFA (TOTP), beheerd met `cssthema-account` op de server. `geen`: geen login,
@@ -114,13 +125,17 @@ class Settings(BaseSettings):
     # Assets (snapshots, stylesheets en screenshots uit de capture-zips), content-addressed.
     storage_dir: Path = Path("/var/lib/cssthema/storage")
     # Hier zet cssthema-backup `laatste-backup` en `laatste-controle` (tijdstippen), die Beheer >
-    # Systeem en het dashboard tonen (R6-6). Bestaat de map niet (Docker), dan geen back-upinfo.
+    # Systeem en het dashboard tonen (R6-6). Onder Docker pas zodra er een back-up gelopen heeft.
     state_dir: Path = Path("/var/lib/cssthema")
     # Grootte van één capture-zip (vastleggen.py maakt delen van hoogstens 24 MB).
     capture_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)
     # Hostnamen van het dashboard en de API (gescheiden door spaties of komma's), bv.
     # DASHBOARD_HOST=cssthema.example.com. Mogen muteren (CSRF) en krijgen nooit een thema.
     dashboard_host: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # Uitgaande verzoeken (URL-import, hostcontrole, NPM ophalen) alleen naar deze hosts
+    # (`app.example.com`, `.example.com` voor een heel domein) en netwerken (`192.0.2.0/24`),
+    # gescheiden door spaties of komma's. Leeg = elk adres behalve de machine zelf en link-local.
+    outbound_allow: Annotated[list[str], NoDecode] = Field(default_factory=list)
     # Hosts die nooit iets krijgen via /host/, ook niet met een koppeling of via `*`
     # (bv. Authentik en de NPM-beheerpagina). Zelfde notatie als DASHBOARD_HOST.
     excluded_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -165,7 +180,7 @@ class Settings(BaseSettings):
     # Map op de Docker-host met compose.yaml en .env (gezet door docs/install.sh of install.ps1);
     # alleen voor het updatecommando op Beheer > Over & updates.
     compose_dir: str = ""
-    # /.well-known/security.txt (pentest 13/12): Contact (komma-gescheiden mailto:/https:) en
+    # /.well-known/security.txt: Contact (komma-gescheiden mailto:/https:) en
     # Policy. Leeg = het meldformulier van GitHub van de repository, zoals in SECURITY.md.
     security_contact: str = ""
     security_policy_url: str = ""
@@ -189,6 +204,31 @@ class Settings(BaseSettings):
             hosts = (str(host).strip() for host in value)
             return list(dict.fromkeys(_hostname(host) for host in hosts if host))
         return value
+
+    @field_validator("outbound_allow", mode="before")
+    @classmethod
+    def _split_outbound(cls, value: object) -> object:
+        if isinstance(value, str):
+            value = re.split(r"[\s,]+", value)
+        if not isinstance(value, list | tuple):
+            return value
+        out: list[str] = []
+        for raw in value:
+            entry = str(raw).strip().lower().rstrip(".")
+            if not entry:
+                continue
+            if "/" in entry or entry.replace(".", "").isdigit() or ":" in entry:
+                try:
+                    entry = str(ipaddress.ip_network(entry, strict=False))
+                except ValueError as exc:
+                    raise ValueError(f"OUTBOUND_ALLOW: '{raw}' is geen geldig netwerk") from exc
+            out.append(entry)
+        return list(dict.fromkeys(out))
+
+    @field_validator("api_docs", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("plugins_uit", mode="before")
     @classmethod
@@ -295,6 +335,12 @@ class Settings(BaseSettings):
         )
 
     @property
+    def api_docs_enabled(self) -> bool:
+        if self.api_docs is not None:
+            return self.api_docs
+        return self.environment != "production"
+
+    @property
     def is_development(self) -> bool:
         return self.environment == "development"
 
@@ -321,8 +367,9 @@ class Settings(BaseSettings):
     @property
     def never_inject_hosts(self) -> frozenset[str]:
         """Hosts die via /host/ nooit iets krijgen: het dashboard, het CSS-domein en
-        EXCLUDED_HOSTS. Een thema of script van cssthema hoort daar niet in te draaien."""
-        hosts = {*self.dashboard_host, *self.excluded_hosts}
+        EXCLUDED_HOSTS. Een thema of script van cssthema hoort daar niet in te draaien. Ook
+        `invalid.invalid`: daar zet de NPM-regel een ongeldige Host-header op."""
+        hosts = {*self.dashboard_host, *self.excluded_hosts, INVALID_HOST}
         if self.public_host:
             hosts.add(self.public_host)
         return frozenset(hosts)

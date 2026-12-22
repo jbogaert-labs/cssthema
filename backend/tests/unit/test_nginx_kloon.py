@@ -35,7 +35,7 @@ def test_kloon_is_only_served_on_the_dashboard_host() -> None:
     # Een prefix met `^~` gaat vóór de regex-locations voor `.js` en `.css` (thema-scripts uit
     # css-files, en "elke andere .js is een 404").
     conf = CONF.read_text()
-    assert conf.index("location ^~ /kloon/") < conf.index(r"location ~ \.js$")
+    assert conf.index("location ^~ /kloon/") < conf.index(r"location ~ \.js\z")
 
 
 def test_kloon_has_its_own_headers_without_the_opener_policy() -> None:

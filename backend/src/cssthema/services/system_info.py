@@ -98,6 +98,17 @@ def read_marker(path: Path) -> datetime | None:
         return None
 
 
+def backup_expected(settings: Settings, mode: str, backup_at: datetime | None) -> bool:
+    """Should the dashboard expect cssthema-backup to run?
+
+    Under Docker /var/lib/cssthema exists too (the css-files mount lives there) while there is
+    no backup timer, so the folder alone says nothing: only a backup that ran counts there.
+    """
+    if not settings.state_dir.is_dir():
+        return False
+    return mode != "docker" or backup_at is not None
+
+
 async def _database(session: AsyncSession) -> dict[str, Any]:
     async with asyncio.timeout(TIMEOUT_S):
         version = await session.scalar(text("SHOW server_version"))
@@ -152,6 +163,8 @@ async def collect(
         disk_info("storage", settings.storage_dir),
     ]
     build = over.build_info(settings)
+    install = over.detect_install(settings)
+    backup_at = read_marker(settings.state_dir / "laatste-backup")
     return SystemInfo(
         version=__version__,
         commit=build.commit,
@@ -161,9 +174,9 @@ async def collect(
         auth_mode=settings.auth_mode,
         sso_enabled=settings.sso_enabled,
         disks=disks,
-        backup_expected=settings.state_dir.is_dir(),
-        backup_at=read_marker(settings.state_dir / "laatste-backup"),
+        backup_expected=backup_expected(settings, install.mode, backup_at),
+        backup_at=backup_at,
         backup_check_at=read_marker(settings.state_dir / "laatste-controle"),
-        backup_clusterforge=over.detect_install(settings).mode == "clusterforge",
+        backup_clusterforge=install.mode == "clusterforge",
         **values,
     )

@@ -409,3 +409,25 @@
 :root .monaco-diff-editor {
   font-family: var(--ui-mono);
 }
+
+/* Smalle schermen (onder 640px): velden op 16px, zodat iOS niet inzoomt bij het typen, en
+   knoppen minstens 40px hoog en breed, zodat ze met een vinger te raken zijn. Buiten @layer,
+   want de utility-klassen van de componenten zetten kleinere maten. De editor (Monaco) houdt
+   zijn eigen maten. */
+@media (max-width: 639.98px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  select,
+  textarea {
+    &:not(.monaco-editor *) {
+      font-size: 16px;
+    }
+  }
+  .ui-btn,
+  button,
+  [role="button"] {
+    &:not(.monaco-editor *, .monaco-diff-editor *) {
+      min-height: 40px;
+      min-width: 40px;
+    }
+  }
+}

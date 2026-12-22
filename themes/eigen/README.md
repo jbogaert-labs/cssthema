@@ -2,7 +2,7 @@
 
 [Nederlands](README.nl.md)
 
-Themes for Jonas' own applications, in the style of aiverslag: a dark gradient, the network that
+Themes for the author's own applications, in the style of aiverslag: a dark gradient, the network that
 follows the mouse, glass cards and grey buttons with a glow, no scan lines. Unlike the `alg-*`
 themes they are **standalone**: they do not need `algemeen.css` or `alg-kern`.
 

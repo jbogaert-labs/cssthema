@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { fieldErrorsOf, isApiError } from "@/api/client";
 import { usePalettes } from "@/api/queries/palettes";
-import { useThemes, useUpdateTheme } from "@/api/queries/themes";
+import { useThemeIndex, useUpdateTheme } from "@/api/queries/themes";
 import type { Theme, ThemeUpdate } from "@/api/types";
 import { Button, Callout, Field, Input, Select, Textarea, toast } from "@/components/ui";
 import { FormDialog } from "@/features/themes/components/FormDialog";
@@ -62,7 +62,7 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
   const [errors, setErrors] = useState<{ name?: string; slug?: string; general?: string }>({});
   const palettes = listOf(usePalettes().data);
   // Tags die andere thema's al hebben, als voorstel (R9-6).
-  const tagSuggestions = suggestTags(useThemes({ limit: 200 }).data?.items ?? [], tags);
+  const tagSuggestions = suggestTags(listOf(useThemeIndex().data), tags);
   const update = useUpdateTheme();
   const busy = sending || update.isPending;
   const newSlug = names.slug.trim();

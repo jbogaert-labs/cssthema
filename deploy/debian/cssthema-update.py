@@ -207,8 +207,11 @@ class Updater:
         try:
             self.step("back-up")
             out = self.sh("back-up", [self.backup, "maak", "voor-zelfupdate"], timeout=1800)
-            backup = out.strip().splitlines()[-1] if out.strip() else ""
-            if not backup.startswith("/"):
+            # stdout and stderr arrive together; a note on stderr (such as the warning about a
+            # backup folder on the root disk) may come last, so take the last line with a path.
+            paths = [line.strip() for line in out.splitlines() if line.strip().startswith("/")]
+            backup = paths[-1] if paths else ""
+            if not backup:
                 raise StepError("back-up", "cssthema-backup gaf geen map terug")
             self.status["backup"] = backup
         except StepError as exc:

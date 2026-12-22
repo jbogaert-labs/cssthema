@@ -147,3 +147,29 @@ async def test_total_size_is_limited(api: Api, monkeypatch: pytest.MonkeyPatch) 
     full = await api.client.post(f"{url}/{made['id']}/publish")
     assert full.status_code == 422 and full.json()["title"] == "Themaset te groot"
     await api.client.delete(f"{url}/{made['id']}")
+
+
+async def test_changed_palette_makes_the_theme_publishable(api: Api) -> None:
+    """A theme counts as changed once its palette's tokens differ from the live version."""
+    source = await builtin(api)
+    palette = (
+        await api.client.post(
+            "/api/v1/palettes", json={"name": name(), "from_palette_id": source["id"]}
+        )
+    ).json()
+    theme = await api.published_theme(css="body { color: var(--ct-bg); }", palette_id=palette["id"])
+    detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
+    assert detail["draft_dirty"] is False
+
+    tokens = {**palette["tokens"], "bg": "#123456"}
+    edited = await api.client.patch(f"/api/v1/palettes/{palette['id']}", json={"tokens": tokens})
+    assert edited.status_code == 200, edited.text
+
+    detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
+    assert detail["draft_dirty"] is True
+    version = await api.publish(theme)
+    assert version["version_number"] == 2
+    css = (await api.client.get(f"/themes/{theme['slug']}@2.css")).text
+    assert "#123456" in css
+    detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
+    assert detail["draft_dirty"] is False

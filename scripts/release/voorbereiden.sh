@@ -11,7 +11,7 @@
 #   release in de publieke repo.
 #
 # Daarna: commit, PR, merge naar main, en Actions → "Publiceer naar jbogaert-labs" (eerst als
-# dry-run). Jonas publiceert de release v<versie> zelf in de webinterface van de publieke repo;
+# dry-run). De beheerder publiceert de release v<versie> zelf in de webinterface van de publieke repo;
 # daar bouwt de workflow Release de images en de docs.
 set -euo pipefail
 

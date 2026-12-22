@@ -120,6 +120,9 @@ export function agentStale(
 interface LinkedTheme {
   slug: string;
   service_id?: string | null;
+  /** Moment van de laatste publicatie (lichte lijst) … */
+  published_at?: string | null;
+  /** … of de live versie zelf (volledige thema). */
   published_version?: { created_at: string } | null;
 }
 
@@ -150,7 +153,7 @@ export function lastPublishByService(
 ): Map<string, string> {
   const out = new Map<string, string>();
   for (const theme of themes) {
-    const at = theme.published_version?.created_at;
+    const at = theme.published_at ?? theme.published_version?.created_at;
     const service = at ? serviceOfTheme(theme, services) : undefined;
     if (!service || !at) continue;
     const known = out.get(service.id);

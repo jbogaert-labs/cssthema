@@ -190,7 +190,7 @@ def test_request_update_writes_one_request(settings: Settings, tmp_path: Path) -
     s = _settings(settings, tmp_path)
     s.update_dir.mkdir()
     assert over.update_status(s).state == "geen"
-    status = over.request_update(s, tag="v1.2.0", dry_run=True, by="jonas@example.be")
+    status = over.request_update(s, tag="v1.2.0", dry_run=True, by="alex@example.be")
     assert status.state == "aangevraagd"
     request = json.loads((s.update_dir / "aanvraag.json").read_text())
     assert request["tag"] == "v1.2.0"
@@ -218,7 +218,7 @@ def test_update_status_reads_status_and_allows_new_after_stale(
 
 
 def test_valid_url() -> None:
-    assert over.valid_url("https://buymeacoffee.com/jonas")
+    assert over.valid_url("https://buymeacoffee.com/alex")
     assert not over.valid_url("javascript:alert(1)")
     assert not over.valid_url("ftp://x")
 

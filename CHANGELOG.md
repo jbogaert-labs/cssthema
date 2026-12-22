@@ -8,6 +8,15 @@ a new major version. Release notes of each version are the section below with it
 
 ### Added
 
+- *Users*: admins can add a local account (*New user*), give another local account a one-time
+  password (*Change password*, MFA stays) and reset its MFA (*Reset MFA*, the password stays).
+  These actions are refused for every other role and for API keys. The page also shows the
+  server command `docker compose exec api cssthema-account new <email> --role viewer`.
+- A visit from an address outside `TRUSTED_PROXIES` gets a full-screen page with the address
+  LookForge saw, the file to change and the command to add it, and explains that API keys only
+  work from such an address.
+- `GET /api/v1/themes/index`: every theme in a light form, without a page limit, for pick lists
+  and counts.
 - The app is now called **LookForge** ("LookForge: one look for all your self-hosted apps") in
   the dashboard, the README and the documentation. The repository, images, paths, environment
   variables, API and commands keep the name `cssthema`.
@@ -20,6 +29,15 @@ a new major version. Release notes of each version are the section below with it
 
 ### Changed
 
+- *Hosts* and *Services* show the list first once there is something in it; the explanation is
+  folded away below the list and the rule for NPM opens with a button.
+- On screens narrower than 640 px, form fields use 16 px text (no zoom on iOS), buttons are at
+  least 40 px, and the main menu is a single row that scrolls sideways.
+- Pick lists, tag counts and the dashboard use the full list of themes instead of the first 200.
+- Documentation: a short connect timeout for the proxy host of the CSS domain, so apps do not
+  wait up to a minute for their stylesheet while LookForge is stopped.
+- Internal notes and personal names were removed from code comments, tests and themes;
+  `BACKLOG.md` moved to `.github/`.
 - A new install publishes a standard set of themes: themes whose header says they are not tested
   and the themes listed in `themes/not-bundled.txt` are left out. Existing installs keep every
   theme they have.
@@ -50,6 +68,31 @@ a new major version. Release notes of each version are the section below with it
 
 ### Fixed
 
+- Editing a palette now makes every theme that uses it publishable again, and publishing puts the
+  new colours live. Before, publishing was refused as "no changes" and the old colours stayed.
+- Self-update no longer stops with "no folder returned" when the backup prints a note about its
+  folder (for example a `BACKUP_DIR` on the root disk).
+- The Docker installer creates the first admin account whenever there is no local account yet,
+  also when a first attempt failed after writing `.env`.
+- Docker installs no longer warn on the dashboard about a missing backup: the warning only
+  appears where a backup has run or a backup timer is expected.
+- The theme editor preview of an app that builds its pages with JavaScript only showed the app's
+  start screen (a logo and a spinner), because pages are fetched without running scripts. The
+  preview now says so and offers *Clone with your browser* right there; a clone saved from the
+  bookmark opens in the editor straight away. The same notice appears for an app frame whose
+  content only comes after JavaScript, and for a snapshot that is only the sign-in page.
+- The editor preview of a snapshot can leave out what the host already gets (*Only this theme*),
+  so the colours of the live theme on that host no longer hide a new draft.
+- *Clone with your browser* first asks whether the texts and images of the page come along, or
+  are replaced with examples (recommended): text becomes placeholder text, images and canvases
+  in the page become grey blocks of the same size, and the page title and path are left out.
+  Sessions, cookies, tokens, passwords and typed input never came along and still do not.
+- The first start no longer logs a cache refresh error for every bundled theme: nginx is
+  refreshed once after all of them are published.
+- Creating or duplicating themes with the same name at the same moment answers 409 for all but
+  one, also when the database reports a deadlock or another conflict, instead of an occasional 500.
+- The Dutch hint for an expired one-time password named a command that does not exist; it is
+  `cssthema-account reset`.
 - The one-line Docker installer (`curl … | bash`) stopped after creating the first account and
   never printed the address: the account command read the rest of the script from the pipe.
 - Links to internal documents that are not in this repository now point to the documentation
@@ -74,6 +117,34 @@ a new major version. Release notes of each version are the section below with it
 - The linter checks paths in a theme the way the browser and nginx read them. A relative path to
   another theme (`@import "name.css"`) never worked on the *Hosts* page and is now an error: write
   `/name.css`. *Last loaded* on *Hosts* only counts pages, not links inside a stylesheet.
+- Outgoing requests (page import by URL, NPM import) try every checked address of a host in
+  turn, IPv4 first, over a pinned connection. The NPM import now uses the same address check.
+  New setting `OUTBOUND_ALLOW` limits outgoing requests to the host names and networks you list.
+- Path patterns in the nginx configuration match the whole path, so a trailing newline no
+  longer passes.
+- API responses that set no caching of their own get `Cache-Control: no-store`.
+- *NPM import* shows a block that still uses `$host` instead of `$ct_host` as *outdated rule*,
+  with the advice to copy the rule again.
+- The API docs pages have their own switch, `API_DOCS`; the API logs a warning at start when
+  they are on or when `ENVIRONMENT` is not `production`.
+- The host name the NPM rule uses for an invalid `Host` header (`invalid.invalid`) never gets a
+  theme or script.
+- A `data:` URL in a palette token is only accepted inside `url()`.
+- The version number is only shown after signing in; `/healthz` only includes it for requests
+  from the machine itself.
+- AI proposals are limited per user per hour (`AI_MAX_PER_HOUR`, default 10) and per
+  installation per day (`AI_MAX_PER_DAY`, default 50).
+- An API key with `snapshots:push` may create at most `AGENT_MAX_NEW_HOSTS_PER_DAY` (default 25)
+  new hosts per day; hosts that already exist are not limited.
+- Signing out holds when Redis is unavailable: every session of the account is then signed out.
+  In Docker, Redis now keeps its data on disk (new volume), so a restart does not bring
+  signed-out sessions back. The PostgreSQL and Redis containers run with only the capabilities
+  they need.
+- New passwords are checked against a list of about 10,000 common leaked passwords.
+- The leak scan in CI verifies the checksum of the gitleaks download.
+- Documentation: API keys of an account that is temporarily locked after failed sign-ins keep
+  working; sign-ins are part of the audit log that an Admin key with `audit:read` can read; the
+  `Origin` and `Sec-Fetch-Site` check applies to requests from a browser.
 
 ## [0.13.0] - 2026-12-21
 

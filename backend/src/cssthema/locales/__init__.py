@@ -1,4 +1,4 @@
-"""Vertaling van de teksten van de backend (webcheck 14/12).
+"""Vertaling van de teksten van de backend.
 
 De backend schrijft zijn teksten in het Nederlands (de brontaal). Per soort tekst een map:
 `problems/` voor de foutmeldingen van de api (Problem `title`/`detail`), `meldingen/` voor de

@@ -25,21 +25,41 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
   services and pages; `snapshots:push` only delivers pages; `audit:read` reads the audit log and
   system information (Admin keys only). Users, sign-ins, API keys, settings, plugins, updates, scripts, host
   bindings and the shared theme set are only available from a signed-in dashboard session,
-  never with an API key. An endpoint without a listed scope refuses every key.
+  never with an API key. An endpoint without a listed scope refuses every key. Sign-ins (with
+  their IP address) are also written to the audit log, so an Admin key with `audit:read` can
+  read them there; give that scope only to keys that need it.
+- **API keys follow their owner, not the sign-in lock**: a key stops working when its owner is
+  disabled, removed or can no longer sign in (for example an Authentik account while Authentik
+  is off). The temporary lock after too many wrong passwords or codes only blocks signing in;
+  the keys of that account keep working. Revoke a key or disable the account to stop it.
 - **The dashboard is not public**: it only answers on the host names in `DASHBOARD_HOST` and on
   the IP addresses of the machine. The API only accepts requests from `TRUSTED_PROXIES`;
   the address of the client is only taken from the proxy in `REAL_IP_PROXIES`, and
-  `HTTP_ALLOW_FROM` limits who may reach port 80 at all.
-- **Requests from other sites are refused**: every request that changes something must carry a
-  matching `Origin` and `Sec-Fetch-Site: same-origin`, and the session cookie is `SameSite=Strict`.
-- **Rate limits** on sign-in, the API and the public CSS.
+  `HTTP_ALLOW_FROM` limits who may reach port 80 at all. A browser from another address gets
+  a page with the address LookForge saw and the command to add it; an API key used from such an
+  address is refused, even a valid one.
+- **Requests from other sites are refused**: a browser request that changes something must
+  carry a matching `Origin` and `Sec-Fetch-Site: same-origin` (or `none`), and the session
+  cookie is `SameSite=Strict`. Scripts and tools such as curl send neither header; they need a
+  session or an API key and only get in through `TRUSTED_PROXIES`.
+- **Rate limits** on sign-in, the API and the public CSS; AI proposals have a limit per user
+  per hour and per installation per day, and an agent key may only create a limited number of
+  new hosts per day.
+- **Signing out holds**: the signed-out cookie is kept in Redis (on disk in Docker). If Redis
+  can not store it, every session of that account is signed out instead.
+- **No version for strangers**: the version number is only shown after signing in, and
+  `/healthz` only includes it for requests from the machine itself.
+- **Common passwords are refused**: a new password may not be one of about 10,000 leaked
+  passwords, also with digits or punctuation around it.
 - **Content-Security-Policy without `'unsafe-inline'`** for scripts and style blocks: nginx
   sets a fresh nonce per request. Only `style` attributes stay allowed, because the code
   editor (Monaco) draws its lines with them. The dashboard may not be framed by other sites.
 - **No API docs pages in production**: Swagger UI and ReDoc load scripts from a public CDN, so
-  `/api/docs`, `/api/redoc` and `/api/v1/openapi.json` are only served when `ENVIRONMENT` is not
-  `production`. The schema is in the repository (`backend/openapi.json`). API responses without a
-  policy of their own get `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
+  `/api/docs`, `/api/redoc` and `/api/v1/openapi.json` are only served when `API_DOCS=true`, or
+  when `API_DOCS` is empty and `ENVIRONMENT` is not `production`. The API logs a warning at start
+  when either is the case. The schema is in the repository (`backend/openapi.json`). API
+  responses without a policy of their own get `Content-Security-Policy: default-src 'none';
+  frame-ancestors 'none'` and, unless they set their own, `Cache-Control: no-store`.
 - **Other headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
 - **Secrets** (Authentik client secret, notification token) are stored encrypted.

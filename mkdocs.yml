@@ -1,4 +1,4 @@
-# Documentatie (vaste regel publieke release, 14/12): docs/<pagina>.md is Engels,
+# Documentatie (vaste regel publieke release): docs/<pagina>.md is Engels,
 # docs/<pagina>.nl.md Nederlands. De publicatie naar de docs-site gebeurt centraal via de
 # workflow .github/public-workflows/release.yml van de publieke repo (bij een gepubliceerde release).
 # Lokaal: pip install -r requirements-docs.txt && mkdocs build --strict (of mkdocs serve).

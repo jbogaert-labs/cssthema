@@ -1,6 +1,7 @@
 {
   "title": "Services",
   "hint": "The apps from vastleggen.py, with their snapshots and screenshots.",
+  "introToggle": "How services work",
   "intro": "A service is an app behind NPM. For each service, LookForge keeps what vastleggen.py captured on your PC: the page (without scripts), the app's CSS and three screenshots: original (without theme), with theme (as the app looked then) and mobile. The editor can then preview a theme against that page.",
   "uploadTitle": "Upload zips",
   "uploadIntro": "Choose the zip parts of a run (vastgelegd-deel1.zip, vastgelegd-deel2.zip, …). They are sent to the server one after the other. An existing service is updated; uploading the same page again replaces its previous snapshot, unless the app was broken or unreachable at the time: then the previous one stays.",
@@ -210,7 +211,7 @@
   "cloneStep1": "Drag this button to your bookmarks bar (Ctrl+Shift+B shows the bar):",
   "cloneButton": "LookForge clone",
   "cloneDragHint": "Do not click: drag the button to your bookmarks bar, then click it on a page of an app.",
-  "cloneStep2": "Open the page of the app, put it in the state you want to see and click the bookmark. A panel appears top right with what was captured.",
+  "cloneStep2": "Open the page of the app, put it in the state you want to see and click the bookmark. A panel appears top right: choose whether texts and images are replaced with examples, then Capture.",
   "cloneStep3": "Choose Save to LookForge: a window of this dashboard opens and stores the page as a snapshot. If that window does not come (pop-ups blocked, or the app does not allow a window to another site), choose Download and upload the file below under Upload a web page.",
   "cloneCopy": "Copy script",
   "cloneConsole": "No bookmarks bar, or the bookmark does nothing on a page? Paste this script into the browser console (F12) on the page of the app: same panel.",

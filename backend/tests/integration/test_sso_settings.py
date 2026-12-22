@@ -142,7 +142,7 @@ async def test_off_by_default_and_turn_on_from_dashboard(
 async def test_toggle_off_and_on_keeps_issuer_and_client_id(
     client: AsyncClient, engine: AsyncEngine
 ) -> None:
-    """Bug 6/12: uit- en weer aanvinken bewaarde issuer en client-ID leeg."""
+    """Uit- en weer aanvinken bewaarde issuer en client-ID leeg."""
     await _admin(client, engine)
     on = await client.put("/api/v1/settings/sso", json=_body(client_secret=SECRET))
     assert on.status_code == 200 and on.json()["active"] is True

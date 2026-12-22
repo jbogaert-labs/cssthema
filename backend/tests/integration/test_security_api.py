@@ -147,7 +147,7 @@ async def test_system_info_for_admin(api: Api) -> None:
     assert response.status_code == 200, response.text
     info = response.json()
     assert info["version"]
-    # Webcheck 13/12: de commit van de draaiende code (uit de git-checkout in de test).
+    # De commit van de draaiende code (uit de git-checkout in de test).
     assert info["commit"] is None or len(info["commit"]) == 40
     assert info["postgres_version"]
     assert info["database_bytes"] > 0
@@ -155,7 +155,7 @@ async def test_system_info_for_admin(api: Api) -> None:
     assert info["sso_enabled"] is False and info["sso_reachable"] is None  # R15-3
     assert info["redis_version"]
     assert info["themes"] >= 0
-    # Testinstallatie 14/12: zonder back-up waarschuwt het dashboard pas 36 uur na de installatie.
+    # Zonder back-up waarschuwt het dashboard pas 36 uur na de installatie.
     assert info["installed_at"]
     assert {disk["name"] for disk in info["disks"]} == {"css-files", "storage"}
     for disk in info["disks"]:

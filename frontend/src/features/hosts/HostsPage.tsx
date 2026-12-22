@@ -12,12 +12,13 @@ import {
 } from "@/api/queries/hosts";
 import { useUrlText } from "@/lib/use-url-text";
 import { useServices } from "@/api/queries/services";
-import { useThemes } from "@/api/queries/themes";
+import { useThemeIndex } from "@/api/queries/themes";
 import type { HostBinding, HostHealth } from "@/api/types";
 import {
   Button,
   Callout,
   ConfirmDialog,
+  Details,
   Empty,
   Input,
   Select,
@@ -78,12 +79,9 @@ export function HostsPage() {
   const health = useHostHealth();
   const services = useServices();
   // R17-10: een naam in de stapel die een thema is, linkt naar zijn editor.
-  const themes = useThemes({ limit: 200 });
+  const themes = useThemeIndex();
   const editorLinks = new Map(
-    (themes.data?.items ?? []).map((theme) => [
-      theme.slug,
-      `/editor/${encodeURIComponent(theme.id)}`,
-    ]),
+    listOf(themes.data).map((theme) => [theme.slug, `/editor/${encodeURIComponent(theme.id)}`]),
   );
   const { mutate: updateHost } = useUpdateHost();
   const remove = useDeleteHost();
@@ -114,6 +112,9 @@ export function HostsPage() {
   const setOnlyOff = (on: boolean) => setParam("uit", on ? "1" : null);
   const [dialog, setDialog] = useState<HostDialogTarget | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  // De regel voor NPM staat achter een knop; zonder hosts meteen open (eerste stap).
+  const [ruleOpen, setRuleOpen] = useState(false);
+  const ruleId = useId();
   const [pendingDelete, setPendingDelete] = useState<HostBinding | null>(null);
   const [toggling, setToggling] = useState<ReadonlySet<string>>(() => new Set());
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
@@ -149,6 +150,9 @@ export function HostsPage() {
   );
   const copyableNames = visible.filter((host) => !isDefaultHost(host.hostname));
   const hasDefault = list.some((host) => isDefaultHost(host.hostname));
+  // Zodra er hosts zijn, staat de lijst bovenaan en klappen de uitleg en de regel in.
+  const hasHosts = hosts.isSuccess && list.length > 0;
+  const showRule = ruleOpen || (hosts.isSuccess && list.length === 0);
   const defaultHost = list.find((host) => isDefaultHost(host.hostname));
   // Alleen namen die nog bestaan (na verwijderen of een import blijft er niets hangen).
   const chosen = list.filter((host) => selected.has(host.hostname)).map((host) => host.hostname);
@@ -495,6 +499,17 @@ export function HostsPage() {
   const actions = (
     <>
       <Button onClick={() => setDialog({ mode: "new" })}>+ {t("hosts.new")}</Button>
+      {hasHosts && (
+        <Button
+          variant="alt"
+          aria-expanded={ruleOpen}
+          aria-controls={ruleOpen ? ruleId : undefined}
+          onClick={() => setRuleOpen(!ruleOpen)}
+        >
+          <span aria-hidden>🧩</span>
+          {t("hosts.snippetTitle")}
+        </Button>
+      )}
       <Button variant="alt" onClick={() => setImportOpen(true)}>
         <span aria-hidden>📥</span>
         {t("hosts.import")}
@@ -542,9 +557,8 @@ export function HostsPage() {
     <div>
       <PageHeader title={t("hosts.title")} hint={t("hosts.hint")} actions={actions} />
       <LocalBaseUrlCallout />
-      <Callout className="max-w-[90ch]">{t("hosts.intro")}</Callout>
-
-      <NpmSnippet />
+      {!hasHosts && <Callout className="max-w-[90ch]">{t("hosts.intro")}</Callout>}
+      {showRule && <NpmSnippet id={ruleId} />}
 
       {hosts.isSuccess && !hasDefault && (
         <Callout
@@ -717,6 +731,16 @@ export function HostsPage() {
           />
         )}
       </section>
+
+      {hasHosts && (
+        <Details
+          summary={t("hosts.introToggle")}
+          storageKey="hosts.intro"
+          className="mt-4 max-w-[90ch]"
+        >
+          <p className="m-0 leading-[1.6] text-muted">{t("hosts.intro")}</p>
+        </Details>
+      )}
 
       <UnboundHosts onBind={openBind} />
 

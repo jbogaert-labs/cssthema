@@ -157,6 +157,18 @@ async def test_stale_draft_is_precondition_failed(api: Api) -> None:
     assert draft["css"] == "a { color: red }"
 
 
+async def test_concurrent_creates_with_the_same_name(api: Api) -> None:
+    """Six requests that create the same theme at once: one 201, the others always 409."""
+    for _ in range(5):
+        name = f"Gelijktijdig {uuid.uuid4().hex[:6]}"
+        responses = await asyncio.gather(
+            *[api.client.post("/api/v1/themes", json={"name": name}) for _ in range(6)]
+        )
+        codes = sorted(r.status_code for r in responses)
+        assert codes == [201, 409, 409, 409, 409, 409], [r.text for r in responses]
+        assert {r.json()["code"] for r in responses if r.status_code == 409} == {"slug_conflict"}
+
+
 async def test_concurrent_draft_saves(api: Api) -> None:
     """Twee editors met dezelfde ETag: precies één wint, de ander krijgt 412."""
     theme = await api.create_theme()
@@ -827,3 +839,37 @@ async def test_untested_mark_is_off_with_its_plugin(api: Api) -> None:
     async with plugin_off(api, "ongetest"):
         got = (await api.client.get(f"{THEMES}/{theme['id']}")).json()
         assert got["untested"] is False
+
+
+async def test_index_lists_every_theme_without_a_limit(api: Api) -> None:
+    """The light list has no page size: more than the 200 of the paged list all come back."""
+    marker = uuid.uuid4().hex[:8]
+    created = [
+        await api.create_theme(name=f"Index {marker} {index:03}", tags=["idx"])
+        for index in range(205)
+    ]
+    await api.save_draft(created[3], "a { color: red }")
+    await api.publish(created[3])
+    gone = created[4]
+    assert (await api.client.delete(f"{THEMES}/{gone['id']}")).status_code == 204
+
+    response = await api.client.get(f"{THEMES}/index")
+    assert response.status_code == 200
+    mine = [item for item in response.json() if item["name"].startswith(f"Index {marker} ")]
+    assert len(mine) == 204
+    assert [item["name"] for item in mine] == sorted(item["name"] for item in mine)
+    assert gone["id"] not in {item["id"] for item in mine}
+    by_id = {item["id"]: item for item in mine}
+    assert set(by_id[created[0]["id"]]) == {
+        "id",
+        "slug",
+        "name",
+        "service_id",
+        "status",
+        "tags",
+        "untested",
+        "published_at",
+    }
+    assert by_id[created[3]["id"]]["published_at"] is not None
+    assert by_id[created[0]["id"]]["published_at"] is None
+    assert by_id[created[0]["id"]]["tags"] == ["idx"]

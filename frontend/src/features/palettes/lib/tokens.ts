@@ -23,7 +23,7 @@ export const TOKEN_ORDER = [
 ] as const;
 
 /**
- * Extra tokens van de gedeelde themaset (14/12): optioneel in een palet. Zonder waarde
+ * Extra tokens van de gedeelde themaset: optioneel in een palet. Zonder waarde
  * gebruikt de set een afgeleide of de standaard (info valt terug op accent).
  */
 export const CT_EXTRA_TOKENS: Readonly<Record<string, string>> = {

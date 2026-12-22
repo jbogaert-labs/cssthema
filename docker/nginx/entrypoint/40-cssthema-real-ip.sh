@@ -14,7 +14,7 @@
 # een netwerk met gewone toestellen: die kunnen de header zelf invullen. Leeg: de losse adressen
 # uit TRUSTED_PROXIES (dus niet de netwerken).
 #
-# En $ct_http_allowed uit HTTP_ALLOW_FROM (pentest 13/12): wie poort 80 mag bereiken, op het
+# En $ct_http_allowed uit HTTP_ALLOW_FROM: wie poort 80 mag bereiken, op het
 # adres van de verbinding zelf. Leeg (standaard) is iedereen, zoals vroeger. Zet je het, dan
 # NPM en het netwerk van je pc, bv. HTTP_ALLOW_FROM=192.0.2.0/24,198.51.100.5; deze machine
 # zelf (127.0.0.1, ::1) mag altijd. Alle andere verbindingen sluit nginx zonder antwoord (444).

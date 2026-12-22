@@ -1,4 +1,5 @@
 import type {
+  ThemeIndexEntry,
   CaptureImportResult,
   Dashboard,
   Draft,
@@ -326,4 +327,20 @@ export function makeSnapshotDocument(overrides: Partial<SnapshotDocument> = {}):
     stylesheets: [".x-panel{background:#fff;--pve-bg:#f5f5f5}.x-btn{color:var(--pve-accent)}"],
     ...overrides,
   };
+}
+
+/** De lichte lijst (`GET /themes/index`) bij een paar volledige thema's. */
+export function themeIndexOf(themes: readonly Theme[]): ThemeIndexEntry[] {
+  return themes
+    .filter((theme) => !theme.deleted_at)
+    .map((theme) => ({
+      id: theme.id,
+      slug: theme.slug,
+      name: theme.name,
+      service_id: theme.service_id,
+      status: theme.status,
+      tags: theme.tags,
+      untested: theme.untested ?? false,
+      published_at: theme.published_version?.created_at ?? null,
+    }));
 }

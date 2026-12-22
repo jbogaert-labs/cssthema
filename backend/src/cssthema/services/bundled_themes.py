@@ -166,7 +166,8 @@ async def sync_at_startup(
         log.warning("bundled_themes_skipped", error=str(exc))
         return
     try:
-        added = await sync(sessionmaker, delivery, settings)
+        async with delivery.deferred_refresh():
+            added = await sync(sessionmaker, delivery, settings)
         if added:
             log.info("bundled_themes_added", count=len(added), names=added)
     except Exception as exc:  # de api moet blijven draaien

@@ -1,6 +1,6 @@
 """Plugin ntfy: meldingen naar de centrale ntfy-server (Beheer > Meldingen (ntfy)).
 
-Centraal meldingsplan (Jonas 8/12): ClusterForge meldt ALLE infra (dienst plat, back-ups,
+Centraal meldingsplan: ClusterForge meldt ALLE infra (dienst plat, back-ups,
 schijf, certificaten, ...); cssthema meldt alleen eigen functionele problemen, naar topic
 `cssthema`. Vaste prioriteitentabel voor alle apps:
 

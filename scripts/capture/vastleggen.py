@@ -177,7 +177,9 @@ VERZAMEL_JS = r"""
  * tokens in URL's gewist: er gaat niets mee waarmee iemand kan inloggen.
  *
  * `opts`: `themaHosts` (hosts van cssthema zelf, die bladen slaan we over), `anoniem` (alle
- * tekst wordt `xxx`), `insluiten: false` (geen afbeeldingen en fonts), `elementen: false`,
+ * tekst wordt `xxx` en elke afbeelding in de pagina zelf, zoals foto's, hoesjes en
+ * miniaturen, een grijs voorbeeldvlak van dezelfde maat; de titel en het pad van het adres gaan
+ * niet mee; de beelden uit de CSS van de app, zoals iconen, blijven), `insluiten: false` (geen afbeeldingen en fonts), `elementen: false`,
  * `maxBestand` en `maxTotaal` (bytes), `tijd` (ms per bestand).
  */
 /* exported cssthemaVastleggen */
@@ -258,6 +260,9 @@ async function cssthemaVastleggen(opts) {
   const escAttr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   const verberg = (s) => s.replace(/\p{L}/gu, "x").replace(/\p{N}/gu, "0");
   const tekst = (s) => (ANONIEM ? verberg(s) : s);
+  // Anoniem: een afbeelding uit de pagina (geen icoon uit de CSS) wordt een grijs vlak.
+  const voorbeeld = (w, h) =>
+    `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w || 160}" height="${h || 90}" viewBox="0 0 16 9" preserveAspectRatio="none"><rect width="16" height="9" fill="#8a929e"/><path d="M0 9 5 4l3 3 3-2 5 4z" fill="#6c7480"/></svg>`)}`;
   const absoluut = (u, base) => {
     try {
       const a = new URL(u, base).href;
@@ -293,6 +298,7 @@ async function cssthemaVastleggen(opts) {
       if (!u || /^(data:|#|about:|blob:)/i.test(u)) return m;
       const a = absoluut(u, base);
       if (!a) return m;
+      if (ANONIEM && altijd) return `url("${voorbeeld()}")`;
       if (!INSLUITEN) return `url("${a}")`;
       const i = bestand(a, "css");
       if (altijd) bestanden[i].altijd = true;
@@ -435,14 +441,15 @@ async function cssthemaVastleggen(opts) {
         !/^(data:|#|blob:)/i.test(v)
       ) {
         const u = absoluut(v, document.baseURI);
-        if (u) v = INSLUITEN ? `@@IMG:${bestand(u, "img")}@@` : u;
+        if (u) v = ANONIEM ? voorbeeld() : INSLUITEN ? `@@IMG:${bestand(u, "img")}@@` : u;
       } else if (/^(src|href|poster|action|data)$/.test(n) && v && !/^(data:|#|blob:)/i.test(v)) {
         try {
           v = new URL(v, document.baseURI).href;
         } catch {
           // dan zonder
         }
-        if (INSLUITEN && n === "poster") {
+        if (ANONIEM && n === "poster") v = voorbeeld();
+        else if (INSLUITEN && n === "poster") {
           const u = absoluut(v, document.baseURI);
           if (u) v = `@@IMG:${bestand(u, "img")}@@`;
         } else v = wis(v);
@@ -467,6 +474,7 @@ async function cssthemaVastleggen(opts) {
   const afbeelding = (el) => {
     const u = el.currentSrc || el.src || "";
     if (!u) return "";
+    if (ANONIEM) return voorbeeld(el.naturalWidth || el.width, el.naturalHeight || el.height);
     if (/^data:/i.test(u)) return u.length > MAX_BESTAND * 1.4 ? "" : u;
     if (/^blob:/i.test(u) || !INSLUITEN) return /^https?:/i.test(u) ? wis(u) : "";
     const a = absoluut(u, document.baseURI);
@@ -540,6 +548,7 @@ async function cssthemaVastleggen(opts) {
         }
       }
       if (!/^data:image\//.test(src) || src.length > MAX_CANVAS) src = "";
+      if (ANONIEM && src) src = voorbeeld(el.width, el.height);
       // Het blijft een <canvas>: zo passen de regels van de app (canvas, .klasse, #id) nog. Een
       // canvas zonder script is leeg; het beeld komt er als achtergrond achter.
       const eigen = el.getAttribute("style") || "";
@@ -938,8 +947,8 @@ async function cssthemaVastleggen(opts) {
   const de = document.documentElement;
   const info = {
     kloon_versie: VERSIE,
-    titel: document.title,
-    url: wis(location.href),
+    titel: ANONIEM ? verberg(document.title) : document.title,
+    url: ANONIEM ? location.origin + "/" : wis(location.href),
     taal: de.lang || "",
     frameworks: fw,
     inlogpagina: wachtwoordveld,
@@ -1511,7 +1520,7 @@ _PARAM_RE = re.compile(
     r"((?:[?&#;]|&amp;)(?:" + "|".join(re.escape(n) for n in GEHEIME_PARAMS) + r")=)([^&#\s\"'<>;)\\]+)",
     re.IGNORECASE,
 )
-# Gebruiker en wachtwoord in een URL (https://jonas:geheim@host/).
+# Gebruiker en wachtwoord in een URL (https://alex:geheim@host/).
 _USERINFO_RE = re.compile(r"(\b[a-z][a-z0-9+.-]*://)[^/\s\"'<>@:]+:[^/\s\"'<>@]+@", re.IGNORECASE)
 WEG = "xxx"
 

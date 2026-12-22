@@ -1,4 +1,4 @@
-"""De repo bevat geen eigen domein of interne IP's van de ontwikkelaar (publieke release, 13/12).
+"""De repo bevat geen eigen domein of interne IP's van de ontwikkelaar (publieke release).
 
 Voorbeelden gebruiken `example.com` en de documentatie-adressen 192.0.2.0/24 en 198.51.100.0/24
 (RFC 5737); echte waarden komen uit de configuratie (env of Beheer).
@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-FORBIDDEN = re.compile(r"jbogaert|192\.168\.(?:114|109|105)\.\d+", re.IGNORECASE)
-# Publieke namen van de release (docsregel 14/12): de documentatiesite, de organisatie en de
+FORBIDDEN = re.compile(r"jbogaert|192\.168\.(?:114|109|105)\.\d+|\bjonas(?!z1996)\b", re.IGNORECASE)
+# Publieke namen van de release: de documentatiesite, de organisatie en de
 # Buy me a coffee-pagina.
 PUBLIC = re.compile(
     r"docs\.jbogaert\.be|jbogaert-labs|buymeacoffee\.com/jbogaertlabs", re.IGNORECASE
@@ -49,5 +49,6 @@ def test_no_internal_domain_or_addresses() -> None:
             if FORBIDDEN.search(PUBLIC.sub("", line)):
                 hits.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()[:120]}")
     assert not hits, (
-        "Interne adressen in de repo (gebruik example.com of 192.0.2.x):\n" + "\n".join(hits[:30])
+        "Interne adressen of namen in de repo (gebruik example.com, 192.0.2.x of Alex):\n"
+        + "\n".join(hits[:30])
     )

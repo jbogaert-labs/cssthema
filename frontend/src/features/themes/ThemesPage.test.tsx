@@ -9,6 +9,7 @@ import {
   makeTheme,
   makeVersionSummary,
   testId,
+  themeIndexOf,
 } from "@/api/testing/fixtures";
 import { setLocale } from "@/lib/i18n";
 import { fx } from "@/lib/fx";
@@ -59,7 +60,8 @@ function card(slug: string) {
 function server() {
   return createServer()
     .on("GET", "/api/v1/palettes", () => json([nord]))
-    .on("GET", "/api/v1/themes", () => page(themes()));
+    .on("GET", "/api/v1/themes", () => page(themes()))
+    .on("GET", "/api/v1/themes/index", () => json(themeIndexOf(themes())));
 }
 
 describe("ThemesPage", () => {
@@ -332,10 +334,8 @@ describe("ThemesPage", () => {
     renderPage(<ThemesPage />, { path: "/themes?status=dirty", server: api });
     await screen.findByRole("heading", { name: "Vuil" });
     expect(cards()).toEqual(["vuil"]);
-    // De lijst zelf: twee pagina's (de tagfilter vraagt apart 200 thema's op, R13-3).
-    const pages = api
-      .callsTo("GET", "/api/v1/themes")
-      .filter((call) => call.url.searchParams.get("limit") !== "200");
+    // De lijst zelf: twee pagina's (de tagfilter gebruikt de lichte lijst, R13-3).
+    const pages = api.callsTo("GET", "/api/v1/themes");
     expect(pages).toHaveLength(2);
   });
 
@@ -346,7 +346,9 @@ describe("ThemesPage", () => {
     ];
     const { router } = renderPage(<ThemesPage />, {
       path: "/themes",
-      server: server().on("GET", "/api/v1/themes", () => page(tagged)),
+      server: server()
+        .on("GET", "/api/v1/themes", () => page(tagged))
+        .on("GET", "/api/v1/themes/index", () => json(themeIndexOf(tagged))),
     });
     const select = await screen.findByRole("combobox", { name: "Filter op tag" });
     expect(within(select).getByRole("option", { name: "#media (2)" })).toBeInTheDocument();
@@ -634,10 +636,8 @@ describe("Nieuw thema", () => {
     expect(api.callsTo("POST", "/api/v1/themes")[0]?.body).toMatchObject({
       template: { kind: "theme", id: testId(2) },
     });
-    const listCall = api
-      .callsTo("GET", "/api/v1/themes")
-      .find((call) => call.url.searchParams.get("sort") === "name");
-    expect(listCall?.url.searchParams.get("limit")).toBe("200");
+    // De keuzelijst komt uit de lichte lijst zonder limiet, niet uit een pagina van 200.
+    expect(api.callsTo("GET", "/api/v1/themes/index").length).toBeGreaterThan(0);
   });
 });
 

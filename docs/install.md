@@ -139,6 +139,19 @@ then manages updates and backups; the self-update in LookForge is switched off.
 4. Open **Hosts** in the dashboard and copy the rule for your proxy hosts. The **First steps**
    card on the dashboard shows what is still left.
 
+### More users
+
+An admin adds accounts on **Users › New user**; the dashboard shows a one-time password once.
+On the server you can do the same, for example when nobody can sign in any more:
+
+```bash
+docker compose exec api cssthema-account new <email> --role viewer
+```
+
+Run it in `/opt/cssthema`. Roles are `viewer`, `editor` and `admin`. On Debian without Docker:
+`sudo cssthema-account new <email> --role viewer`. At the first sign-in the user chooses their
+own password and sets up MFA.
+
 ## Uninstall
 
 !!! warning

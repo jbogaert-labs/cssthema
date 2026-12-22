@@ -12,7 +12,7 @@ import { useRipple } from "./ripple";
  */
 export const buttonVariants = cva(
   [
-    "relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap",
+    "ui-btn relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap",
     "border font-mono select-none no-underline",
     "transition-[background-color,color,box-shadow,border-color,transform] duration-200",
     "active:not-disabled:scale-[.96]",

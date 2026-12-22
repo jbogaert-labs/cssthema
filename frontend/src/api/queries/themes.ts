@@ -39,6 +39,7 @@ import type {
   Theme,
   ThemeCreate,
   ThemeListFilters,
+  ThemeIndexEntry,
   ThemePage,
   ThemeUpdate,
 } from "../types";
@@ -81,6 +82,12 @@ export async function fetchTheme(themeId: string, signal?: AbortSignal): Promise
   const { data } = await send(
     api.GET("/api/v1/themes/{theme_id}", { params: { path: { theme_id: themeId } }, signal }),
   );
+  return data;
+}
+
+/** Alle thema's in een lichte vorm, zonder limiet (keuzelijsten, tags, tellingen). */
+export async function fetchThemeIndex(signal?: AbortSignal): Promise<ThemeIndexEntry[]> {
+  const { data } = await send(api.GET("/api/v1/themes/index", { signal }));
   return data;
 }
 
@@ -310,6 +317,19 @@ export const themeQueries = {
 /** Eén pagina thema's (bv. voor een keuzelijst). Houdt de vorige data vast tijdens het filteren. */
 export function useThemes(filters: ThemeListFilters = {}, options: QueryHookOptions = {}) {
   return useQuery({ ...themeQueries.list(filters), placeholderData: keepPreviousData, ...options });
+}
+
+/**
+ * Alle thema's (niet verwijderd) op naam, zonder limiet van 200: voor keuzelijsten, tags en
+ * tellingen. Alleen naam, slug, dienst, status, tags, "niet getest" en de publicatiedatum.
+ */
+export function useThemeIndex(options: QueryHookOptions = {}) {
+  return useQuery<ThemeIndexEntry[], ApiError>({
+    queryKey: themeKeys.index(),
+    queryFn: ({ signal }) => fetchThemeIndex(signal),
+    retry: shouldRetry,
+    ...options,
+  });
 }
 
 /**

@@ -57,6 +57,9 @@ def test_common_passwords_are_refused() -> None:
         assert problem is not None and "te bekend" in problem, weak
     for fine in ("Een-nieuw-wachtwoord-7", "paard-batterij-nietje-correct", "geheim-wachtwoord"):
         assert passwords.password_problem(fine) is None, fine
+    # From the long list (leaked passwords), not only the short built-in one.
+    for leaked in ("Michelle2024!", "jessica1234", "Chocolate99"):
+        assert passwords.is_common(leaked), leaked
 
 
 def test_fresh_proof_is_signed_and_expires() -> None:

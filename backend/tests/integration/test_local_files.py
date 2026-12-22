@@ -1,4 +1,4 @@
-"""Handgemaakte CSS-bestanden in CSS_FILES_DIR (Jonas' migratiepad naar cssthema)."""
+"""Handgemaakte CSS-bestanden in CSS_FILES_DIR (migratiepad naar cssthema)."""
 
 import os
 

@@ -132,14 +132,19 @@ async def count_local(session: AsyncSession) -> int:
     return int(result.scalar_one())
 
 
-async def _set_temporary_password(user: User, hours: int) -> str:
+def _clear_mfa(user: User) -> None:
+    user.totp_secret = None
+    user.totp_pending_secret = None
+    user.totp_last_step = None
+
+
+async def _set_temporary_password(user: User, hours: int, *, keep_mfa: bool = False) -> str:
     temp = passwords.temporary_password()
     user.password_hash = await to_thread.run_sync(passwords.hash_password, temp)
     user.must_change_password = True
     user.password_expires_at = _now() + timedelta(hours=hours)
-    user.totp_secret = None
-    user.totp_pending_secret = None
-    user.totp_last_step = None
+    if not keep_mfa:
+        _clear_mfa(user)
     user.failed_logins = 0
     user.locked_until = None
     user.session_version = (user.session_version or 0) + 1
@@ -147,8 +152,16 @@ async def _set_temporary_password(user: User, hours: int) -> str:
 
 
 async def create_local(
-    session: AsyncSession, email: str, *, role: UserRole, display_name: str | None, hours: int
+    session: AsyncSession,
+    email: str,
+    *,
+    role: UserRole,
+    display_name: str | None,
+    hours: int,
+    actor: User | None = None,
+    ip: str | None = None,
 ) -> tuple[User, str]:
+    """Nieuw lokaal account met een eenmalig wachtwoord; `actor` = de admin in Gebruikers."""
     email = normalize_email(email)
     if await find_local(session, email) is not None:
         raise StateConflictError(f"Account {email} bestaat al", detail="Gebruik `reset`.")
@@ -165,7 +178,14 @@ async def create_local(
     session.add(user)
     temp = await _set_temporary_password(user, hours)
     await session.flush()
-    _audit(session, "account.create", user, None, changes={"role": role.value})
+    _audit(
+        session,
+        "account.create",
+        user,
+        actor.id if actor else None,
+        ip,
+        changes={"role": role.value},
+    )
     return user, temp
 
 
@@ -179,6 +199,26 @@ async def reset_local(session: AsyncSession, email: str, *, hours: int) -> tuple
     user.is_active = True
     _audit(session, "account.reset", user, None)
     return user, temp
+
+
+async def new_password_by_admin(
+    session: AsyncSession, user: User, *, hours: int, actor: User, ip: str | None
+) -> str:
+    """Eenmalig wachtwoord voor een ander lokaal account. MFA blijft; alle sessies afgemeld."""
+    temp = await _set_temporary_password(user, hours, keep_mfa=True)
+    user.is_active = True
+    _audit(session, "account.password_reset", user, actor.id, ip)
+    return temp
+
+
+def reset_mfa_by_admin(session: AsyncSession, user: User, *, actor: User, ip: str | None) -> None:
+    """MFA wissen voor een ander lokaal account (toestel kwijt). Het wachtwoord blijft; bij de
+    volgende aanmelding stelt de gebruiker MFA opnieuw in. Alle sessies worden afgemeld."""
+    _clear_mfa(user)
+    user.failed_logins = 0
+    user.locked_until = None
+    user.session_version = (user.session_version or 0) + 1
+    _audit(session, "account.mfa_reset", user, actor.id, ip)
 
 
 async def unlink_sso(session: AsyncSession, email: str) -> User:
@@ -254,7 +294,7 @@ async def authenticate(
     if user.must_change_password and user.password_expires_at and user.password_expires_at < now:
         raise TempPasswordExpiredError(
             "Tijdelijk wachtwoord verlopen",
-            detail="Vraag de beheerder opnieuw `LookForge-account reset` uit te voeren.",
+            detail="Vraag de beheerder opnieuw `cssthema-account reset` uit te voeren.",
         )
     if user.totp_secret is not None:
         if not code or not code.strip():
@@ -405,7 +445,7 @@ async def enable_local_temporary(
     local = await find_local(session, email)
     if local is not None:
         raise StateConflictError(
-            f"{email} is al een lokaal account", detail="Gebruik `LookForge-account reset`."
+            f"{email} is al een lokaal account", detail="Gebruik `cssthema-account reset`."
         )
     result = await session.execute(
         select(User).where(
@@ -476,7 +516,7 @@ async def start_mfa(session: AsyncSession, user: User) -> MfaSetup:
         raise StateConflictError("Kies eerst een nieuw wachtwoord")
     if user.totp_secret is not None:
         raise StateConflictError(
-            "MFA is al ingesteld", detail="Opnieuw instellen kan na `LookForge-account reset`."
+            "MFA is al ingesteld", detail="Opnieuw instellen kan na `cssthema-account reset`."
         )
     secret = totp.new_secret()
     user.totp_pending_secret = secret

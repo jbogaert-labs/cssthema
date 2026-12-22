@@ -20,8 +20,10 @@ nginx bewaart een vaste versie (`/themes/<slug>@<n>.css`) zo lang als de api zeg
 """
 
 import asyncio
+import contextlib
+import contextvars
 import json
-from collections.abc import Awaitable, Callable, Iterable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import urlsplit
@@ -122,6 +124,14 @@ def fixed_key(slug: str, number: int) -> str:
 
 def generation_key(slug: str) -> str:
     return f"css:gen:{slug}"
+
+
+# Veel thema's na elkaar publiceren (de standaardset bij de eerste start): nginx pas op het einde
+# verversen, één keer, in plaats van per thema (en per thema een waarschuwing als nginx nog niet
+# draait). Een contextvar: alleen de taak die het vraagt, nooit een gelijktijdige publicatie.
+_deferred: contextvars.ContextVar[set[str] | None] = contextvars.ContextVar(
+    "css_refresh_deferred", default=None
+)
 
 
 def refresh_paths(slug: str, fixed_versions: Iterable[int] = ()) -> list[str]:
@@ -264,6 +274,10 @@ class CssDelivery:
         if not unique:
             return None
         cleared = await self._clear_redis(unique, fixed)
+        deferred = _deferred.get()
+        if deferred is not None:
+            deferred.update(unique)
+            return None if cleared else "de cache (Redis) kon niet geleegd worden"
         refreshed = await self._refresh_nginx(unique, fixed)
         await self.refresh_hosts_using(styles=unique)
         if not cleared:
@@ -271,6 +285,26 @@ class CssDelivery:
         if not refreshed:
             return "de nginx-cache van de CSS werd niet ververst"
         return None
+
+    @contextlib.asynccontextmanager
+    async def deferred_refresh(self) -> AsyncIterator[None]:
+        """Binnen dit blok ververst `invalidate` nginx niet; op het einde één keer voor alles.
+        Antwoordt nginx dan niet (nog aan het starten), dan één waarschuwing, geen honderd."""
+        slugs: set[str] = set()
+        token = _deferred.set(slugs)
+        try:
+            yield
+        finally:
+            _deferred.reset(token)
+        http = self._http
+        if not slugs or not self._refresh_url or http is None:
+            return
+        ordered = sorted(slugs)
+        if not await self._refresh(http, refresh_paths(ordered[0])[0], attempts=1, quiet=True):
+            log.warning("css_refresh_deferred_skipped", themes=len(ordered))
+            return
+        self._refresh_later(http, [path for slug in ordered for path in refresh_paths(slug)])
+        await self.refresh_hosts_using(styles=ordered)
 
     async def refresh_hosts_using(
         self, *, styles: Iterable[str] = (), scripts: Iterable[str] = ()
@@ -383,7 +417,12 @@ class CssDelivery:
         await asyncio.gather(*(worker() for _ in range(min(REFRESH_CONCURRENCY, len(paths)))))
 
     async def _refresh(
-        self, http: httpx.AsyncClient, path: str, *, attempts: int = REFRESH_ATTEMPTS
+        self,
+        http: httpx.AsyncClient,
+        path: str,
+        *,
+        attempts: int = REFRESH_ATTEMPTS,
+        quiet: bool = False,
     ) -> bool:
         url = self._refresh_url + path
         for attempt in range(1, attempts + 1):
@@ -393,13 +432,17 @@ class CssDelivery:
                 )
                 await response.aclose()
             except httpx.HTTPError as exc:
-                log.warning("css_refresh_failed", url=url, error=repr(exc))
+                if not quiet:
+                    log.warning("css_refresh_failed", url=url, error=repr(exc))
                 return False
             if response.status_code == 429 and attempt < attempts:
                 await asyncio.sleep(min(REFRESH_RETRY_DELAY_S * attempt, REFRESH_RETRY_MAX_DELAY_S))
                 continue
             if response.status_code not in (200, 301, 404):
-                log.warning("css_refresh_unexpected_status", url=url, status=response.status_code)
+                if not quiet:
+                    log.warning(
+                        "css_refresh_unexpected_status", url=url, status=response.status_code
+                    )
                 return False
             return True
         return False

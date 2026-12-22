@@ -15,7 +15,7 @@ SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "capture" / "vastlegg
 
 
 def _laad() -> ModuleType:
-    # Het script draait op Jonas' pc met Playwright; voor deze tests is een lege stub genoeg.
+    # Het script draait bij de gebruiker met Playwright; voor deze tests is een lege stub genoeg.
     if "playwright.async_api" not in sys.modules:
         api = types.ModuleType("playwright.async_api")
         for naam in ("BrowserContext", "Page", "async_playwright", "Error", "TimeoutError"):
@@ -49,7 +49,7 @@ v = _laad()
             "https://app.example.com/#access_token=eyJabc.def&state=s1",
             "https://app.example.com/#access_token=xxx&state=xxx",
         ),
-        ("https://jonas:geheim@nas.example.com/", "https://xxx@nas.example.com/"),
+        ("https://alex:geheim@nas.example.com/", "https://xxx@nas.example.com/"),
         ("/static/app.css?v=12&lang=nl", "/static/app.css?v=12&lang=nl"),
         ("?TOKEN=a1;sid=b2", "?TOKEN=xxx;sid=xxx"),
     ],

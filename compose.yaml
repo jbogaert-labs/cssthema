@@ -10,6 +10,9 @@ x-backend-env: &backend-env
   PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
   DASHBOARD_HOST: ${DASHBOARD_HOST:-localhost}
   EXCLUDED_HOSTS: ${EXCLUDED_HOSTS:-}
+  OUTBOUND_ALLOW: ${OUTBOUND_ALLOW:-}
+  API_DOCS: ${API_DOCS:-}
+  AGENT_MAX_NEW_HOSTS_PER_DAY: ${AGENT_MAX_NEW_HOSTS_PER_DAY:-25}
   AUTH_MODE: ${AUTH_MODE:-lokaal}
   DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-}
   POSTGRES_HOST: postgres
@@ -115,6 +118,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
+    # The entrypoint fixes ownership of the data folder and then drops to the postgres user.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cssthema}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -132,7 +138,13 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # The entrypoint fixes ownership of /data and then drops to the redis user.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
+    # Kept on disk (append-only file): signed-out sessions stay signed out after a restart.
+    command: ["redis-server", "--save", "", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -150,3 +162,4 @@ volumes:
   pgdata: {}
   storage: {}
   nginx-cache: {}
+  redis: {}

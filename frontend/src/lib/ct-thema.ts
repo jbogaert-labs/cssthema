@@ -1,5 +1,5 @@
 /**
- * ct-thema van het dashboard zelf (gedeelde themaset, 14/12): zet `<html data-ct-thema>`.
+ * ct-thema van het dashboard zelf (gedeelde themaset): zet `<html data-ct-thema>`.
  *
  * Zelfde regels als `ct-thema.js` van de set: de keuze staat in de cookie `ct_thema` (gedeeld
  * met de andere eigen apps als die op hetzelfde domein draaien) en in localStorage. Zonder

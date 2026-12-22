@@ -934,7 +934,7 @@ async def test_npm_fetch_with_2fa_and_huisstijl_extra(api: Api) -> None:
         assert ok.status_code == 200, ok.text
         hosts = ok.json()["hosts"]
         assert [(h["hostnames"][0], h["rule"]) for h in hosts] == [
-            ("jellyfin.example.be", "active"),
+            ("jellyfin.example.be", "outdated"),
             ("oud.example.be", "old"),
         ]
         bad = await api.client.post(f"{HOSTS}/npm", json={**body, "base_url": "file:///etc"})

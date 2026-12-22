@@ -1,5 +1,5 @@
 /**
- * Content-Security-Policy van het dashboard zonder `'unsafe-inline'` (webcheck 14/12).
+ * Content-Security-Policy van het dashboard zonder `'unsafe-inline'`.
  *
  * nginx zet per request een nonce in de CSP-header (`'nonce-<request-id>'`) en vervangt in
  * `index.html` de plaatshouder van Vite (`html.cspNonce` in `vite.config.ts`) door dezelfde

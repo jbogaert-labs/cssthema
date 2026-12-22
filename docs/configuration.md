@@ -12,6 +12,10 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `TRUSTED_PROXIES` | `172.16.0.0/12` (Docker networks); the one-line installer writes `172.16.0.0/12,10.0.0.0/8,192.168.0.0/16` | Addresses and networks that may use the dashboard and the API: your reverse proxy and/or the network of your PC. Requests from anywhere else get 403, also with a valid API key. Narrow it down to what you need. |
 | `REAL_IP_PROXIES` | empty | IP address of your reverse proxy: only from there LookForge takes the address of the client (`X-Forwarded-For`), for the sign-in limit and the audit log. Never a network with ordinary devices. Empty = the single addresses, not the networks, in `TRUSTED_PROXIES`. |
 | `EXCLUDED_HOSTS` | empty | Hosts that never get a theme, such as your identity provider. |
+| `OUTBOUND_ALLOW` | empty | Limits the outgoing requests of LookForge (page import, NPM import) to these host names (`apps.example.com`, or `.example.com` for a domain and its subdomains) and networks (`192.0.2.0/24`). Empty = any address that is not blocked anyway (the server itself, loopback, link-local). |
+| `AGENT_MAX_NEW_HOSTS_PER_DAY` | `25` | New hosts that one API key with `snapshots:push` may create per day. Hosts that already exist always keep working. `0` = no limit. |
+| `AI_MAX_PER_HOUR`, `AI_MAX_PER_DAY` | `10`, `50` | AI proposals per user per hour and for the whole installation per day (each one is billed by Anthropic). `0` = no limit. |
+| `API_DOCS` | empty | `true` serves the API docs pages (`/api/docs`, `/api/redoc`). Empty = only when `ENVIRONMENT` is not `production`. Leave it off on a real installation. |
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts with password + MFA (Authentik can be added on top). `geen` = no login, for testing only: every request acts as the administrator. |
 | `DEFAULT_LANGUAGE` | `en` | Language for new users and the login screen (`en`, `nl`). |
 | `SECRET_KEY` | generated | Signs sessions. Keep it secret; changing it logs everyone out. The API refuses to start with an empty or example value; use at least 32 random characters (`openssl rand -hex 32`). |

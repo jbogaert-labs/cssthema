@@ -196,7 +196,7 @@ describe("EditorPage", () => {
           current: {
             etag: '"lv-5"',
             lock_version: 5,
-            updated_by: { id: "u2", display_name: "Jonas" },
+            updated_by: { id: "u2", display_name: "Alex" },
             updated_at: "2026-10-05T10:00:00Z",
           },
         }),
@@ -209,7 +209,7 @@ describe("EditorPage", () => {
       { name: "Draft elders gewijzigd" },
       { timeout: 2500 },
     );
-    expect(dialog).toHaveTextContent(/Jonas heeft deze draft om \d\d:00:00 opgeslagen/);
+    expect(dialog).toHaveTextContent(/Alex heeft deze draft om \d\d:00:00 opgeslagen/);
     expect(within(statusBar()).getByRole("button", { name: /Conflict/ })).toBeInTheDocument();
 
     // Verder typen: blijft in conflict, geen nieuwe saves.

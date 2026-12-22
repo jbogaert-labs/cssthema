@@ -15,6 +15,7 @@ from fastapi import APIRouter, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.api.deps import (
     AppSettings,
@@ -175,13 +176,21 @@ def _set_confirmed(request: Request, response: Response, settings: AppSettings, 
     )
 
 
-async def _revoke_cookie(request: Request, settings: AppSettings) -> None:
-    """Deze cookie ongeldig maken, ook als iemand hem gekopieerd heeft."""
+async def _revoke_cookie(request: Request, session: AsyncSession, settings: AppSettings) -> None:
+    """Deze cookie ongeldig maken, ook als iemand hem gekopieerd heeft. Zonder Redis: alle
+    sessies van het account (sessieversie), want een afmelding moet standhouden."""
     token = request.cookies.get(session_token.COOKIE_NAME)
     claims = session_token.read(settings.secret_key.get_secret_value(), token)
-    if claims is not None and token is not None:
-        redis = getattr(request.app.state, "redis", None)
-        await session_revocation.revoke(redis, token, claims.expires_at)
+    if claims is None or token is None:
+        return
+    redis = getattr(request.app.state, "redis", None)
+    if await session_revocation.revoke(redis, token, claims.expires_at):
+        return
+    user = await user_repo.get_user(session, claims.user_id)
+    if user is not None and user.session_version == claims.version:
+        user.session_version = (user.session_version or 0) + 1
+        await session.commit()
+        log.warning("logout_ended_all_sessions", reason="redis unavailable")
 
 
 @router.get("/me", response_model=AuthState, operation_id="auth_me")
@@ -321,7 +330,7 @@ async def _logout(
         except ProblemError:
             user = None
     redirect_to = await _provider_logout(request, settings, user)
-    await _revoke_cookie(request, settings)
+    await _revoke_cookie(request, session, settings)
     _clear_cookie(request, response)
     return LogoutResult(redirect_to=redirect_to)
 

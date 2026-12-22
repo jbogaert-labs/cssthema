@@ -28,10 +28,11 @@ import mimetypes
 import posixpath
 import re
 import zipfile
+from collections.abc import Awaitable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, cast
 from urllib.parse import unquote, urlsplit
 
 from sqlalchemy import delete, func, insert, literal, select
@@ -55,7 +56,7 @@ from cssthema.services.capture_import import (
     _upsert_service,
 )
 from cssthema.services.context import ServiceContext
-from cssthema.services.errors import InvalidInputError, StateConflictError
+from cssthema.services.errors import InvalidInputError, RateLimitedError, StateConflictError
 
 log = get_logger(__name__)
 
@@ -161,6 +162,45 @@ def version_change(
 
 def _agent_info(agent: dict[str, str]) -> dict[str, str]:
     return {k: _text(agent[k])[:120] for k in AGENT_FIELDS if agent.get(k)}
+
+
+NEW_HOSTS_WINDOW = 86400
+
+
+async def _check_new_agent_host(ctx: ServiceContext, host: str) -> None:
+    """Een key mag per dag maar zoveel nieuwe hosts aanmaken (AGENT_MAX_NEW_HOSTS_PER_DAY): een
+    gelekte agent-key vult de lijst diensten zo niet met verzonnen hosts. Bestaande hosts tellen
+    niet; zonder Redis geen grens (de push zelf blijft werken)."""
+    limit = ctx.settings.agent_max_new_hosts_per_day
+    key_id = ctx.actor.api_key_id
+    if not limit or key_id is None:
+        return
+    known = await ctx.session.scalar(
+        select(Service.id).where(
+            Service.base_url == f"https://{host}/", Service.deleted_at.is_(None)
+        )
+    )
+    if known is not None:
+        return
+    name = f"cssthema:agent-new-hosts:{key_id}"
+    try:
+        redis = ctx.delivery.redis
+        added = int(await cast(Awaitable[int], redis.sadd(name, host)))
+        if added:
+            count = int(await cast(Awaitable[int], redis.scard(name)))
+            if count == 1:
+                await redis.expire(name, NEW_HOSTS_WINDOW)
+            if count > limit:
+                await cast(Awaitable[int], redis.srem(name, host))
+                raise RateLimitedError(
+                    "Te veel nieuwe hosts",
+                    detail=f"Deze key maakte vandaag al {limit} nieuwe hosts aan; bestaande "
+                    "hosts blijven werken.",
+                )
+    except RateLimitedError:
+        raise
+    except Exception:
+        log.warning("agent_host_limit_unavailable", exc_info=True)
 
 
 async def _check_agent_page_limit(ctx: ServiceContext, service: Service, host: str) -> None:
@@ -769,6 +809,8 @@ async def store_page(
         dummy = schemas.CaptureImportResult(
             services_created=[], services_updated=[], snapshots=0, without_snapshot=[], skipped=[]
         )
+        if agent is not None:
+            await _check_new_agent_host(ctx, host)
         service = await _upsert_service(ctx, host, {"titel": title}, dummy)
         document = await storage.put(
             ctx.session, storage_dir, encoded, "text/html; charset=utf-8", cache, created

@@ -11,7 +11,7 @@
      blijft weg (--alg-netwerk: 0);
    - de eigen variabelen (--btn, --text, --ok ...) op de algemeen-tokens;
    - de scanlijnen van body::after weg (zoals in algemeen: op vraag van
-     Jonas geen scanlijnen meer);
+     geen scanlijnen meer);
    - de links in de regels weer wit met groene hover; algemeen.css kleurt
      links zonder klasse grijs en won daar van de pagina.
 

@@ -4,13 +4,14 @@ import { usePluginOn } from "@/api/queries/plugins";
 import { useAgentCleanup, useDeleteService, useServices } from "@/api/queries/services";
 import { downloadCsv } from "@/lib/csv";
 import { useUrlText } from "@/lib/use-url-text";
-import { useThemes } from "@/api/queries/themes";
+import { useThemeIndex } from "@/api/queries/themes";
 import { useHosts } from "@/api/queries/hosts";
 import type { ServiceSummary } from "@/api/types";
 import {
   Button,
   Callout,
   Category,
+  Details,
   ConfirmDialog,
   Empty,
   Input,
@@ -110,8 +111,8 @@ export function ServicesPage() {
 
   const list = listOf(services.data);
   // Alleen voor de filter "veranderd na publicatie": de thema's met hun dienst.
-  const themes = useThemes({ limit: 200 }, { enabled: filter === "changed" });
-  const published = lastPublishByService(themes.data?.items ?? [], list);
+  const themes = useThemeIndex({ enabled: filter === "changed" });
+  const published = lastPublishByService(listOf(themes.data), list);
   const visible = sortServices(filterServices(list, query, filter, published), sort);
   const counts = filterCounts(list, published, themes.isSuccess);
   const filtered = query.trim() !== "" || filter !== "all";
@@ -147,13 +148,10 @@ export function ServicesPage() {
     });
   };
 
-  return (
-    <div>
-      <PageHeader title={t("services.title")} hint={t("services.hint")} />
-      <Callout className="max-w-[90ch]">{t("services.intro")}</Callout>
-      <AgentQuietCallout />
-      <VersionChangeCallout />
-
+  // Zodra er diensten zijn, staat de lijst bovenaan; uitleg en toevoegen staan eronder.
+  const hasServices = services.isSuccess && list.length > 0;
+  const addTools = (
+    <>
       {importerOn && (
         <Category title={t("services.cloneTitle")} storageKey="services.clone" className="mb-4">
           <div className="px-1 pt-1 pb-1">
@@ -175,6 +173,17 @@ export function ServicesPage() {
       </Category>
 
       <CaptureUpload showHelp={list.length > 0} />
+    </>
+  );
+
+  return (
+    <div>
+      <PageHeader title={t("services.title")} hint={t("services.hint")} />
+      {!hasServices && <Callout className="max-w-[90ch]">{t("services.intro")}</Callout>}
+      <AgentQuietCallout />
+      <VersionChangeCallout />
+
+      {!hasServices && addTools}
 
       <section aria-labelledby={listTitleId} aria-busy={services.isFetching || undefined}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
@@ -312,6 +321,19 @@ export function ServicesPage() {
           </ul>
         )}
       </section>
+
+      {hasServices && (
+        <div className="mt-5">
+          <Details
+            summary={t("services.introToggle")}
+            storageKey="services.intro"
+            className="mb-3 max-w-[90ch]"
+          >
+            <p className="m-0 leading-[1.6] text-muted">{t("services.intro")}</p>
+          </Details>
+          {addTools}
+        </div>
+      )}
 
       <ScreenshotDialog target={zoom} onClose={() => setZoom(null)} />
       {changes && <ChangesDialog target={changes} onClose={() => setChanges(null)} />}

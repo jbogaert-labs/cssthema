@@ -1,4 +1,4 @@
-"""`/.well-known/security.txt` (RFC 9116, pentest 13/12).
+"""`/.well-known/security.txt` (RFC 9116).
 
 Contact komt uit SECURITY_CONTACT (komma-gescheiden: `mailto:...` of `https://...`); leeg is
 het meldformulier van GitHub voor de repository van deze installatie, zoals SECURITY.md het

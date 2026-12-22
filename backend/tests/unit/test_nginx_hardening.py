@@ -22,7 +22,7 @@ def test_forwarded_proto_comes_from_trusted_peers_only() -> None:
     )
     assert block is not None
     body = block.group(1)
-    assert re.search(r'"~\^1:\(\?<proto>https\?\)\$"\s+\$proto;', body)
+    assert re.search(r'"~\^1:\(\?<proto>https\?\)\\z"\s+\$proto;', body)
     assert re.search(r"default\s+\$scheme;", body)
 
 

@@ -61,7 +61,7 @@ function errorText(error: unknown): string | null {
  *
  * Al gelezen bij het laden van de module: tijdens het laden van /auth/me toont de AuthGate het
  * dashboard al, en de router kan de query dan weghalen voor het loginscherm er is. Zo ging een
- * fout als `geen_account` stil verloren (bug 6/12).
+ * fout als `geen_account` stil verloren.
  */
 const initialOidcError = typeof window === "undefined" ? null : readOidcError();
 
@@ -459,5 +459,67 @@ function SetupMfa() {
         </Callout>
       ) : null}
     </>
+  );
+}
+
+/**
+ * Volledig scherm voor een bezoek van een netwerk dat niet in TRUSTED_PROXIES staat: welk adres
+ * LookForge zag, in welk bestand het moet en met welk commando, en dat API-keys dezelfde regel
+ * volgen.
+ */
+export function UnknownNetworkScreen({ address }: { address: string | null }) {
+  const { t } = useI18n();
+  const shown = address ?? t("auth.networkUnknownAddress");
+  const add = (file: string) =>
+    address ? `sudo sed -i 's/^TRUSTED_PROXIES=.*/&,${address}/' ${file}` : null;
+  const docker = add("/opt/cssthema/.env");
+  const debian = add("/etc/cssthema/cssthema.env");
+  const copy = (text: string) =>
+    void copyText(text).then((ok) =>
+      ok ? toast.ok(t("auth.networkCopied")) : toast.err(t("auth.networkCopyFailed")),
+    );
+  const step = (title: string, file: string, lines: (string | null)[]) => {
+    const command = lines.filter((line): line is string => line !== null).join(" && ");
+    return (
+      <section className="mt-4">
+        <h3 className="m-0 mb-1 text-[13px] font-bold text-heading">{title}</h3>
+        <p className="m-0 mb-1.5 text-[12.5px] text-muted">
+          {t("auth.networkFile")} <Code>{file}</Code>
+        </p>
+        <Pre>{command}</Pre>
+        <Button variant="alt" size="sm" className="mt-2" onClick={() => copy(command)}>
+          <span aria-hidden>⧉</span>
+          {t("auth.networkCopy")}
+        </Button>
+      </section>
+    );
+  };
+  return (
+    <AuthFrame command="network check">
+      <div data-testid="unknown-network">
+        <PageHeader title={t("auth.networkTitle")} />
+        <p className="m-0 mb-2 leading-[1.6]">{t("auth.networkText")}</p>
+        <Pre className="text-[15px]" data-testid="seen-address">
+          {shown}
+        </Pre>
+        <p className="m-0 mt-3 leading-[1.6]">{t("auth.networkHow")}</p>
+        {step(t("auth.networkDocker"), "/opt/cssthema/.env", [
+          docker,
+          "cd /opt/cssthema",
+          "sudo docker compose up -d",
+        ])}
+        {step(t("auth.networkDebian"), "/etc/cssthema/cssthema.env", [
+          debian,
+          "sudo bash /opt/cssthema/deploy/debian/install.sh",
+        ])}
+        <Callout className="mt-4">{t("auth.networkProxy")}</Callout>
+        <Callout className="mt-3" title={t("auth.networkKeysTitle")}>
+          {t("auth.networkKeys")}
+        </Callout>
+        <Button className="mt-4" onClick={() => window.location.reload()}>
+          ⟳ {t("auth.networkRetry")}
+        </Button>
+      </div>
+    </AuthFrame>
   );
 }

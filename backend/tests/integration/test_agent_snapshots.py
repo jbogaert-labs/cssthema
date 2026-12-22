@@ -283,6 +283,28 @@ async def test_push_key_is_rate_limited(api: Api, monkeypatch: pytest.MonkeyPatc
     assert 0 < int(response.headers["Retry-After"]) <= services_api.AGENT_PUSH_WINDOW
 
 
+async def test_a_key_creates_only_so_many_new_hosts_per_day(api: Api) -> None:
+    api.app.state.settings = api.app.state.settings.model_copy(
+        update={"agent_max_new_hosts_per_day": 2}
+    )
+    created = await api.client.post(
+        "/api/v1/api-keys", json={"name": "cf-hosts", "scopes": ["snapshots:push"]}
+    )
+    headers = {"Authorization": f"Bearer {created.json()['secret']}"}
+    names = [host() for _ in range(3)]
+    codes = []
+    for name in [*names, names[0]]:
+        response = await api.client.post(
+            "/api/v1/agent-snapshots",
+            files={"file": ("index.zip", agent_zip(), "application/zip")},
+            data={"hostname": name},
+            headers=headers,
+        )
+        codes.append(response.status_code)
+    # The third new host is refused; a host that already exists keeps working.
+    assert codes == [200, 200, 429, 200]
+
+
 async def test_changes_show_the_css_diff_with_the_previous_version(api: Api) -> None:
     name = host()
     first = await push(api, name, agent_zip(".kaart{color:red;margin:0}"))

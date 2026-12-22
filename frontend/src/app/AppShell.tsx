@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { BackgroundCanvas } from "@/components/BackgroundCanvas";
 import { useDisabledPlugins } from "@/api/queries/plugins";
@@ -28,15 +29,31 @@ function MainNav({ pathname }: { pathname: string }) {
   const { data: auth } = useAuthState();
   const admin = !!auth && auth.mode !== "geen" && auth.user?.role === "admin";
   const off = useDisabledPlugins().data ?? [];
+  const listRef = useRef<HTMLUListElement>(null);
+  // Op een smal scherm is het menu één rij die horizontaal scrolt: houd de huidige pagina in
+  // beeld.
+  useEffect(() => {
+    const current = listRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current && typeof current.scrollIntoView === "function") {
+      current.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [pathname]);
   return (
     <nav aria-label={t("nav.label")} className="min-w-0">
-      <ul className="m-0 flex list-none flex-wrap gap-2.5 p-0">
+      <ul
+        ref={listRef}
+        className="m-0 flex list-none flex-wrap gap-2.5 p-0 max-sm:-mx-1 max-sm:flex-nowrap max-sm:gap-1.5 max-sm:overflow-x-auto max-sm:px-1 max-sm:pb-1 max-sm:[scrollbar-width:thin]"
+      >
         {mainNav
           .filter((item) => admin || !item.adminOnly)
           .filter((item) => !item.plugin || !off.includes(item.plugin))
           .map((item) => (
-            <li key={item.to}>
-              <ButtonLink to={item.to} active={isNavItemActive(item, pathname)}>
+            <li key={item.to} className="max-sm:shrink-0">
+              <ButtonLink
+                to={item.to}
+                active={isNavItemActive(item, pathname)}
+                className="max-sm:gap-1.5 max-sm:px-3 max-sm:py-2"
+              >
                 <span aria-hidden>{item.emoji}</span>
                 {t(item.labelKey)}
               </ButtonLink>

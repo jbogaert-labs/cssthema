@@ -394,7 +394,7 @@ async def options(ctx: ServiceContext) -> schemas.HostOptions:
         snippet=domain.snippet(base),
         snippet_own_domain=domain.snippet_own_domain(base),
         snippet_own_domain_script=domain.snippet_own_domain(base, script=True),
-        excluded_hosts=sorted(ctx.settings.never_inject_hosts),
+        excluded_hosts=sorted(ctx.settings.never_inject_hosts - {domain.INVALID_HOST}),
     )
 
 
@@ -519,7 +519,7 @@ async def npm_overview(ctx: ServiceContext) -> schemas.HostNpmOverview:
         hosts=[
             await _resolved(ctx, b, cache) for b in bindings if b.hostname != domain.DEFAULT_HOST
         ],
-        excluded_hosts=sorted(ctx.settings.never_inject_hosts),
+        excluded_hosts=sorted(ctx.settings.never_inject_hosts - {domain.INVALID_HOST}),
     )
 
 

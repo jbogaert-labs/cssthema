@@ -38,6 +38,7 @@ class FakeServer:
         restore_fails: bool = False,
         moved_tag: bool = False,
         on_main: bool = True,
+        backup_output: str = "/b/20261213-voor-zelfupdate\n",
     ) -> None:
         self.app = tmp / "app"
         (self.app / ".git").mkdir(parents=True)
@@ -53,6 +54,7 @@ class FakeServer:
         self.restore_fails = restore_fails
         self.moved_tag = moved_tag
         self.on_main = on_main
+        self.backup_output = backup_output
 
     def __call__(
         self, cmd: Sequence[str], env: dict[str, str] | None, timeout: int
@@ -75,11 +77,7 @@ class FakeServer:
                 return 0, ""
         if cmd[0] == str(self.backup):
             if cmd[1] == "maak":
-                return (
-                    (1, "pg_dump faalde")
-                    if self.backup_fails
-                    else (0, "/b/20261213-voor-zelfupdate\n")
-                )
+                return (1, "pg_dump faalde") if self.backup_fails else (0, self.backup_output)
             if cmd[1] == "terugzetten":
                 return (1, "kapot") if self.restore_fails else (0, "Teruggezet")
         if cmd[0] == "bash":
@@ -111,7 +109,7 @@ def _status(tmp: Path) -> dict[str, object]:
 
 def test_happy_path_backs_up_first_then_updates(tmp_path: Path) -> None:
     server = FakeServer(tmp_path)
-    assert server.updater(tmp_path).run("v1.2.0", request_id="r1", by="jonas") == "gelukt"
+    assert server.updater(tmp_path).run("v1.2.0", request_id="r1", by="alex") == "gelukt"
     kinds = [c[1] if c[0] != "git" else c[3] for c in server.calls]
     assert (
         kinds.index("maak")
@@ -163,6 +161,19 @@ def test_failed_backup_stops_before_anything_changes(tmp_path: Path) -> None:
     assert server.updater(tmp_path).run("v1.2.0") == "mislukt"
     assert server.head == OLD
     assert "back-up mislukt" in str(_status(tmp_path)["message"])
+
+
+def test_backup_note_on_stderr_after_the_path_is_ignored(tmp_path: Path) -> None:
+    note = "cssthema-backup: note: /mnt/b is not a separate mount, so the backup stays inside.\n"
+    server = FakeServer(tmp_path, backup_output="/b/20261213-voor-zelfupdate\n" + note)
+    assert server.updater(tmp_path).run("v1.2.0") == "gelukt"
+    assert _status(tmp_path)["backup"] == "/b/20261213-voor-zelfupdate"
+
+
+def test_backup_without_a_path_stops_the_update(tmp_path: Path) -> None:
+    server = FakeServer(tmp_path, backup_output="done\n")
+    assert server.updater(tmp_path).run("v1.2.0") == "mislukt"
+    assert server.head == OLD
 
 
 def test_failed_install_rolls_back(tmp_path: Path) -> None:

@@ -15,6 +15,7 @@ from sqlalchemy import (
     delete,
     false,
     func,
+    literal,
     or_,
     select,
     tuple_,
@@ -25,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, defer
 
-from cssthema.db.models import Theme, ThemeSlugRedirect, ThemeVersion
+from cssthema.db.models import Palette, Theme, ThemeSlugRedirect, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus
 
 ThemeSort = Literal["-updated_at", "name", "-created_at", "-size"]
@@ -104,7 +105,26 @@ def draft_dirty_expression() -> ColumnElement[bool]:
         else_=or_(
             Theme.draft_css != _published.css_source,
             Theme.palette_id.is_distinct_from(_published.palette_id),
+            palette_changed_expression(),
         ),
+    )
+
+
+def palette_changed_expression() -> ColumnElement[bool]:
+    """The linked palette's tokens differ from the snapshot in the live version.
+
+    Versions published before snapshots existed (no snapshot) count as unchanged, so an upgrade
+    does not mark every theme with a palette as changed.
+    """
+    current = (
+        select(Palette.tokens)
+        .where(Palette.id == Theme.palette_id, Palette.deleted_at.is_(None))
+        .scalar_subquery()
+    )
+    return and_(
+        Theme.palette_id.is_not(None),
+        _published.palette_snapshot.is_not(None),
+        func.coalesce(current, literal({}, type_=postgresql.JSONB)) != _published.palette_snapshot,
     )
 
 
@@ -138,6 +158,53 @@ def _to_row(row: Any) -> ThemeRow:
         draft_size_bytes=int(size or 0),
         untested=bool(untested),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ThemeIndexRow:
+    """Licht overzicht van één thema: zonder CSS, gebruikers of afgeleide maten."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+    service_id: uuid.UUID | None
+    status: ThemeStatus
+    tags: list[str]
+    untested: bool
+    published_at: datetime | None
+
+
+async def list_theme_index(session: AsyncSession) -> list[ThemeIndexRow]:
+    """Alle thema's (niet verwijderd), op naam, zonder limiet: voor keuzelijsten en tellingen."""
+    stmt = (
+        select(
+            Theme.id,
+            Theme.slug,
+            Theme.name,
+            Theme.service_id,
+            Theme.status,
+            Theme.tags,
+            _untested_expression(),
+            _published.created_at,
+        )
+        .outerjoin(_published, _published.id == Theme.published_version_id)
+        .where(Theme.deleted_at.is_(None))
+        .order_by(func.lower(Theme.name), Theme.id)
+    )
+    result = await session.execute(stmt)
+    return [
+        ThemeIndexRow(
+            id=row[0],
+            slug=row[1],
+            name=row[2],
+            service_id=row[3],
+            status=row[4],
+            tags=list(row[5] or []),
+            untested=bool(row[6]),
+            published_at=row[7],
+        )
+        for row in result.all()
+    ]
 
 
 async def get_theme(session: AsyncSession, theme_id: uuid.UUID) -> Theme | None:

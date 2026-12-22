@@ -1,4 +1,4 @@
-"""/.well-known/security.txt (RFC 9116, pentest 13/12)."""
+"""/.well-known/security.txt (RFC 9116)."""
 
 from datetime import UTC, datetime
 

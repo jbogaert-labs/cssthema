@@ -21,6 +21,7 @@ import re
 import socket
 import uuid
 from dataclasses import dataclass, field
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 import httpx
@@ -56,11 +57,58 @@ def _invalid(message: str) -> InvalidInputError:
     return InvalidInputError("URL niet te importeren", detail=message)
 
 
-def _blocked(address: str) -> bool:
+def _ip(address: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address:
     ip = ipaddress.ip_address(address.split("%", 1)[0])
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
-        ip = ip.ipv4_mapped
+        return ip.ipv4_mapped
+    return ip
+
+
+def _blocked(address: str) -> bool:
+    ip = _ip(address)
     return bool(ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified)
+
+
+# OUTBOUND_ALLOW: host names (`app.example.com`, or `.example.com` for a whole domain)
+# and networks (`192.0.2.0/24`) that outgoing requests may reach. Empty = every address that is
+# not blocked above. Set once at startup of the api and the worker (`configure`).
+_outbound_allow: tuple[str, ...] = ()
+
+
+def configure(outbound_allow: list[str] | tuple[str, ...]) -> None:
+    global _outbound_allow
+    _outbound_allow = tuple(outbound_allow)
+
+
+def _outbound_allowed(host: str, addresses: list[str], allow: tuple[str, ...]) -> bool:
+    if not allow:
+        return True
+    name = host.lower().rstrip(".")
+    networks = []
+    for entry in allow:
+        if "/" in entry or _is_ip(entry):
+            networks.append(ipaddress.ip_network(entry, strict=False))
+        elif name == entry or (entry.startswith(".") and name.endswith(entry)):
+            return True
+    return bool(networks) and all(
+        any(_ip(address) in network for network in networks) for address in addresses
+    )
+
+
+def _is_ip(value: str) -> bool:
+    try:
+        ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _ordered(infos: list[Any]) -> list[str]:
+    """The addresses once each, IPv4 first, otherwise in the order DNS gave them."""
+    addresses = list(dict.fromkeys(str(info[4][0]) for info in infos))
+    return [a for a in addresses if _ip(a).version == 4] + [
+        a for a in addresses if _ip(a).version == 6
+    ]
 
 
 async def check_url(url: str) -> list[str]:
@@ -86,13 +134,18 @@ async def check_url(url: str) -> list[str]:
         )
     except OSError as exc:
         raise _invalid(f"{host} is niet te vinden (DNS).") from exc
-    addresses = {str(info[4][0]) for info in infos}
+    addresses = _ordered(infos)
     if not addresses or any(_blocked(a) for a in addresses):
         raise _invalid(
             f"{host} wijst naar de LookForge-server zelf of een geblokkeerd adres; "
             "gebruik het adres van de app op het LAN."
         )
-    return sorted(addresses)
+    if not _outbound_allowed(host, addresses, _outbound_allow):
+        raise _invalid(
+            f"{host} staat niet in OUTBOUND_ALLOW: uitgaande verzoeken zijn beperkt tot de "
+            "hosts en netwerken die daar staan."
+        )
+    return addresses
 
 
 class PinnedTransport(httpx.AsyncHTTPTransport):
@@ -108,12 +161,21 @@ class PinnedTransport(httpx.AsyncHTTPTransport):
             addresses = await check_url(str(request.url))
         except InvalidInputError as exc:
             raise httpx.ConnectError(exc.detail or exc.title, request=request) from exc
-        try:
-            ipaddress.ip_address(host)
-        except ValueError:
-            request.extensions = {**request.extensions, "sni_hostname": host}
-            request.url = request.url.copy_with(host=addresses[0])
-        return await super().handle_async_request(request)
+        if _is_ip(host):
+            return await super().handle_async_request(request)
+        # Every checked address in turn (IPv4 first) until one answers: a name with an IPv6
+        # address that does not route here still works over IPv4.
+        request.extensions = {**request.extensions, "sni_hostname": host}
+        original = request.url
+        last: httpx.TransportError | None = None
+        for address in addresses:
+            request.url = original.copy_with(host=address)
+            try:
+                return await super().handle_async_request(request)
+            except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+                last = exc
+        assert last is not None
+        raise last
 
 
 @dataclass

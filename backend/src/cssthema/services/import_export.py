@@ -1,8 +1,8 @@
 """Export (`.css`, bundel) en import (upload en handgemaakte bestanden op de server).
 
-Lokale bestanden zijn Jonas' migratiepad: nginx serveert `css-files/<slug>.css` vóór de
-api. Na de import verplaatsen we het bestand naar `css-files/.geimporteerd/`, zodat
-nginx naar de api doorvalt en dezelfde URL meteen het thema serveert.
+Lokale bestanden zijn het migratiepad van handgemaakte CSS: nginx serveert
+`css-files/<slug>.css` vóór de api. Na de import verplaatsen we het bestand naar
+`css-files/.geimporteerd/`, zodat nginx naar de api doorvalt en dezelfde URL het thema serveert.
 """
 
 import errno

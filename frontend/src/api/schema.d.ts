@@ -402,6 +402,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/themes/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alle thema's in een lichte lijst, zonder limiet
+         * @description Voor keuzelijsten en tellingen: elk thema dat niet verwijderd is, op naam, met alleen
+         *     naam, slug, dienst, status, tags, de markering "niet getest" en het moment van de laatste
+         *     publicatie. Geen CSS en geen paginering.
+         */
+        get: operations["themes_index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/themes/import": {
         parameters: {
             query?: never;
@@ -1549,7 +1571,13 @@ export interface paths {
          */
         get: operations["users_list"];
         put?: never;
-        post?: never;
+        /**
+         * Create User
+         * @description Nieuw lokaal account, zoals `cssthema-account new`. Antwoordt één keer met een eenmalig
+         *     wachtwoord; bij de eerste aanmelding kiest de gebruiker een eigen wachtwoord en stelt hij
+         *     MFA in. Alleen vanuit het dashboard (geen API-key).
+         */
+        post: operations["users_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1591,6 +1619,48 @@ export interface paths {
          *     met de admin als actor.
          */
         post: operations["users_sso_unlink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Password
+         * @description Een eenmalig wachtwoord voor een ander lokaal account (wachtwoord vergeten). MFA blijft
+         *     zoals het was; alle sessies van het account worden afgemeld.
+         */
+        post: operations["users_new_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/mfa-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Mfa
+         * @description MFA wissen voor een ander lokaal account (toestel kwijt). Het wachtwoord blijft; bij de
+         *     volgende aanmelding stelt de gebruiker MFA opnieuw in. Alle sessies worden afgemeld.
+         */
+        post: operations["users_reset_mfa"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3125,11 +3195,8 @@ export interface components {
             checks: {
                 [key: string]: "ok" | "error";
             };
-            /**
-             * Version
-             * @default 0.13.0
-             */
-            version: string;
+            /** Version */
+            version?: string | null;
         };
         /** HostBinding */
         HostBinding: {
@@ -4135,8 +4202,11 @@ export interface components {
         MetaInfo: {
             /** Name */
             name: string;
-            /** Version */
-            version: string;
+            /**
+             * Version
+             * @description Alleen voor wie aangemeld is: een versie helpt een aanvaller.
+             */
+            version?: string | null;
             /** Environment */
             environment: string;
             /** Public Base Url */
@@ -4168,6 +4238,15 @@ export interface components {
             otpauth_uri: string;
             /** Qr Svg */
             qr_svg: string;
+        };
+        /** NewAccount */
+        NewAccount: {
+            /** Email */
+            email: string;
+            /** @default viewer */
+            role: components["schemas"]["UserRole"];
+            /** Display Name */
+            display_name?: string | null;
         };
         /**
          * NpmFetchRequest
@@ -4237,10 +4316,10 @@ export interface components {
             forward: string;
             /**
              * Rule
-             * @description `active`: de regel van cssthema staat erin; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel.
+             * @description `active`: de regel van cssthema staat erin; `outdated`: de regel met `$host` van vóór de hostnaamcontrole, opnieuw kopiëren; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel.
              * @enum {string}
              */
-            rule: "active" | "old" | "none";
+            rule: "active" | "outdated" | "old" | "none";
             /**
              * Excluded
              * @description Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).
@@ -4346,6 +4425,17 @@ export interface components {
             sent: boolean;
             /** Error */
             error?: string | null;
+        };
+        /**
+         * OneTimePassword
+         * @description Eenmalig wachtwoord: alleen in dit antwoord, nergens anders te zien.
+         */
+        OneTimePassword: {
+            user: components["schemas"]["UserOut"];
+            /** One Time Password */
+            one_time_password: string;
+            /** Valid Hours */
+            valid_hours: number;
         };
         /** OpenProblem */
         OpenProblem: {
@@ -5495,6 +5585,36 @@ export interface components {
              */
             css?: string | null;
             template?: components["schemas"]["ThemeTemplate"] | null;
+        };
+        /**
+         * ThemeIndexEntry
+         * @description Eén thema in de lichte lijst (`GET /themes/index`): genoeg voor keuzelijsten en tellingen.
+         */
+        ThemeIndexEntry: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Service Id */
+            service_id: string | null;
+            status: components["schemas"]["ThemeStatus"];
+            /** Tags */
+            tags: string[];
+            /**
+             * Untested
+             * @description De kop van de draft meldt "NIET getest".
+             */
+            untested: boolean;
+            /**
+             * Published At
+             * @description Wanneer de live versie gepubliceerd is.
+             */
+            published_at: string | null;
         };
         /** ThemePage */
         ThemePage: {
@@ -6854,6 +6974,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    themes_index: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThemeIndexEntry"][];
                 };
             };
             /** @description Interne fout */
@@ -10599,6 +10748,66 @@ export interface operations {
             };
         };
     };
+    users_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewAccount"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OneTimePassword"];
+                };
+            };
+            /** @description Geen admin, of met een API-key */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Er is al een account met dit e-mailadres */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldig e-mailadres */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     users_update: {
         parameters: {
             query?: never;
@@ -10691,6 +10900,140 @@ export interface operations {
                 };
             };
             /** @description Je eigen account, of niet gekoppeld */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    users_new_password: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OneTimePassword"];
+                };
+            };
+            /** @description Geen admin, of met een API-key */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Gebruiker niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Je eigen account, of geen lokaal account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    users_reset_mfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Geen admin, of met een API-key */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Gebruiker niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Je eigen account, of geen lokaal account */
             409: {
                 headers: {
                     [name: string]: unknown;

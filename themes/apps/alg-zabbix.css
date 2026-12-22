@@ -12,7 +12,7 @@
       alle kleuren waarin Zabbix' thema Dark van Blue verschilt, omgezet naar
       grijs. Zo is ELKE pagina donker (ook formulieren, popups, configuratie),
       wat de gebruiker in Zabbix ook kiest. Zonder dit blok gaf Blue witte
-      widgets met lichtgrijze tekst in donkere kaders (klacht van 1/12).
+      widgets met lichtgrijze tekst in donkere kaders.
    2. Handwerk (onder het blok, wint dus): lettertype, glazen kaarten, kop en zijbalk,
       tijdfilter, tabellen, probleemrijen, tags, knoppen.
 
@@ -4334,7 +4334,7 @@ body .list-table tr[class*="flh-"] > td :is(a, span:not(.tag)) {
 /* ---------- Zabbix 8.0: nieuwe datatable --------------------------------- */
 /* Monitoring > Hosts, Problems, Templates ... zijn in 8.0 een datatable (divs
    in plaats van een tabel). Het kleurenblok maakt ze al donker; dit is de
-   hotfix van 1/12 (witte achtergrond, hostnamen #f2f2f2 onleesbaar) als
+   eerdere hotfix (witte achtergrond, hostnamen #f2f2f2 onleesbaar) als
    vangnet, zodat ze in de kaart opgaan. Paginering hoort erbij. */
 body :is(.datatable-body, .datatable-header, .datatable-cell-header, .datatable-row-spacer, .datatable-footer) {
   background-color: transparent;

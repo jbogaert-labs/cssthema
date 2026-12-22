@@ -64,7 +64,7 @@ _CONTENT_RE = re.compile(
 FAILED_STATUSES = frozenset({"fout", "geen-html", "authentik-login", "leeg"})
 # Een vorige snapshot die het bewaren waard is: een echte pagina (ook een inlogscherm).
 USABLE_STATUSES = frozenset({"ok", "inlogpagina"})
-# vastleggen.py schrijft de lokale tijd zonder zone; Jonas legt vast in België.
+# vastleggen.py schrijft de lokale tijd zonder zone; de capture draait meestal in deze zone.
 CAPTURE_TIMEZONE = "Europe/Brussels"
 
 

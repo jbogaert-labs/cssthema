@@ -2,7 +2,7 @@
 
 Een plugin is een stuk functionaliteit bovenop de kern (thema's, hosts, scripts, aanmelden):
 de huisstijl, de NPM-koppeling, de hostcontrole, AI-voorstellen, de ClusterForge-koppeling,
-de importer, paletten en lokale bestanden, en sinds 6/12 elke nieuwe functie (versiedetectie,
+de importer, paletten en lokale bestanden, en sindsdien elke nieuwe functie (versiedetectie,
 stapelcontrole, contrastcheck, "NIET getest"-markering): nieuwe functies zijn altijd een plugin.
 Elke plugin noemt de API-routes (operation-id's) en worker-jobs die bij hem horen.
 Staat een plugin uit, dan antwoorden zijn routes 404 (`plugin_uit`), slaat de worker zijn jobs

@@ -26,22 +26,42 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
   audit-log en de systeeminfo (alleen keys van een Admin). Gebruikers, aanmeldingen, API-keys, instellingen,
   plugins, updates, scripts, host-koppelingen en de gedeelde themaset kan je alleen aangemeld
   in het dashboard beheren, nooit met een API-key. Een endpoint zonder scope weigert elke key.
+  Aanmeldingen (met hun IP-adres) komen ook in de audit-log, dus een key van een Admin met
+  `audit:read` kan ze daar lezen; geef die scope alleen aan keys die hem nodig hebben.
+- **API-keys volgen hun eigenaar, niet de aanmeldblokkering**: een key werkt niet meer als zijn
+  eigenaar uitgeschakeld of verwijderd is of zich niet meer kan aanmelden (bv. een
+  Authentik-account terwijl Authentik uit staat). De tijdelijke blokkering na te veel foute
+  wachtwoorden of codes blokkeert alleen het aanmelden; de keys van dat account blijven werken.
+  Trek een key in of schakel het account uit om hem te stoppen.
 - **Het dashboard is niet publiek**: het antwoordt alleen op de hostnamen in `DASHBOARD_HOST`
   en op de IP-adressen van de machine. De api aanvaardt alleen verzoeken van
   `TRUSTED_PROXIES`; het adres van de client komt alleen van de proxy in `REAL_IP_PROXIES`, en
-  `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
-- **Verzoeken van andere sites worden geweigerd**: elk verzoek dat iets wijzigt, moet een
-  passende `Origin` en `Sec-Fetch-Site: same-origin` meesturen, en het sessiecookie is
-  `SameSite=Strict`.
-- **Limieten** op aanmelden, de api en de publieke CSS.
+  `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt. Een browser van een ander adres
+  krijgt een pagina met het adres dat LookForge zag en het commando om het toe te voegen; een
+  API-key van zo'n adres wordt geweigerd, ook een geldige.
+- **Verzoeken van andere sites worden geweigerd**: een verzoek uit een browser dat iets wijzigt,
+  moet een passende `Origin` en `Sec-Fetch-Site: same-origin` (of `none`) meesturen, en het
+  sessiecookie is `SameSite=Strict`. Scripts en tools zoals curl sturen geen van beide; zij
+  hebben een sessie of API-key nodig en komen alleen binnen via `TRUSTED_PROXIES`.
+- **Limieten** op aanmelden, de api en de publieke CSS; AI-voorstellen hebben een limiet per
+  gebruiker per uur en per installatie per dag, en een agent-key mag per dag maar een beperkt
+  aantal nieuwe hosts aanmaken.
+- **Afmelden houdt stand**: de afgemelde cookie staat in Redis (in Docker op schijf). Kan Redis
+  hem niet bewaren, dan worden alle sessies van dat account afgemeld.
+- **Geen versie voor vreemden**: het versienummer staat er pas na het aanmelden, en `/healthz`
+  geeft het alleen aan verzoeken van de machine zelf.
+- **Bekende wachtwoorden worden geweigerd**: een nieuw wachtwoord mag niet een van zo'n 10.000
+  gelekte wachtwoorden zijn, ook niet met cijfers of leestekens eromheen.
 - **Content-Security-Policy zonder `'unsafe-inline'`** voor scripts en stijlblokken: nginx zet
   per verzoek een nieuwe nonce. Alleen `style`-attributen blijven toegestaan, omdat de
   code-editor (Monaco) zijn regels daarmee tekent. Andere sites mogen het dashboard niet in een
   frame tonen.
 - **Geen api-docspagina's in productie**: Swagger UI en ReDoc laden scripts van een publiek CDN,
-  dus `/api/docs`, `/api/redoc` en `/api/v1/openapi.json` zijn er alleen als `ENVIRONMENT` niet
-  `production` is. Het schema staat in de repo (`backend/openapi.json`). Api-antwoorden zonder
-  eigen policy krijgen `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
+  dus `/api/docs`, `/api/redoc` en `/api/v1/openapi.json` zijn er alleen met `API_DOCS=true`, of
+  als `API_DOCS` leeg is en `ENVIRONMENT` niet `production`. De api logt dan bij de start een
+  waarschuwing. Het schema staat in de repo (`backend/openapi.json`). Api-antwoorden zonder
+  eigen policy krijgen `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` en,
+  tenzij ze er zelf een zetten, `Cache-Control: no-store`.
 - **Andere headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` en `Cross-Origin-Opener-Policy`.
 - **Geheimen** (client secret van Authentik, token voor meldingen) staan versleuteld bewaard.

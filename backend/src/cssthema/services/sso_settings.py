@@ -280,7 +280,7 @@ async def save(
     before = Stored.from_value(row.value) if row else Stored()
     if not new.enabled:
         # Uitzetten wist niets: lege velden houden wat er al stond, zodat weer aanzetten
-        # meteen kan (bug 6/12: uit- en aanvinken bewaarde issuer en client-ID leeg).
+        # meteen kan (uit- en aanvinken bewaarde issuer en client-ID leeg).
         new.issuer = new.issuer or before.issuer
         new.client_id = new.client_id or before.client_id
         new.redirect_uri = new.redirect_uri or before.redirect_uri

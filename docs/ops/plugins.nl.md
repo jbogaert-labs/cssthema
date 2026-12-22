@@ -39,7 +39,7 @@ alle nodes binnen 5 seconden, zonder herstart. Elke wijziging komt in de audit
 plugins uit; het scherm toont ze dan grijs. In ClusterForge staat de env in
 `/opt/cf-cssthema/files/.cf/cssthema.env`.
 
-**Regel (6/12):** elke nieuwe functie is meteen een plugin. Staat hij uit, dan doet de kern er
+**Regel:** elke nieuwe functie is meteen een plugin. Staat hij uit, dan doet de kern er
 niets mee: geen routes, geen jobs, geen berekening, geen knoppen.
 
 **Voor ontwikkelaars:** de registry staat in `backend/src/cssthema/plugins/__init__.py`. Een

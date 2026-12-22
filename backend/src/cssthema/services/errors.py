@@ -127,6 +127,18 @@ def field_error(field: str, message: str, *, kind: str = "value_error") -> dict[
     return {"loc": ["body", field], "msg": message, "type": kind}
 
 
+class RateLimitedError(ServiceError):
+    """Een grens per tijd (bv. nieuwe hosts per API-key per dag)."""
+
+    status, code = 429, "rate_limited"
+
+
+class AiLimitError(ServiceError):
+    """Te veel AI-voorstellen in korte tijd (AI_MAX_PER_HOUR, AI_MAX_PER_DAY)."""
+
+    status, code = 429, "ai_limit"
+
+
 class AiUnavailableError(ServiceError):
     """AI-voorstellen staan uit (geen ANTHROPIC_API_KEY) of de API antwoordde niet bruikbaar."""
 

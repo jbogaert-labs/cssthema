@@ -87,16 +87,32 @@ def test_dashboard_and_excluded_hosts_are_split_and_normalised(
         "auth.example.com",
         "nginx.example.com",
         "css.example.com",
+        "invalid.invalid",
     }
 
 
 def test_without_settings_only_the_css_domain_is_never_injected() -> None:
     settings = Settings(_env_file=None, public_base_url="https://css.example.com")
     assert settings.dashboard_host == []
-    assert settings.never_inject_hosts == {"css.example.com"}
+    assert settings.never_inject_hosts == {"css.example.com", "invalid.invalid"}
 
 
 @pytest.mark.parametrize("value", ["*", "a..b", "niet geldig!"])
 def test_invalid_excluded_host_is_rejected(value: str) -> None:
     with pytest.raises(ValidationError, match="excluded_hosts"):
         Settings(_env_file=None, excluded_hosts=value)
+
+
+@pytest.mark.parametrize(
+    ("environment", "api_docs", "enabled"),
+    [
+        ("production", None, False),
+        ("production", "", False),
+        ("production", "true", True),
+        ("development", None, True),
+        ("development", "false", False),
+    ],
+)
+def test_api_docs_switch(environment: str, api_docs: str | None, enabled: bool) -> None:
+    settings = Settings(_env_file=None, environment=environment, api_docs=api_docs)
+    assert settings.api_docs_enabled is enabled

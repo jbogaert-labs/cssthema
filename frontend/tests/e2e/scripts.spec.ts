@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, test, uniqueSlug } from "./support/fixtures";
 
 /**
- * Thema-scripts (Jonas' `algemeen.js`): een `.js` uploaden in de tab Uploaden, terugvinden in
+ * Thema-scripts (`algemeen.js`): een `.js` uploaden in de tab Uploaden, terugvinden in
  * de tab Scripts, de publieke URL kopiëren, vervangen na de vraag en verwijderen (naar
  * `.scripts-archief/`). Achter nginx (E2E_BASE_URL) controleert de test ook `/<naam>.js`; via
  * `vite preview` bestaat die URL niet (alleen nginx serveert scripts).

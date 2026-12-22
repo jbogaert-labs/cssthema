@@ -81,7 +81,7 @@ def test_preview_bridge_is_reserved() -> None:
     [
         ("algemeen.js", None, "algemeen"),
         ("ALGEMEEN.JS", None, "algemeen"),
-        ("/home/jonas/algemeen.js", None, "algemeen"),
+        ("/home/alex/algemeen.js", None, "algemeen"),
         ("C:\\temp\\algemeen.js", None, "algemeen"),
         ("upload.js", "Netwerk", "netwerk"),
         ("upload.js", "netwerk.js", "netwerk"),
