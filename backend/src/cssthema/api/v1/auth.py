@@ -229,9 +229,17 @@ async def login(
 ) -> AuthState:
     """Wachtwoord en, als MFA ingesteld is, de code. Zonder code: 401 `mfa_required`."""
     _require_local(settings)
-    user = await accounts.authenticate(
-        session, body.email, body.password, body.code, ip=client_ip(request)
-    )
+    try:
+        user = await accounts.authenticate(
+            session, body.email, body.password, body.code, ip=client_ip(request)
+        )
+    except accounts.WrongCodeError as exc:
+        ntfy.report_later(
+            request.app.state.sessionmaker,
+            settings,
+            problems=ntfy.wrong_code(exc.user_id, exc.email),
+        )
+        raise
     _set_cookie(request, response, settings, user)
     return _state(settings.auth_mode, user, sso=settings.sso_enabled)
 

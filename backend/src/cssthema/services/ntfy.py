@@ -15,6 +15,7 @@ Wat cssthema meldt:
 - een app-update die een thema breekt (hostcontrole, 4);
 - een publicatie die de apps niet bereikt (cache of nginx niet ververst, 4);
 - de koppeling met Authentik faalt (Authentik onbereikbaar of token geweigerd, 4);
+- een aanmelding met het juiste wachtwoord en een foute MFA-code (3);
 - een worker-job van cssthema faalt (3) of een onverwachte fout in de api (3).
 
 Elk probleem heeft een vaste probleem-ID (`cssthema-<soort>-<naam>`): die staat in de tekst en
@@ -85,6 +86,9 @@ WARNING: Priority = "default"  # 3
 INFO: Priority = "low"  # 2
 OK: Priority = "min"  # 1: gelukt / opgelost
 Source = Literal["omgeving", "dashboard", "standaard", "geen"]
+
+# Gebeurtenissen zonder "opgelost": een api-fout, een geweigerde aanmelding.
+_NO_RESOLVE = ("api:", "aanmelding:")
 
 _TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _ID_UNSAFE = re.compile(r"[^A-Za-z0-9_-]+")
@@ -472,10 +476,10 @@ async def _plan(
         state[key] = {**entry, "open": False, "resolved_at": now.isoformat()}
     for key in list(state):
         entry = state[key]
-        # Een api-fout heeft geen "opgelost"; na een dag gaat ze stil dicht.
+        # Heeft geen "opgelost"; na een dag gaat het stil dicht.
         sent_at = _ts(entry.get("last_sent"))
         stale = sent_at is not None and now - sent_at > REMIND_AFTER
-        if key.startswith("api:") and entry.get("open") and stale:
+        if key.startswith(_NO_RESOLVE) and entry.get("open") and stale:
             entry = state[key] = {**entry, "open": False, "resolved_at": now.isoformat()}
         done = _ts(entry.get("resolved_at"))
         if not entry.get("open") and done and now - done > FORGET_AFTER:
@@ -631,6 +635,19 @@ def api_failed(path: str, exc: BaseException) -> dict[str, Problem]:
             f"Onverwachte fout {name} op {path[:120]}. Details in het logboek van cf-cssthema-api.",
             priority=WARNING,
             tags="warning,boom",
+            path="/settings",
+        )
+    }
+
+
+def wrong_code(user_id: object, email: str) -> dict[str, Problem]:
+    return {
+        f"aanmelding:{user_id}": Problem(
+            "cssthema: juist wachtwoord, foute code",
+            f"Iemand gaf het juiste wachtwoord van {email}, maar een foute MFA-code. Was je dit "
+            "niet zelf? Kies dan een nieuw wachtwoord en bekijk je aanmeldingen in Instellingen.",
+            priority=WARNING,
+            tags="warning,key",
             path="/settings",
         )
     }

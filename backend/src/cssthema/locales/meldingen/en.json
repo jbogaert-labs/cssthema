@@ -11,6 +11,8 @@
   "De job {job} faalde met {type(exc).__name__}. Details in het logboek van cf-cssthema-worker.": "The job {job} failed with {type(exc).__name__}. Details in the log of cf-cssthema-worker.",
   "cssthema: fout in de api": "cssthema: error in the api",
   "Onverwachte fout {name} op {path[:120]}. Details in het logboek van cf-cssthema-api.": "Unexpected error {name} on {path[:120]}. Details in the log of cf-cssthema-api.",
+  "cssthema: juist wachtwoord, foute code": "cssthema: right password, wrong code",
+  "Iemand gaf het juiste wachtwoord van {email}, maar een foute MFA-code. Was je dit niet zelf? Kies dan een nieuw wachtwoord en bekijk je aanmeldingen in Instellingen.": "Someone gave the right password of {email}, but a wrong MFA code. Was this not you? Then choose a new password and check your sign-ins in Settings.",
   "cssthema: thema van {hostname} breekt": "cssthema: theme of {hostname} breaks",
   "Na een app-update vindt het thema {count} selector(s) niet meer terug. Open Hosts om het verschil te zien.": "After an app update the theme no longer finds {count} selector(s). Open Hosts to see the difference.",
   "cssthema: publicatie van {slug} bereikt de apps niet": "cssthema: publication of {slug} does not reach the apps",
