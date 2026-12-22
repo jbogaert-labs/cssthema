@@ -37,7 +37,7 @@ from cssthema.domain.css.slugs import SLUG_MAX_LENGTH, SLUG_MIN_LENGTH, SLUG_PAT
 from cssthema.domain.hosts import script_integrity
 from cssthema.logging import get_logger
 from cssthema.schemas.scripts import ScriptFile
-from cssthema.services import audit, script_rights
+from cssthema.services import audit, script_notice, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import (
     InvalidInputError,
@@ -566,6 +566,7 @@ async def upload_script(
         },
     )
     await ctx.session.commit()
+    script_notice.uploaded(ctx, script, replaced=archived is not None)
     await ctx.delivery.refresh_hosts_using(scripts=[script])
     return _view(ctx.settings, entry), archived is None
 
@@ -607,5 +608,6 @@ async def delete_script(ctx: ServiceContext, name: str) -> str:
         changes={"name": name, "archived_as": archived},
     )
     await ctx.session.commit()
+    script_notice.deleted(ctx, name)
     await ctx.delivery.refresh_hosts_using(scripts=[name])
     return archived

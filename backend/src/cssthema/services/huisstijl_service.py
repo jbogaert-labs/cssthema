@@ -16,7 +16,7 @@ from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import hosts as schemas
-from cssthema.services import audit, import_export, script_files, script_rights
+from cssthema.services import audit, import_export, script_files, script_notice, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.host_service import _is_file, _style_exists
 
@@ -213,6 +213,7 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
         for plan in plans
     ):
         script_rights.require(ctx)
+    before = await script_notice.live_scripts(ctx)
     # Eerst de thema's, zodat geen host even naar een ontbrekend thema wijst.
     await _publish(ctx, sources)
     changed: list[str] = []
@@ -247,6 +248,10 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
             },
         )
     await ctx.session.commit()
+    for label in sources:
+        if label.endswith(".js"):
+            script_notice.uploaded(ctx, label.removesuffix(".js"), replaced=False)
+    await script_notice.hosts(ctx, before)
     ctx.delivery.refresh_hosts_later(changed)
     log.info("huisstijl_applied", hosts=len(changed), published=len(publish))
     return schemas.HuisstijlPlan(

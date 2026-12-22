@@ -112,7 +112,7 @@ If a host links to a theme or script that is not on cssthema (not published, or 
 *Hosts*), the summary reports it under *Let op* (attention) per host: that link gives a 404 in
 the app. The **⧉ NPM config** button shows the same.
 
-After changing the themes of a host on *Hosts*, run it again: only the hosts whose block changed
+After changing the themes of a host on *Hosts*, or replacing a script, run it again: only the hosts whose block changed
 are *changed*. The check on *Hosts* reports an outdated block (*Fixed block outdated*).
 
 ## What it changes

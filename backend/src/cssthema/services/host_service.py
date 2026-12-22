@@ -28,7 +28,7 @@ from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.schemas.hosts import HealthLevel
-from cssthema.services import audit, host_health, script_files, script_rights
+from cssthema.services import audit, host_health, script_files, script_notice, script_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.css_delivery import CssDelivery, HostBindingView
 from cssthema.services.errors import NotFoundError, ServiceError
@@ -90,6 +90,7 @@ async def create_binding(
         raise _conflict(data.hostname)
     if data.scripts and data.enabled:
         script_rights.require(ctx)
+    before = await script_notice.live_scripts(ctx)
     binding = HostBinding(
         hostname=data.hostname,
         styles=data.styles,
@@ -108,6 +109,7 @@ async def create_binding(
     )
     await ctx.session.commit()
     await ctx.session.refresh(binding)
+    await script_notice.hosts(ctx, before)
     await ctx.delivery.refresh_hosts([binding.hostname])
     return _view(ctx.settings, binding)
 
@@ -126,6 +128,7 @@ async def update_binding(
         data.hostname != old_hostname and await _falls_back_to_scripts(ctx, binding)
     ):
         script_rights.require(ctx)
+    before = await script_notice.live_scripts(ctx)
     changes = {
         key: [old, new]
         for key, old, new in (
@@ -145,6 +148,7 @@ async def update_binding(
     audit.record(ctx, "host.update", entity_type="host", entity_id=binding.id, changes=changes)
     await ctx.session.commit()
     await ctx.session.refresh(binding)
+    await script_notice.hosts(ctx, before)
     await ctx.delivery.refresh_hosts([old_hostname, binding.hostname])
     return _view(ctx.settings, binding)
 
@@ -186,6 +190,7 @@ async def delete_binding(ctx: ServiceContext, binding_id: uuid.UUID) -> None:
     hostname = binding.hostname
     if await _falls_back_to_scripts(ctx, binding):
         script_rights.require(ctx)
+    before = await script_notice.live_scripts(ctx)
     audit.record(
         ctx,
         "host.delete",
@@ -200,6 +205,7 @@ async def delete_binding(ctx: ServiceContext, binding_id: uuid.UUID) -> None:
     )
     await ctx.session.delete(binding)
     await ctx.session.commit()
+    await script_notice.hosts(ctx, before)
     await ctx.delivery.refresh_hosts([hostname])
 
 
@@ -230,6 +236,7 @@ async def import_config(
             and _scripts_change(existing, host.hostname, host.scripts, host.enabled)
         ):
             script_rights.require(ctx)
+    before = await script_notice.live_scripts(ctx)
     for host in imported:
         binding = await host_repo.get_by_hostname(ctx.session, host.hostname)
         if binding is None:
@@ -269,6 +276,7 @@ async def import_config(
             changes={"created": len(created), "updated": len(updated)},
         )
     await ctx.session.commit()
+    await script_notice.hosts(ctx, before)
     # Op de achtergrond: 2 paden per host aan 10 per seconde laat het verzoek anders ± 10 s
     # wachten. Ook nieuwe hosts: die hadden in nginx de gecachte redirect naar `*`.
     ctx.delivery.refresh_hosts_later([*created, *updated])
@@ -317,6 +325,7 @@ async def bulk_update(ctx: ServiceContext, data: schemas.HostBulkRequest) -> sch
         if data.hostnames is None or name in data.hostnames
     ):
         script_rights.require(ctx)
+    before = await script_notice.live_scripts(ctx)
     excluded = ctx.settings.never_inject_hosts
     limit = domain.MAX_STYLES if data.kind == "styles" else domain.MAX_SCRIPTS
     changed: list[str] = []
@@ -366,6 +375,7 @@ async def bulk_update(ctx: ServiceContext, data: schemas.HostBulkRequest) -> sch
             },
         )
     await ctx.session.commit()
+    await script_notice.hosts(ctx, before)
     ctx.delivery.refresh_hosts_later(changed)
     return schemas.HostBulkResult(changed=changed, unchanged=unchanged, skipped=skipped)
 

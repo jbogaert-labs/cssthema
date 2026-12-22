@@ -66,4 +66,10 @@ change `extra_js` in the shared theme set. Editors manage themes, palettes and t
 API keys can never change scripts.
 
 With sign-in on, the dashboard asks for your password and MFA code (or a new sign-in with SSO)
-before such a change. That confirmation counts for 10 minutes in the same browser.
+before such a change. That confirmation counts for 10 minutes in the same browser. With
+notifications (ntfy) on, every change to a script or to the scripts of a host sends one.
+
+The fixed block per host (*Hosts › NPM config*, or `regel.py --per-app`) pins each script with
+`integrity="sha384-…"`: a browser only runs the exact file you copied the block for. Copy the
+block again after you replace a script; until then that script does not load. The rule with
+`$host` follows the *Hosts* page without a new block, so it cannot pin the content.
