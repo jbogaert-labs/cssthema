@@ -91,7 +91,13 @@ def _check_url(value: str, field: str) -> None:
     if not value:
         return
     parts = urlsplit(value)
-    if parts.scheme not in ("http", "https") or not parts.netloc or parts.query:
+    # Only ASCII: an address with an é cannot be sent (use the xn-- form of the domain).
+    if (
+        not value.isascii()
+        or parts.scheme not in ("http", "https")
+        or not parts.netloc
+        or parts.query
+    ):
         raise ProblemError(
             422,
             "invalid_url",
@@ -125,6 +131,13 @@ async def update_ntfy(
             "invalid_topic",
             "Ongeldig topic",
             detail="Alleen letters, cijfers, - en _ (zoals cssthema).",
+        )
+    if body.token and not (body.token.isascii() and body.token.isprintable()):
+        raise ProblemError(
+            422,
+            "invalid_token",
+            "Ongeldig token",
+            detail="Een token van ntfy bestaat alleen uit letters, cijfers en tekens zoals _.",
         )
     await ntfy.save_config(
         session,

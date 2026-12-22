@@ -197,6 +197,38 @@ async def test_min_priority_and_ntfy_down(
     assert await _update(engine, s, down, problems=problem) == 0  # gooit niet
 
 
+async def test_a_report_that_failed_is_sent_on_the_next_round(
+    settings: Settings, engine: AsyncEngine, clean: None
+) -> None:
+    s = _with_token(settings)
+    async with async_sessionmaker(engine)() as session:
+        await ntfy.save_config(
+            session,
+            s,
+            url="",
+            topic="cssthema",
+            min_priority="min",
+            token=None,
+            clear_token=False,
+            click_base="http://192.0.2.10",
+            actor=None,
+        )
+    problem = ntfy.theme_broken("a.example.be", ["x"])
+    assert await _update(engine, s, FakeNtfy(fail=True), problems=problem) == 0
+    [entry] = (await _state(engine)).values()
+    assert entry["open"] and not entry["sent"]
+    up = FakeNtfy()
+    assert await _update(engine, s, up, problems=problem) == 1
+    assert up.titles == ["LookForge: thema van a.example.be breekt"]
+
+    # A "resolved" that did not get through is sent on the next round.
+    assert await _update(engine, s, FakeNtfy(fail=True), resolved=list(problem)) == 0
+    assert next(iter((await _state(engine)).values()))["open"]
+    again = FakeNtfy()
+    assert await _update(engine, s, again, resolved=list(problem)) == 1
+    assert again.titles[0].startswith("Opgelost")
+
+
 async def test_reminder_counts_repeats(
     settings: Settings, engine: AsyncEngine, clean: None
 ) -> None:

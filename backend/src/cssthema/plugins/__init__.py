@@ -139,8 +139,8 @@ PLUGINS: tuple[Plugin, ...] = (
     Plugin(
         "ntfy",
         "Meldingen (ntfy)",
-        "Meldt een mislukte back-up, een fout in de worker of api en een thema dat breekt na "
-        "een app-update op ntfy (topic cssthema), met een melding als het weer in orde is.",
+        "Meldt een fout in de worker of api, een publicatie die de apps niet bereikt en een "
+        "thema dat breekt na een app-update op ntfy, met een melding als het weer in orde is.",
         frozenset({"ntfy_settings_get", "ntfy_settings_update", "ntfy_test"}),
     ),
     Plugin(
