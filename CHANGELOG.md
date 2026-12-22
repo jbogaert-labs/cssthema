@@ -30,6 +30,9 @@ a new major version. Release notes of each version are the section below with it
   version and an integrity value. Copy those blocks again after updating, and after each change
   to a script; the check on *Hosts* reports blocks that are out of date.
 - With notifications on, every change to a script or to the scripts of a host sends one.
+- The linter checks paths in a theme the way the browser and nginx read them. A relative path to
+  another theme (`@import "name.css"`) never worked on the *Hosts* page and is now an error: write
+  `/name.css`. *Last loaded* on *Hosts* only counts pages, not links inside a stylesheet.
 
 ## [0.13.0] - 2026-12-21
 

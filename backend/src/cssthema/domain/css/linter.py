@@ -23,12 +23,11 @@ Regels en kolommen zijn 1-based, zoals in Monaco. Puur: geen I/O.
 """
 
 import bisect
-import posixpath
 import re
 from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import unquote, urlsplit
 
 import tinycss2
 from tinycss2.ast import (
@@ -163,6 +162,7 @@ def classify_url(raw: str, allowed_hosts: Collection[str]) -> tuple[str, str] | 
     if not lower or lower.startswith("#"):
         return None
     match = _SCHEME_RE.match(lower)
+    rest = value
     if match:
         scheme = match.group(1)
         if scheme == "data":
@@ -171,7 +171,8 @@ def classify_url(raw: str, allowed_hosts: Collection[str]) -> tuple[str, str] | 
             return "script-vector", f"Een {scheme}:-URL is niet toegestaan."
         if scheme not in ("http", "https"):
             return "external-url", f"Het URL-schema '{scheme}:' is niet toegestaan."
-        authority = value[len(scheme) + 1 :].lstrip("/")
+        rest = value[len(scheme) + 1 :]
+        authority = rest.lstrip("/")
     elif lower.startswith("//"):
         authority = value.lstrip("/")
     else:
@@ -180,36 +181,66 @@ def classify_url(raw: str, allowed_hosts: Collection[str]) -> tuple[str, str] | 
 
     host = _hostname(authority)
     if host is not None and host in allowed_hosts:
-        return _internal_path(value)
+        cut = re.search(r"[/?#]", authority)
+        path = authority[cut.start() :] if cut else "/"
+        # `https:map/x.css` (zonder //) is voor een browser een relatief pad.
+        return _internal_path(path) or (None if rest.startswith("//") else _internal_path(rest))
     shown = host or "een onbekende host"
     return "external-url", f"Een URL naar {shown} is niet toegestaan (niet in de allowlist)."
 
 
 # Paden op de CSS-host die een thema nooit nodig heeft: elke opgevraagde /host/<naam>.css
-# komt in "laatst gezien" (een lek-kanaal zonder externe server) en /api/ is de api zelf.
-_INTERNAL_PATH_RE = re.compile(r"^/(?:host/[^/]+\.(?:css|js)|api(?:/.*)?)$", re.IGNORECASE)
-# Waar een thema vandaan komt: een relatief pad wordt tegen elk van deze opgelost. /host/
-# zelf staat er niet bij: anders zou elke relatieve `@import "x.css"` geweigerd worden.
-_CSS_BASES = (
-    "https://css.invalid/a.css",
-    "https://css.invalid/themes/a.css",
+# komt in "laatst gezien" (een lek-kanaal zonder externe server) en /api/ is de api zelf. Via
+# het eigen domein van een app staat er /alg-thema voor.
+_INTERNAL_PATH_RE = re.compile(
+    r"/(?:alg-thema/)?(?:host/[^/]+\.(?:css|js)\n?|api(?:/.*)?)", re.IGNORECASE | re.DOTALL
 )
+# Waar een thema vandaan komt: een relatief pad wordt tegen elk van deze mappen opgelost.
+_CSS_BASES = ("/", "/themes/", "/host/", "/alg-thema/", "/alg-thema/host/")
+_DOT_SEGMENTS = {".": ".", "%2e": ".", "..": "..", ".%2e": "..", "%2e.": "..", "%2e%2e": ".."}
 
 
-def _internal_path(value: str) -> tuple[str, str] | None:
-    """Wijst deze URL (relatief of naar de CSS-host) naar /host/<naam>.css|js of /api/?
-
-    nginx decodeert %-tekens en `..` vóór het een location kiest, dus hier ook.
-    """
-    for base in _CSS_BASES:
-        path = posixpath.normpath(unquote(urlsplit(urljoin(base, value)).path))
-        if _INTERNAL_PATH_RE.match(path):
+def _internal_path(value: str, bases: Iterable[str] = _CSS_BASES) -> tuple[str, str] | None:
+    """Wijst dit pad (relatief of vanaf de root) naar /host/<naam>.css|js of /api/?"""
+    path = re.split(r"[?#]", value, maxsplit=1)[0]
+    for base in bases:
+        served = _served_path(_browser_path(base, path))
+        if _INTERNAL_PATH_RE.fullmatch(served):
             return (
                 "internal-path",
-                f"Een URL naar {path} is niet toegestaan: "
-                "/host/ en /api/ zijn geen themabestanden.",
+                f"Een URL naar {served} is niet toegestaan: "
+                "/host/ en /api/ zijn geen themabestanden. Begin het pad van een ander thema "
+                "met een /, bv. /naam.css.",
             )
     return None
+
+
+def _browser_path(base: str, path: str) -> str:
+    """Het pad dat de browser opvraagt: `.` en `..` opgelost (ook als `%2e`), lege delen
+    (dubbele slashes) blijven staan en tellen mee voor `..`."""
+    done: list[str] = []
+    parts = (path if path.startswith("/") else base + path).split("/")[1:]
+    for index, part in enumerate(parts):
+        dots = _DOT_SEGMENTS.get(part.lower())
+        if dots == ".." and done:
+            done.pop()
+        if dots is None:
+            done.append(part)
+        elif index == len(parts) - 1:
+            done.append("")
+    return "/" + "/".join(done)
+
+
+def _served_path(path: str) -> str:
+    """Het pad waarmee nginx een location kiest: één keer %-tekens decoderen, dan dubbele
+    slashes samenvoegen en `.` en `..` oplossen."""
+    done: list[str] = []
+    for part in unquote(path).split("/"):
+        if part == "..":
+            del done[-1:]
+        elif part not in ("", "."):
+            done.append(part)
+    return "/" + "/".join(done)
 
 
 def _normalize_url(raw: str) -> str:
@@ -572,8 +603,10 @@ class _TokenChecker:
 
     def _check_url(self, node: Node, url: str, *, only_absolute: bool = False) -> None:
         if only_absolute and not _looks_like_absolute_url(url):
-            return
-        problem = classify_url(url, self.allowed_hosts)
+            # Kan ook gewone tekst zijn ("app.js"): alleen een pad dat er echt heen wijst.
+            problem = _internal_path(_normalize_url(url), ("/", "/themes/", "/alg-thema/"))
+        else:
+            problem = classify_url(url, self.allowed_hosts)
         if problem is not None:
             self._error(node, *problem)
 

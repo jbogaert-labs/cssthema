@@ -493,6 +493,22 @@ async def test_old_seen_hash_is_migrated_once(api: Api) -> None:
     assert int(await redis.zscore(host_health.SEEN_KEY, old)) == week
 
 
+async def test_only_a_page_counts_as_loaded(api: Api) -> None:
+    redis = api.app.state.redis
+    page, sheet, own, image = (hostname() for _ in range(4))
+    for name, headers in (
+        (page, {"Referer": f"https://{page}/", "Sec-Fetch-Dest": "style"}),
+        (sheet, {"Referer": "https://css.example.be/x.css", "Sec-Fetch-Dest": "style"}),
+        (own, {"Referer": f"https://{own}/alg-thema/x.css"}),
+        (image, {"Sec-Fetch-Dest": "image"}),
+    ):
+        response = await api.client.get(f"/host/{name}.css", headers=headers)
+        assert response.status_code in (200, 302)
+    seen = await host_health.seen(redis)
+    assert page in seen
+    assert not {sheet, own, image} & set(seen)
+
+
 async def test_seen_cannot_be_filled_by_anyone(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(host_health, "MAX_SEEN", 3)
     redis = api.app.state.redis
