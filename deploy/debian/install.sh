@@ -71,6 +71,7 @@ fi
 # met spaties of komma's gescheiden zijn; in de configuratie komen ze komma-gescheiden.
 hostlijst() { printf %s "$1" | tr ' ' ',' | tr -s ',' | sed -e 's/^,//' -e 's/,$//'; }
 ARG_TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
+ARG_REAL_IP_PROXIES=${REAL_IP_PROXIES:-}
 ARG_PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
 ARG_DASHBOARD_HOST=$(hostlijst "${DASHBOARD_HOST:-}")
 ARG_EXCLUDED_HOSTS=$(hostlijst "${EXCLUDED_HOSTS:-}")
@@ -214,9 +215,12 @@ DASHBOARD_HOST=
 EXCLUDED_HOSTS=
 
 # Who may use the api, comma-separated IPs or networks: the network of your PC when you open the
-# dashboard on the LAN (e.g. 192.0.2.0/24), or the IP of your reverse proxy. nginx also takes
-# the client IP from X-Forwarded-For from these addresses (rate limit, audit).
+# dashboard on the LAN (e.g. 192.0.2.0/24), or the IP of your reverse proxy.
 TRUSTED_PROXIES=127.0.0.1
+# The IP of your reverse proxy: only from there nginx takes the client IP from X-Forwarded-For
+# (sign-in limit, audit log). Never a network with ordinary devices. Empty = the single
+# addresses (not the networks) in TRUSTED_PROXIES.
+REAL_IP_PROXIES=
 
 POSTGRES_HOST=localhost
 POSTGRES_USER=cssthema
@@ -280,6 +284,7 @@ if [ -z "$oidc_ontbreekt" ]; then
     esac
 fi
 [ -z "$ARG_TRUSTED_PROXIES" ] || set_conf TRUSTED_PROXIES "$ARG_TRUSTED_PROXIES"
+[ -z "$ARG_REAL_IP_PROXIES" ] || set_conf REAL_IP_PROXIES "$ARG_REAL_IP_PROXIES"
 [ -z "$ARG_PUBLIC_BASE_URL" ] || set_conf PUBLIC_BASE_URL "$ARG_PUBLIC_BASE_URL"
 [ -z "$ARG_DASHBOARD_HOST" ] || set_conf DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 [ -z "$ARG_EXCLUDED_HOSTS" ] || set_conf EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
@@ -355,7 +360,7 @@ Database, code and nginx have not been changed yet." ;;
         ;;
 esac
 controle=$(mktemp -d)
-if ! { TRUSTED_PROXIES=$TRUSTED_PROXIES HTTP_ALLOW_FROM=${HTTP_ALLOW_FROM:-} CSSTHEMA_REAL_IP_CONF=$controle/real-ip.conf \
+if ! { TRUSTED_PROXIES=$TRUSTED_PROXIES REAL_IP_PROXIES=${REAL_IP_PROXIES:-} HTTP_ALLOW_FROM=${HTTP_ALLOW_FROM:-} CSSTHEMA_REAL_IP_CONF=$controle/real-ip.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/40-cssthema-real-ip.sh" &&
     DASHBOARD_HOST=${DASHBOARD_HOST:-} PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-} CSSTHEMA_DASHBOARD_HOST_CONF=$controle/dashboard-host.conf \
         sh "$APP_DIR/docker/nginx/entrypoint/41-cssthema-dashboard-host.sh"; }; then
@@ -510,7 +515,7 @@ sed -e 's|server api:8000 resolve;|server 127.0.0.1:8000;|' \
     "$site_src" >/etc/nginx/sites-available/cssthema
 ln -sf /etc/nginx/sites-available/cssthema /etc/nginx/sites-enabled/cssthema
 rm -f /etc/nginx/sites-enabled/default
-TRUSTED_PROXIES=$TRUSTED_PROXIES HTTP_ALLOW_FROM=${HTTP_ALLOW_FROM:-} CSSTHEMA_REAL_IP_CONF=/etc/nginx/conf.d/cssthema-real-ip.conf \
+TRUSTED_PROXIES=$TRUSTED_PROXIES REAL_IP_PROXIES=${REAL_IP_PROXIES:-} HTTP_ALLOW_FROM=${HTTP_ALLOW_FROM:-} CSSTHEMA_REAL_IP_CONF=/etc/nginx/conf.d/cssthema-real-ip.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/40-cssthema-real-ip.sh"
 DASHBOARD_HOST=${DASHBOARD_HOST:-} PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-} CSSTHEMA_DASHBOARD_HOST_CONF=/etc/nginx/conf.d/cssthema-dashboard-host.conf \
     sh "$APP_DIR/docker/nginx/entrypoint/41-cssthema-dashboard-host.sh"

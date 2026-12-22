@@ -15,13 +15,14 @@ SCRIPT = ROOT / "docker/nginx/entrypoint/40-cssthema-real-ip.sh"
 CONF = ROOT / "docker/nginx/conf.d/cssthema.conf"
 
 
-def run_script(tmp_path: Path, proxies: str) -> subprocess.CompletedProcess[str]:
+def run_script(tmp_path: Path, proxies: str, real_ip: str = "") -> subprocess.CompletedProcess[str]:
     # Vast script uit de repo, geen invoer van buiten.
     return subprocess.run(  # noqa: S603
         ["/bin/sh", str(SCRIPT)],
         env={
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
             "TRUSTED_PROXIES": proxies,
+            "REAL_IP_PROXIES": real_ip,
             "CSSTHEMA_REAL_IP_CONF": str(tmp_path / "real-ip.conf"),
         },
         capture_output=True,
@@ -41,7 +42,9 @@ def test_trusted_peers_are_the_proxies_and_localhost(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stderr
     conf = (tmp_path / "real-ip.conf").read_text()
     assert "set_real_ip_from 192.0.2.10;" in conf
-    assert "set_real_ip_from 172.16.0.0/12;" in conf
+    # Een netwerk mag de api bereiken, maar niet het adres van de client bepalen.
+    assert "set_real_ip_from 172.16.0.0/12;" not in conf
+    assert "REAL_IP_PROXIES" in result.stderr
     # Op het adres van de verbinding ($realip_remote_addr), niet op $remote_addr: dat is na
     # real_ip al de client uit X-Forwarded-For, en die kan iedereen verzinnen.
     assert geo_entries(conf) == [
@@ -51,6 +54,19 @@ def test_trusted_peers_are_the_proxies_and_localhost(tmp_path: Path) -> None:
         "192.0.2.10 1;",
         "172.16.0.0/12 1;",
     ]  # 127.0.0.1 niet dubbel (nginx waarschuwt dan)
+
+
+def test_real_ip_only_from_the_listed_proxy(tmp_path: Path) -> None:
+    result = run_script(tmp_path, "192.0.2.0/24,198.51.100.7", "203.0.113.5")
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    conf = (tmp_path / "real-ip.conf").read_text()
+    assert re.findall(r"set_real_ip_from (\S+);", conf) == ["203.0.113.5"]
+    # Het adres mogen zetten geeft geen toegang tot de api.
+    assert "203.0.113.5 1;" not in conf
+    invalid = run_script(tmp_path, "192.0.2.10", "203.0.113.5;allow all")
+    assert invalid.returncode != 0
+    assert "invalid value in REAL_IP_PROXIES" in invalid.stderr
 
 
 def test_invalid_proxy_is_refused(tmp_path: Path) -> None:

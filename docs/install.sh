@@ -18,6 +18,7 @@
 #   HTTP_PORT          port on this host (default 8080; first install only)
 #   PUBLIC_BASE_URL    https address your apps load the CSS from (first install only)
 #   TRUSTED_PROXIES    networks that may use the dashboard (first install only)
+#   REAL_IP_PROXIES    IP address of your reverse proxy (first install only)
 #   DEFAULT_LANGUAGE   en or nl (default en; first install only)
 #   ADMIN_EMAIL        first admin account (default admin@cssthema)
 #   CSSTHEMA_VERSION   image version, e.g. v1.2.3 (default latest; first install only)
@@ -188,6 +189,7 @@ else
         echo "PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:$HTTP_PORT}"
         echo "DASHBOARD_HOST=localhost"
         echo "TRUSTED_PROXIES=${TRUSTED_PROXIES:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}"
+        echo "REAL_IP_PROXIES=${REAL_IP_PROXIES:-}"
         echo "HTTP_PORT=$HTTP_PORT"
         echo "POSTGRES_PASSWORD=$(random_hex)"
         echo "SECRET_KEY=$(random_hex)"

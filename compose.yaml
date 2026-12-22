@@ -43,6 +43,9 @@ services:
     environment:
       # Who may use the dashboard and /api/ (your reverse proxy and/or the network of your PC).
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.16.0.0/12}
+      # The address of your reverse proxy: nginx takes the client address from its
+      # X-Forwarded-For. Empty = the single addresses (not the networks) in TRUSTED_PROXIES.
+      REAL_IP_PROXIES: ${REAL_IP_PROXIES:-}
       # Wie poort 80 mag bereiken (NPM en je LAN, komma-gescheiden); leeg = iedereen.
       HTTP_ALLOW_FROM: ${HTTP_ALLOW_FROM:-}
       DASHBOARD_HOST: ${DASHBOARD_HOST:-localhost}

@@ -6,6 +6,14 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+### Changed
+
+- New setting `REAL_IP_PROXIES`: the IP address of your reverse proxy, from which cssthema takes
+  the address of the client. `TRUSTED_PROXIES` now only decides who may reach the dashboard and
+  the API. If `TRUSTED_PROXIES` lists your proxy by its own address, nothing changes; if it only
+  lists networks, set `REAL_IP_PROXIES`, otherwise everyone behind the proxy shares one sign-in
+  limit and the audit log shows the address of the proxy.
+
 ### Security
 
 - The sign-in and account endpoints (`/api/v1/auth`) accept a dashboard session only, not an API

@@ -165,6 +165,7 @@
                 "PUBLIC_BASE_URL=http://localhost:$HttpPort"
                 'DASHBOARD_HOST=localhost'
                 'TRUSTED_PROXIES=172.16.0.0/12,10.0.0.0/8,192.168.0.0/16'
+                'REAL_IP_PROXIES='
                 "HTTP_PORT=$HttpPort"
                 "POSTGRES_PASSWORD=$(New-Secret)"
                 "SECRET_KEY=$(New-Secret)"
