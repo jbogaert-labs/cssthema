@@ -28,6 +28,7 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
   never with an API key. An endpoint without a listed scope refuses every key.
 - **The dashboard is not public**: it only answers on the host names in `DASHBOARD_HOST` and on
   the IP addresses of the machine. The API only accepts requests from `TRUSTED_PROXIES`;
+  the address of the client is only taken from the proxy in `REAL_IP_PROXIES`, and
   `HTTP_ALLOW_FROM` limits who may reach port 80 at all.
 - **Requests from other sites are refused**: every request that changes something must carry a
   matching `Origin` and `Sec-Fetch-Site: same-origin`, and the session cookie is `SameSite=Strict`.

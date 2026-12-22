@@ -28,7 +28,8 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
   in het dashboard beheren, nooit met een API-key. Een endpoint zonder scope weigert elke key.
 - **Het dashboard is niet publiek**: het antwoordt alleen op de hostnamen in `DASHBOARD_HOST`
   en op de IP-adressen van de machine. De api aanvaardt alleen verzoeken van
-  `TRUSTED_PROXIES`; `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
+  `TRUSTED_PROXIES`; het adres van de client komt alleen van de proxy in `REAL_IP_PROXIES`, en
+  `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
 - **Verzoeken van andere sites worden geweigerd**: elk verzoek dat iets wijzigt, moet een
   passende `Origin` en `Sec-Fetch-Site: same-origin` meesturen, en het sessiecookie is
   `SameSite=Strict`.
