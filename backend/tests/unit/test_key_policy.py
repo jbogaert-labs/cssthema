@@ -7,7 +7,7 @@ from cssthema.db.models.enums import ApiKeyScope
 from cssthema.main import create_app
 
 # Zonder aanmelding (geen key nodig) of publiek.
-PUBLIC_PREFIXES = ("/api/v1/auth/", "/api/v1/meta")
+PUBLIC_PREFIXES = ("/api/v1/meta",)
 # Bewust alleen met een aangemelde sessie in het dashboard: nooit met een API-key.
 SESSION_ONLY = {
     "account_language_update",
@@ -15,6 +15,20 @@ SESSION_ONLY = {
     "api_keys_list",
     "api_keys_rename",
     "api_keys_revoke",
+    "auth_local_enable",
+    "auth_login",
+    "auth_logins",
+    "auth_logout",
+    "auth_logout_everywhere",
+    "auth_me",
+    "auth_mfa_confirm",
+    "auth_mfa_start",
+    "auth_oidc_callback",
+    "auth_oidc_start",
+    "auth_password",
+    "auth_sso_link",
+    "auth_sso_reauth",
+    "auth_sso_unlink",
     "hosts_bulk",
     "hosts_check",
     "hosts_create",

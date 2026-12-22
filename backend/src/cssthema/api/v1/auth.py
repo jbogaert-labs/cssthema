@@ -16,7 +16,15 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from cssthema.api.deps import AppSettings, DbSession, SessionUser, client_ip, get_session_user
+from cssthema.api.deps import (
+    AppSettings,
+    DbSession,
+    SessionUser,
+    api_key_scopes,
+    client_ip,
+    get_session_user,
+    session_required,
+)
 from cssthema.api.errors import ProblemError
 from cssthema.db.models import AuditLog, User
 from cssthema.domain.auth import oidc, session_token
@@ -120,6 +128,9 @@ def _require_local(settings: AppSettings) -> None:
 
 
 def _set_cookie(request: Request, response: Response, settings: AppSettings, user: User) -> None:
+    if api_key_scopes(request) is not None:
+        # Kan niet (refuse_api_key op de router): een key wordt nooit een sessie.
+        raise session_required()
     ttl = settings.session_hours * 3600
     token = session_token.issue(
         settings.secret_key.get_secret_value(), user.id, user.session_version, ttl

@@ -118,6 +118,26 @@ async def _api_key_user(
     return user
 
 
+def refuse_api_key(request: Request) -> None:
+    """Op de hele /auth-router: aanmelden en het eigen account zijn alleen voor een persoon.
+
+    Weigert elke Bearer-header, ook een ongeldige of ingetrokken key: zo raakt geen enkel
+    endpoint hier ooit de eigenaar van een key aan, ook niet als het geen login vraagt.
+    """
+    scheme, _, _ = (request.headers.get("authorization") or "").strip().partition(" ")
+    if scheme.lower() == "bearer":
+        raise session_required()
+
+
+def session_required() -> ProblemError:
+    return ProblemError(
+        403,
+        "session_required",
+        "Alleen vanuit het dashboard",
+        detail="Dit kan niet met een API-key; meld je aan op het dashboard.",
+    )
+
+
 def api_key_scopes(request: Request) -> list[str] | None:
     """Scopes van de API-key van deze request, of `None` als er geen key gebruikt werd."""
     return getattr(request.state, "api_key_scopes", None)
@@ -159,12 +179,7 @@ async def require_login(request: Request, user: CurrentUser) -> None:
         operation_id = getattr(request.scope.get("route"), "operation_id", None)
         needed = key_policy.scopes_for(operation_id)
         if not needed:
-            raise ProblemError(
-                403,
-                "session_required",
-                "Alleen vanuit het dashboard",
-                detail="Dit kan niet met een API-key; meld je aan op het dashboard.",
-            )
+            raise session_required()
         if not key_policy.allows(operation_id, scopes):
             wanted = ", ".join(sorted(scope.value for scope in needed))
             raise ProblemError(

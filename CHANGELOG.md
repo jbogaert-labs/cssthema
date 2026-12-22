@@ -6,6 +6,11 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+### Security
+
+- The sign-in and account endpoints (`/api/v1/auth`) accept a dashboard session only, not an API
+  key.
+
 ## [0.13.0] - 2026-12-21
 
 Security release: fixes for all findings of an external security review that need no new
