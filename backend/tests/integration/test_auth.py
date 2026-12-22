@@ -11,7 +11,7 @@ from cssthema.config import Settings
 from cssthema.db.models.enums import UserRole
 from cssthema.domain.auth import totp
 from cssthema.main import create_app
-from cssthema.services import accounts
+from cssthema.services import accounts, session_revocation
 
 
 @pytest.fixture
@@ -185,3 +185,25 @@ async def test_logout_invalidates_a_copied_cookie(client: AsyncClient, engine: A
     client.cookies.clear()
     client.cookies.update(other)
     assert (await client.get("/api/v1/auth/me")).json()["user"]["email"] == email
+
+
+async def test_logout_holds_without_redis(
+    client: AsyncClient, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Redis can not store the revoked cookie: then every session of the account ends."""
+    email, temp = await _new_account(engine)
+    assert (
+        await client.post("/api/v1/auth/login", json={"email": email, "password": temp})
+    ).status_code == 200
+    stolen = dict(client.cookies)
+
+    async def refuse(*args: object, **kwargs: object) -> bool:
+        return False
+
+    monkeypatch.setattr(session_revocation, "revoke", refuse)
+    assert (await client.post("/api/v1/auth/logout")).status_code == 200
+    monkeypatch.undo()
+
+    client.cookies.clear()
+    client.cookies.update(stolen)
+    assert (await client.get("/api/v1/auth/me")).json()["user"] is None

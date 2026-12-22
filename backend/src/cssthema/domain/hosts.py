@@ -345,9 +345,11 @@ _ACCEPT_ENCODING_LINES = (
 
 # $host komt uit de Host-header van de bezoeker: nginx maakt hem klein, maar laat aanhalingstekens
 # en < > door. Alleen een gewone hostnaam komt in de pagina; iets anders krijgt geen thema.
+# INVALID_HOST staat altijd in Settings.never_inject_hosts: geen koppeling, nooit een bundel.
+INVALID_HOST = "invalid.invalid"
 HOST_CHECK_LINES = (
     "set $ct_host $host;\n"
-    'if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") { set $ct_host "invalid.invalid"; }\n'
+    f'if ($host !~ "^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$") {{ set $ct_host "{INVALID_HOST}"; }}\n'
 )
 
 

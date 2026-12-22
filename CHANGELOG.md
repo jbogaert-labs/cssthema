@@ -85,6 +85,34 @@ a new major version. Release notes of each version are the section below with it
 - The linter checks paths in a theme the way the browser and nginx read them. A relative path to
   another theme (`@import "name.css"`) never worked on the *Hosts* page and is now an error: write
   `/name.css`. *Last loaded* on *Hosts* only counts pages, not links inside a stylesheet.
+- Outgoing requests (page import by URL, NPM import) try every checked address of a host in
+  turn, IPv4 first, over a pinned connection. The NPM import now uses the same address check.
+  New setting `OUTBOUND_ALLOW` limits outgoing requests to the host names and networks you list.
+- Path patterns in the nginx configuration match the whole path, so a trailing newline no
+  longer passes.
+- API responses that set no caching of their own get `Cache-Control: no-store`.
+- *NPM import* shows a block that still uses `$host` instead of `$ct_host` as *outdated rule*,
+  with the advice to copy the rule again.
+- The API docs pages have their own switch, `API_DOCS`; the API logs a warning at start when
+  they are on or when `ENVIRONMENT` is not `production`.
+- The host name the NPM rule uses for an invalid `Host` header (`invalid.invalid`) never gets a
+  theme or script.
+- A `data:` URL in a palette token is only accepted inside `url()`.
+- The version number is only shown after signing in; `/healthz` only includes it for requests
+  from the machine itself.
+- AI proposals are limited per user per hour (`AI_MAX_PER_HOUR`, default 10) and per
+  installation per day (`AI_MAX_PER_DAY`, default 50).
+- An API key with `snapshots:push` may create at most `AGENT_MAX_NEW_HOSTS_PER_DAY` (default 25)
+  new hosts per day; hosts that already exist are not limited.
+- Signing out holds when Redis is unavailable: every session of the account is then signed out.
+  In Docker, Redis now keeps its data on disk (new volume), so a restart does not bring
+  signed-out sessions back. The PostgreSQL and Redis containers run with only the capabilities
+  they need.
+- New passwords are checked against a list of about 10,000 common leaked passwords.
+- The leak scan in CI verifies the checksum of the gitleaks download.
+- Documentation: API keys of an account that is temporarily locked after failed sign-ins keep
+  working; sign-ins are part of the audit log that an Admin key with `audit:read` can read; the
+  `Origin` and `Sec-Fetch-Site` check applies to requests from a browser.
 
 ## [0.13.0] - 2026-12-21
 

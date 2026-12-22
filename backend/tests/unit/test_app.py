@@ -50,6 +50,13 @@ async def test_healthz(client: AsyncClient) -> None:
     assert response.json() == {"status": "ok", "checks": {}, "version": __version__}
 
 
+async def test_healthz_hides_the_version_from_other_machines() -> None:
+    app = create_app(Settings(_env_file=None, environment="test"))
+    transport = ASGITransport(app=app, client=("198.51.100.7", 4000))
+    async with AsyncClient(transport=transport, base_url="http://test") as c:
+        assert (await c.get("/healthz")).json()["version"] is None
+
+
 async def test_request_id_is_generated_and_echoed(client: AsyncClient) -> None:
     generated = await client.get("/healthz")
     assert len(generated.headers["X-Request-ID"]) == 32
@@ -182,6 +189,19 @@ async def test_api_docs_are_off_in_production(settings: Settings) -> None:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         for path in ("/api/docs", "/api/redoc", "/api/v1/openapi.json"):
             assert (await client.get(path)).status_code == 404, path
+
+
+async def test_api_docs_can_be_switched_on_in_production(settings: Settings) -> None:
+    app = create_app(settings.model_copy(update={"environment": "production", "api_docs": True}))
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        assert (await client.get("/api/v1/openapi.json")).status_code == 200
+
+
+async def test_api_responses_are_not_stored(client: AsyncClient) -> None:
+    response = await client.get("/api/v1/meta")
+    assert response.headers["Cache-Control"] == "no-store"
+    health = await client.get("/healthz")
+    assert health.headers.get("Cache-Control") != "no-store"
 
 
 def test_nginx_gives_api_responses_a_strict_csp() -> None:

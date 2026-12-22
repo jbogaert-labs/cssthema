@@ -60,10 +60,17 @@ async def snapshot(api: Api) -> str:
     return str(response.json()["snapshot_id"])
 
 
-def enable(api: Api) -> None:
+def enable(api: Api, **limits: int) -> None:
     api.app.state.settings = api.app.state.settings.model_copy(
-        update={"anthropic_api_key": SecretStr("sk-test")}
+        update={"anthropic_api_key": SecretStr("sk-test"), **limits}
     )
+
+
+@pytest.fixture(autouse=True)
+async def _fresh_limits(api: Api) -> None:
+    keys = [key async for key in api.app.state.redis.scan_iter("ai:*")]
+    if keys:
+        await api.app.state.redis.delete(*keys)
 
 
 async def test_without_key_the_endpoint_says_ai_is_off(api: Api) -> None:
@@ -118,3 +125,17 @@ async def test_refusal_and_garbage_become_a_clear_error(
         )
         assert response.status_code == 503, response.text
         assert response.json()["code"] == "ai_unavailable"
+
+
+async def test_proposals_are_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    enable(api, ai_max_per_hour=2, ai_max_per_day=50)
+    reply = message(json.dumps({"css": ".a{}", "uitleg": "."}))
+    monkeypatch.setattr(ai_proposal, "_client", lambda key: fake_client([], reply))
+    theme = await api.create_theme()
+    snapshot_id = await snapshot(api)
+    url = f"/api/v1/themes/{theme['id']}/ai-voorstel"
+    for _ in range(2):
+        assert (await api.client.post(url, json={"snapshot_id": snapshot_id})).status_code == 200
+    refused = await api.client.post(url, json={"snapshot_id": snapshot_id})
+    assert refused.status_code == 429
+    assert refused.json()["code"] == "ai_limit"

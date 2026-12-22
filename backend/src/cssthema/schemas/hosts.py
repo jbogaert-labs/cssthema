@@ -524,8 +524,9 @@ class NpmProxyHost(BaseModel):
     hostnames: list[str]
     enabled: bool
     forward: str = Field(examples=["http://192.0.2.20:8006"])
-    rule: Literal["active", "old", "none"] = Field(
-        description="`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter "
+    rule: Literal["active", "outdated", "old", "none"] = Field(
+        description="`active`: de regel van cssthema staat erin; `outdated`: de regel met "
+        "`$host` van vóór de hostnaamcontrole, opnieuw kopiëren; `old`: een eigen sub_filter "
         "naar .css/.js (oude manier); `none`: geen regel."
     )
     excluded: bool = Field(description="Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).")

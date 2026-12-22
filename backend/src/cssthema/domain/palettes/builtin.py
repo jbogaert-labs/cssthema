@@ -32,7 +32,15 @@ CSS_VAR_PREFIX = "--ct-"
 _TOKEN_NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,62}$")
 # Een tokenwaarde mag de declaratie of het blok niet kunnen beëindigen.
 _FORBIDDEN_IN_VALUE = re.compile(r"[;{}<>\\\n\r]|/\*|\*/")
-# Kleurwaarden, lettertypes en gradiënten zijn kort; een data:-afbeelding als behang mag wat meer.
+# Een `data:`-URL in een token (bv. een achtergrond-SVG) mag alleen als argument van `url()`:
+# dan controleert de linter hem als afbeelding. Los in een waarde zou hij via `var()` in een
+# string of een andere functie belanden, waar niemand hem nog ziet. Base64 (`;base64,`) kan
+# niet, want `;` is hierboven verboden: gebruik een URL-gecodeerde SVG
+# (`url("data:image/svg+xml,%3Csvg…")`).
+_DATA_URL = re.compile(r"data:", re.IGNORECASE)
+_DATA_IN_URL = re.compile(r"""url\(\s*["']?$""", re.IGNORECASE)
+# Kleurwaarden, lettertypes en gradiënten zijn kort; een URL-gecodeerde SVG als behang mag
+# wat meer.
 MAX_TOKEN_VALUE = 2_000
 
 _MONO_STACK = 'ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace'
@@ -222,9 +230,13 @@ def unsafe_token(tokens: Mapping[str, str], allowed_hosts: Collection[str] = ())
 
     Paletwaarden komen na de lint van het thema in de CSS (`:root{--ct-…}`) en, via de
     gedeelde themaset, los van een thema in `/ct/`. Daarom dezelfde regels als voor de CSS
-    van een thema: `data:`-afbeeldingen en relatieve paden mogen, een externe URL niet.
+    van een thema: `data:`-afbeeldingen (alleen in `url()`) en relatieve paden mogen, een
+    externe URL niet.
     """
     for name, value in tokens.items():
+        for match in _DATA_URL.finditer(value):
+            if not _DATA_IN_URL.search(value[: match.start()]):
+                return f'token {name!r}: een data:-URL mag alleen in url("data:…") staan'
         result = linter.lint(
             f":root{{{CSS_VAR_PREFIX}{name}:{value}}}",
             allowed_hosts=allowed_hosts,

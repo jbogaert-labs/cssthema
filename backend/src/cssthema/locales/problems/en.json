@@ -432,5 +432,13 @@
   "Dit bestand van de LookForge-bladwijzer is onvolledig of beschadigd.": "This file from the LookForge bookmarklet is incomplete or damaged.",
   "De pagina heeft {len(sheets)} stylesheets; de limiet is {MAX_BROWSER_SHEETS}.": "The page has {len(sheets)} stylesheets; the limit is {MAX_BROWSER_SHEETS}.",
   "De pagina is met haar afbeeldingen groter dan 16 MB en past niet in de preview. Leg ze opnieuw vast op een pagina met minder of kleinere afbeeldingen.": "With its images the page is larger than 16 MB and does not fit in the preview. Capture it again on a page with fewer or smaller images.",
-  "Crashlog niet te wijzigen": "Crash log cannot be changed"
+  "Crashlog niet te wijzigen": "Crash log cannot be changed",
+  "{host} staat niet in OUTBOUND_ALLOW: uitgaande verzoeken zijn beperkt tot de hosts en netwerken die daar staan.": "{host} is not in OUTBOUND_ALLOW: outgoing requests are limited to the hosts and networks listed there.",
+  "token {name}: een data:-URL mag alleen in url(\"data:…\") staan": "token {name}: a data: URL is only allowed inside url(\"data:…\")",
+  "OUTBOUND_ALLOW: '{raw}' is geen geldig netwerk": "OUTBOUND_ALLOW: '{raw}' is not a valid network",
+  "Te veel AI-voorstellen": "Too many AI proposals",
+  "Hoogstens {limit} per uur per gebruiker; probeer het later opnieuw.": "At most {limit} per hour per user; try again later.",
+  "Hoogstens {limit} per dag voor deze installatie; probeer het morgen opnieuw.": "At most {limit} per day for this installation; try again tomorrow.",
+  "Te veel nieuwe hosts": "Too many new hosts",
+  "Deze key maakte vandaag al {limit} nieuwe hosts aan; bestaande hosts blijven werken.": "This key already created {limit} new hosts today; existing hosts keep working."
 }

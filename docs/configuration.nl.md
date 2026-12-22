@@ -12,6 +12,10 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `TRUSTED_PROXIES` | `172.16.0.0/12` (Docker-netwerken); de installatieregel schrijft `172.16.0.0/12,10.0.0.0/8,192.168.0.0/16` | Adressen en netwerken die het dashboard en de api mogen gebruiken: je reverse proxy en/of het netwerk van je pc. Van elders krijgt een verzoek 403, ook met een geldige API-key. Maak het zo krap als je kan. |
 | `REAL_IP_PROXIES` | leeg | IP-adres van je reverse proxy: alleen van daar neemt LookForge het adres van de client over (`X-Forwarded-For`), voor de aanmeldlimiet en de auditlog. Nooit een netwerk met gewone toestellen. Leeg = de losse adressen, niet de netwerken, uit `TRUSTED_PROXIES`. |
 | `EXCLUDED_HOSTS` | leeg | Hosts die nooit een thema krijgen, zoals je identity provider. |
+| `OUTBOUND_ALLOW` | leeg | Beperkt de uitgaande verzoeken van LookForge (pagina importeren, NPM-import) tot deze hostnamen (`apps.example.com`, of `.example.com` voor een domein met subdomeinen) en netwerken (`192.0.2.0/24`). Leeg = elk adres dat niet toch al geblokkeerd is (de server zelf, loopback, link-local). |
+| `AGENT_MAX_NEW_HOSTS_PER_DAY` | `25` | Nieuwe hosts die één API-key met `snapshots:push` per dag mag aanmaken. Hosts die al bestaan blijven altijd werken. `0` = geen limiet. |
+| `AI_MAX_PER_HOUR`, `AI_MAX_PER_DAY` | `10`, `50` | AI-voorstellen per gebruiker per uur en voor de hele installatie per dag (elk voorstel rekent Anthropic aan). `0` = geen limiet. |
+| `API_DOCS` | leeg | `true` toont de api-docspagina's (`/api/docs`, `/api/redoc`). Leeg = alleen als `ENVIRONMENT` niet `production` is. Laat het uit op een echte installatie. |
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts met wachtwoord + MFA (Authentik kan erbij). `geen` = geen login, alleen om te testen: elke request is de beheerder. |
 | `DEFAULT_LANGUAGE` | `en` | Taal voor nieuwe gebruikers en het aanmeldscherm (`en`, `nl`). |
 | `SECRET_KEY` | gegenereerd | Ondertekent sessies. Geheim houden; wijzigen meldt iedereen af. De api start niet met een lege waarde of een voorbeeldwaarde; gebruik minstens 32 willekeurige tekens (`openssl rand -hex 32`). |

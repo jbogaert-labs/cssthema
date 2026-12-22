@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "cssthema API",
-    "description": "Central CSS Theme Builder — zie docs/05-api-specificatie.md",
+    "description": "LookForge (cssthema): one look for all your self-hosted apps. Docs: https://docs.jbogaert.be/cssthema/",
     "version": "0.13.0"
   },
   "paths": {
@@ -10136,9 +10136,15 @@
             "default": {}
           },
           "version": {
-            "type": "string",
-            "title": "Version",
-            "default": "0.13.0"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
           }
         },
         "type": "object",
@@ -12413,8 +12419,16 @@
             "title": "Name"
           },
           "version": {
-            "type": "string",
-            "title": "Version"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "Alleen voor wie aangemeld is: een versie helpt een aanvaller."
           },
           "environment": {
             "type": "string",
@@ -12443,7 +12457,6 @@
         "type": "object",
         "required": [
           "name",
-          "version",
           "environment",
           "public_base_url",
           "css_max_bytes"
@@ -12626,11 +12639,12 @@
             "type": "string",
             "enum": [
               "active",
+              "outdated",
               "old",
               "none"
             ],
             "title": "Rule",
-            "description": "`active`: de regel van cssthema staat erin; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel."
+            "description": "`active`: de regel van cssthema staat erin; `outdated`: de regel met `$host` van vóór de hostnaamcontrole, opnieuw kopiëren; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel."
           },
           "excluded": {
             "type": "boolean",

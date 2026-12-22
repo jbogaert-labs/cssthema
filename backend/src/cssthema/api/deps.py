@@ -220,12 +220,13 @@ def _netloc(url: str) -> str | None:
 
 
 def require_same_origin(request: Request, settings: EnvSettings) -> None:
-    """Muterende requests alleen vanaf het dashboard zelf: CSRF-bescherming (docs/05 § 1).
+    """Muterende requests alleen vanaf het dashboard zelf: CSRF-bescherming (docs/security.md).
 
-    Fase 1 heeft geen login en dus geen CSRF-token: elke request is de admin. Een multipart-
-    POST is voor de browser een *simple request* (geen preflight), dus zonder deze controle
-    kan elke pagina die de beheerder opent, ook een andere app op hetzelfde domein (`same-site`, met
-    de Authentik-cookie), een script vervangen dat daarna in elke app draait. Browsers sturen
+    Er is geen CSRF-token: het sessiecookie is `SameSite=Strict`, maar een andere app op
+    hetzelfde domein is voor de browser `same-site` (en met AUTH_MODE=geen is elke request de
+    admin). Een multipart-POST is een *simple request* (geen preflight), dus zonder deze
+    controle kan zo'n pagina die de beheerder opent een script vervangen dat daarna in elke app
+    draait. Browsers sturen
     `Sec-Fetch-Site` (alleen naar https en localhost) en bij een POST altijd `Origin`; curl en
     scripts sturen geen van beide en mogen door (nginx laat schrijven alleen via de proxy toe).
 

@@ -16,7 +16,7 @@ from cssthema.api.middleware import RequestContextMiddleware
 from cssthema.config import MIN_SECRET_LENGTH, Settings, get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import bundled_themes, crashlog
+from cssthema.services import bundled_themes, crashlog, url_import
 from cssthema.services.css_delivery import REFRESH_TIMEOUT_S, CssDelivery
 
 log = get_logger(__name__)
@@ -29,6 +29,7 @@ def create_app(
 ) -> FastAPI:
     """Bouwt de app; `css_refresh_transport` vervangt in tests de nginx-refresh-calls."""
     settings = settings or get_settings()
+    url_import.configure(settings.outbound_allow)
     configure_logging(
         settings.log_level,
         json=settings.log_json,
@@ -48,6 +49,14 @@ def create_app(
             len(settings.secret_key.get_secret_value()) < MIN_SECRET_LENGTH
         ):
             log.warning("secret_key_short", minimum=MIN_SECRET_LENGTH)
+        if settings.environment != "production":
+            log.warning(
+                "environment_not_production",
+                environment=settings.environment,
+                detail="set ENVIRONMENT=production for a real installation",
+            )
+        if settings.api_docs_enabled:
+            log.warning("api_docs_enabled", detail="/api/docs and /api/redoc are reachable")
         if not settings.login_required:
             log.warning("login_disabled", detail="AUTH_MODE=geen: every request is the admin")
         engine = create_engine(settings)
@@ -84,14 +93,15 @@ def create_app(
             await app.state.redis.aclose()
             await engine.dispose()
 
-    api_docs_off = settings.environment == "production"
+    api_docs_off = not settings.api_docs_enabled
     app = FastAPI(
         title="cssthema API",
         version=__version__,
-        description="Central CSS Theme Builder — zie docs/05-api-specificatie.md",
-        # De docs-pagina's laden Swagger UI en ReDoc van een publiek CDN: in productie uit, zodat
-        # er nooit vreemde scripts op het dashboard-domein draaien. Het schema staat in de repo
-        # (backend/openapi.json, `make openapi`).
+        description="LookForge (cssthema): one look for all your self-hosted apps. "
+        "Docs: https://docs.jbogaert.be/cssthema/",
+        # De docs-pagina's laden Swagger UI en ReDoc van een publiek CDN: standaard alleen buiten
+        # productie (API_DOCS), zodat er nooit vreemde scripts op het dashboard-domein draaien.
+        # Het schema staat in de repo (backend/openapi.json, `make openapi`).
         openapi_url=None if api_docs_off else "/api/v1/openapi.json",
         docs_url=None if api_docs_off else "/api/docs",
         redoc_url=None if api_docs_off else "/api/redoc",

@@ -9,10 +9,12 @@ from typing import Any, Literal
 
 from cssthema.domain.hosts import normalize_hostname, per_app_marker
 
-RuleState = Literal["active", "old", "none"]
+RuleState = Literal["active", "outdated", "old", "none"]
 
-# `$ct_host` sinds de hostnaamcontrole; `$host` in blokken van daarvoor.
-_HOST_RULE = re.compile(r"/host/\$(?:ct_)?host\.(css|js)")
+# `$ct_host` sinds de hostnaamcontrole; `$host` in blokken van daarvoor (verouderd: opnieuw
+# kopiëren).
+_HOST_RULE = re.compile(r"/host/\$ct_host\.(css|js)")
+_OUTDATED_RULE = re.compile(r"/host/\$host\.(css|js)")
 _OLD_RULE = re.compile(r"sub_filter[^;]*\.(css|js)", re.IGNORECASE)
 
 
@@ -26,11 +28,14 @@ class NpmHost:
 
 
 def rule_state(advanced: str) -> RuleState:
-    """`active`: de regel van cssthema (`/host/$host.css`) of het vaste blok per host (knop
-    NPM-config, `data-cssthema="vast-…"`); `old`: een eigen sub_filter naar een .css/.js (zoals
-    vroeger); `none`: niets."""
+    """`active`: de regel van cssthema (`/host/$ct_host.css`) of het vaste blok per host (knop
+    NPM-config, `data-cssthema="vast-…"`); `outdated`: de regel van vóór de hostnaamcontrole
+    (`$host` in plaats van `$ct_host`), opnieuw kopiëren; `old`: een eigen sub_filter naar een
+    .css/.js (zoals vroeger); `none`: niets."""
     if _HOST_RULE.search(advanced) or per_app_marker(advanced):
         return "active"
+    if _OUTDATED_RULE.search(advanced):
+        return "outdated"
     if _OLD_RULE.search(advanced):
         return "old"
     return "none"

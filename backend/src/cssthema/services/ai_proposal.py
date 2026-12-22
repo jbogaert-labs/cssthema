@@ -26,7 +26,7 @@ from cssthema.logging import get_logger
 from cssthema.schemas import captures as capture_schemas
 from cssthema.services import service_catalog, storage
 from cssthema.services.context import ServiceContext
-from cssthema.services.errors import AiUnavailableError, NotFoundError
+from cssthema.services.errors import AiLimitError, AiUnavailableError, NotFoundError
 
 if TYPE_CHECKING:
     import anthropic
@@ -151,6 +151,37 @@ def _brief(
     return "\n\n".join(parts)
 
 
+async def _count_request(ctx: ServiceContext) -> None:
+    """Telt dit voorstel mee in de limieten (Redis); daarboven een 429. Zonder Redis geen
+    limiet: een voorstel blijft dan mogelijk, zoals de rest van het dashboard."""
+    limits = (
+        (f"ai:user:{ctx.actor.user_id}", ctx.settings.ai_max_per_hour, 3600),
+        ("ai:install", ctx.settings.ai_max_per_day, 86400),
+    )
+    redis = ctx.delivery.redis
+    for key, limit, window in limits:
+        if not limit:
+            continue
+        try:
+            count = await redis.incr(key)
+            if count == 1:
+                await redis.expire(key, window)
+        except Exception:
+            log.warning("ai_limit_unavailable")
+            return
+        if count > limit and window == 3600:
+            raise AiLimitError(
+                "Te veel AI-voorstellen",
+                detail=f"Hoogstens {limit} per uur per gebruiker; probeer het later opnieuw.",
+            )
+        if count > limit:
+            raise AiLimitError(
+                "Te veel AI-voorstellen",
+                detail=f"Hoogstens {limit} per dag voor deze installatie; probeer het morgen "
+                "opnieuw.",
+            )
+
+
 async def propose(
     ctx: ServiceContext,
     theme_id: uuid.UUID,
@@ -168,6 +199,7 @@ async def propose(
     theme = await ctx.session.get(Theme, theme_id)
     if theme is None or theme.deleted_at is not None:
         raise NotFoundError("Thema niet gevonden")
+    await _count_request(ctx)
     palette = await ctx.session.get(Palette, theme.palette_id) if theme.palette_id else None
     document = await service_catalog.snapshot_document(ctx, snapshot_id)
     snapshot = await ctx.session.get(DomSnapshot, snapshot_id)

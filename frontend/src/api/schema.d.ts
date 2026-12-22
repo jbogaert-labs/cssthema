@@ -3125,11 +3125,8 @@ export interface components {
             checks: {
                 [key: string]: "ok" | "error";
             };
-            /**
-             * Version
-             * @default 0.13.0
-             */
-            version: string;
+            /** Version */
+            version?: string | null;
         };
         /** HostBinding */
         HostBinding: {
@@ -4135,8 +4132,11 @@ export interface components {
         MetaInfo: {
             /** Name */
             name: string;
-            /** Version */
-            version: string;
+            /**
+             * Version
+             * @description Alleen voor wie aangemeld is: een versie helpt een aanvaller.
+             */
+            version?: string | null;
             /** Environment */
             environment: string;
             /** Public Base Url */
@@ -4237,10 +4237,10 @@ export interface components {
             forward: string;
             /**
              * Rule
-             * @description `active`: de regel van cssthema staat erin; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel.
+             * @description `active`: de regel van cssthema staat erin; `outdated`: de regel met `$host` van vóór de hostnaamcontrole, opnieuw kopiëren; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel.
              * @enum {string}
              */
-            rule: "active" | "old" | "none";
+            rule: "active" | "outdated" | "old" | "none";
             /**
              * Excluded
              * @description Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).

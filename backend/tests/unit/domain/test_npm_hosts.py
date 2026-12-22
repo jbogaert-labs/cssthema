@@ -5,7 +5,13 @@ from cssthema.domain import npm_hosts as n
 
 def test_rule_state() -> None:
     assert (
-        n.rule_state("sub_filter '</head>' '<link href=\"https://c/host/$host.css\">';") == "active"
+        n.rule_state("sub_filter '</head>' '<link href=\"https://c/host/$ct_host.css\">';")
+        == "active"
+    )
+    # De regel van vóór de hostnaamcontrole: werkt nog, maar opnieuw kopiëren.
+    assert (
+        n.rule_state("sub_filter '</head>' '<link href=\"https://c/host/$host.css\">';")
+        == "outdated"
     )
     assert n.rule_state("sub_filter '</head>' '<link href=\"https://c/proxmox.css\">';") == "old"
     assert n.rule_state("proxy_set_header X 1;") == "none"

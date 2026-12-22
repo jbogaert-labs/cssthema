@@ -97,3 +97,13 @@ def test_token_values_have_a_length_limit() -> None:
     validate_tokens({"bg": "#" + "0" * (MAX_TOKEN_VALUE - 1)})
     with pytest.raises(ValueError, match="te lang"):
         validate_tokens({"bg": "#" + "0" * MAX_TOKEN_VALUE})
+
+
+@pytest.mark.parametrize(
+    "value",
+    ['"data:image/svg+xml,%3Csvg%3E"', "data:image/png,AA", 'image-set("data:image/png,AA" 1x)'],
+)
+def test_data_urls_only_inside_url(value: str) -> None:
+    problem = unsafe_token({"img": value})
+    assert problem is not None and "url(" in problem
+    assert unsafe_token({"img": 'url("data:image/svg+xml,%3Csvg%3E")'}) is None

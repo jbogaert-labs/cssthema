@@ -13,7 +13,7 @@ import httpx
 from cssthema.domain import npm_hosts as domain
 from cssthema.logging import get_logger
 from cssthema.schemas import hosts as schemas
-from cssthema.services import audit
+from cssthema.services import audit, url_import
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import ServiceError
 
@@ -62,9 +62,18 @@ async def _json(response: httpx.Response) -> Any:
 
 async def fetch(ctx: ServiceContext, data: schemas.NpmFetchRequest) -> schemas.NpmFetchResult:
     base = _base(data.base_url)
+    # Same address check as the URL import (never the machine itself or link-local, only what
+    # OUTBOUND_ALLOW permits), and the connection goes to exactly the checked address.
+    try:
+        if transport is None:
+            await url_import.check_url(base)
+    except ServiceError as exc:
+        raise NpmError("Ongeldig NPM-adres", detail=exc.detail) from exc
     try:
         async with httpx.AsyncClient(
-            timeout=TIMEOUT, follow_redirects=False, transport=transport
+            timeout=TIMEOUT,
+            follow_redirects=False,
+            transport=transport or url_import.PinnedTransport(),
         ) as http:
             if data.challenge_token and data.code:
                 login = await http.post(

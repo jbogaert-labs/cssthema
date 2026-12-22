@@ -21,12 +21,19 @@ ENCODING_QUERY = (
 class HealthStatus(BaseModel):
     status: Literal["ok", "unavailable"]
     checks: dict[str, Literal["ok", "error"]] = {}
-    version: str = __version__
+    version: str | None = None
+
+
+def _local(request: Request) -> bool:
+    """De versie alleen voor de machine zelf (monitoring op 127.0.0.1): /healthz staat ook op
+    het publieke CSS-domein."""
+    host = request.client.host if request.client else ""
+    return host in {"127.0.0.1", "::1", "localhost"}
 
 
 @router.get("/healthz", response_model=HealthStatus, operation_id="health_live")
-async def healthz() -> HealthStatus:
-    return HealthStatus(status="ok")
+async def healthz(request: Request) -> HealthStatus:
+    return HealthStatus(status="ok", version=__version__ if _local(request) else None)
 
 
 @router.get(
@@ -56,4 +63,8 @@ async def readyz(request: Request, response: Response) -> HealthStatus:
     ok = all(v == "ok" for v in checks.values())
     if not ok:
         response.status_code = 503
-    return HealthStatus(status="ok" if ok else "unavailable", checks=checks)
+    return HealthStatus(
+        status="ok" if ok else "unavailable",
+        checks=checks,
+        version=__version__ if _local(request) else None,
+    )

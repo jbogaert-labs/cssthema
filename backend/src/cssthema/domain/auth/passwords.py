@@ -4,6 +4,8 @@ import base64
 import hashlib
 import hmac
 import secrets
+from functools import lru_cache
+from pathlib import Path
 
 _N, _R, _P = 2**14, 8, 1
 _DKLEN = 32
@@ -115,6 +117,18 @@ _COMMON = frozenset(
 )
 
 
+@lru_cache(maxsize=1)
+def _listed() -> frozenset[str]:
+    """De lange lijst (common-passwords.txt, ~10.000 gelekte wachtwoorden) plus _COMMON."""
+    path = Path(__file__).with_name("common-passwords.txt")
+    words = {
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    }
+    return frozenset(words | _COMMON)
+
+
 def _core(password: str) -> str:
     """`Wachtwoord2024!` → `wachtwoord`: zonder hoofdletters, cijfers en leestekens rondom."""
     return password.lower().strip("0123456789!@#$%^&*()_+-=.,;:?/\\|'\"`~ ")
@@ -123,7 +137,7 @@ def _core(password: str) -> str:
 def is_common(password: str) -> bool:
     lowered = password.lower()
     core = _core(password)
-    if lowered in _COMMON or core in _COMMON:
+    if lowered in _listed() or core in _listed():
         return True
     # Eén woord herhaald (`welkomwelkom`) of een reeks van hetzelfde teken.
     return any(core == word * (len(core) // len(word)) for word in _COMMON if len(core) > len(word))

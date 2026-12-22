@@ -81,7 +81,9 @@ export function SettingsPage() {
           {meta.data ? (
             <span data-testid="app-version">
               {t("beheer.versionLine", {
-                version: commit ? `${meta.data.version} · ${commit}` : meta.data.version,
+                version: commit
+                  ? `${meta.data.version ?? "?"} · ${commit}`
+                  : (meta.data.version ?? "?"),
                 environment: meta.data.environment,
               })}
             </span>

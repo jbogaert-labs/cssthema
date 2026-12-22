@@ -42,12 +42,18 @@ class RequestContextMiddleware:
 
         status = 500
         started = time.perf_counter()
+        api = str(scope.get("path", "")).startswith("/api/")
 
         async def send_with_request_id(message: Message) -> None:
             nonlocal status
             if message["type"] == "http.response.start":
                 status = message["status"]
-                MutableHeaders(scope=message)[REQUEST_ID_HEADER] = request_id
+                headers = MutableHeaders(scope=message)
+                headers[REQUEST_ID_HEADER] = request_id
+                # API answers hold personal data and tokens: never in a browser or proxy cache,
+                # unless the endpoint chose its own caching.
+                if api and "cache-control" not in headers:
+                    headers["Cache-Control"] = "no-store"
             await send(message)
 
         try:

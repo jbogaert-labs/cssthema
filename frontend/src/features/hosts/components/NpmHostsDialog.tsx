@@ -19,12 +19,14 @@ const ADDRESS_KEY = "hosts.npmAddress";
 
 const RULE_TONES: Record<NpmProxyHost["rule"], TagTone> = {
   active: "ok",
+  outdated: "mid",
   old: "mid",
   none: "warn",
 };
 
 const RULE_LABELS = {
   active: "hosts.npmRuleActive",
+  outdated: "hosts.npmRuleOutdated",
   old: "hosts.npmRuleOld",
   none: "hosts.npmRuleNone",
 } as const;
@@ -55,7 +57,7 @@ function NpmHostsContent({ onClose, onHuisstijl }: Omit<NpmHostsDialogProps, "op
   const busy = run.isPending;
 
   const counts = useMemo(() => {
-    const value = { total: 0, active: 0, old: 0, none: 0 };
+    const value = { total: 0, active: 0, outdated: 0, old: 0, none: 0 };
     for (const host of result?.hosts ?? []) {
       value.total += 1;
       value[host.rule] += 1;
@@ -166,6 +168,7 @@ function NpmHostsContent({ onClose, onHuisstijl }: Omit<NpmHostsDialogProps, "op
         {result && (
           <>
             <p className="m-0 text-[12.5px] text-muted">{t("hosts.npmSummary", counts)}</p>
+            {counts.outdated > 0 && <Callout tone="mid">{t("hosts.npmOutdatedHint")}</Callout>}
             {counts.none + counts.old > 0 && (
               <Callout tone="mid">{t("hosts.npmRegelHint")}</Callout>
             )}
