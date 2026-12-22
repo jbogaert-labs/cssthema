@@ -8,6 +8,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile, status
 
+from cssthema import plugins
 from cssthema.api.deps import Ctx
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.logging import get_logger
@@ -47,9 +48,12 @@ AGENT_PUSH_WINDOW = 300
 
 
 async def _start_drift_check(request: Request, ctx: Ctx) -> bool:
-    """Start de thema-controle; False als er al een liep (of ze niet kon starten)."""
+    """Start de thema-controle; False als er al een liep (of ze niet kon starten), of als de
+    plugin hostcontrole uit staat."""
     state = request.app.state
     try:
+        if not await plugins.enabled(ctx.session, ctx.settings, "hostcontrole"):
+            return False
         return await host_health.start_check(
             state.sessionmaker, ctx.delivery.redis, ctx.settings, state.background_tasks
         )

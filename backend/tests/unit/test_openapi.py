@@ -64,3 +64,12 @@ def test_mutations_document_if_match(settings: Settings) -> None:
     assert headers == ["If-Match"]
     assert "412" in put["responses"]
     assert "428" in put["responses"]
+
+
+def test_a_theme_palette_stays_readable_with_the_palette_plugin_off() -> None:
+    """Publishing still applies a theme's palette, so the editor preview must read it too."""
+    from cssthema import plugins
+
+    [palettes] = [p for p in plugins.PLUGINS if p.key == "paletten"]
+    assert "palettes_get" not in palettes.operations
+    assert "palettes_list" in palettes.operations

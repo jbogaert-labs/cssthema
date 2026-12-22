@@ -102,7 +102,8 @@ PLUGINS: tuple[Plugin, ...] = (
             {
                 "palettes_list",
                 "palettes_create",
-                "palettes_get",
+                # palettes_get stays: a theme's palette still applies when it is published, so
+                # the editor preview needs its tokens too.
                 "palettes_update",
                 "palettes_delete",
             }

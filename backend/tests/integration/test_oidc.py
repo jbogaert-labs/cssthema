@@ -138,6 +138,11 @@ async def test_viewer_may_read_but_not_write(client: AsyncClient, authentik: Fak
     assert (await client.get("/api/v1/themes")).status_code == 200
     denied = await client.post("/api/v1/themes", json={"slug": "x", "name": "x"})
     assert denied.status_code == 403 and denied.json()["code"] == "forbidden_role"
+    # Linting only reads: a Viewer gets past the role check (here: unknown theme).
+    lint = await client.post(
+        "/api/v1/themes/00000000-0000-7000-8000-000000000000/lint", json={"css": "a{}"}
+    )
+    assert lint.status_code == 404, lint.text
 
 
 async def test_wrong_state_or_provider_error(client: AsyncClient, authentik: FakeAuthentik) -> None:
