@@ -8,9 +8,10 @@ voor elke host zonder eigen koppeling.
 Puur: geen I/O. Namen zijn zo beperkt dat ze veilig in een CSS-/JS-commentaar passen.
 """
 
+import base64
 import hashlib
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -405,9 +406,29 @@ PER_APP_RE = re.compile(r'data-cssthema\s*=\s*\\?["\']vast-([0-9a-f]{8})\\?["\']
 VARIANTS = ("main", "own_domain", "own_domain_script")
 
 
-def per_app_fingerprint(styles: Sequence[str], scripts: Sequence[str]) -> str:
-    """8 hextekens over de thema's en scripts, in volgorde: verandert er een, dan ook dit."""
+def script_integrity(data: bytes) -> str:
+    """De SRI-waarde (`integrity="…"`) van een script: de browser voert alleen deze inhoud uit."""
+    return "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode()
+
+
+def script_url(base: str, name: str, integrity: str | None) -> str:
+    """`<basis>/<naam>.js`, met een versie die mee verandert met de inhoud: zo haalt de browser
+    na een wijziging nooit het oude bestand uit zijn cache."""
+    url = f"{base}/{name}.js"
+    if not integrity:
+        return url
+    return f"{url}?v={hashlib.sha256(integrity.encode()).hexdigest()[:12]}"
+
+
+def per_app_fingerprint(
+    styles: Sequence[str], scripts: Sequence[str], integrity: Mapping[str, str] | None = None
+) -> str:
+    """8 hextekens over de thema's en scripts, in volgorde, en over de inhoud van de scripts:
+    verandert er een, dan ook dit."""
     raw = "\n".join(styles) + "\x00" + "\n".join(scripts)
+    known = [f"{name}={integrity[name]}" for name in scripts if integrity and name in integrity]
+    if known:
+        raw += "\x00" + "\n".join(known)
     return hashlib.sha256(raw.encode()).hexdigest()[:8]
 
 
@@ -418,6 +439,7 @@ def snippet_per_app(
     scripts: Sequence[str],
     *,
     variant: str = "main",
+    integrity: Mapping[str, str] | None = None,
 ) -> str:
     """Het Advanced-blok voor één proxy host, met een vaste link per thema en script.
 
@@ -426,6 +448,9 @@ def snippet_per_app(
     volgorde van de koppeling, zoals vroeger met de hand. Via het eigen domein (`/alg-thema/`)
     komen de scripts er alleen bij met `own_domain_script`: een wachtwoordkluis krijgt zo nooit
     cssthema-JavaScript. Leeg als er niets te laden is.
+
+    `integrity` (scriptnaam → SRI) legt de inhoud van elk script vast: verandert het bestand,
+    dan voert de browser het pas weer uit nadat het blok opnieuw gekopieerd is.
     """
     if variant not in VARIANTS:
         raise ValueError(f"Onbekende variant: {variant}")
@@ -434,14 +459,16 @@ def snippet_per_app(
     with_scripts = list(scripts) if variant != "own_domain" else []
     if not styles and not with_scripts:
         return ""
-    mark = f'{PER_APP_ATTR}="{PER_APP_PREFIX}{per_app_fingerprint(styles, scripts)}"'
+    mark = f'{PER_APP_ATTR}="{PER_APP_PREFIX}{per_app_fingerprint(styles, scripts, integrity)}"'
     tags: list[str] = []
     for name in styles:
         extra = f" {mark}" if not tags else ""
         tags.append(f'<link rel="stylesheet" href="{base}/{name}.css"{extra}>')
     for name in with_scripts:
         extra = f" {mark}" if not tags else ""
-        tags.append(f'<script src="{base}/{name}.js" defer{extra}></script>')
+        sri = (integrity or {}).get(name)
+        check = f' integrity="{sri}" crossorigin="anonymous"' if sri else ""
+        tags.append(f'<script src="{script_url(base, name, sri)}" defer{check}{extra}></script>')
     label = {
         "main": "vaste links",
         "own_domain": "vaste links, eigen domein, alleen CSS",

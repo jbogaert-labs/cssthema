@@ -100,10 +100,21 @@ def _tags(base: str, *, script: bool) -> str:
 # --- vaste links per app (--per-app), zelfde tekst als snippet_per_app() in de backend ---
 
 PER_APP_ATTR = "data-cssthema"
+_SRI = re.compile(r"sha384-[A-Za-z0-9+/]{64}")
 
 
-def vingerafdruk(themas: list[str], scripts: list[str]) -> str:
+def script_url(voor: str, naam: str, sri: str | None) -> str:
+    url = f"{voor}/{naam}.js"
+    return f"{url}?v={hashlib.sha256(sri.encode()).hexdigest()[:12]}" if sri else url
+
+
+def vingerafdruk(
+    themas: list[str], scripts: list[str], integriteit: dict[str, str] | None = None
+) -> str:
     raw = "\n".join(themas) + "\x00" + "\n".join(scripts)
+    bekend = [f"{n}={integriteit[n]}" for n in scripts if integriteit and n in integriteit]
+    if bekend:
+        raw += "\x00" + "\n".join(bekend)
     return hashlib.sha256(raw.encode()).hexdigest()[:8]
 
 
@@ -115,6 +126,7 @@ def per_app_blok(
     *,
     eigen_domein: bool = False,
     met_script: bool = False,
+    integriteit: dict[str, str] | None = None,
 ) -> str:
     """Het vaste blok voor één host: een link per thema en script van zijn koppeling, zoals de
     knop "NPM-config" op de pagina Hosts het toont. Leeg als er niets te laden is."""
@@ -123,7 +135,7 @@ def per_app_blok(
     met = list(scripts) if (not eigen_domein or met_script) else []
     if not themas and not met:
         return ""
-    merk = f'{PER_APP_ATTR}="vast-{vingerafdruk(themas, scripts)}"'
+    merk = f'{PER_APP_ATTR}="vast-{vingerafdruk(themas, scripts, integriteit)}"'
     tags: list[str] = []
     for naam in themas:
         tags.append(
@@ -132,8 +144,10 @@ def per_app_blok(
             + ">"
         )
     for naam in met:
+        sri = (integriteit or {}).get(naam)
         tags.append(
-            f'<script src="{voor}/{naam}.js" defer'
+            f'<script src="{script_url(voor, naam, sri)}" defer'
+            + (f' integrity="{sri}" crossorigin="anonymous"' if sri else "")
             + (f" {merk}" if not tags else "")
             + "></script>"
         )
@@ -180,6 +194,7 @@ class Koppeling:
     aan: bool = True
     bron: str = ""  # de hostnaam van de koppeling, of "*"
     ontbreekt: list[str] = field(default_factory=list)  # niet op de server: link geeft 404
+    integriteit: dict[str, str] = field(default_factory=dict)  # scriptnaam -> SRI (sha384-…)
 
 
 @dataclass
@@ -205,6 +220,11 @@ def koppelingen_lezen(data: Any) -> Koppelingen:
             bool(item.get("enabled", True)),
             bron,
             [str(n) for n in item.get("missing") or []],
+            {
+                str(n): str(sri)
+                for n, sri in (item.get("integrity") or {}).items()
+                if _SRI.fullmatch(str(sri))
+            },
         )
 
     if not isinstance(data, dict) or "hosts" not in data:
@@ -504,7 +524,15 @@ def _nieuwe_config(
         blok = regel_blok(basis, eigen_domein=eigen, met_script=met)
     else:
         host, k = per_app
-        blok = per_app_blok(basis, host, k.themas, k.scripts, eigen_domein=eigen, met_script=met)
+        blok = per_app_blok(
+            basis,
+            host,
+            k.themas,
+            k.scripts,
+            eigen_domein=eigen,
+            met_script=met,
+            integriteit=k.integriteit,
+        )
         if not blok:
             return Resultaat(None, "niets te laden: de koppeling heeft geen thema's")
     if "\r\n" in oud:

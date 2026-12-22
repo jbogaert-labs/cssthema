@@ -41,6 +41,27 @@ def test_own_domain_drops_scripts_unless_asked() -> None:
     assert '<script src="/alg-thema/algemeen.js" defer></script>' in with_script
 
 
+def test_scripts_carry_version_and_integrity() -> None:
+    sri = domain.script_integrity(b"alert(1)\n")
+    assert sri.startswith("sha384-") and len(sri) == 71
+    args = (BASE, "a.example.com", ["huisstijl"], ["algemeen", "weg"])
+    block = domain.snippet_per_app(*args, integrity={"algemeen": sri})
+    url = domain.script_url(BASE, "algemeen", sri)
+    assert url.startswith(f"{BASE}/algemeen.js?v=")
+    assert (
+        f'<script src="{url}" defer integrity="{sri}" crossorigin="anonymous"></script>'
+        f'<script src="{BASE}/weg.js" defer></script>'
+    ) in block
+    changed = domain.script_integrity(b"alert(2)\n")
+    other = domain.snippet_per_app(*args, integrity={"algemeen": changed})
+    assert domain.per_app_marker(block) != domain.per_app_marker(other)
+    assert domain.script_url(BASE, "algemeen", changed) != url
+    # Een koppeling zonder scripts houdt dezelfde vingerafdruk.
+    assert domain.per_app_fingerprint(["a"], [], {"x": sri}) == domain.per_app_fingerprint(
+        ["a"], []
+    )
+
+
 def test_nothing_to_load_is_empty_and_bad_variant_raises() -> None:
     assert domain.snippet_per_app(BASE, "a.be", [], ["algemeen"], variant="own_domain") == ""
     only_script = domain.snippet_per_app(BASE, "a.be", [], ["algemeen"])

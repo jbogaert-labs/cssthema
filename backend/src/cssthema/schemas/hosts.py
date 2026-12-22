@@ -361,6 +361,10 @@ class HostNpmConfig(BaseModel):
     scripts: list[str] = Field(
         description="Wat de koppeling heeft; zie `block` voor wat erin staat."
     )
+    integrity: dict[str, str] = Field(
+        default_factory=dict,
+        description="Per script de SRI-waarde (`sha384-…`) van de inhoud op de server.",
+    )
     fingerprint: str = Field(description="Staat in het blok; de hostcontrole vergelijkt hem.")
     block: str = Field(
         description="Het blok voor Advanced (server-niveau), tussen `# cssthema…` en "
@@ -378,6 +382,10 @@ class HostResolved(BaseModel):
     enabled: bool
     styles: list[str]
     scripts: list[str]
+    integrity: dict[str, str] = Field(
+        default_factory=dict,
+        description="Per script de SRI-waarde (`sha384-…`) van de inhoud op de server.",
+    )
     fingerprint: str
     missing: list[str] = Field(
         default_factory=list,

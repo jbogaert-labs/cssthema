@@ -769,6 +769,17 @@ def test_per_app_blok_gelijk_aan_backend() -> None:
         *args, variant="own_domain_script"
     )
     assert regel.vingerafdruk(["a"], ["b"]) == hosts.per_app_fingerprint(["a"], ["b"])
+    sri = {"algemeen": hosts.script_integrity(b"alert(1)")}
+    blok = regel.per_app_blok(*args, integriteit=sri)
+    assert blok == hosts.snippet_per_app(*args, integrity=sri)
+    assert f'integrity="{sri["algemeen"]}"' in blok
+
+
+def test_per_app_leest_alleen_geldige_integriteit() -> None:
+    goed = "sha384-" + "A" * 64
+    item = {"hostname": "a.example.com", "scripts": ["x", "y"]}
+    data = {"hosts": [{**item, "integrity": {"x": goed, "y": "sha384-'; return 1"}}]}
+    assert regel.koppelingen_lezen(data).hosts["a.example.com"].integriteit == {"x": goed}
 
 
 def test_per_app_plan() -> None:
