@@ -186,6 +186,15 @@ async def test_check_releases_unreachable() -> None:
     assert result.error == "onbereikbaar"
 
 
+async def test_a_stored_error_is_not_fetched_again_right_away() -> None:
+    over.forget()
+    config = _config()
+    failed = await over.check_releases(config, transport=_github([], status=500))
+    assert failed.error == "antwoord"
+    again = await over.check_releases(config, refresh=True, transport=_github(RELEASES))
+    assert again is failed
+
+
 def test_request_update_writes_one_request(settings: Settings, tmp_path: Path) -> None:
     s = _settings(settings, tmp_path)
     s.update_dir.mkdir()
@@ -207,13 +216,19 @@ def test_update_status_reads_status_and_allows_new_after_stale(
     s = _settings(settings, tmp_path)
     s.update_dir.mkdir()
     s.update_status_dir.mkdir()
-    started = (datetime.now(UTC) - timedelta(hours=2)).isoformat()
-    (s.update_status_dir / "status.json").write_text(
+    status_file = s.update_status_dir / "status.json"
+    started = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
+    status_file.write_text(
         json.dumps({"state": "bezig", "tag": "v1.1.0", "started_at": started, "log": ["x"]})
     )
     status = over.update_status(s)
     assert (status.state, status.tag, status.log) == ("bezig", "v1.1.0", ["x"])
-    # Twee uur "bezig": de service is weg, een nieuwe aanvraag mag.
+    # An hour: the service may run up to two hours, so still busy.
+    with pytest.raises(over.UpdateBusyError):
+        over.request_update(s, tag="v1.2.0", dry_run=False, by="x")
+    # Past the service's time limit: it is gone, a new request is allowed.
+    started = (datetime.now(UTC) - timedelta(hours=2, minutes=30)).isoformat()
+    status_file.write_text(json.dumps({"state": "bezig", "tag": "v1.1.0", "started_at": started}))
     assert over.request_update(s, tag="v1.2.0", dry_run=False, by="x").state == "aangevraagd"
 
 

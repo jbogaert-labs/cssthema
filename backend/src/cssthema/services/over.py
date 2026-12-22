@@ -68,8 +68,9 @@ CACHE_SECONDS = 3600.0
 REFRESH_MIN_SECONDS = 30.0
 TIMEOUT_S = 5.0
 NOTES_MAX = 20_000
-# Hangt de update langer dan dit, dan mag een nieuwe aanvraag (de service is dan weg).
-STALE_SECONDS = 45 * 60
+# Hangt de update langer dan dit, dan mag een nieuwe aanvraag (de service is dan weg). Iets
+# langer dan TimeoutStartSec=2h van cssthema-update.service: een trage update telt niet als vrij.
+STALE_SECONDS = 2 * 3600 + 10 * 60
 
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 TAG_RE = re.compile(r"^v?\d{1,4}\.\d{1,4}\.\d{1,4}(?:-[0-9A-Za-z.-]{1,40})?$")
@@ -436,7 +437,8 @@ class _CheckError(Exception):
         self.code = code
 
 
-_cache: dict[tuple[str, str, bool], tuple[float, ReleaseCheck]] = {}
+# (expires, stored at, result), monotonic seconds.
+_cache: dict[tuple[str, str, bool], tuple[float, float, ReleaseCheck]] = {}
 
 
 def forget() -> None:
@@ -502,9 +504,10 @@ async def check_releases(
     cached = _cache.get(key)
     now = time.monotonic()
     if cached:
-        age = CACHE_SECONDS - (cached[0] - now)
+        # Age from the moment it was stored, also for a stored error (kept for 5 minutes).
+        age = now - cached[1]
         if cached[0] > now and (not refresh or age < REFRESH_MIN_SECONDS):
-            return cached[1]
+            return cached[2]
     result: ReleaseCheck
     try:
         headers = {"Accept": "application/vnd.github+json", "User-Agent": f"cssthema/{version}"}
@@ -529,9 +532,9 @@ async def check_releases(
             error_detail=str(exc)[:300] or type(exc).__name__,
         )
         # Een fout maar 5 minuten onthouden, zodat een herstel snel zichtbaar wordt.
-        _cache[key] = (now + 300, result)
+        _cache[key] = (now + 300, now, result)
         return result
-    _cache[key] = (now + CACHE_SECONDS, result)
+    _cache[key] = (now + CACHE_SECONDS, now, result)
     return result
 
 
