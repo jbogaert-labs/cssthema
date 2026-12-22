@@ -146,3 +146,18 @@ async def test_plugin_uit(api: Api, clean: None) -> None:
         assert (await api.client.get("/ct/ct-tokens.css")).status_code == 404
         assert (await api.client.get("/api/v1/themaset")).status_code == 404
     assert (await api.client.get("/ct/ct-tokens.css")).status_code == 200
+
+
+async def test_two_hosts_saved_at_the_same_time_both_stay(api: Api, clean: None) -> None:
+    import asyncio
+
+    names = [f"it-{n}.example.org" for n in ("een", "twee", "drie", "vier")]
+    answers = await asyncio.gather(
+        *(
+            api.client.put(f"/api/v1/themaset/hosts/{name}", json={"standaard": "donker"})
+            for name in names
+        )
+    )
+    assert all(a.status_code == 200 for a in answers), [a.text for a in answers]
+    view = (await api.client.get("/api/v1/themaset")).json()
+    assert set(names) <= {h["hostname"] for h in view["hosts"]}

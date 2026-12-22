@@ -130,7 +130,7 @@ async def update_settings(
     # Komt letterlijk in `proxy_pass` van het NPM-blok: alleen schema, hostnaam of IPv4 en poort.
     if bron and not ctset.SOURCE_RE.fullmatch(bron):
         raise _bad("Het bronadres is een http(s)-adres zonder pad, zoals http://198.51.100.10.")
-    config = await ctset_service.load_config(session)
+    config = await ctset_service.load_config(session, lock=True)
     config.domein, config.bron = domein, bron
     await ctset_service.save_config(
         session,
@@ -168,7 +168,7 @@ async def put_host(
         )
     except ctset.InvalidSettingError as exc:
         raise _bad(str(exc)) from exc
-    config = await ctset_service.load_config(session)
+    config = await ctset_service.load_config(session, lock=True)
     before = config.hosts.get(host.hostname)
     if host.extra_js != (before.extra_js if before is not None else []):
         script_rights.require(ctx)
@@ -191,7 +191,7 @@ async def delete_host(
     hostname: Hostname, request: Request, session: DbSession, user: CurrentUser, ctx: Ctx
 ) -> Themaset:
     """Een host uit de themaset halen (het blok in NPM haal je zelf weg)."""
-    config = await ctset_service.load_config(session)
+    config = await ctset_service.load_config(session, lock=True)
     removed = config.hosts.pop(hostname.strip().lower(), None)
     if removed is not None:
         await ctset_service.save_config(
