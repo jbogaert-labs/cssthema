@@ -13,6 +13,7 @@ import pytest
 from sqlalchemy import select, text
 
 from cssthema.db.models import Asset, Service
+from cssthema.services import service_catalog
 from tests.integration.api_helpers import Api
 
 CSS_A = "0123456789abcdef.css"
@@ -578,3 +579,17 @@ async def test_service_finds_unlinked_theme_by_name(api: Api) -> None:
     assert service["themes"] == [
         {"id": created.json()["id"], "slug": f"alg-{first}", "name": "Huisstijl", "by_name": True}
     ]
+
+
+async def test_stored_images_are_served_without_script(api: Api) -> None:
+    """Even opened directly, a stored image runs nothing: only raster types, with a CSP that
+    blocks script (an SVG is never served this way)."""
+    name = host()
+    await upload(api, capture_zip(name))
+    screenshot = (await service_of(api, name))["snapshots"][0]["screenshots"]["origineel"]
+    response = await api.client.get(screenshot)
+    assert response.status_code == 200
+    assert response.headers["content-type"] in service_catalog.IMAGE_TYPES
+    assert response.headers["content-security-policy"] == "default-src 'none'; sandbox"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert "image/svg+xml" not in service_catalog.IMAGE_TYPES
