@@ -7,37 +7,38 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# One run per pull request (by number: the ref of a closed pull request can differ) and one
+# per branch otherwise. A new push, closing or merging stops the run of a pull request; a run
+# that started on main is never stopped (a newer merge only replaces a waiting one).
 concurrency:
-  group: lekscan-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  adressen:
-    name: Internal addresses and names
+  scan:
+    name: Leak scan
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - run: bash scripts/ci/lekscan.sh
-
-  gitleaks:
-    name: Secrets (gitleaks)
-    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       GITLEAKS_VERSION: 8.28.0
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
+      - name: Internal addresses and names
+        run: bash scripts/ci/lekscan.sh
       - name: Install gitleaks
         run: |
           curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP" gitleaks
-      - name: gitleaks
+      - name: Secrets (gitleaks)
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |

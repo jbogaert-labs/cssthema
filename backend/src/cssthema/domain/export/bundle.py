@@ -146,7 +146,7 @@ def read_bundle(data: bytes, *, max_css_bytes: int) -> Bundle:
                     "manifest.json staat in een map: zip de inhoud van die map, niet de map zelf."
                 )
             raise BundleError(
-                "manifest.json ontbreekt in de bundel: dit is geen cssthema-bundel. "
+                "manifest.json ontbreekt in de bundel: dit is geen LookForge-bundel. "
                 "Pak een zip met losse .css-bestanden eerst uit en upload die bestanden."
             )
         for info in infos:
@@ -240,7 +240,7 @@ def _parse_manifest(raw: bytes) -> dict[str, Any]:
     if not isinstance(manifest, dict):
         raise BundleError("manifest.json moet een object zijn.")
     if manifest.get("format") != BUNDLE_FORMAT:
-        raise BundleError("Dit is geen cssthema-bundel (format ontbreekt of klopt niet).")
+        raise BundleError("Dit is geen LookForge-bundel (format ontbreekt of klopt niet).")
     if manifest.get("format_version") != BUNDLE_FORMAT_VERSION:
         raise BundleError(
             f"Bundelversie {manifest.get('format_version')!r} wordt niet ondersteund."

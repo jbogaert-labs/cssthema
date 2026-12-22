@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
   schedule:
     - cron: "41 4 * * 1"
   workflow_dispatch:
@@ -13,14 +14,19 @@ on:
 permissions:
   contents: read
 
+# One run per pull request (by number: the ref of a closed pull request can differ) and one
+# per branch otherwise. A new push, closing or merging stops the run of a pull request; a run
+# that started on main is never stopped (a newer merge only replaces a waiting one).
 concurrency:
-  group: code-scanning-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   codeql:
     name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
+    if: github.event.action != 'closed'
+    timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
@@ -43,6 +49,8 @@ jobs:
   semgrep:
     name: Semgrep
     runs-on: ubuntu-latest
+    if: github.event.action != 'closed'
+    timeout-minutes: 10
     permissions:
       contents: read
       security-events: write

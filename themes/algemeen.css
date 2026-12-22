@@ -1,7 +1,7 @@
 /* ==========================================================================
    ALGEMEEN THEMA - cssthema
-   Eén donker thema voor alle self-hosted services, in de stijl van allow en
-   aiverslag: radiale grijze achtergrond, glazen panelen, grijze knoppen met
+   Eén donker thema voor alle self-hosted services, in de huisstijl:
+   radiale grijze achtergrond, glazen panelen, grijze knoppen met
    gloed, monospace, en een bewegend netwerk van stippen en 0/1-tekens dat de
    muis volgt (dat tekent algemeen.js; CSS alleen kan dat niet).
 
@@ -198,7 +198,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   theme.park-namen (zoals in Jonas' Proxmox-thema). Via :where(:root) hebben
+   theme.park-namen (zoals in bestaande Proxmox-thema's). Via :where(:root) hebben
    ze specificiteit 0: definieert een app zelf zo'n variabele, dan wint de app.
    -------------------------------------------------------------------------- */
 :where(:root) {
@@ -457,7 +457,7 @@ dialog::backdrop {
 /* ---------- Netwerkachtergrond ----------------------------------------- */
 /* algemeen.js tekent een canvas#alg-netwerk als kind van html: vast over het
    viewport, z-index -1, dus boven de gradient van html en onder alle inhoud;
-   klikt nergens tussen. Geen scanlijnen meer (op vraag van Jonas). */
+   klikt nergens tussen. Geen scanlijnen. */
 #alg-netwerk {
   pointer-events: none !important;
 }
@@ -494,7 +494,7 @@ dialog::backdrop {
   caret-color: var(--alg-tekst-sterk);
 }
 
-/* focus zoals in allow: lichte rand + zachte ring. De outline-regel heeft
+/* focus zoals in de huisstijl: lichte rand + zachte ring. De outline-regel heeft
    dezelfde specificiteit (0,2,0) als de algemene focusregel in 10 en staat
    later, dus wint hij voor tekstvelden: 1px #aaa op de rand (8.5:1 tegen
    het veld) in plaats van de witte ring van 2px ernaast. */
@@ -1020,7 +1020,7 @@ a:focus {
 }
 
 /* waarschuwing en info: geen fel geel/lichtblauw vlak, maar een tint met
-   de statuskleur als tekst (zoals de statusteksten in allow) */
+   de statuskleur als tekst (zoals de statusteksten van de huisstijl) */
 .btn-warning {
   background-color: rgba(230, 181, 107, .16) !important;
   border-color: var(--alg-waarschuwing-rand) !important;
@@ -2196,7 +2196,7 @@ button.list-group-item:hover,
 /* ---------- Gekleurde vlakken: getint glas ----------------------------- */
 /* small-boxes, gevulde box-koppen en callouts: de felle AdminLTE-kleuren
    halen met witte tekst geen 4.5:1 en zijn grote lichte vlakken. Zoals in
-   allow: donker glas met een tint, de statuskleur op het getal en de rand. */
+   de huisstijl: donker glas met een tint, de statuskleur op het getal en de rand. */
 .small-box:is(.bg-success, .bg-green, .bg-olive, .bg-lime),
 .box.box-solid.box-success > .box-header,
 .callout.callout-success {
@@ -2662,7 +2662,7 @@ div.dt-processing {
   color: var(--alg-gedempt) !important;
 }
 
-/* links: grijs zoals in allow (de standaard primaire kleur is blauw of groen
+/* links: grijs zoals in de huisstijl (de standaard primaire kleur is blauw of groen
    en haalt op donker geen 4.5:1) */
 .MuiLink-root {
   color: var(--alg-link) !important;
@@ -2886,7 +2886,7 @@ div.dt-processing {
 }
 
 /* notistack (meldingen rechts- of linksonder, v2 en v3): donker glas met
-   een gekleurde rand en tekst, zoals de meldingen in allow */
+   een gekleurde rand en tekst, zoals de meldingen van de huisstijl */
 :is(.notistack-MuiContent, .SnackbarContent-root, [class*="SnackbarItem-variant"]) {
   background-color: var(--alg-glas-sterk) !important;
   border: 1px solid var(--alg-rand-sterk);
@@ -5676,7 +5676,7 @@ html:root {
 
 /* ==========================================================================
    40 EXTJS - Proxmox VE, Backup Server en Mail Gateway (ExtJS 7 crisp)
-   Vertrekt van Jonas' Proxmox-thema (reference/proxmox-voorbeeld-jonas.css),
+   Vertrekt van een bestaand Proxmox-thema,
    in de nieuwe stijl. Selectorlijst afgetoetst aan het eigen donkere thema van
    Proxmox (theme-proxmox-dark.css). Getest op Proxmox Backup Server 4.2 en op
    de echte Proxmox VE 9.2-webinterface (lab, met nagebootste API), zowel met
@@ -6999,7 +6999,7 @@ html:has(> head > link#manifestPlaceholder) .button--flat.button--grey {
 }
 
 /* ---------- Bestandslijst ---------------------------------------------- */
-/* tegels: lijstitem-stijl van allow (licht vlak, dunne rand als ring, zodat
+/* tegels: lijstitem-huisstijl (licht vlak, dunne rand als ring, zodat
    niets verschuift); geselecteerde tegels houden de knopkleur hierboven */
 html:has(> head > link#manifestPlaceholder) #listing.mosaic .item:not(.header, [aria-selected="true"]) {
   background: var(--alg-rij) !important;
@@ -7030,7 +7030,7 @@ html:has(> head > link#manifestPlaceholder) .vue-simple-progress-bar {
   background: var(--alg-accent-kleur) !important;
 }
 
-/* ---------- Velden en knoppen: afronding zoals allow ------------------- */
+/* ---------- Velden en knoppen: afronding zoals de huisstijl ------------------- */
 html:has(> head > link#manifestPlaceholder) :is(.input, .button:not(.button--flat)) {
   border-radius: var(--alg-radius) !important;
 }
@@ -7052,7 +7052,7 @@ html[data-theme^="gitea"] {
   color-scheme: dark;
 
   /* vorm en lettertype: Gitea leidt alle hoeken af van deze variabelen
-     (kaarten, velden, menu's, kop + segment); ronder zoals allow.
+     (kaarten, velden, menu's, kop + segment); ronder zoals de huisstijl.
      Proportionele tekst wordt onze monospace (code houdt --fonts-monospace). */
   --border-radius: 8px;
   --border-radius-medium: 12px;
@@ -7301,7 +7301,7 @@ body.app-grafana.theme-dark .rdg {
   --rdg-border-color: var(--alg-rand) !important;
 }
 
-/* loginvak: glas zoals in allow (zonder vervaging: geen overlay) */
+/* loginvak: glas zoals in de huisstijl (zonder vervaging: geen overlay) */
 body.app-grafana.theme-dark .login-content-box {
   background-color: var(--alg-glas) !important;
   border: 1px solid var(--alg-rand-sterk);
@@ -7415,7 +7415,7 @@ html:is(:has(> head > meta[name="application-name"][content="Home Assistant"]), 
   --mdc-dialog-scrim-color: var(--alg-overlay) !important;
   --wa-color-overlay-modal: var(--alg-overlay) !important;
   --app-header-backdrop-filter: var(--alg-blur) !important;
-  /* lettertype: monospace zoals allow (iconen zijn svg, geen icoonfont) */
+  /* lettertype: monospace zoals de huisstijl (iconen zijn svg, geen icoonfont) */
   --ha-font-family-body: var(--alg-font) !important;
   --ha-font-family-heading: var(--alg-font) !important;
   --ha-font-family-longform: var(--alg-font) !important;
@@ -7816,7 +7816,7 @@ html:has(> head > meta[name="application-name"][content="Jellyfin"]) :is(.defaul
 html:has(> head > meta[name="application-name"][content="Jellyfin"]) .defaultCardBackground3 { background-color: #3a3a3a !important; }
 
 /* ---------- Velden, knoppen, menu's ------------------------------------ */
-/* afronding zoals allow */
+/* afronding zoals de huisstijl */
 html:has(> head > meta[name="application-name"][content="Jellyfin"]) :is(.emby-input, .emby-textarea, .emby-select-withcolor, .button-submit, .raised:not(.fab)) {
   border-radius: var(--alg-radius) !important;
 }
@@ -8265,7 +8265,7 @@ html:has(> head > meta[property="og:site_name"][content="Navidrome"]) .MuiGridLi
   color: var(--alg-tekst) !important;
 }
 
-/* gewone links (artiest in tabellen en albumkop): grijs zoals in allow */
+/* gewone links (artiest in tabellen en albumkop): grijs zoals in de huisstijl */
 html:has(> head > meta[property="og:site_name"][content="Navidrome"]) a:not([class*="Mui"]):not(.MuiGridListTile-root *) {
   color: var(--alg-link) !important;
 }
@@ -8451,7 +8451,7 @@ html:has(> head > meta[name="description"][content^="Manage Nginx hosts"]) > bod
 
 /* ---------- Gekleurde actieknoppen als grijze knop ---------------------- */
 /* NPM kleurt per onderdeel (limoen proxy hosts, geel redirections, blauw
-   streams, rood 404, azuur login). In de stijl van allow: grijze knop met
+   streams, rood 404, azuur login). In de huisstijl: grijze knop met
    gloed. Rood/danger in dialogen (verwijderen bevestigen) blijft rood. */
 html:has(> head > meta[name="description"][content^="Manage Nginx hosts"]) .btn:is(.btn-lime, .btn-yellow, .btn-blue, .btn-teal, .btn-cyan,
     .btn-pink, .btn-orange, .btn-azure, .btn-green, .btn-purple, .btn-indigo),
@@ -8996,7 +8996,7 @@ html:has(> head > meta[property="og:site_name"][content="ntfy web"]) .MuiSelect-
    60 PI-HOLE (v6, AdminLTE 2 + Bootstrap 3)
    De rest gaat via AdminLTE (32) en Bootstrap 3 (30). Herkenning: de eigen
    stylesheet style/pi-hole.css. Kleuren naar Pi-holes eigen donkere thema
-   (default-dark, EUPL) en het palet van allow.
+   (default-dark, EUPL) en het palet van de huisstijl.
    Getest met pihole/pihole:latest (web v6.6, thema default-auto, lichte modus).
 
    LET OP: Pi-hole stuurt zelf een CSP-header (style-src 'self'
@@ -9432,7 +9432,7 @@ html[ng-app="portainer"] {
   border-color: var(--alg-rand) !important;
 }
 
-/* knoppen in de stijl van allow: grijs, wit, vet, gloed bij hover */
+/* knoppen in de huisstijl: grijs, wit, vet, gloed bij hover */
 [ng-app=portainer] .btn.btn-primary {
   background-color: var(--alg-knop) !important;
   border-color: transparent !important;
@@ -9472,7 +9472,7 @@ html[ng-app="portainer"] {
   opacity: .45;
 }
 
-/* links: grijs zoals in allow (Portainer kleurt ze blauw) */
+/* links: grijs zoals in de huisstijl (Portainer kleurt ze blauw) */
 [ng-app=portainer] a:not(.btn, [class*="text-"]) {
   color: var(--alg-link);
 }
@@ -10313,7 +10313,7 @@ html:has(> head > link[rel="mask-icon"][color="#175DDC" i]) {
   --color-transparent-hover: rgb(255 255 255 / 0.02); --color-shadow: 0 0 0;
   --color-background: 24 24 24; --color-background-alt: 20 20 20; --color-background-alt2: 42 42 42;
   --color-background-alt3: 48 48 48; --color-background-alt4: 20 20 20;
-  /* "primary" en "brand" neutraal grijs (accent zoals allow), geen blauw */
+  /* "primary" en "brand" neutraal grijs (accent zoals de huisstijl), geen blauw */
   --color-primary-100: 42 42 42; --color-primary-300: 85 85 85; --color-primary-600: 200 200 200;
   --color-primary-700: 230 230 230;
   --color-brand-050: #f5f5f5; --color-brand-100: #ebebeb; --color-brand-200: #d6d6d6;

@@ -312,7 +312,7 @@ a:focus {
 }
 
 /* waarschuwing en info: geen fel geel/lichtblauw vlak, maar een tint met
-   de statuskleur als tekst (zoals de statusteksten in allow) */
+   de statuskleur als tekst (zoals de statusteksten van de huisstijl) */
 .btn-warning {
   background-color: rgba(230, 181, 107, .16) !important;
   border-color: var(--alg-waarschuwing-rand) !important;

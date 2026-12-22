@@ -89,7 +89,7 @@ async def check_url(url: str) -> list[str]:
     addresses = {str(info[4][0]) for info in infos}
     if not addresses or any(_blocked(a) for a in addresses):
         raise _invalid(
-            f"{host} wijst naar de cssthema-server zelf of een geblokkeerd adres; "
+            f"{host} wijst naar de LookForge-server zelf of een geblokkeerd adres; "
             "gebruik het adres van de app op het LAN."
         )
     return sorted(addresses)

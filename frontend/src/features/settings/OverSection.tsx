@@ -94,6 +94,9 @@ export function OverSection() {
           <p className="m-0 text-err">{errorText(query.error, t)}</p>
         ) : (
           <>
+            <p className="m-0 text-[13px] text-muted" data-testid="over-tagline">
+              {t("common.tagline")}
+            </p>
             <VersionBlock data={query.data} />
             <Links data={query.data} />
             <ReleasesBlock data={query.data} check={releases.data} loading={releases.isPending} />
@@ -309,21 +312,11 @@ function UpdateBlock({ data, check }: { data: OverInfo; check: ReleaseCheck | un
         <b className="text-heading">{t("over.selfUpdate")}</b>
         <p className="m-0">{t("over.dockerHint")}</p>
         <Pre>{install.update_command}</Pre>
-        <p className="m-0 text-[12.5px] text-muted" data-testid="over-cf-note">
-          {t("over.cfNote")}
-        </p>
       </section>
     );
   if (install.mode !== "debian")
     return <p className="m-0 text-[13px] text-muted">{t("over.manualHint")}</p>;
-  return (
-    <>
-      <SelfUpdate data={data} check={check} />
-      <p className="m-0 -mt-2 text-[12.5px] text-muted" data-testid="over-cf-note">
-        {t("over.cfNote")}
-      </p>
-    </>
-  );
+  return <SelfUpdate data={data} check={check} />;
 }
 
 function ClusterForgeSteps({ data, check }: { data: OverInfo; check: ReleaseCheck | undefined }) {

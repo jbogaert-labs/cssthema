@@ -25,7 +25,7 @@ describe("LoginScreen (S3: SSO is een toevoeging)", () => {
   it("toont de Authentik-fout uit de URL boven beide wegen", () => {
     window.history.replaceState(null, "", "/?oidc_fout=account_bestaat");
     renderPage(<LoginScreen mode="oidc" />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Er bestaat al een cssthema-account");
+    expect(screen.getByRole("alert")).toHaveTextContent("Er bestaat al een LookForge-account");
     expect(screen.getByRole("form", { name: "Lokaal aanmelden" })).toBeInTheDocument();
     expect(window.location.search).toBe("");
   });

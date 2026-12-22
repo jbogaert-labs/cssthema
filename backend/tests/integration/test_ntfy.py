@@ -121,12 +121,12 @@ async def test_english_installation_gets_english_notifications(
     s = _with_token(settings, "en")
     fake = FakeNtfy()
     assert await _update(engine, s, fake, problems=ntfy.theme_broken("a.example.be", ["x"])) == 1
-    assert fake.titles == ["cssthema: theme of a.example.be breaks"]
+    assert fake.titles == ["LookForge: theme of a.example.be breaks"]
     body = fake.requests[0].content.decode()
     assert body.startswith("After an app update the theme no longer finds 1 selector(s).")
     assert "Problem ID: cssthema-thema-a-example-be" in body
     assert await _update(engine, s, fake, resolved=["thema:a.example.be"]) == 1
-    assert fake.titles[-1] == "Resolved: cssthema: theme of a.example.be breaks"
+    assert fake.titles[-1] == "Resolved: LookForge: theme of a.example.be breaks"
     assert fake.requests[-1].content.decode().startswith("Back to normal.")
     # Een reden in de zin wordt mee vertaald.
     assert await _update(engine, s, fake, problems=ntfy.sso_failed("provider_onbereikbaar")) == 1
@@ -169,7 +169,7 @@ async def test_drift_prefix_resolves_and_bundles(
         many.update(ntfy.theme_broken(f"h{n}.example.be", []))
     # Vijf nieuwe in één bundel, plus "opgelost" voor a.example.be.
     assert await _update(engine, s, fake, problems=many, prefix="thema:") == 2
-    assert "cssthema: 5 problemen" in fake.titles[-2:]
+    assert "LookForge: 5 problemen" in fake.titles[-2:]
 
 
 async def test_min_priority_and_ntfy_down(
@@ -263,7 +263,7 @@ async def test_resolved_skips_filtered_and_bypasses_min(
     # "Opgelost" (1) komt toch, maar alleen voor wat gemeld werd.
     resolved = ["thema:a.example.be", "api:ValueError"]
     assert await _update(engine, s, fake, resolved=resolved) == 1
-    assert fake.titles[-1] == "Opgelost: cssthema: thema van a.example.be breekt"
+    assert fake.titles[-1] == "Opgelost: LookForge: thema van a.example.be breekt"
 
 
 @pytest.fixture
@@ -381,13 +381,13 @@ async def test_authentik_connection_problem_and_resolved(
         await c.get("/api/v1/auth/oidc/start")
         await settle()
         assert sent == [
-            ("cssthema: Authentik-koppeling faalt", "high", "cssthema-authentik-koppeling")
+            ("LookForge: Authentik-koppeling faalt", "high", "cssthema-authentik-koppeling")
         ]
         authentik.down = False
         await _login(c, authentik, [])  # geen groep: geweigerd, maar de koppeling werkt
         await settle()
         assert sent[-1] == (
-            "Opgelost: cssthema: Authentik-koppeling faalt",
+            "Opgelost: LookForge: Authentik-koppeling faalt",
             "min",
             "cssthema-authentik-koppeling",
         )

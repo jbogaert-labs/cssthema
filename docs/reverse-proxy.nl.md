@@ -18,7 +18,8 @@ antwoordt het bewust 404). Maak er in NPM een proxy host voor die naar cssthema 
 ## De regel voor elke host
 
 Open **Hosts › Regel voor NPM** in het dashboard en kopieer het blok. Het is voor elke proxy
-host hetzelfde, want het gebruikt `$host`:
+host hetzelfde, want het leest de hostnaam van elk verzoek (`$host`), controleert die en
+gebruikt de gecontroleerde kopie `$ct_host`:
 
 - het vraagt de app om een niet-gecomprimeerde pagina, alleen voor HTML-pagina's, zodat
   `sub_filter` `</head>` vindt;

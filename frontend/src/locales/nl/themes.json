@@ -86,7 +86,7 @@
   "slugTooShort": "Een slug heeft minstens 2 tekens.",
   "slugTooLong": "Een slug heeft hoogstens 64 tekens.",
   "slugFormat": "Alleen kleine letters, cijfers en streepjes; begin en eindig met een letter of cijfer.",
-  "slugReserved": "„{slug}” is gereserveerd voor cssthema zelf.",
+  "slugReserved": "„{slug}” is gereserveerd voor LookForge zelf.",
   "nameRequired": "Geef een naam op.",
   "copyRequired": "Kies een thema om te kopiëren.",
   "chooseTheme": "Kies een thema…",
@@ -224,7 +224,7 @@
   "favoriteOff": "{name} niet meer als favoriet",
   "serviceHint": "De app {host} op Services (pagina's, screenshots)",
   "untested": "niet getest",
-  "untestedHint": "De kop van dit thema zegt \"NIET getest\" (bv. alleen de loginpagina vastgelegd).",
+  "untestedHint": "De kop van dit thema zegt \"NOT tested\" of \"NIET getest\" (bv. alleen de loginpagina vastgelegd).",
   "commandCount_one": "{count} thema",
   "commandCount_other": "{count} thema's"
 }

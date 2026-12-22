@@ -20,7 +20,7 @@ html[data-theme^="gitea"] {
   color-scheme: dark;
 
   /* vorm en lettertype: Gitea leidt alle hoeken af van deze variabelen
-     (kaarten, velden, menu's, kop + segment); ronder zoals allow.
+     (kaarten, velden, menu's, kop + segment); ronder zoals de huisstijl.
      Proportionele tekst wordt onze monospace (code houdt --fonts-monospace). */
   --border-radius: 8px;
   --border-radius-medium: 12px;

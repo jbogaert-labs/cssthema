@@ -86,7 +86,7 @@ async def test_event_has_no_dedupe_and_follows_the_settings(
 
     monkeypatch.setattr(ntfy.httpx, "AsyncClient", client)
     maker = async_sessionmaker(engine, expire_on_commit=False)
-    item = ntfy.Problem("cssthema: scripts gewijzigd", "Script a.js is vervangen.\nDoor Jan.")
+    item = ntfy.Problem("LookForge: scripts gewijzigd", "Script a.js is vervangen.\nDoor Jan.")
     configured = _with_token(settings)
     assert await ntfy.event(maker, configured, item)
     assert await ntfy.event(maker, configured, item)

@@ -36,3 +36,18 @@ def test_every_kind_of_bundled_theme_is_offered() -> None:
 
 def test_bundled_themes_on_by_default() -> None:
     assert Settings.model_fields["bundled_themes"].default is True
+
+
+def test_standard_set_leaves_out_own_pages_and_untested_themes() -> None:
+    patterns = bundled_themes.not_bundled(THEMES)
+    assert "alg-www" in patterns and "eigen-*" in patterns
+    assert not bundled_themes.is_bundled("alg-www", "", patterns)
+    assert not bundled_themes.is_bundled("eigen-var-nord", "", patterns)
+    assert not bundled_themes.is_bundled("alg-x", "/* rules are NOT tested when signed in */", [])
+    assert not bundled_themes.is_bundled("alg-x", "/* ... zijn NIET getest op ... */", [])
+    assert bundled_themes.is_bundled("alg-kern", "/* tested */", patterns)
+    assert bundled_themes.is_bundled("algemeen", "", patterns)
+
+
+def test_not_bundled_file_is_optional(tmp_path: Path) -> None:
+    assert bundled_themes.not_bundled(tmp_path) == []

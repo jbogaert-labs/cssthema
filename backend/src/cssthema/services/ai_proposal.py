@@ -15,9 +15,8 @@ Zonder `ANTHROPIC_API_KEY` geeft het endpoint 503 `ai_unavailable` en staat de k
 import base64
 import json
 import uuid
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import anthropic
 from starlette.concurrency import run_in_threadpool
 
 from cssthema import locales
@@ -28,6 +27,9 @@ from cssthema.schemas import captures as capture_schemas
 from cssthema.services import service_catalog, storage
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import AiUnavailableError, NotFoundError
+
+if TYPE_CHECKING:
+    import anthropic
 
 log = get_logger(__name__)
 
@@ -89,7 +91,11 @@ SCHEMA: dict[str, Any] = {
 }
 
 
-def _client(api_key: str) -> anthropic.AsyncAnthropic:
+def _client(api_key: str) -> "anthropic.AsyncAnthropic":
+    # Imported here, not at the top: the SDK costs about 40 MB RAM in every api process, also
+    # on installs that never use AI proposals.
+    import anthropic
+
     return anthropic.AsyncAnthropic(api_key=api_key, max_retries=2, timeout=300)
 
 
@@ -188,6 +194,8 @@ async def propose(
             "text": _brief(document, analysis, app, palette, theme.draft_css, style, note),
         }
     )
+
+    import anthropic  # see _client: only loaded when someone asks for a proposal
 
     messages: Any = [{"role": "user", "content": content}]
     try:

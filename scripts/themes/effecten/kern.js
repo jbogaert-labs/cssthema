@@ -127,8 +127,8 @@ function leesKleuren(def) {
   return { kleur: k, kleur2: k2, licht: licht };
 }
 
-// Een vaste canvas van de app zelf over (bijna) het hele venster (de Homepage, allow,
-// aiverslag): dan geen effect erachter. Het netwerk en de effecten zelf tellen niet.
+// Een vaste canvas van de app zelf over (bijna) het hele venster (een app die zelf een
+// netwerk tekent): dan geen effect erachter. Het netwerk en de effecten zelf tellen niet.
 function appCanvas() {
   var lijst = document.getElementsByTagName("canvas");
   for (var i = 0; i < lijst.length; i++) {

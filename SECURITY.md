@@ -14,6 +14,11 @@ the [changelog](CHANGELOG.md); reporters are credited unless they prefer not to 
 
 Only the latest release receives security fixes. Update via *Admin › About & updates*.
 
+## Audits
+
+The code has been through automated scanners and a separate AI-assisted security review. No
+human third party has audited this project yet.
+
 ## Scope
 
 In scope: the API, the dashboard, the published CSS/JS endpoints, the installer and the
@@ -24,4 +29,4 @@ self-update. Out of scope: the apps you theme, and themes or scripts that you pu
 
 **Nederlands:** meld een kwetsbaarheid nooit in een publieke issue, maar via het tabblad
 **Security › Report a vulnerability** van deze repository. Alleen de nieuwste release krijgt
-beveiligingsfixes.
+beveiligingsfixes. Er is nog geen audit door een menselijke derde partij gebeurd.

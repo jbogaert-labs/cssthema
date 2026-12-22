@@ -22,7 +22,7 @@
 # creates an admin account (ADMIN_EMAIL, default admin@cssthema) and prints a one-time password;
 # at the first sign-in you choose your own password and set up MFA. Open dashboard without
 # sign-in (not recommended): AUTH_MODE=geen. Authentik (OIDC) as an extra way in, local accounts
-# keep working (docs/ops/authentik-login.md):
+# keep working (https://docs.jbogaert.be/cssthema/configuration/#authentik-optional):
 #   OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 #
 # Options for the one-line install: CSSTHEMA_DIR (default /opt/cssthema), CSSTHEMA_BRANCH
@@ -147,11 +147,12 @@ hostnamen_controleren DASHBOARD_HOST "$ARG_DASHBOARD_HOST"
 hostnamen_controleren EXCLUDED_HOSTS "$ARG_EXCLUDED_HOSTS"
 export DEBIAN_FRONTEND=noninteractive
 
-# Requirements "Debian without Docker", "Without optional parts" (measured: about 90 MB RAM and
-# 1.0-1.4 GB disk at rest); the same values are in the README and on the Install page. Only
+# Requirements "Debian without Docker", "Without optional parts" (measured: about 300 MB RAM in
+# use, up to 370 MB while working, and 1.0-1.4 GB disk); the same values are in the README and on
+# the Install page. Only
 # warnings: this script also runs for every update, which must not stop on a small container.
-MIN_RAM_MB=256
-REC_RAM_MB=512
+MIN_RAM_MB=512
+REC_RAM_MB=1024
 BUILD_RAM_MB=2048    # building the dashboard (vite) needs RAM plus swap for a few minutes
 MIN_DISK_GB=2
 REC_DISK_GB=5
@@ -162,7 +163,7 @@ echo "RAM: ${ram_mb} MB (swap ${swap_mb} MB); free disk space on /: ${disk_gb} G
 if [ "$ram_mb" -lt $((MIN_RAM_MB * 9 / 10)) ]; then
     echo "warning: cssthema needs at least ${MIN_RAM_MB} MB RAM, this machine has ${ram_mb} MB" >&2
 elif [ "$ram_mb" -lt $((REC_RAM_MB * 9 / 10)) ]; then
-    echo "warning: ${REC_RAM_MB} MB RAM is recommended; with all plugins and real data 1 GB" >&2
+    echo "warning: 1 GB RAM is recommended; with all plugins and real data 2 GB" >&2
 fi
 if [ $((ram_mb + swap_mb)) -lt $((BUILD_RAM_MB * 9 / 10)) ]; then
     echo "warning: building the dashboard needs about 2 GB RAM plus swap, this machine has $((ram_mb + swap_mb)) MB; give it more RAM or swap during the install if the build fails" >&2
@@ -232,9 +233,9 @@ SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
 
 # Signing in to the dashboard: lokaal (own accounts with password and MFA; manage them with
-# cssthema-account, see docs/ops/accounts.md) or geen (open: everyone in TRUSTED_PROXIES may do
+# cssthema-account, see https://docs.jbogaert.be/cssthema/security/) or geen (open: everyone in TRUSTED_PROXIES may do
 # everything). Authentik is added as soon as the three OIDC values below are filled in; local
-# accounts keep working (docs/ops/authentik-login.md). oidc is an alias of lokaal + Authentik.
+# accounts keep working (https://docs.jbogaert.be/cssthema/configuration/#authentik-optional). oidc is an alias of lokaal + Authentik.
 AUTH_MODE=lokaal
 OIDC_ISSUER=
 OIDC_CLIENT_ID=
@@ -272,7 +273,7 @@ for naam in OIDC_ISSUER OIDC_CLIENT_ID OIDC_CLIENT_SECRET; do
     if [ -n "$waarde" ]; then oidc_ingevuld=$((oidc_ingevuld + 1)); else oidc_ontbreekt="$oidc_ontbreekt $naam"; fi
 done
 if [ "${ARG_AUTH_MODE:-$(conf_waarde AUTH_MODE)}" = oidc ] && [ -n "$oidc_ontbreekt" ]; then
-    die "AUTH_MODE=oidc also needs$oidc_ontbreekt (see docs/ops/authentik-login.md); nothing was changed"
+    die "AUTH_MODE=oidc also needs$oidc_ontbreekt (see https://docs.jbogaert.be/cssthema/configuration/#authentik-optional); nothing was changed"
 fi
 if [ "$oidc_ingevuld" -gt 0 ] && [ -n "$oidc_ontbreekt" ]; then
     echo "Note: Authentik stays off until$oidc_ontbreekt is filled in too; local sign-in works as usual."
@@ -418,7 +419,7 @@ sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/deploy/debian/cssthema-backup.sh" >/us
 chmod 0755 /usr/local/sbin/cssthema-backup
 install -m 0644 "$APP_DIR/deploy/debian/cssthema-backup.service" "$APP_DIR/deploy/debian/cssthema-backup.timer" \
     /etc/systemd/system/
-# Zelfupdate vanuit Beheer > Over & updates (docs/ops/over-en-updates.md): de api legt een
+# Zelfupdate vanuit Beheer > Over & updates (https://docs.jbogaert.be/cssthema/updating/): de api legt een
 # aanvraag in $DATA_DIR/update, cssthema-update.path start cssthema-update.service (root).
 # Via een tijdelijk bestand: draait dit script vanuit cssthema-update, dan blijft dat werken.
 sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/deploy/debian/cssthema-update.py" >/usr/local/sbin/.cssthema-update.nieuw
@@ -701,7 +702,7 @@ if [ -n "$slecht_adres" ]; then
 fi
 
 # Zabbix-agent op deze container: items voor werking, versie en back-ups (cssthema.gezond,
-# cssthema.versie, cssthema.backup.*; docs/ops/monitoring.md).
+# cssthema.versie, cssthema.backup.*; https://docs.jbogaert.be/cssthema/configuration/).
 for zabbix_dir in /etc/zabbix/zabbix_agent2.d /etc/zabbix/zabbix_agentd.d; do
     [ -d "$zabbix_dir" ] || continue
     if ! cmp -s "$APP_DIR/deploy/debian/zabbix-cssthema-beheer.conf" "$zabbix_dir/cssthema-beheer.conf"; then

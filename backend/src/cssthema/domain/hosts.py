@@ -535,7 +535,7 @@ def parse_export(text: str) -> tuple[list[ImportedHost], list[SkippedLine]]:
     except ValueError as exc:
         return [], [SkippedLine(0, f"Geen geldige JSON: {exc}")]
     if not isinstance(data, dict) or data.get("format") != EXPORT_FORMAT:
-        return [], [SkippedLine(0, "Geen export van cssthema-hosts.")]
+        return [], [SkippedLine(0, "Geen export van LookForge-hosts.")]
     if data.get("version") != EXPORT_VERSION:
         return [], [SkippedLine(0, f"Onbekende versie {data.get('version')!r} (verwacht 1).")]
     raw_hosts = data.get("hosts")

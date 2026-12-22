@@ -144,8 +144,8 @@ class Settings(BaseSettings):
     # Standaardtaal van het dashboard voor accounts zonder eigen keuze (bv. en, nl). Leeg = wat
     # een admin in Beheer > Systeem koos, anders Engels (services/taal.py).
     default_language: str = ""
-    # Plugin "Over & updates" (docs/ops/over-en-updates.md). Versie-info van de build: de
-    # Docker-image zet BUILD_COMMIT en BUILD_DATE; leeg = uit de git-checkout van de code.
+    # Plugin "Over & updates" (https://docs.jbogaert.be/cssthema/updating/). Versie-info van de
+    # build: de Docker-image zet BUILD_COMMIT en BUILD_DATE; leeg = uit de git-checkout van de code.
     build_commit: str = ""
     build_date: str = ""
     # Releases: owner/naam op GitHub (leeg = Beheer-scherm, anders de origin van de checkout) en

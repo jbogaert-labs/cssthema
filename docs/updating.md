@@ -28,7 +28,8 @@ Run the install script again, or in the folder with `compose.yaml` (`/opt/cssthe
 docker compose pull && docker compose up -d
 ```
 
-To stay on a fixed version, set `CSSTHEMA_VERSION` in `.env` to a release tag such as `v1.2.3`.
+To stay on a fixed version, set `CSSTHEMA_VERSION` in `.env` to a release tag such as `v1.2.3`
+(`1.2.3` works too; `v1.2` or `1.2` follows the patch releases of that version).
 Database migrations run automatically when the api starts.
 
 ## ClusterForge

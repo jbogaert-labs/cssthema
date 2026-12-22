@@ -29,7 +29,7 @@ docker compose pull && docker compose up -d
 ```
 
 Wil je op een vaste versie blijven, zet dan `CSSTHEMA_VERSION` in `.env` op een release-tag zoals
-`v1.2.3`. Databasemigraties lopen automatisch als de api start.
+`v1.2.3` (`1.2.3` werkt ook; `v1.2` of `1.2` volgt de patchreleases van die versie). Databasemigraties lopen automatisch als de api start.
 
 ## ClusterForge
 

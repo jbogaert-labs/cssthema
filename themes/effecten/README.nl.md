@@ -86,8 +86,8 @@ Voorbeeld: op een gsm geen effecten, en elders minder sneeuw:
 
 - **prefers-reduced-motion**: een stilstaand beeld (of niets bij `eff-spoor` en `eff-kantel`).
 - In een iframe draait niets, en een effect pauzeert als het tabblad verborgen is, als de app
-  het hele venster bedekt, of als de app zelf een canvas over het venster tekent (de Homepage,
-  allow, aiverslag).
+  het hele venster bedekt, of als de app zelf een canvas over het venster tekent (een app die
+  zelf een netwerk tekent).
 - Elk effect kijkt elke twee seconden of zijn CSS veranderde (kleur, aan/uit, hoeveelheid): een
   andere variant werkt zonder herladen.
 - Kost ongeveer evenveel als het netwerk van `algemeen.js` (gemeten 15 tot 55 ms script per

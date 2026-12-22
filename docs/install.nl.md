@@ -1,12 +1,14 @@
 # Installeren
 
-cssthema draait in Docker op een kleine Linux-host of op een Windows-pc. Kies één manier.
+LookForge: one look for all your self-hosted apps. LookForge (de repository en de commando's
+heten nog `cssthema`) draait in Docker op een kleine Linux-host of op een Windows-pc. Kies één
+manier.
 
 ## Vereisten
 
-Gemeten op verse testinstallaties (Debian 13-container, in rust na installatie en inrichting):
-cssthema zelf gebruikt ongeveer 90 MB RAM en 1,0–1,4 GB schijf. Het minimum is dat plus marge;
-aanbevolen is comfortabel met echte data en gebruikers.
+Gemeten op verse testinstallaties: LookForge gebruikt ongeveer 290 MB RAM vlak na de installatie
+en tot 370 MB terwijl je ermee werkt, en 1,0–1,4 GB schijf. Met 256 MB wordt de api gestopt
+wegens geheugentekort.
 
 ### Zonder optionele onderdelen
 
@@ -15,13 +17,13 @@ Thema's, editor, publiceren en de pagina Hosts; plugins uit, geen demodata.
 |  | Minimum | Aanbevolen |
 |---|---|---|
 | CPU | 1 kern, 64-bit (amd64 of arm64) | 1 kern |
-| RAM, Debian zonder Docker (gemeten) | 256 MB | 512 MB |
-| RAM, Linux met Docker (geschat) | 512 MB | 1 GB |
+| RAM, Linux (Docker of Debian zonder Docker) | 512 MB | 1 GB |
 | RAM, Windows met Docker Desktop | 4 GB | 8 GB |
-| Schijf (vrij), Debian zonder Docker (gemeten) | 2 GB | 5 GB |
-| Schijf (vrij), Linux met Docker (geschat) | 3 GB | 5 GB |
+| Schijf (vrij), Debian zonder Docker | 2 GB | 5 GB |
+| Schijf (vrij), Linux met Docker | 3 GB | 5 GB |
 | Schijf (vrij), Windows met Docker Desktop | 10 GB | 20 GB |
 | Software | Linux met Docker Engine en Docker Compose 2.20, Debian 12/13 zonder Docker, of Windows 10/11 (64-bit) met Docker Desktop | Actuele Docker-release op Debian 12/13 of Ubuntu 24.04 LTS |
+| Container | Proxmox LXC: unprivileged, met nesting en keyctl aan. | |
 
 ### Met alles
 
@@ -32,33 +34,27 @@ screenshots, versies en back-ups.
 |  | Minimum | Aanbevolen |
 |---|---|---|
 | CPU | 1 kern | 2 kernen |
-| RAM, Debian zonder Docker | 512 MB | 1 GB |
-| RAM, Linux met Docker (geschat) | 1 GB | 2 GB |
+| RAM, Linux (Docker of Debian zonder Docker) | 1 GB | 2 GB |
 | RAM, Windows met Docker Desktop | 4 GB | 8 GB |
 | Schijf (vrij), Debian zonder Docker | 5 GB | 10 GB |
-| Schijf (vrij), Linux met Docker (geschat) | 5 GB | 10 GB |
+| Schijf (vrij), Linux met Docker | 5 GB | 10 GB |
 | Schijf (vrij), Windows met Docker Desktop | 10 GB | 20 GB |
 
-Kanttekeningen:
+Opmerkingen:
 
-- **Docker is geschat, niet gemeten.** Onder Docker draaien PostgreSQL, Redis en nginx als eigen
-  containers naast api en worker, plus de Docker-engine zelf: reken op ongeveer 200–300 MB meer
-  RAM en 1 GB meer schijf (images) dan zonder Docker.
-- **Windows**: Docker Desktop draait een Linux-VM (WSL 2) en heeft een eigen minimum van 4 GB RAM,
-  los van wat cssthema nodig heeft.
-- **Eerste installatie en updates op Debian zonder Docker** bouwen het dashboard op de host:
-  dat vraagt een paar minuten ongeveer 2 GB vrij RAM (RAM plus swap). De Docker-installaties
-  halen kant-en-klare images en bouwen niets.
-- **ClusterForge (3 nodes)**: per node hetzelfde als Debian zonder Docker, plus PostgreSQL met
-  Patroni (ongeveer 150–250 MB; 210 MB gemeten per node).
+- **Windows**: Docker Desktop draait een Linux-VM (WSL 2) en heeft zelf een minimum van 4 GB RAM,
+  los van wat LookForge nodig heeft.
+- **Eerste installatie en updates op Debian zonder Docker** bouwen het dashboard op de host: dat
+  vraagt een paar minuten ongeveer 2 GB vrij RAM (RAM plus swap). De Docker-installaties halen
+  kant-en-klare images binnen en bouwen niets.
 - **Vastlegtooling** (`vastleggen.py` met Playwright en Chromium) draait op je eigen pc, niet op
   de server: ongeveer 1 GB schijf en 0,5 GB RAM tijdens het vastleggen.
-- **Lokale AI** voor de AI-voorstellen zit er niet in: het model bepaalt het RAM/VRAM (bijvoorbeeld
-  qwen3:0.6b ongeveer 0,5 GB, 8B-modellen ongeveer 5–6 GB).
+- **Lokale AI** voor de AI-voorstellen zit er niet bij: het model bepaalt het RAM/VRAM
+  (bijvoorbeeld qwen3:0.6b ongeveer 0,5 GB, 8B-modellen ongeveer 5–6 GB).
 
-De installatiescripts controleren de waarden van *Zonder optionele onderdelen* voordat ze iets
-veranderen. Onder het minimum stoppen ze (zet `SKIP_CHECKS=1` om toch door te gaan); tussen
-minimum en aanbevolen waarschuwen ze en gaan ze verder. Het Debian-script zonder Docker
+De installatiescripts controleren de waarden van *Zonder optionele onderdelen* voor ze iets
+veranderen. Onder het minimum stopt het Docker-script (zet `SKIP_CHECKS=1` om toch door te gaan);
+tussen minimum en aanbevolen waarschuwt het en gaat het door. Het Debian-script zonder Docker
 waarschuwt alleen.
 
 ## Linux met Docker (één regel)
@@ -67,15 +63,18 @@ waarschuwt alleen.
 curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
 ```
 
+Op een minimale Debian: installeer eerst curl met apt install curl; als root laat je sudo weg.
+
 Het script:
 
 - controleert de CPU (amd64 of arm64), het RAM en de vrije schijfruimte;
 - biedt aan Docker te installeren met het officiële script van get.docker.com als het ontbreekt
-  (`NONINTERACTIVE=1` vóór `bash` zegt ja zonder te vragen), en controleert Compose v2;
+  (de vraag staat standaard op ja, `[Y/n]`; `NONINTERACTIVE=1` vóór `bash` zegt ja zonder te
+  vragen), en controleert Compose v2;
 - haalt `compose.yaml` naar `/opt/cssthema` en schrijft een `.env` met willekeurige geheimen
   (`chmod 600`);
 - draait `docker compose pull` en `docker compose up -d`;
-- toont het adres van het dashboard, een eerste admin-account `admin@cssthema` met een tijdelijk
+- toont het adres van het dashboard, het CSS-adres, een eerste admin-account `admin@cssthema` met een tijdelijk
   wachtwoord en de link naar deze documentatie.
 
 **Bijwerken**: draai hetzelfde commando opnieuw. Je `.env` en je gegevens worden nooit
@@ -112,6 +111,8 @@ draaien = bijwerken.
 curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
+Op een minimale Debian: installeer eerst curl met apt install curl; als root laat je sudo weg.
+
 Vervang `192.0.2.0/24` door het netwerk van je pc en `https://css.example.com` door je publieke
 CSS-domein. Het dashboard staat op `http://<IP van de container>/` (alleen op het LAN);
 `DASHBOARD_HOST` is alleen nodig als je het ook via een naam in je reverse proxy opent.
@@ -121,13 +122,39 @@ gelden.
 
 ## ClusterForge
 
-Met ClusterForge kies je de cssthema-template (drie nodes, hoge beschikbaarheid). ClusterForge
-beheert dan updates en back-ups; de zelfupdate in cssthema staat uit.
+Met ClusterForge kies je de cssthema-template (LookForge) (drie nodes, hoge beschikbaarheid). ClusterForge
+beheert dan updates en back-ups; de zelfupdate in LookForge staat uit.
 
 ## Na de installatie
 
 1. Open `http://<IP van de host>:8080/` (Windows: `http://localhost:8080/`; Debian zonder
    Docker: poort 80) en meld je aan met het account dat het script toonde. Kies een eigen
    wachtwoord en scan de MFA-QR-code.
-2. Maak in je reverse proxy een host voor je publieke CSS-domein die naar cssthema doorstuurt.
-3. Open **Hosts** in het dashboard en kopieer de regel voor je proxy hosts.
+2. Maak in je reverse proxy een host voor je publieke CSS-domein (bijvoorbeeld
+   `https://css.example.com`) die naar LookForge doorstuurt, zonder aanmelden.
+3. Zet dat adres als `PUBLIC_BASE_URL`: in `/opt/cssthema/.env` (Docker; daarna
+   `cd /opt/cssthema && sudo docker compose up -d`) of `/etc/cssthema/cssthema.env` (Debian
+   zonder Docker; daarna `sudo systemctl restart cssthema-api cssthema-worker`). Zolang je dat
+   niet doet, wijst de regel voor je proxy naar `http://localhost:8080` en doet hij niets; het
+   dashboard en de pagina **Hosts** waarschuwen daarvoor.
+4. Open **Hosts** in het dashboard en kopieer de regel voor je proxy hosts. De kaart **Eerste
+   stappen** op het dashboard toont wat nog overblijft.
+
+## Verwijderen
+
+!!! warning "Let op"
+    Dit verwijdert LookForge met al zijn gegevens: thema's, versies, paletten, accounts en de
+    databank. Maak eerst een back-up als je er iets van terug wil kunnen halen.
+
+Docker:
+
+```bash
+cd /opt/cssthema && sudo docker compose down -v --rmi all
+sudo rm -rf /opt/cssthema
+```
+
+`down -v` verwijdert ook de volumes (databank en bewaarde bestanden), `--rmi all` de images.
+Haal daarna de regel uit je proxy hosts.
+
+Windows: in PowerShell `cd $env:USERPROFILE\cssthema; docker compose down -v --rmi all`, en
+verwijder daarna de map `%USERPROFILE%\cssthema`.

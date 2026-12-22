@@ -77,10 +77,10 @@ describe("App-shell", () => {
 
   it("navigeert via de knoppen en zet de venstertitel", async () => {
     renderApp("/");
-    expect(document.title).toBe("Dashboard · cssthema");
+    expect(document.title).toBe("Dashboard · LookForge");
     fireEvent.click(screen.getByRole("link", { name: "Paletten" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Paletten" })).toBeInTheDocument();
-    expect(document.title).toBe("Paletten · cssthema");
+    expect(document.title).toBe("Paletten · LookForge");
     expect(terminalCommand()).toBe("cssthema palettes");
   });
 

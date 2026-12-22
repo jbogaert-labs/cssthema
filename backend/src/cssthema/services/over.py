@@ -18,7 +18,7 @@ Drie dingen:
    `UPDATE_STATUS_DIR/status.json` (van root, alleen-lezen voor de api).
 
 Hoe cssthema weet wie hem beheert (`detect_install`, gedocumenteerd in
-docs/ops/over-en-updates.md):
+https://docs.jbogaert.be/cssthema/updating/):
 
 - `INSTALL_BEHEER` in de omgeving (`clusterforge`, `debian`, `docker` of `handmatig`) wint;
 - anders **ClusterForge** als `/etc/cf-cssthema` of `/usr/local/lib/clusterforge/cssthema-ctl.sh`

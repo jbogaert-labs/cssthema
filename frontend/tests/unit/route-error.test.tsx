@@ -116,7 +116,7 @@ describe("RouteError", () => {
   it("toont bij een oude chunk een eigen melding met Herladen, binnen de shell", async () => {
     renderBroken(STALE);
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Nieuwe versie van cssthema" }),
+      await screen.findByRole("heading", { level: 1, name: "Nieuwe versie van LookForge" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Herladen" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Terug naar het dashboard" })).toHaveAttribute(

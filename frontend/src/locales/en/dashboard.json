@@ -48,7 +48,7 @@
   "backupOldLast": "The last successful backup was at {time}.",
   "backupNever": "There is no successful backup yet.",
   "backupOldHelp": "Check the server: systemctl status cssthema-backup.timer and cssthema-backup list.",
-  "backupOldHelpClusterforge": "Managed by ClusterForge: on the node with the cssthema VIP, check systemctl status cf-cssthema-backup.timer and /usr/local/lib/clusterforge/cssthema-ctl.sh backups.",
+  "backupOldHelpClusterforge": "Managed by ClusterForge: on the node with the LookForge VIP, check systemctl status cf-cssthema-backup.timer and /usr/local/lib/clusterforge/cssthema-ctl.sh backups.",
   "kpiClusterforge": "From ClusterForge",
   "kpiClusterforgeSub": "pages in Services",
   "kpiClusterforgeChanged": "{n} changed after publish",
@@ -58,5 +58,15 @@
   "toServices": "To Services",
   "untestedTitle_one": "{count} theme is not tested yet",
   "untestedTitle_other": "{count} themes are not tested yet",
-  "untestedText": "Their header says \"NIET getest\" (not tested): usually only the login page was captured. Check them on a logged-in screen and update the header when they work."
+  "untestedText": "Their header says \"NOT tested\": usually only the login page was captured. Check them on a logged-in screen and update the header when they work.",
+  "firstTitle": "First steps",
+  "firstDone": "done",
+  "firstAddressTitle": "Set the address your apps load the CSS from",
+  "firstAddressText": "Put a host for your CSS domain in your reverse proxy that forwards to LookForge, then set that address as PUBLIC_BASE_URL in the settings file and restart. The warning above shows where.",
+  "firstDefaultTitle": "Choose the default look",
+  "firstDefaultText": "On Hosts, set the binding * : the themes every host gets unless it has its own binding.",
+  "firstHostsTitle": "Add your hosts",
+  "firstHostsText": "On Hosts, import them from Nginx Proxy Manager or add them one by one; House style on all hosts then picks a matching theme per app.",
+  "firstRuleTitle": "Paste the rule for NPM into your proxy hosts",
+  "firstRuleText": "Copy the rule from Hosts into Advanced of each proxy host. From then on a change here reaches the app without touching NPM again."
 }

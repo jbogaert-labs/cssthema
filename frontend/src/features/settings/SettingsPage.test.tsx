@@ -84,7 +84,7 @@ describe("SettingsPage (Beheer)", () => {
       );
     renderPage(<SettingsPage />, { server, path: "/settings" });
 
-    expect(await screen.findByTestId("app-version")).toHaveTextContent("cssthema test (test)");
+    expect(await screen.findByTestId("app-version")).toHaveTextContent("LookForge test (test)");
     expect(await screen.findByText("zabbix")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Naam"), { target: { value: "ci" } });
@@ -211,7 +211,7 @@ describe("SettingsPage (Beheer)", () => {
     const info = await screen.findByTestId("system-info");
     expect(info).toHaveTextContent("1.4.0 · 1daad6f (production) · Python 3.13.1 · oidc");
     // Webcheck 13/12: na een update zie je welke build draait, ook bovenaan.
-    expect(screen.getByTestId("app-version")).toHaveTextContent("cssthema test · 1daad6f (test)");
+    expect(screen.getByTestId("app-version")).toHaveTextContent("LookForge test · 1daad6f (test)");
     expect(info).toHaveTextContent("17.2 · database 12");
     expect(info).toHaveTextContent("migratie 0006");
     expect(info).toHaveTextContent("60 thema's, 412 versies");
@@ -362,7 +362,7 @@ describe("SettingsPage (Beheer)", () => {
       expect(await screen.findByTestId("sso-link")).toHaveTextContent("Gekoppeld");
       await waitFor(() =>
         expect(toastTexts().map((item) => item.text)).toContain(
-          "Die Authentik-gebruiker hoort al bij een ander cssthema-account. Er is niets gekoppeld.",
+          "Die Authentik-gebruiker hoort al bij een ander LookForge-account. Er is niets gekoppeld.",
         ),
       );
       fireEvent.click(screen.getByRole("button", { name: "Ontkoppelen" }));

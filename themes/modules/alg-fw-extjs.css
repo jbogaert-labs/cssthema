@@ -2,7 +2,7 @@
    niet met de hand aanpassen. Laadt na alg-kern.css (zie themes/README.md). */
 /* ==========================================================================
    40 EXTJS - Proxmox VE, Backup Server en Mail Gateway (ExtJS 7 crisp)
-   Vertrekt van Jonas' Proxmox-thema (reference/proxmox-voorbeeld-jonas.css),
+   Vertrekt van een bestaand Proxmox-thema,
    in de nieuwe stijl. Selectorlijst afgetoetst aan het eigen donkere thema van
    Proxmox (theme-proxmox-dark.css). Getest op Proxmox Backup Server 4.2 en op
    de echte Proxmox VE 9.2-webinterface (lab, met nagebootste API), zowel met

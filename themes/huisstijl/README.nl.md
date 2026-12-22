@@ -44,7 +44,7 @@ Wat de knop doet (`backend/src/cssthema/domain/huisstijl.py`):
   `huisstijl` vooraan. `algemeen` (de volledige, trage stylesheet) komt er nooit bij, ook niet op `*`.
 - Een herkende app krijgt haar `hs-*` achteraan, Proxmox en PBS ook `alg-fw-extjs`.
 - Vaultwarden en Vault-X krijgen geen script.
-- Overgeslagen, met reden: Authentik, NPM-beheer, allow/aiverslag/cssthema, hosts in
+- Overgeslagen, met reden: Authentik, NPM-beheer, het dashboard van LookForge, hosts in
   `EXCLUDED_HOSTS` of `DASHBOARD_HOST`, een koppeling die uit staat of bewust leeg is.
 - Ontbreekt een thema op de server (geen bestand in css-files en niet gepubliceerd), dan publiceert
   de knop het uit `themes/huisstijl`, `themes/modules`, `themes/apps`, `themes/varianten`,

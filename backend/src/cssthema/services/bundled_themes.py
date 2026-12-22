@@ -5,11 +5,16 @@ modules, varianten, eigen thema's en hun varianten, huisstijl) dat nog niet op d
 en zet het de scripts (algemeen.js, eigen-gloed.js en de effecten) in de map met handgemaakte
 bestanden. Zo zijn ze meteen te kiezen op de pagina Hosts.
 
+Niet aangeboden: wat themes/not-bundled.txt noemt (pagina's en apps van de auteur zelf) en
+app-thema's waarvan de kop zegt dat ze niet getest zijn. Die blijven in de repo en zijn met de
+hand te importeren; een bestaande installatie houdt wat ze al heeft.
+
 Wat al bestaat, blijft ongemoeid (een nieuwere repo-versie komt via "Repo-thema's bijwerken").
 Elke naam wordt maar één keer aangeboden: wie een meegeleverd thema verwijdert, krijgt het bij
 de volgende start niet terug. Uit te zetten met BUNDLED_THEMES=false.
 """
 
+import fnmatch
 import uuid
 from pathlib import Path
 from typing import Any
@@ -23,6 +28,7 @@ from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.logging import get_logger
 from cssthema.repositories import users as user_repo
+from cssthema.repositories.themes import UNTESTED_HEAD, untested_header
 from cssthema.services import import_export, script_files
 from cssthema.services.context import Actor, ServiceContext
 from cssthema.services.css_delivery import CssDelivery
@@ -35,6 +41,23 @@ log = get_logger(__name__)
 KEY = "bundled_themes"
 _LOCK = "cssthema:bundled-themes"
 _ACTOR = Actor(user_id=user_repo.DEV_USER_ID, display_name="cssthema")
+NOT_BUNDLED = "not-bundled.txt"
+
+
+def not_bundled(themes_dir: Path) -> list[str]:
+    """Namen en patronen (`eigen-*`) uit themes/not-bundled.txt; leeg als het bestand ontbreekt."""
+    raw = _read(themes_dir / NOT_BUNDLED)
+    if raw is None:
+        return []
+    lines = (line.split("#", 1)[0].strip() for line in raw.decode("utf-8", "replace").splitlines())
+    return [line for line in lines if line]
+
+
+def is_bundled(name: str, text: str, patterns: list[str]) -> bool:
+    """Hoort `name` (zonder extensie) in de standaardset van een nieuwe installatie?"""
+    if any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns):
+        return False
+    return not untested_header(text[:UNTESTED_HEAD])
 
 
 def repo_scripts(themes_dir: Path) -> dict[str, Path]:
@@ -75,12 +98,13 @@ async def sync(
     themes_dir = settings.themes_dir
     styles = await run_in_threadpool(_repo_styles, themes_dir)
     scripts = await run_in_threadpool(repo_scripts, themes_dir)
+    skip = await run_in_threadpool(not_bundled, themes_dir)
     async with sessionmaker() as session:
         seen = await _seen(session)
     added: list[str] = []
     offered = set(seen)
     for name, (source, css) in sorted(styles.items()):
-        if name in seen:
+        if name in seen or not is_bundled(name, css, skip):
             continue
         offered.add(name)
         if await _style_exists(delivery, settings.css_files_dir, name):
@@ -102,7 +126,7 @@ async def sync(
         added.append(name)
     if settings.css_files_dir.is_dir():
         for label, path in sorted(scripts.items()):
-            if label in seen:
+            if label in seen or not is_bundled(label[: -len(".js")], "", skip):
                 continue
             offered.add(label)
             if await run_in_threadpool(_is_file, settings.css_files_dir / label):

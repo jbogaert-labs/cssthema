@@ -359,7 +359,7 @@ def read_browser_capture(data: bytes) -> BrowserCapture | None:
         or not isinstance(sheets, list)
         or not all(isinstance(sheet, str) for sheet in sheets)
     ):
-        raise _invalid("Dit bestand van de cssthema-bladwijzer is onvolledig of beschadigd.")
+        raise _invalid("Dit bestand van de LookForge-bladwijzer is onvolledig of beschadigd.")
     if len(sheets) > MAX_BROWSER_SHEETS:
         raise _invalid(
             f"De pagina heeft {len(sheets)} stylesheets; de limiet is {MAX_BROWSER_SHEETS}."

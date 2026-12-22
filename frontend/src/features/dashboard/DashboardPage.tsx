@@ -26,6 +26,7 @@ import { useThemes } from "@/api/queries/themes";
 import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
 import { VersionChangeCallout } from "@/features/services/components/VersionChangeCallout";
 import { RepoUpdatesCallout } from "@/features/hosts/components/RepoUpdatesCallout";
+import { LocalBaseUrlCallout } from "@/features/hosts/components/LocalBaseUrlCallout";
 import {
   changedAfterPublish,
   fromClusterforge,
@@ -39,6 +40,7 @@ import { formatDateTime, formatRelativeTime } from "@/features/themes/lib/format
 import { countOf, listOf } from "@/features/themes/lib/list";
 import { themeSeverity } from "@/features/themes/lib/status";
 import { useEditorStore } from "@/features/editor/store";
+import { FirstSteps } from "./FirstSteps";
 import { BACKUP_WARN_HOURS, backupTooOld, lowDisks } from "./disks";
 import { type I18n, intlLocale, type MessageKey, useI18n } from "@/lib/i18n";
 
@@ -409,6 +411,8 @@ export function DashboardPage() {
         }
       />
 
+      <LocalBaseUrlCallout />
+      <FirstSteps />
       <LastOpened />
       <FavoritesBar />
       <DiskWarning />

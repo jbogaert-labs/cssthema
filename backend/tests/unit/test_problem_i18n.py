@@ -190,7 +190,7 @@ def notification_texts() -> set[str]:
 def test_every_notification_text_has_an_english_translation() -> None:
     catalog = json.loads((SRC / "locales/meldingen/en.json").read_text(encoding="utf-8"))
     texts = notification_texts()
-    assert "cssthema: testmelding" in texts
+    assert "LookForge: testmelding" in texts
     missing = sorted(text for text in texts if text not in catalog)
     assert missing == [], (
         "Nieuwe ntfy-teksten zonder Engelse vertaling; zet ze in "

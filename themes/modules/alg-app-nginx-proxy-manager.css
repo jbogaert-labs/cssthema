@@ -24,7 +24,7 @@ html:not(head > meta[name="description"][content^="Manage Nginx hosts"]) > body 
 
 /* ---------- Gekleurde actieknoppen als grijze knop ---------------------- */
 /* NPM kleurt per onderdeel (limoen proxy hosts, geel redirections, blauw
-   streams, rood 404, azuur login). In de stijl van allow: grijze knop met
+   streams, rood 404, azuur login). In de huisstijl: grijze knop met
    gloed. Rood/danger in dialogen (verwijderen bevestigen) blijft rood. */
 html:not(head > meta[name="description"][content^="Manage Nginx hosts"]) .btn:is(.btn-lime, .btn-yellow, .btn-blue, .btn-teal, .btn-cyan,
     .btn-pink, .btn-orange, .btn-azure, .btn-green, .btn-purple, .btn-indigo),

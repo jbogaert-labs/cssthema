@@ -192,7 +192,7 @@ async def sso_unlink_user(
             409,
             "own_account",
             "Je eigen koppeling haal je weg in Instellingen",
-            detail="Daar vraagt cssthema je wachtwoord en MFA-code.",
+            detail="Daar vraagt LookForge je wachtwoord en MFA-code.",
         )
     if _source(user) != "lokaal" or user.sso_subject is None:
         raise ProblemError(

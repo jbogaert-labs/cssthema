@@ -26,16 +26,50 @@ tar czf backups/files.tar.gz .env css-files
 docker compose exec -T api tar -C /data -czf - storage > backups/storage.tar.gz
 ```
 
-Restore into a fresh install (same version):
+Restore, in the same folder, with the same version as the backup. The first step wipes what is
+there now, because the database must start again with the password from the `.env` in the
+backup; without it the api stops on *password authentication failed*.
+
+!!! warning
+    `docker compose down -v` deletes the current database and stored files of this install.
+    Only run it when the backup is the data you want to keep.
 
 ```bash
-tar xzf backups/files.tar.gz
-docker compose up -d postgres
-docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
-docker compose up -d
-docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
-docker compose restart api worker
+cd /opt/cssthema
+sudo docker compose down -v
+sudo tar xzf backups/files.tar.gz
+sudo docker compose up -d postgres --wait
+sudo docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
+sudo docker compose up -d --wait
+sudo docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
+sudo docker compose restart api worker
 ```
+
+### Nightly backup
+
+A script that keeps one backup per day of the week, for example `/opt/cssthema/backup.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd /opt/cssthema
+dir="backups/$(date +%a)"
+mkdir -p "$dir"
+docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$dir/database.dump"
+tar czf "$dir/files.tar.gz" .env css-files
+docker compose exec -T api tar -C /data -czf - storage > "$dir/storage.tar.gz"
+chmod -R go-rwx backups
+```
+
+Make it executable and run it every night at 03:30 as root:
+
+```bash
+sudo chmod 700 /opt/cssthema/backup.sh
+echo '30 3 * * * root /opt/cssthema/backup.sh' | sudo tee /etc/cron.d/cssthema-backup
+```
+
+To restore one of them, use the restore steps above with that folder (for example
+`backups/Mon/files.tar.gz`). Copy the backups to another machine as well.
 
 `storage` holds the page snapshots, captured assets and screenshots that the database refers to.
 
@@ -45,5 +79,5 @@ before they leave the machine (for example with `age` or `gpg`).
 
 ## ClusterForge
 
-ClusterForge makes a backup on every node before each update. Restore with its command
-*Back-up van vóór de update terugzetten*.
+ClusterForge makes a backup on every node before each update and restores it with its own
+command (*Restore the backup from before the update*).

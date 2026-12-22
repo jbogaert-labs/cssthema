@@ -45,7 +45,7 @@ What the button does (`backend/src/cssthema/domain/huisstijl.py`):
   `huisstijl` go first. `algemeen` (the full, slow stylesheet) is never added, not on `*` either.
 - A recognised app gets its `hs-*` at the end, Proxmox and PBS also `alg-fw-extjs`.
 - Vaultwarden and Vault-X get no script.
-- Skipped, with a reason: Authentik, NPM admin, allow/aiverslag/cssthema, hosts in
+- Skipped, with a reason: Authentik, NPM admin, the LookForge dashboard, hosts in
   `EXCLUDED_HOSTS` or `DASHBOARD_HOST`, a link that is off or deliberately empty.
 - If a theme is missing on the server (no file in css-files and not published), the button
   publishes it from `themes/huisstijl`, `themes/modules`, `themes/apps`, `themes/varianten`,

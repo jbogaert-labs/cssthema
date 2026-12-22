@@ -7,7 +7,7 @@
    60 PI-HOLE (v6, AdminLTE 2 + Bootstrap 3)
    De rest gaat via AdminLTE (32) en Bootstrap 3 (30). Herkenning: de eigen
    stylesheet style/pi-hole.css. Kleuren naar Pi-holes eigen donkere thema
-   (default-dark, EUPL) en het palet van allow.
+   (default-dark, EUPL) en het palet van de huisstijl.
    Getest met pihole/pihole:latest (web v6.6, thema default-auto, lichte modus).
 
    LET OP: Pi-hole stuurt zelf een CSP-header (style-src 'self'

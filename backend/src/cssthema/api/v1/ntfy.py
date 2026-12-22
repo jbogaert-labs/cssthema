@@ -173,8 +173,8 @@ async def test_ntfy(request: Request, session: DbSession, _: AdminSession) -> Nt
     async with httpx.AsyncClient(transport=transport, timeout=ntfy.TIMEOUT_S) as http:
         sent, error = await ntfy.send(
             config,
-            "cssthema: testmelding",
-            "Meldingen van cssthema komen aan. Je krijgt alleen nog iets bij een probleem.",
+            "LookForge: testmelding",
+            "Meldingen van LookForge komen aan. Je krijgt alleen nog iets bij een probleem.",
             priority=ntfy.INFO,
             tags="white_check_mark,cssthema",
             path="/settings",

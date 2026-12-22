@@ -1,5 +1,5 @@
 {
-  "appName": "cssthema",
+  "appName": "LookForge",
   "comingLater": "This screen arrives in a later version.",
   "loading": "Loading…",
   "close": "Close",
@@ -18,7 +18,7 @@
   "backgroundReduced": "Off: your system asks for reduced motion",
   "themeLabel": "Theme",
   "themeTitle": "Colour theme of the dashboard (shared with your other apps on the same domain)",
-  "themeOwn": "cssthema",
+  "themeOwn": "LookForge",
   "themeAuto": "Auto (system)",
   "themeDonker": "Dark",
   "themeLicht": "Light",
@@ -34,8 +34,8 @@
   "routeErrorTitle": "Something went wrong",
   "routeErrorHint": "This page could not be shown. Reload the page or go back to the dashboard.",
   "routeErrorLine": "Error while showing this page",
-  "staleTitle": "New version of cssthema",
-  "staleHint": "cssthema was updated while this tab was open. Reload the page to load the new version.",
+  "staleTitle": "New version of LookForge",
+  "staleHint": "LookForge was updated while this tab was open. Reload the page to load the new version.",
   "staleError": "Part of the previous version is no longer available",
   "reload": "Reload",
   "uploadDefaultsZip": "Unpacked zip: a new version when the name exists, published right away (like themes/ from the repo). Choose something else below if you do not want that.",
@@ -53,7 +53,7 @@
   "uploadDefaultsLoading": "Fetching existing themes: whether a file becomes a new version depends on whether its name exists.",
   "uploadDefaultsUnknown": "The existing themes could not be fetched, so the plain defaults are shown below (new theme, no publish). If it is an existing theme, choose 'New version of the existing theme' and 'Yes, publish' yourself.",
   "openDashboardTitle": "Dashboard without sign-in",
-  "openDashboardText": "Anyone on your network can change themes and scripts that run in all your apps here, without signing in. Turn sign-in on at the server (then Authentik via docs/ops/authentik-login.md):",
+  "openDashboardText": "Anyone on your network can change themes and scripts that run in all your apps here, without signing in. Turn sign-in on at the server (Authentik can be added later, see Configuration in the documentation):",
   "passwordShow": "Show password",
   "passwordHide": "Hide password",
   "shortcuts": "Keyboard shortcuts",
@@ -64,5 +64,6 @@
   "keyPalette": "Commands in the editor",
   "notFoundNav": "Go to another page",
   "languageName": "English",
-  "switchToThis": "Switch to English"
+  "switchToThis": "Switch to English",
+  "tagline": "LookForge: one look for all your self-hosted apps"
 }
