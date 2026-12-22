@@ -11,13 +11,12 @@ from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, Field
 
 from cssthema import ctset
-from cssthema.api.deps import CurrentUser, DbSession, api_key_scopes, client_ip
+from cssthema.api.deps import Ctx, CurrentUser, DbSession, client_ip
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.api.v1.users import Admin
 from cssthema.config import Settings
-from cssthema.db.models.enums import UserRole
 from cssthema.domain.hosts import HOSTNAME_RE
-from cssthema.services import ctset_service
+from cssthema.services import ctset_service, script_rights
 
 router = APIRouter(prefix="/themaset", tags=["themaset"])
 
@@ -156,6 +155,7 @@ async def put_host(
     request: Request,
     session: DbSession,
     user: CurrentUser,
+    ctx: Ctx,
 ) -> Themaset:
     """Een host instellen (nieuw of wijzigen)."""
     themes = [t.slug for t in await ctset_service.themes(session)]
@@ -170,16 +170,8 @@ async def put_host(
         raise _bad(str(exc)) from exc
     config = await ctset_service.load_config(session)
     before = config.hosts.get(host.hostname)
-    if host.extra_js != (before.extra_js if before is not None else []) and (
-        user.role != UserRole.ADMIN or api_key_scopes(request) is not None
-    ):
-        raise ProblemError(
-            403,
-            "forbidden_role",
-            "Alleen voor admins",
-            detail="Scripts (extra_js) in de themaset wijzigen vraagt de rol Admin, aangemeld "
-            "in het dashboard.",
-        )
+    if host.extra_js != (before.extra_js if before is not None else []):
+        script_rights.require(ctx)
     config.hosts[host.hostname] = host
     await ctset_service.save_config(
         session,

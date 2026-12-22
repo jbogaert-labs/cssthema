@@ -135,8 +135,15 @@ async def logout_url(settings: Settings, http: httpx.AsyncClient) -> str | None:
 
 
 def authorization_url(
-    settings: Settings, found: Provider, state: str, verifier: str, redirect_uri: str
+    settings: Settings,
+    found: Provider,
+    state: str,
+    verifier: str,
+    redirect_uri: str,
+    *,
+    fresh: bool = False,
 ) -> str:
+    """`fresh`: ook wie al bij de provider aangemeld is, moet zich opnieuw aanmelden."""
     query = urlencode(
         {
             "response_type": "code",
@@ -146,6 +153,7 @@ def authorization_url(
             "state": state,
             "code_challenge": oidc.challenge(verifier),
             "code_challenge_method": "S256",
+            **({"prompt": "login", "max_age": "0"} if fresh else {}),
         }
     )
     separator = "&" if "?" in found.authorization_endpoint else "?"

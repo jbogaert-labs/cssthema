@@ -460,6 +460,30 @@ async def test_sso_account_gets_local_password_after_fresh_authentik_login(
         assert await session.scalar(select(func.count()).select_from(User)) == before
 
 
+async def test_sso_account_confirms_through_authentik_before_changing_scripts(
+    client: AsyncClient, authentik: FakeAuthentik
+) -> None:
+    await _login(client, authentik, ["cssthema-admins"])
+    host = {"hostname": f"it-{uuid.uuid4().hex[:8]}.example.be", "scripts": ["a-b"]}
+    denied = await client.post("/api/v1/hosts", json=host)
+    assert denied.status_code == 403 and denied.json()["code"] == "confirmation_required"
+    assert (await client.post("/api/v1/auth/confirm", json={"password": "x"})).status_code == 409
+    start = await client.post("/api/v1/auth/sso/reauth", json={"purpose": "scripts"})
+    query = parse_qs(urlsplit(start.json()["redirect_to"]).query)
+    # Ook wie nog bij Authentik aangemeld is, moet zich daar opnieuw aanmelden.
+    assert query["prompt"] == ["login"] and query["max_age"] == ["0"]
+    back = await client.get(
+        "/api/v1/auth/oidc/callback", params={"code": "goede-code", "state": query["state"][0]}
+    )
+    assert back.headers["location"] == "/settings?sso=scripts"
+    # Deze bevestiging opent alleen de scripts, niet het kiezen van een wachtwoord.
+    other = await client.post("/api/v1/auth/local/enable", json={"new_password": PASSWORD})
+    assert other.status_code == 403
+    created = await client.post("/api/v1/hosts", json=host)
+    assert created.status_code == 201, created.text
+    await client.delete(f"/api/v1/hosts/{created.json()['id']}")
+
+
 async def test_fresh_login_must_be_the_same_authentik_user(
     client: AsyncClient, authentik: FakeAuthentik
 ) -> None:

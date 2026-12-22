@@ -66,3 +66,6 @@ host-koppeling toevoegen of weghalen (ook `*` en de acties bulk, import en huiss
 koppeling met scripts aanzetten of hernoemen, een koppeling weghalen of hernoemen
 waardoor die host de scripts van `*` krijgt, of `extra_js` in de gedeelde themaset wijzigen.
 Een Editor beheert thema's, paletten en de CSS van hosts. Een API-key kan nooit scripts wijzigen.
+
+Met aanmelden aan vraagt het dashboard vóór zo'n wijziging je wachtwoord en MFA-code (of een
+nieuwe aanmelding met SSO). Die bevestiging geldt 10 minuten in dezelfde browser.

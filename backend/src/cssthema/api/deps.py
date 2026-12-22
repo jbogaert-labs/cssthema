@@ -13,7 +13,7 @@ from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.db.models import User
 from cssthema.db.models.enums import ApiKeyScope, UserRole
-from cssthema.domain.auth import oidc, session_token
+from cssthema.domain.auth import confirmation, oidc, session_token
 from cssthema.repositories import users as user_repo
 from cssthema.services import accounts, session_revocation, sso_settings
 from cssthema.services import api_keys as api_key_service
@@ -304,6 +304,13 @@ def get_service_context(
             request_id=getattr(request.state, "request_id", None),
             api_key_id=getattr(request.state, "api_key_id", None),
             may_change_scripts=user.role == UserRole.ADMIN and scopes is None,
+            confirmed=not settings.login_required
+            or confirmation.is_valid(
+                settings.secret_key.get_secret_value(),
+                request.cookies.get(confirmation.COOKIE_NAME),
+                user.id,
+                user.session_version,
+            ),
             may_publish=scopes is None or ApiKeyScope.THEMES_PUBLISH in scopes,
         ),
         delivery=request.app.state.css_delivery,

@@ -15,6 +15,7 @@ SESSION_ONLY = {
     "api_keys_list",
     "api_keys_rename",
     "api_keys_revoke",
+    "auth_confirm",
     "auth_local_enable",
     "auth_login",
     "auth_logins",

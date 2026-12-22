@@ -1,7 +1,8 @@
 {
   "Dit kan niet met een API-key; meld je aan op het dashboard.": "This cannot be done with an API key; sign in to the dashboard.",
   "Deze key mist een scope voor dit endpoint: {wanted}.": "This key lacks a scope for this endpoint: {wanted}.",
-  "Scripts (extra_js) in de themaset wijzigen vraagt de rol Admin, aangemeld in het dashboard.": "Changing scripts (extra_js) in the theme set requires the Admin role, signed in to the dashboard.",
+  "Bevestig eerst dat jij het bent": "First confirm that it is you",
+  "Wijzigen welke scripts in je apps draaien vraagt opnieuw je wachtwoord en MFA-code. Daarna kan je 10 minuten verder.": "Changing which scripts run in your apps asks for your password and MFA code again. After that you can continue for 10 minutes.",
   "Scripts en de scripts van een host wijzigen vraagt de rol Admin, aangemeld in het dashboard.": "Changing scripts or the scripts of a host requires the Admin role, signed in to the dashboard.",
   "token {name}: {result.errors[0].message}": "token {name}: {result.errors[0].message}",
   "de waarde van token {name} is te lang (hoogstens {MAX_TOKEN_VALUE} tekens)": "the value of token {name} is too long (at most {MAX_TOKEN_VALUE} characters)",

@@ -27,7 +27,7 @@ from cssthema.api.deps import (
 )
 from cssthema.api.errors import ProblemError
 from cssthema.db.models import AuditLog, User
-from cssthema.domain.auth import oidc, session_token
+from cssthema.domain.auth import confirmation, oidc, session_token
 from cssthema.logging import get_logger
 from cssthema.repositories import users as user_repo
 from cssthema.services import accounts, ntfy, oidc_login, session_revocation
@@ -65,7 +65,7 @@ class AuthState(BaseModel):
 
 
 class IdentityConfirm(BaseModel):
-    """Wachtwoord en MFA-code opnieuw, vóór koppelen of ontkoppelen (S4)."""
+    """Wachtwoord en MFA-code opnieuw, vóór een gevoelige stap (S4, scripts)."""
 
     password: str = Field(max_length=256)
     code: str | None = Field(default=None, max_length=16)
@@ -94,6 +94,9 @@ class MfaStart(BaseModel):
 
 class MfaConfirm(BaseModel):
     code: str = Field(max_length=16)
+
+
+_API_PATH = "/api/v1"
 
 
 def _state(mode: Mode, user: User | None, *, sso: bool = False) -> AuthState:
@@ -148,10 +151,24 @@ def _set_cookie(request: Request, response: Response, settings: AppSettings, use
 
 
 def _clear_cookie(request: Request, response: Response) -> None:
-    """De sessiecookie wissen, met dezelfde attributen als waarmee hij gezet werd."""
-    response.delete_cookie(
-        session_token.COOKIE_NAME,
-        path="/",
+    """De sessiecookie (en een verse bevestiging) wissen, met dezelfde attributen als waarmee
+    ze gezet werden."""
+    for name, path in ((session_token.COOKIE_NAME, "/"), (confirmation.COOKIE_NAME, _API_PATH)):
+        response.delete_cookie(
+            name,
+            path=path,
+            httponly=True,
+            samesite="strict",
+            secure=request.url.scheme == "https",
+        )
+
+
+def _set_confirmed(request: Request, response: Response, settings: AppSettings, user: User) -> None:
+    response.set_cookie(
+        confirmation.COOKIE_NAME,
+        confirmation.issue(settings.secret_key.get_secret_value(), user.id, user.session_version),
+        max_age=confirmation.TTL_SECONDS,
+        path=_API_PATH,
         httponly=True,
         samesite="strict",
         secure=request.url.scheme == "https",
@@ -327,6 +344,30 @@ async def change_password(
     return _state(settings.auth_mode, user, sso=settings.sso_enabled)
 
 
+class Confirmed(BaseModel):
+    expires_in: int = Field(description="Zoveel seconden kan je scripts wijzigen.")
+
+
+@router.post("/confirm", response_model=Confirmed, operation_id="auth_confirm")
+async def confirm(
+    body: IdentityConfirm,
+    request: Request,
+    response: Response,
+    session: DbSession,
+    settings: AppSettings,
+    user: SessionUser,
+) -> Confirmed:
+    """Opnieuw wachtwoord en MFA-code, vóór het wijzigen van scripts (`confirmation_required`).
+
+    Een account zonder lokaal wachtwoord bevestigt via Authentik (`/auth/sso/reauth`).
+    """
+    _require_local(settings)
+    await accounts.confirm_identity(session, user, body.password, body.code, ip=client_ip(request))
+    await session.commit()
+    _set_confirmed(request, response, settings, user)
+    return Confirmed(expires_in=confirmation.TTL_SECONDS)
+
+
 @router.post("/mfa/start", response_model=MfaStart, operation_id="auth_mfa_start")
 async def mfa_start(session: DbSession, settings: AppSettings, user: SessionUser) -> MfaStart:
     """Nieuw TOTP-geheim met QR-code; geldt pas na `/auth/mfa/confirm` met een juiste code."""
@@ -399,7 +440,10 @@ async def _begin_flow(
     cookie = oidc.issue_flow(
         settings.secret_key.get_secret_value(), state, verifier, redirect_uri, link_user, purpose
     )
-    return oidc_login.authorization_url(settings, found, state, verifier, redirect_uri), cookie
+    url = oidc_login.authorization_url(
+        settings, found, state, verifier, redirect_uri, fresh=purpose in ("lokaal", "scripts")
+    )
+    return url, cookie
 
 
 def _sso_health(request: Request, settings: AppSettings, exc: Exception | None) -> None:
@@ -457,7 +501,7 @@ async def oidc_callback(
     if flow is None or not state or not code or not hmac.compare_digest(flow.state, state):
         return _back_to_login("verlopen")
     transport = getattr(request.app.state, "oidc_transport", None)
-    if flow.link_user is not None and flow.purpose == "lokaal":
+    if flow.link_user is not None and flow.purpose in ("lokaal", "scripts"):
         return await _finish_fresh(request, session, settings, code, flow)
     if flow.link_user is not None:
         return await _finish_link(request, session, settings, code, flow)
@@ -584,23 +628,38 @@ async def _finish_link(
 _AUTH_PATH = "/api/v1/auth"
 
 
+class ReauthRequest(BaseModel):
+    purpose: Literal["lokaal", "scripts"] = Field(
+        default="lokaal",
+        description="Waarvoor: een eigen wachtwoord kiezen, of scripts wijzigen.",
+    )
+
+
 class LocalEnable(BaseModel):
     new_password: str = Field(max_length=256)
 
 
 @router.post("/sso/reauth", response_model=SsoLinkStart, operation_id="auth_sso_reauth")
 async def sso_reauth(
-    request: Request, response: Response, settings: AppSettings, user: SessionUser
+    request: Request,
+    response: Response,
+    settings: AppSettings,
+    user: SessionUser,
+    body: ReauthRequest | None = None,
 ) -> SsoLinkStart:
     """Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord
-    kiezen (S5). Na de terugkeer: `/settings?sso=bevestigd`."""
+    kiezen (S5) of 10 minuten scripts wijzigen. Na de terugkeer: `/settings?sso=bevestigd` of
+    `/settings?sso=scripts`."""
     if not settings.sso_enabled:
         raise ProblemError(409, "sso_off", "Authentik staat uit")
     if accounts.is_local(user):
         raise ProblemError(409, "already_local", "Dit account heeft al een lokaal wachtwoord")
     try:
         url, flow_cookie = await _begin_flow(
-            request, settings, link_user=str(user.id), purpose="lokaal"
+            request,
+            settings,
+            link_user=str(user.id),
+            purpose=body.purpose if body is not None else "lokaal",
         )
     except oidc_login.OidcError as exc:
         _sso_health(request, settings, exc)
@@ -615,7 +674,7 @@ async def _finish_fresh(
     request: Request, session: DbSession, settings: AppSettings, code: str, flow: oidc.Flow
 ) -> RedirectResponse:
     """Terug van Authentik na "opnieuw bevestigen": alleen voor hetzelfde account en dezelfde
-    Authentik-gebruiker; dan 10 minuten lang een wachtwoord mogen kiezen."""
+    Authentik-gebruiker; dan 10 minuten lang een wachtwoord mogen kiezen of scripts wijzigen."""
     try:
         user = await get_session_user(request, session, settings)
     except ProblemError:
@@ -634,6 +693,10 @@ async def _finish_fresh(
     subject = oidc.SUBJECT_PREFIX + str(claims["sub"])
     if subject not in (user.oidc_subject, user.sso_subject):
         return _back_to_settings("sso_fout=ander_account")
+    if flow.purpose == "scripts":
+        response = _back_to_settings("sso=scripts")
+        _set_confirmed(request, response, settings, user)
+        return response
     response = _back_to_settings("sso=bevestigd")
     response.set_cookie(
         oidc.FRESH_COOKIE,

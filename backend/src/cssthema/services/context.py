@@ -27,6 +27,9 @@ class Actor:
     # Mag scripts en de scripts van host-koppelingen wijzigen (services/script_rights.py):
     # in het dashboard alleen een Admin met een sessie; CLI's en interne taken wel.
     may_change_scripts: bool = True
+    # Gaf zonet opnieuw wachtwoord en MFA-code (domain/auth/confirmation.py); zonder login
+    # (AUTH_MODE=geen) valt er niets te bevestigen.
+    confirmed: bool = True
     # Mag iets live zetten of weghalen (services/publish_rights.py): met een API-key alleen
     # met de scope themes:publish.
     may_publish: bool = True
