@@ -21,7 +21,9 @@ case "$*" in
 esac
 """
 DOCKER = """#!/bin/bash
+echo "docker $*" >>"$LOG"
 case "$*" in
+    *"cssthema-account list"*) [ -n "${ACCOUNTS:-}" ] && echo "$ACCOUNTS" ;;
     "compose version --short") echo 2.30.0 ;;
     info*DockerRootDir*) echo / ;;
 esac
@@ -106,6 +108,20 @@ def test_docker_moves_latest_to_a_fixed_release(docker: Docker) -> None:
     docker.run("v1.2.3", CSSTHEMA_VERSION="latest")
     assert docker.compose_from() == "v1.2.3"
     assert docker.run("v1.3.0") == "v1.3.0"
+
+
+def test_docker_creates_an_admin_whenever_no_local_account_exists(docker: Docker) -> None:
+    from cssthema.account_cli import listing
+
+    [none] = listing([], [])
+    docker.run("v1.2.3", ACCOUNTS=none)
+    assert "cssthema-account nieuw admin@cssthema" in docker.log.read_text()
+    # A second run (for example after a first attempt that failed after writing .env) still
+    # creates one when there is none, and leaves an existing account alone.
+    docker.run("v1.2.3", ACCOUNTS=none)
+    assert "cssthema-account nieuw" in docker.log.read_text()
+    docker.run("v1.2.3", ACCOUNTS="admin@cssthema  admin  active")
+    assert "cssthema-account nieuw" not in docker.log.read_text()
 
 
 # --- Debian zonder Docker: de bootstrap van `curl … | bash` ------------------------------------

@@ -68,6 +68,14 @@ a new major version. Release notes of each version are the section below with it
 
 ### Fixed
 
+- Editing a palette now makes every theme that uses it publishable again, and publishing puts the
+  new colours live. Before, publishing was refused as "no changes" and the old colours stayed.
+- Self-update no longer stops with "no folder returned" when the backup prints a note about its
+  folder (for example a `BACKUP_DIR` on the root disk).
+- The Docker installer creates the first admin account whenever there is no local account yet,
+  also when a first attempt failed after writing `.env`.
+- Docker installs no longer warn on the dashboard about a missing backup: the warning only
+  appears where a backup has run or a backup timer is expected.
 - The theme editor preview of an app that builds its pages with JavaScript only showed the app's
   start screen (a logo and a spinner), because pages are fetched without running scripts. The
   preview now says so and offers *Clone with your browser* right there; a clone saved from the

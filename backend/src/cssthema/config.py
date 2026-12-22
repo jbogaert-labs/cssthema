@@ -125,7 +125,7 @@ class Settings(BaseSettings):
     # Assets (snapshots, stylesheets en screenshots uit de capture-zips), content-addressed.
     storage_dir: Path = Path("/var/lib/cssthema/storage")
     # Hier zet cssthema-backup `laatste-backup` en `laatste-controle` (tijdstippen), die Beheer >
-    # Systeem en het dashboard tonen (R6-6). Bestaat de map niet (Docker), dan geen back-upinfo.
+    # Systeem en het dashboard tonen (R6-6). Onder Docker pas zodra er een back-up gelopen heeft.
     state_dir: Path = Path("/var/lib/cssthema")
     # Grootte van één capture-zip (vastleggen.py maakt delen van hoogstens 24 MB).
     capture_max_bytes: int = Field(default=25 * 1024 * 1024, gt=0)

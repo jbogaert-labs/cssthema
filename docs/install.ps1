@@ -6,7 +6,7 @@
 #   1. checks RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker Desktop with winget when it is missing, and checks that Docker
 #      is running and has Compose v2;
-#   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (main) into
+#   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into
 #      %USERPROFILE%\cssthema;
 #   4. writes .env with random secrets (only the current user can read it), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
@@ -242,7 +242,13 @@
             if ($LASTEXITCODE -ne 0) {
                 throw "cssthema did not become healthy; see: cd `"$Dir`"; docker compose logs"
             }
-            if ($newInstall) {
+            # A first admin account whenever there is no local account yet, not only on the
+            # first run: a first attempt that failed after writing .env would leave none.
+            # `cssthema-account list` says so when there is no local account yet.
+            $accounts = (& docker compose exec -T api cssthema-account list 2>$null | Out-String)
+            $loginHint = '(log in with your account, then choose your own password and MFA)'
+            if ($accounts -match 'No local accounts yet') {
+                $loginHint = '(log in with the account above, then choose your own password and MFA)'
                 Say "Creating the first admin account $AdminEmail"
                 & docker compose exec -T api cssthema-account nieuw $AdminEmail --rol admin
                 if ($LASTEXITCODE -ne 0) {
@@ -260,7 +266,7 @@
         Write-Host ''
         Write-Host 'cssthema is running.' -ForegroundColor Green
         Write-Host "  Dashboard:     $url"
-        Write-Host '                 (log in with the account above, then choose your own password and MFA)'
+        Write-Host "                 $loginHint"
         Write-Host "  Documentation: $DocsUrl"
         Write-Host '  Update:        run the same command again'
         Write-Host "  Settings:      $envFile (then: cd `"$Dir`"; docker compose up -d)"

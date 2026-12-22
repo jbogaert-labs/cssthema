@@ -15,6 +15,7 @@ from sqlalchemy import (
     delete,
     false,
     func,
+    literal,
     or_,
     select,
     tuple_,
@@ -25,7 +26,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, defer
 
-from cssthema.db.models import Theme, ThemeSlugRedirect, ThemeVersion
+from cssthema.db.models import Palette, Theme, ThemeSlugRedirect, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus
 
 ThemeSort = Literal["-updated_at", "name", "-created_at", "-size"]
@@ -104,7 +105,26 @@ def draft_dirty_expression() -> ColumnElement[bool]:
         else_=or_(
             Theme.draft_css != _published.css_source,
             Theme.palette_id.is_distinct_from(_published.palette_id),
+            palette_changed_expression(),
         ),
+    )
+
+
+def palette_changed_expression() -> ColumnElement[bool]:
+    """The linked palette's tokens differ from the snapshot in the live version.
+
+    Versions published before snapshots existed (no snapshot) count as unchanged, so an upgrade
+    does not mark every theme with a palette as changed.
+    """
+    current = (
+        select(Palette.tokens)
+        .where(Palette.id == Theme.palette_id, Palette.deleted_at.is_(None))
+        .scalar_subquery()
+    )
+    return and_(
+        Theme.palette_id.is_not(None),
+        _published.palette_snapshot.is_not(None),
+        func.coalesce(current, literal({}, type_=postgresql.JSONB)) != _published.palette_snapshot,
     )
 
 

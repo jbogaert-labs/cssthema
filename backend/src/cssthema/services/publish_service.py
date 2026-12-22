@@ -51,6 +51,16 @@ async def palette_tokens(
     return ordered_tokens(palette.tokens)
 
 
+def palette_changed(snapshot: dict[str, Any] | None, tokens: dict[str, str] | None) -> bool:
+    """The palette's current tokens differ from those a version was compiled with.
+
+    A version without a snapshot (published before snapshots existed) counts as unchanged.
+    """
+    if snapshot is None:
+        return False
+    return dict(snapshot) != (tokens or {})
+
+
 def lint_failed(result: LintResult, *, prefix: str = "") -> LintFailedError:
     count = len(result.errors)
     noun = "fout" if count == 1 else "fouten"
@@ -169,10 +179,12 @@ async def publish(
     await check_lock(ctx, theme, LockExpectation.exactly(expected_lock_version))
 
     live = await live_version(ctx, theme)
+    tokens = await palette_tokens(ctx, theme.palette_id)
     if (
         live is not None
         and live.css_source == theme.draft_css
         and live.palette_id == theme.palette_id
+        and not palette_changed(live.palette_snapshot, tokens)
     ):
         raise StateConflictError(
             f"Geen wijzigingen t.o.v. v{live.version_number}",
@@ -189,7 +201,7 @@ async def publish(
         source=VersionSource.MANUAL,
         message=message,
         palette_id=theme.palette_id,
-        tokens=await palette_tokens(ctx, theme.palette_id),
+        tokens=tokens,
         lint_warnings=result.warnings,
         make_live=True,
     )

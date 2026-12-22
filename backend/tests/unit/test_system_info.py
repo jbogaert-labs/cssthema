@@ -58,3 +58,17 @@ def test_collect_reports_commit(tmp_path: Path) -> None:
     info = asyncio.run(system_info.collect(session, redis, settings, None))
     assert info.commit == sha
     assert info.commit_short == "1daad6f"
+
+
+def test_docker_expects_a_backup_only_once_one_ran(tmp_path: Path) -> None:
+    """Under Docker the state folder exists through the css-files mount, without a timer."""
+    from cssthema.config import Settings
+    from cssthema.services.system_info import backup_expected
+
+    settings = Settings(state_dir=tmp_path)
+    assert backup_expected(settings, "docker", None) is False
+    assert backup_expected(settings, "docker", datetime(2026, 12, 1)) is True
+    assert backup_expected(settings, "debian", None) is True
+    assert backup_expected(settings, "clusterforge", None) is True
+    missing = Settings(state_dir=tmp_path / "missing")
+    assert backup_expected(missing, "debian", None) is False

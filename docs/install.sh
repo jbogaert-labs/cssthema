@@ -7,7 +7,7 @@
 # What it does:
 #   1. checks the CPU architecture, RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker (get.docker.com) when it is missing, and checks Compose v2;
-#   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (main) into /opt/cssthema;
+#   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into /opt/cssthema;
 #   4. writes /opt/cssthema/.env with random secrets (chmod 600), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
 #      a new install, and prints the address and the documentation link.
@@ -211,7 +211,6 @@ random_hex() {
     fi
 }
 
-new_install=no
 if as_root test -e "$DIR/.env"; then
     say "Keeping the existing $DIR/.env"
     if [ "$manage_version" = yes ] && [ "$env_version" != "$version" ]; then
@@ -224,7 +223,6 @@ if as_root test -e "$DIR/.env"; then
     fi
 else
     say "Writing $DIR/.env with random secrets"
-    new_install=yes
     umask 077
     {
         echo "# Written by install.sh on $(date -u +%Y-%m-%d). Settings: $DOCS_URL"
@@ -263,12 +261,19 @@ say "Starting (database migrations run automatically)"
 as_root docker compose up -d --wait --wait-timeout 300 ||
     fail "LookForge did not become healthy; see: cd $DIR && sudo docker compose logs"
 
-if [ "$new_install" = yes ]; then
+# A first admin account whenever there is no local account yet, not only on the first run: a
+# first attempt that failed after writing .env (port in use, pull failed) would leave none.
+# `cssthema-account list` says so when there is no local account yet.
+accounts="$(as_root docker compose exec -T api cssthema-account list </dev/null 2>/dev/null || true)"
+login_hint="log in with your account"
+case "$accounts" in *"No local accounts yet"*)
+    login_hint="log in with the account above"
     say "Creating the first admin account $ADMIN_EMAIL"
     # </dev/null: without it the command reads the rest of this script from the pipe (curl | bash).
     as_root docker compose exec -T api cssthema-account nieuw "$ADMIN_EMAIL" --rol admin </dev/null ||
         warn "could not create the account. Try: cd $DIR && sudo docker compose exec api cssthema-account nieuw $ADMIN_EMAIL --rol admin"
-fi
+    ;;
+esac
 
 port="$(as_root sed -n 's/^HTTP_PORT=//p' "$DIR/.env" | head -n 1)"
 css_url="$(as_root sed -n 's/^PUBLIC_BASE_URL=//p' "$DIR/.env" | head -n 1)"
@@ -277,7 +282,7 @@ cat <<EOF
 
 LookForge is running.
   Dashboard:     http://${ip:-localhost}:${port:-$HTTP_PORT}/
-                 (log in with the account above, then choose your own password and MFA)
+                 ($login_hint, then choose your own password and MFA)
   CSS address:   ${css_url:-not set}
   Documentation: $DOCS_URL
   Update:        run the same command again
