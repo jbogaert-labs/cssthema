@@ -28,10 +28,22 @@ from cssthema.services.errors import (
 LOCAL_PREFIX = "lokaal:"
 MAX_FAILED = 10
 LOCK_MINUTES = 15
+# Tijdens een blokkering: zoveel foute MFA-codes (met het juiste wachtwoord), dan niets meer
+# tot de blokkering voorbij is.
+MAX_LOCKED_CODES = 5
 
 
 class LoginFailedError(ServiceError):
     status, code = 401, "invalid_credentials"
+
+
+class WrongCodeError(LoginFailedError):
+    """Wachtwoord klopt, code niet. Voor de client gelijk aan LoginFailedError."""
+
+    def __init__(self, title: str, *, user_id: uuid.UUID, email: str, detail: str | None) -> None:
+        super().__init__(title, detail=detail)
+        self.user_id = user_id
+        self.email = email
 
 
 class MfaRequiredError(ServiceError):
@@ -214,26 +226,30 @@ async def authenticate(
     user = await find_local(session, email)
     stored = user.password_hash if user is not None else None
     ok = await to_thread.run_sync(passwords.verify_password, password, stored)
+    if user is not None:
+        # Rij vast tot het einde van deze poging: gelijktijdige pogingen tellen elk mee.
+        await session.refresh(user, with_for_update=True)
+        ok = ok and user.password_hash == stored
     now = _now()
-    locked = user is not None and user.locked_until is not None and user.locked_until > now
-    if locked and user is not None and ok and user.is_active:
+    if user is None or not user.is_active:
+        raise failed
+    if _is_locked(user, now):
         # Tijdens een blokkering komt alleen binnen wie wachtwoord én een geldige MFA-code in
         # één keer geeft: zo kan iemand met alleen het e-mailadres de eigenaar niet buitensluiten.
         # Zonder code volgt de gewone foutmelding, zodat de blokkering niet verraadt of het
-        # wachtwoord klopte.
-        step = (
-            totp.verify(user.totp_secret, code, last_step=user.totp_last_step)
-            if user.totp_secret is not None and code and code.strip()
-            else None
-        )
-        if step is None:
+        # wachtwoord klopte. Foute codes tellen apart (failed_logins, hoogstens
+        # MAX_LOCKED_CODES); niets hiervan verlengt de blokkering.
+        if not ok or user.totp_secret is None or not code or not code.strip():
             raise failed
-    elif user is None or not user.is_active or not ok or locked:
-        # Fouten tijdens een lopende blokkering tellen niet: ze verlengen de blokkering niet.
-        if user is not None and not ok and not locked:
-            _register_failure(user, now)
-            _audit(session, "account.login_denied", user, None, ip, {"reden": "wachtwoord"})
-            await session.commit()
+        spent = user.failed_logins >= MAX_LOCKED_CODES
+        if spent or totp.verify(user.totp_secret, code, last_step=user.totp_last_step) is None:
+            if not spent:
+                user.failed_logins += 1
+            raise await _wrong_code(session, user, email, ip, failed, locked=True)
+    elif not ok:
+        _register_failure(user, now)
+        _audit(session, "account.login_denied", user, None, ip, {"reden": "wachtwoord"})
+        await session.commit()
         raise failed
     if user.must_change_password and user.password_expires_at and user.password_expires_at < now:
         raise TempPasswordExpiredError(
@@ -246,9 +262,7 @@ async def authenticate(
         step = totp.verify(user.totp_secret, code, last_step=user.totp_last_step)
         if step is None:
             _register_failure(user, now)
-            _audit(session, "account.login_denied", user, None, ip, {"reden": "mfa-code"})
-            await session.commit()
-            raise failed
+            raise await _wrong_code(session, user, email, ip, failed, locked=False)
         user.totp_last_step = step
     user.failed_logins = 0
     user.locked_until = None
@@ -258,7 +272,33 @@ async def authenticate(
     return user
 
 
+async def _wrong_code(
+    session: AsyncSession,
+    user: User,
+    email: str,
+    ip: str | None,
+    failed: LoginFailedError,
+    *,
+    locked: bool,
+) -> WrongCodeError:
+    changes: dict[str, Any] = {"reden": "mfa-code"}
+    if locked:
+        changes["geblokkeerd"] = True
+    error = WrongCodeError(failed.title, user_id=user.id, email=email, detail=failed.detail)
+    _audit(session, "account.login_denied", user, None, ip, changes)
+    await session.commit()
+    return error
+
+
+def _is_locked(user: User, now: datetime) -> bool:
+    return user.locked_until is not None and user.locked_until > now
+
+
 def _register_failure(user: User, now: datetime) -> None:
+    if user.locked_until is not None and user.locked_until <= now:
+        # Voorbije blokkering: de codes die toen telden, tellen nu niet meer mee.
+        user.locked_until = None
+        user.failed_logins = 0
     user.failed_logins = (user.failed_logins or 0) + 1
     if user.failed_logins >= MAX_FAILED:
         user.locked_until = now + timedelta(minutes=LOCK_MINUTES)
@@ -277,8 +317,10 @@ async def confirm_identity(
             "Dit account heeft geen lokaal wachtwoord",
             detail="Stel eerst een wachtwoord en MFA in voor dit account.",
         )
+    # Rij vast: gelijktijdige pogingen tellen elk mee.
+    await session.refresh(user, with_for_update=True)
     now = _now()
-    if user.locked_until is not None and user.locked_until > now:
+    if _is_locked(user, now):
         raise InvalidInputError(
             "Account tijdelijk geblokkeerd",
             errors=[field_error("password", "Te veel foute pogingen; probeer later opnieuw.")],
@@ -382,8 +424,10 @@ async def enable_local_temporary(
 async def change_password(
     session: AsyncSession, user: User, current: str, new: str, *, ip: str | None
 ) -> None:
+    # Rij vast: gelijktijdige pogingen tellen elk mee.
+    await session.refresh(user, with_for_update=True)
     now = _now()
-    if user.locked_until is not None and user.locked_until > now:
+    if _is_locked(user, now):
         raise InvalidInputError(
             "Account tijdelijk geblokkeerd",
             errors=[

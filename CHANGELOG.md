@@ -10,6 +10,8 @@ a new major version. Release notes of each version are the section below with it
 
 - The sign-in and account endpoints (`/api/v1/auth`) accept a dashboard session only, not an API
   key.
+- A wrong MFA code together with the right password is always in the audit log and sends a
+  notification when notifications are on.
 
 ## [0.13.0] - 2026-12-21
 
