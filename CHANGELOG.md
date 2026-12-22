@@ -26,6 +26,10 @@ a new major version. Release notes of each version are the section below with it
   scripts of the default binding (`*`).
 - The dashboard asks for your password and MFA code (or a new SSO sign-in) before a change to
   scripts or to the scripts of a host. The confirmation counts for 10 minutes.
+- Script links in the fixed block of a host (*NPM config*, `regel.py --per-app`) now carry a
+  version and an integrity value. Copy those blocks again after updating, and after each change
+  to a script; the check on *Hosts* reports blocks that are out of date.
+- With notifications on, every change to a script or to the scripts of a host sends one.
 
 ## [0.13.0] - 2026-12-21
 

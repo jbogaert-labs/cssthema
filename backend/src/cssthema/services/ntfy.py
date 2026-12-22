@@ -39,7 +39,7 @@ import base64
 import hashlib
 import os
 import re
-from collections.abc import Iterable
+from collections.abc import Coroutine, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -602,12 +602,44 @@ def report_later(
     **kwargs: Any,
 ) -> None:
     """Op de achtergrond melden, zodat een request er niet op wacht (bv. een 500)."""
+    _background(report(sessionmaker, settings, **kwargs))
+
+
+def _background(work: Coroutine[Any, Any, Any]) -> None:
     try:
-        task = asyncio.get_running_loop().create_task(report(sessionmaker, settings, **kwargs))
+        task = asyncio.get_running_loop().create_task(work)
     except RuntimeError:
+        work.close()
         return
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
+
+
+async def event(
+    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings, item: Problem
+) -> bool:
+    """Eén losse gebeurtenis melden: geen ontdubbeling, geen "Opgelost"; gooit nooit."""
+    try:
+        async with sessionmaker() as session:
+            if not await plugins.enabled(session, settings, PLUGIN):
+                return False
+            config = await load_config(session, settings)
+    except Exception as exc:
+        log.warning("ntfy_event_failed", error=type(exc).__name__)
+        return False
+    if not config.active or PRIORITIES[item.priority] < PRIORITIES[config.min_priority]:
+        return False
+    ok, _ = await send(
+        config, item.title, item.body, priority=item.priority, tags=item.tags, path=item.path
+    )
+    return ok
+
+
+def event_later(
+    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings, item: Problem
+) -> None:
+    """`event` op de achtergrond, zodat een request er niet op wacht."""
+    _background(event(sessionmaker, settings, item))
 
 
 # Sleutels en problemen die de rest van cssthema gebruikt. Alleen functionele zaken van

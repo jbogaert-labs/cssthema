@@ -16,7 +16,7 @@ from cssthema.api.errors import Problem, ProblemError
 from cssthema.api.v1.users import Admin
 from cssthema.config import Settings
 from cssthema.domain.hosts import HOSTNAME_RE
-from cssthema.services import ctset_service, script_rights
+from cssthema.services import ctset_service, script_notice, script_rights
 
 router = APIRouter(prefix="/themaset", tags=["themaset"])
 
@@ -181,16 +181,19 @@ async def put_host(
         action="themaset.host_updated",
         changes={"host": host.hostname, **body.model_dump()},
     )
+    if host.extra_js != (before.extra_js if before is not None else []):
+        script_notice.themaset(ctx, host.hostname)
     return await _view(request, session)
 
 
 @router.delete("/hosts/{hostname}", response_model=Themaset, operation_id="themaset_host_delete")
 async def delete_host(
-    hostname: Hostname, request: Request, session: DbSession, user: CurrentUser
+    hostname: Hostname, request: Request, session: DbSession, user: CurrentUser, ctx: Ctx
 ) -> Themaset:
     """Een host uit de themaset halen (het blok in NPM haal je zelf weg)."""
     config = await ctset_service.load_config(session)
-    if config.hosts.pop(hostname.strip().lower(), None) is not None:
+    removed = config.hosts.pop(hostname.strip().lower(), None)
+    if removed is not None:
         await ctset_service.save_config(
             session,
             config,
@@ -199,6 +202,8 @@ async def delete_host(
             action="themaset.host_deleted",
             changes={"host": hostname},
         )
+        if removed.extra_js:
+            script_notice.themaset(ctx, removed.hostname)
     return await _view(request, session)
 
 

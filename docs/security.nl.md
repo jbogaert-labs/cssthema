@@ -68,4 +68,11 @@ waardoor die host de scripts van `*` krijgt, of `extra_js` in de gedeelde themas
 Een Editor beheert thema's, paletten en de CSS van hosts. Een API-key kan nooit scripts wijzigen.
 
 Met aanmelden aan vraagt het dashboard vóór zo'n wijziging je wachtwoord en MFA-code (of een
-nieuwe aanmelding met SSO). Die bevestiging geldt 10 minuten in dezelfde browser.
+nieuwe aanmelding met SSO). Die bevestiging geldt 10 minuten in dezelfde browser. Met
+meldingen (ntfy) aan geeft elke wijziging van een script of van de scripts van een host een
+melding.
+
+Het vaste blok per host (*Hosts › NPM-config*, of `regel.py --per-app`) legt elk script vast met
+`integrity="sha384-…"`: een browser voert alleen precies het bestand uit waarvoor je het blok
+kopieerde. Kopieer het blok opnieuw als je een script vervangt; tot dan laadt dat script niet. De
+regel met `$host` volgt de pagina *Hosts* zonder nieuw blok en kan de inhoud dus niet vastleggen.

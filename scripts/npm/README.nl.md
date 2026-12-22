@@ -73,7 +73,7 @@ python3 /opt/cssthema/scripts/npm/regel.py --npm "$NPM_ADRES" \
 
 Linkt een host naar een thema of script dat niet op cssthema staat (niet gepubliceerd, of een tikfout op *Hosts*), dan meldt de samenvatting dat onder *Let op* per host: die link geeft 404 in de app. De knop **⧉ NPM-config** toont hetzelfde.
 
-Na een wijziging van de thema's van een host op *Hosts* draai je het opnieuw: alleen de hosts waarvan het blok veranderde, worden *gewijzigd*. De controle op *Hosts* meldt een verouderd blok (*Vast blok verouderd*).
+Na een wijziging van de thema's van een host op *Hosts*, of als je een script vervangt, draai je het opnieuw: alleen de hosts waarvan het blok veranderde, worden *gewijzigd*. De controle op *Hosts* meldt een verouderd blok (*Vast blok verouderd*).
 
 ## Wat het verandert
 
