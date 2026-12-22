@@ -23,6 +23,9 @@ LookForge heeft ingebouwde paletten (Nord, Dracula, Catppuccin, Gruvbox, Solariz
 Terminal) en toont voor elk een WCAG-contrastcontrole. Dupliceer een ingebouwd palet om het aan
 te passen, of importeer er een als JSON.
 
+Een gewijzigd palet komt in een thema als je dat thema publiceert, en in de gedeelde themaset als
+je op **In themaset zetten** klikt. Een palet is hoogstens 32 KB, alle gepubliceerde samen 256 KB.
+
 Je eigen apps kunnen dezelfde `--ct-*`-tokens gebruiken: zie [Gedeelde themaset](theme-set.md).
 
 ## Hosts: welke app krijgt wat

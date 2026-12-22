@@ -11,7 +11,8 @@
 #   4. writes /opt/cssthema/.env with random secrets (chmod 600), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
 #      a new install, and prints the address and the documentation link.
-# Running the same command again updates cssthema. An existing .env is never overwritten.
+# Running the same command again updates cssthema to the newest release. An existing .env keeps
+# your settings; only CSSTHEMA_VERSION moves along, unless you chose a version there yourself.
 #
 # Optional environment variables (put them in front of `bash`):
 #   NONINTERACTIVE=1   no questions: install Docker without asking when it is missing
@@ -22,7 +23,7 @@
 #   REAL_IP_PROXIES    IP address of your reverse proxy (first install only)
 #   DEFAULT_LANGUAGE   en or nl (default en; first install only)
 #   ADMIN_EMAIL        first admin account (default admin@cssthema)
-#   CSSTHEMA_VERSION   image version, e.g. v1.2.3 (default latest; first install only)
+#   CSSTHEMA_VERSION   release to install, e.g. v1.2.3 (default the newest release)
 #   SKIP_CHECKS=1      continue even when the host is below the minimum requirements
 #   CSSTHEMA_LOCAL_COMPOSE=<file>, CSSTHEMA_PULL=0   for tests and offline installs
 #
@@ -40,7 +41,6 @@ REC_DISK_GB=5
 MIN_COMPOSE="2.20.0"
 
 REPO="jbogaert-labs/cssthema"
-COMPOSE_URL="https://raw.githubusercontent.com/$REPO/main/compose.yaml"
 DOCS_URL="https://docs.jbogaert.be/cssthema/"
 DIR="${CSSTHEMA_DIR:-/opt/cssthema}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@cssthema}"
@@ -157,8 +157,41 @@ elif [ "$disk_gb" -lt "$REC_DISK_GB" ]; then
     warn "$REC_DISK_GB GB free disk space is recommended; with all plugins and real data 10 GB (snapshots, screenshots, backups)."
 fi
 
-# --- 3. compose.yaml -------------------------------------------------------------------------
-say "Installing in $DIR"
+# --- 3. Release and compose.yaml -------------------------------------------------------------
+# A fixed release (compose.yaml and images), never the branch main or the tag `latest`: those can
+# change at any moment. $DIR/.release holds the version this script chose; a different value of
+# CSSTHEMA_VERSION in .env is your own choice and stays.
+is_release() { [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; }
+
+env_version=""
+if as_root test -e "$DIR/.env"; then
+    env_version="$(as_root sed -n 's/^CSSTHEMA_VERSION=//p' "$DIR/.env" | tail -n 1)"
+fi
+chosen="$(as_root cat "$DIR/.release" 2>/dev/null || true)"
+version="${CSSTHEMA_VERSION:-}"
+manage_version=yes
+if [ -n "${CSSTHEMA_LOCAL_COMPOSE:-}" ]; then
+    version="${version:-latest}"
+    manage_version=no
+elif [ -z "$version" ] && [ -n "$env_version" ] && [ "$env_version" != latest ] &&
+    [ "$env_version" != "$chosen" ]; then
+    version="$env_version"
+    manage_version=no
+    say "Staying on version $version, set in $DIR/.env"
+fi
+case "$version" in [0-9]*) version="v$version" ;; esac
+compose_ref="$version"
+if [ -z "${CSSTHEMA_LOCAL_COMPOSE:-}" ] && ! is_release "$version"; then
+    # Empty, `latest` or a series such as v1.2: compose.yaml comes from the newest release.
+    latest_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest")" ||
+        fail "could not look up the newest release on github.com."
+    compose_ref="${latest_url##*/}"
+    is_release "$compose_ref" || fail "could not look up the newest release on github.com (got: $compose_ref)."
+    version="${version:-$compose_ref}"
+fi
+COMPOSE_URL="https://raw.githubusercontent.com/$REPO/$compose_ref/compose.yaml"
+
+say "Installing cssthema $version in $DIR"
 as_root mkdir -p "$DIR/css-files"
 tmp_compose="$(mktemp)"
 trap 'rm -f "$tmp_compose"' EXIT
@@ -169,7 +202,7 @@ else
 fi
 as_root install -m 0644 "$tmp_compose" "$DIR/compose.yaml"
 
-# --- 4. .env with random secrets (never overwritten) -----------------------------------------
+# --- 4. .env with random secrets (only the first time) ----------------------------------------
 random_hex() {
     if command -v openssl >/dev/null 2>&1; then
         openssl rand -hex 32
@@ -181,13 +214,21 @@ random_hex() {
 new_install=no
 if as_root test -e "$DIR/.env"; then
     say "Keeping the existing $DIR/.env"
+    if [ "$manage_version" = yes ] && [ "$env_version" != "$version" ]; then
+        say "Version: ${env_version:-not set} -> $version"
+        if [ -n "$env_version" ]; then
+            as_root sed -i "s|^CSSTHEMA_VERSION=.*|CSSTHEMA_VERSION=$version|" "$DIR/.env"
+        else
+            echo "CSSTHEMA_VERSION=$version" | as_root tee -a "$DIR/.env" >/dev/null
+        fi
+    fi
 else
     say "Writing $DIR/.env with random secrets"
     new_install=yes
     umask 077
     {
         echo "# Written by install.sh on $(date -u +%Y-%m-%d). Settings: $DOCS_URL"
-        echo "# This file is never overwritten by install.sh. After a change: docker compose up -d"
+        echo "# install.sh only changes CSSTHEMA_VERSION here. After a change: docker compose up -d"
         echo "PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-http://localhost:$HTTP_PORT}"
         echo "DASHBOARD_HOST=localhost"
         echo "TRUSTED_PROXIES=${TRUSTED_PROXIES:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}"
@@ -198,11 +239,15 @@ else
         echo "ENCRYPTION_KEY=$(random_hex)"
         echo "AUTH_MODE=lokaal"
         echo "DEFAULT_LANGUAGE=${DEFAULT_LANGUAGE:-en}"
-        echo "CSSTHEMA_VERSION=${CSSTHEMA_VERSION:-latest}"
+        echo "CSSTHEMA_VERSION=$version"
         echo "COMPOSE_DIR=$DIR"
     } | as_root tee "$DIR/.env" >/dev/null
     as_root chmod 600 "$DIR/.env"
     umask 022
+fi
+
+if [ "$manage_version" = yes ]; then
+    echo "$version" | as_root tee "$DIR/.release" >/dev/null
 fi
 
 # The api (uid 10001) archives imported hand-made CSS files in css-files/.

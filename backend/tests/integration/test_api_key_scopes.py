@@ -203,6 +203,18 @@ async def test_write_key_cannot_remove_restore_or_rename_a_live_theme(api: Api) 
     assert (await api.client.post(f"{url}/restore", headers=publisher)).status_code == 200
 
 
+async def test_write_key_cannot_publish_or_remove_a_live_palette(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    publisher = await _key(api, *WRITER, "themes:publish")
+    body = {"name": "Sleutelpalet", "tokens": {"bg": "#010203"}}
+    made = (await api.client.post("/api/v1/palettes", json=body, headers=writer)).json()
+    url = f"/api/v1/palettes/{made['id']}"
+    _forbidden(await api.client.post(f"{url}/publish", headers=writer))
+    assert (await api.client.post(f"{url}/publish", headers=publisher)).status_code == 200
+    _forbidden(await api.client.delete(url, headers=writer))
+    assert (await api.client.delete(url, headers=publisher)).status_code == 204
+
+
 async def test_permanent_delete_needs_a_session(api: Api) -> None:
     publisher = await _key(api, *WRITER, "themes:publish")
     theme = await api.create_theme()

@@ -17,20 +17,32 @@ Pick the release, enter your password and MFA code, and click **Update to …**.
 3. checks that the new version is healthy;
 4. rolls back automatically (code and data) if that check fails.
 
+An update stops before it changes anything when the release tag points to another commit than
+before, or is not part of `main`.
+
 Tick *Dry run* to only check whether an update would work. By hand:
 `git -C /opt/cssthema fetch --tags && git -C /opt/cssthema checkout --detach <tag> && bash /opt/cssthema/deploy/debian/install.sh`.
 
 ## Docker
 
-Run the install script again, or in the folder with `compose.yaml` (`/opt/cssthema`):
+Run the install script again: it moves `CSSTHEMA_VERSION` in `.env` to the newest release, takes
+`compose.yaml` from that same release and starts it. Your other settings stay. By hand: change
+`CSSTHEMA_VERSION`, and run in the folder with `compose.yaml` (`/opt/cssthema`):
 
 ```bash
 docker compose pull && docker compose up -d
 ```
 
-To stay on a fixed version, set `CSSTHEMA_VERSION` in `.env` to a release tag such as `v1.2.3`
+A version you set in `.env` yourself stays: a release tag such as `v1.2.3`
 (`1.2.3` works too; `v1.2` or `1.2` follows the patch releases of that version).
 Database migrations run automatically when the api starts.
+
+The images have a signed statement of where they were built. To check one with the
+[GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify oci://ghcr.io/jbogaert-labs/cssthema-api:v1.2.3 --repo jbogaert-labs/cssthema
+```
 
 ## ClusterForge
 

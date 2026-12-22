@@ -93,6 +93,22 @@ export function useUpdatePalette() {
   });
 }
 
+/** Het palet zoals het nu is in de gedeelde themaset zetten. */
+export function usePublishPalette() {
+  const queryClient = useQueryClient();
+  return useMutation<Palette, ApiError, string>({
+    mutationFn: async (id) =>
+      (
+        await send(
+          api.POST("/api/v1/palettes/{palette_id}/publish", {
+            params: { path: { palette_id: id } },
+          }),
+        )
+      ).data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: paletteKeys.all }),
+  });
+}
+
 export function useDeletePalette() {
   const queryClient = useQueryClient();
   return useMutation<void, ApiError, string>({

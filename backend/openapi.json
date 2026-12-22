@@ -3278,6 +3278,79 @@
         }
       }
     },
+    "/api/v1/palettes/{palette_id}/publish": {
+      "post": {
+        "tags": [
+          "palettes"
+        ],
+        "summary": "Het palet zoals het nu is in de gedeelde themaset zetten",
+        "operationId": "palettes_publish",
+        "parameters": [
+          {
+            "name": "palette_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Palette Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Palette"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Palet niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ingebouwd, in gebruik of slug bestaat al",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige naam, slug of tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/scripts": {
       "get": {
         "tags": [
@@ -13110,6 +13183,16 @@
             "title": "Theme Count",
             "description": "Aantal (niet-verwijderde) thema's met dit palet."
           },
+          "published": {
+            "type": "boolean",
+            "title": "Published",
+            "description": "Staat (een versie van) dit palet in de themaset?"
+          },
+          "publish_pending": {
+            "type": "boolean",
+            "title": "Publish Pending",
+            "description": "Naam of tokens verschillen van wat in de themaset staat."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -13124,6 +13207,8 @@
           "tokens",
           "is_builtin",
           "theme_count",
+          "published",
+          "publish_pending",
           "created_at"
         ],
         "title": "Palette"

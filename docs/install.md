@@ -70,13 +70,14 @@ The script:
 - offers to install Docker with the official script from get.docker.com when it is missing
   (the question defaults to yes, `[Y/n]`; `NONINTERACTIVE=1` in front of `bash` answers yes
   without asking), and checks Compose v2;
-- downloads `compose.yaml` into `/opt/cssthema` and writes a `.env` with random secrets
+- downloads `compose.yaml` of the newest release into `/opt/cssthema` and writes a `.env` with random secrets
   (`chmod 600`);
 - runs `docker compose pull` and `docker compose up -d`;
 - prints the dashboard address, the CSS address, a first admin account `admin@cssthema` with a
   temporary password and the link to this documentation.
 
-**Update**: run the same command again. Your `.env` and your data are never overwritten.
+**Update**: run the same command again. It installs the newest release;
+your data and the settings in `.env` stay, only `CSSTHEMA_VERSION` moves along.
 
 Want to read the script first? Download it, read it, then run `bash install.sh`. Settings for
 the first run go in front of `bash`, for example
@@ -102,8 +103,9 @@ listed at the top of [install.ps1](install.ps1).
 
 Everything directly on the host (nginx, PostgreSQL, Redis, no containers), as root in an empty
 container (LXC) or VM. This is a different script from the Docker one-liner above: it installs
-git, downloads LookForge into `/opt/cssthema` (branch `main`) and sets everything up. Run the same
-line again to update.
+git, downloads LookForge into `/opt/cssthema` (the newest release) and sets everything up. Run the same
+line again to update. `CSSTHEMA_VERSION=v1.2.3` in front of `bash` picks a release;
+`CSSTHEMA_BRANCH=main` follows the development branch.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash

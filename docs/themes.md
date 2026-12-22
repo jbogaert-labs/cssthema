@@ -23,6 +23,9 @@ LookForge has built-in palettes (Nord, Dracula, Catppuccin, Gruvbox, Solarized, 
 Terminal) and shows a WCAG contrast check for each. Duplicate a built-in palette to change it,
 or import one as JSON.
 
+A changed palette reaches a theme when you publish that theme, and the shared theme set when you
+click **Publish to theme set**. A palette is at most 32 KB, all published ones together 256 KB.
+
 Your own apps can use the same `--ct-*` tokens: see [Shared theme set](theme-set.md).
 
 ## Hosts: which app gets what

@@ -34,6 +34,19 @@ a new major version. Release notes of each version are the section below with it
 - Release images are tagged with and without the `v` (`v1.2.3` and `1.2.3`, `v1.2` and `1.2`).
 - CI: a draft pull request runs only the quick checks; closing or a new push stops the previous
   run; every job has a time limit; the documentation deploy retries once.
+- New setting `REAL_IP_PROXIES`: the IP address of your reverse proxy, from which cssthema takes
+  the address of the client. `TRUSTED_PROXIES` now only decides who may reach the dashboard and
+  the API. If `TRUSTED_PROXIES` lists your proxy by its own address, nothing changes; if it only
+  lists networks, set `REAL_IP_PROXIES`, otherwise everyone behind the proxy shares one sign-in
+  limit and the audit log shows the address of the proxy.
+- A new or changed palette appears in the shared theme set (`/ct/`) after *Publish to theme set*
+  on the Palettes page. Existing palettes stay as they are. API keys need `themes:publish` for it.
+  A palette is at most 32 KB, all published palettes together 256 KB.
+- Installing and updating uses a fixed release instead of the branch `main` or the image tag
+  `latest`. The Docker installer writes that release to `CSSTHEMA_VERSION` in `.env` and moves it
+  along when you run it again, unless you chose a version there yourself. The Debian one-line
+  install checks out the newest release tag; `CSSTHEMA_BRANCH=main` still follows the branch. An
+  update stops when a release tag changed after it was published or is not part of `main`.
 
 ### Fixed
 
@@ -52,12 +65,6 @@ a new major version. Release notes of each version are the section below with it
   never printed the address: the account command read the rest of the script from the pipe.
 - Links to internal documents that are not in this repository now point to the documentation
   site.
-
-- New setting `REAL_IP_PROXIES`: the IP address of your reverse proxy, from which cssthema takes
-  the address of the client. `TRUSTED_PROXIES` now only decides who may reach the dashboard and
-  the API. If `TRUSTED_PROXIES` lists your proxy by its own address, nothing changes; if it only
-  lists networks, set `REAL_IP_PROXIES`, otherwise everyone behind the proxy shares one sign-in
-  limit and the audit log shows the address of the proxy.
 
 ### Security
 

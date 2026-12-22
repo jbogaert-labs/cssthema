@@ -781,6 +781,23 @@ export interface paths {
         patch: operations["palettes_update"];
         trace?: never;
     };
+    "/api/v1/palettes/{palette_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Het palet zoals het nu is in de gedeelde themaset zetten */
+        post: operations["palettes_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/scripts": {
         parameters: {
             query?: never;
@@ -4529,6 +4546,16 @@ export interface components {
              * @description Aantal (niet-verwijderde) thema's met dit palet.
              */
             theme_count: number;
+            /**
+             * Published
+             * @description Staat (een versie van) dit palet in de themaset?
+             */
+            published: boolean;
+            /**
+             * Publish Pending
+             * @description Naam of tokens verschillen van wat in de themaset staat.
+             */
+            publish_pending: boolean;
             /**
              * Created At
              * Format: date-time
@@ -8338,6 +8365,64 @@ export interface operations {
                 "application/json": components["schemas"]["PaletteUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Palette"];
+                };
+            };
+            /** @description Palet niet gevonden */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Ongeldige naam, slug of tokens */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    palettes_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                palette_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

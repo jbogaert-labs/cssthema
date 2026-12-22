@@ -24,5 +24,7 @@ class Palette(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
     slug: Mapped[str] = mapped_column(String(64))
     name: Mapped[str] = mapped_column(String(120))
     tokens: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # {"name", "tokens"} zoals de gedeelde themaset (/ct/) ze toont; None = nog niet gepubliceerd.
+    published: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     is_builtin: Mapped[bool] = mapped_column(default=False)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))

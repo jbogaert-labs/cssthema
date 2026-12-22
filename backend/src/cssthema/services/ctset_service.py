@@ -48,9 +48,13 @@ async def save_config(
 
 
 async def themes(session: AsyncSession) -> list[ctset.CtTheme]:
-    """Ingebouwde ct-thema's en daarna elk palet (ingebouwd en eigen)."""
+    """Ingebouwde ct-thema's en daarna elk gepubliceerd palet (ingebouwd en eigen)."""
     rows = await palette_repo.list_palettes(session)
-    return ctset.all_themes((palette.slug, palette.name, palette.tokens) for palette, _ in rows)
+    return ctset.all_themes(
+        (palette.slug, str(palette.published["name"]), palette.published["tokens"])
+        for palette, _ in rows
+        if palette.published is not None
+    )
 
 
 async def published_adapters(session: AsyncSession) -> list[str]:

@@ -16,10 +16,18 @@ class Palette(BaseModel):
     )
     is_builtin: bool
     theme_count: int = Field(description="Aantal (niet-verwijderde) thema's met dit palet.")
+    published: bool = Field(description="Staat (een versie van) dit palet in de themaset?")
+    publish_pending: bool = Field(
+        description="Naam of tokens verschillen van wat in de themaset staat."
+    )
     created_at: datetime
 
 
 MAX_TOKENS = 100
+# Alle tokens van één palet samen, en van alle gepubliceerde paletten samen: elke app met de
+# themaset laadt ze in één stylesheet.
+MAX_PALETTE_BYTES = 32 * 1024
+MAX_PUBLISHED_BYTES = 256 * 1024
 
 
 class PaletteCreate(BaseModel):
