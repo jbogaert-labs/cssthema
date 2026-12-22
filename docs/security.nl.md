@@ -19,7 +19,9 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Rollen**: Admin, Editor en Viewer. API-keys kunnen nooit meer dan de rol van wie ze
   maakte, en elke scope opent alleen zijn eigen endpoints: `themes:read` leest thema's,
   paletten, scripts en hosts; `themes:write` wijzigt conceptthema's en paletten;
-  `themes:publish` zet live en rolt terug; `services:read`/`services:write` lezen en wijzigen
+  `themes:publish` is ook nodig voor alles wat live komt of verdwijnt (publiceren,
+  terugrollen, importeren met publiceren, een thema met versies verwijderen, herstellen of
+  hernoemen); definitief verwijderen vraagt een aangemelde sessie; `services:read`/`services:write` lezen en wijzigen
   services en pagina's; `snapshots:push` levert alleen pagina's aan; `audit:read` leest de
   audit-log en de systeeminfo (alleen keys van een Admin). Gebruikers, aanmeldingen, API-keys, instellingen,
   plugins, updates, scripts, host-koppelingen en de gedeelde themaset kan je alleen aangemeld

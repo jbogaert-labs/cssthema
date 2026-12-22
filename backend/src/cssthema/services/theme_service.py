@@ -31,7 +31,7 @@ from cssthema.repositories import themes as theme_repo
 from cssthema.repositories.themes import ThemeFilters, ThemeSort
 from cssthema.schemas import themes as schemas
 from cssthema.schemas.common import LintIssueOut
-from cssthema.services import audit
+from cssthema.services import audit, publish_rights
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import (
     InvalidInputError,
@@ -284,6 +284,14 @@ async def theme_view(ctx: ServiceContext, theme_id: uuid.UUID) -> schemas.Theme:
     return view
 
 
+async def release_redirect(ctx: ServiceContext, slug: str) -> bool:
+    """Een oude naam opnieuw gebruiken: de doorverwijzing van die naam verdwijnt."""
+    removed = await theme_repo.delete_redirect(ctx.session, slug)
+    if removed:
+        publish_rights.require(ctx)
+    return removed
+
+
 async def fixed_versions_of(
     ctx: ServiceContext, theme_id: uuid.UUID, slug: str
 ) -> dict[str, list[int]]:
@@ -428,7 +436,7 @@ async def create_theme(ctx: ServiceContext, data: schemas.ThemeCreate) -> schema
     css = data.css if data.css is not None else await _template_css(ctx, data.template)
     check_size(ctx, css)
 
-    redirect_removed = await theme_repo.delete_redirect(ctx.session, slug)
+    redirect_removed = await release_redirect(ctx, slug)
     theme = new_theme(
         ctx,
         slug=slug,
@@ -471,7 +479,7 @@ async def duplicate_theme(
         if service_id is not None and not await _service_exists(ctx, service_id):
             service_id = None
 
-    redirect_removed = await theme_repo.delete_redirect(ctx.session, slug)
+    redirect_removed = await release_redirect(ctx, slug)
     theme = new_theme(
         ctx,
         slug=slug,
@@ -547,7 +555,9 @@ async def update_theme(
     # (autoflush), en zo blijft het bij één UPDATE en één stap van lock_version.
     fixed: dict[str, list[int]] = {}
     if new_slug is not None:
-        await theme_repo.delete_redirect(ctx.session, new_slug)
+        if theme.latest_version_number:
+            publish_rights.require(ctx)  # de adressen van dit thema wijzigen
+        await release_redirect(ctx, new_slug)
         await theme_repo.upsert_redirect(ctx.session, old_slug, theme.id)
         fixed = await fixed_versions_of(ctx, theme.id, old_slug)
         # Host-koppelingen volgen de nieuwe naam (de redirect verloopt na 90 dagen), tenzij
@@ -618,6 +628,8 @@ async def delete_theme(
     expectation: LockExpectation | None = None,
 ) -> None:
     """Soft delete (idempotent) of, met `hard`, definitief inclusief alle versies."""
+    if hard:
+        publish_rights.require_session(ctx)
     theme = await load_theme(ctx, theme_id)
     await check_lock(ctx, theme, expectation)
     slug = theme.slug
@@ -633,6 +645,8 @@ async def delete_theme(
     else:
         if theme.deleted_at is not None:
             return  # al verwijderd
+        if theme.latest_version_number:
+            publish_rights.require(ctx)  # elke versie heeft een publiek adres
         theme.deleted_at = utcnow()
         audit.record(ctx, "theme.delete", entity_id=theme.id, changes={"hard": False, "slug": slug})
     await flush_guarded(ctx, theme_id, slug=None)
@@ -645,7 +659,9 @@ async def restore_theme(ctx: ServiceContext, theme_id: uuid.UUID) -> schemas.The
     if theme.deleted_at is None:
         return await theme_view(ctx, theme.id)
     await ensure_slug_free(ctx, theme.slug)
-    await theme_repo.delete_redirect(ctx.session, theme.slug)
+    if theme.latest_version_number:
+        publish_rights.require(ctx)
+    await release_redirect(ctx, theme.slug)
     theme.deleted_at = None
     audit.record(ctx, "theme.restore", entity_id=theme.id, changes={"slug": theme.slug})
     await flush_guarded(ctx, theme.id, slug=theme.slug)

@@ -56,6 +56,18 @@ class ForbiddenRoleError(ServiceError):
     status, code = 403, "forbidden_role"
 
 
+class ForbiddenScopeError(ServiceError):
+    """De API-key mist een scope voor wat deze call zou doen."""
+
+    status, code = 403, "forbidden_scope"
+
+
+class SessionRequiredError(ServiceError):
+    """Kan alleen met een aangemelde sessie in het dashboard, nooit met een API-key."""
+
+    status, code = 403, "session_required"
+
+
 class PreconditionFailedError(ServiceError):
     status, code = 412, "precondition_failed"
 

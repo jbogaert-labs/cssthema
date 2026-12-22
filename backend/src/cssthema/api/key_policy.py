@@ -48,7 +48,8 @@ KEY_SCOPES: dict[str, frozenset[ApiKeyScope]] = {
     "hosts_export": _R,
     "preview_stack": _R,
     "preview_usage": _R,
-    # Thema's en paletten wijzigen (concepten; live zetten vraagt themes:publish).
+    # Thema's en paletten wijzigen. Alleen concepten: wat live komt of verdwijnt, vraagt ook
+    # themes:publish (services/publish_rights.py), en definitief verwijderen een sessie.
     "themes_create": _W,
     "themes_import": _W,
     "themes_import_local_files": _W,

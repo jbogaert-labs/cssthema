@@ -12,7 +12,7 @@ from cssthema.api import key_policy
 from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.db.models import User
-from cssthema.db.models.enums import UserRole
+from cssthema.db.models.enums import ApiKeyScope, UserRole
 from cssthema.domain.auth import oidc, session_token
 from cssthema.repositories import users as user_repo
 from cssthema.services import accounts, session_revocation, sso_settings
@@ -292,6 +292,7 @@ def get_service_context(
     request: Request, session: DbSession, user: CurrentUser, settings: AppSettings
 ) -> ServiceContext:
     user_agent = request.headers.get("user-agent")
+    scopes = api_key_scopes(request)
     return ServiceContext(
         session=session,
         settings=settings,
@@ -302,7 +303,8 @@ def get_service_context(
             user_agent=user_agent[:MAX_USER_AGENT] if user_agent else None,
             request_id=getattr(request.state, "request_id", None),
             api_key_id=getattr(request.state, "api_key_id", None),
-            may_change_scripts=user.role == UserRole.ADMIN and api_key_scopes(request) is None,
+            may_change_scripts=user.role == UserRole.ADMIN and scopes is None,
+            may_publish=scopes is None or ApiKeyScope.THEMES_PUBLISH in scopes,
         ),
         delivery=request.app.state.css_delivery,
     )
