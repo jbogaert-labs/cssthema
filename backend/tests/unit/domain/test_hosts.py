@@ -321,10 +321,7 @@ def test_excluded_bundle_says_it_is_off() -> None:
 
 
 def test_docs_show_the_exact_rule() -> None:
-    """Wie de regel uit de docs plakt, krijgt dezelfde als de pagina Hosts en regel.py.
-
-    (De interne installatiegids docs/ops/installatie-debian.md zit niet in de publieke repo.)
-    """
+    """Wie de regel uit de docs plakt, krijgt dezelfde als de pagina Hosts en regel.py."""
     root = Path(__file__).parents[4]
     themes_nl = (root / "themes/README.nl.md").read_text()
     assert hosts.snippet("https://css.example.com") in themes_nl

@@ -1,7 +1,8 @@
 """Huisstijl op alle hosts (knop op de pagina Hosts): droge run, daarna toepassen.
 
-De planning staat in `cssthema.domain.huisstijl`. Hier: welke hosts meedoen (eigen koppelingen,
-de hosts uit themes/hosts-modules.conf en diensten met een huisstijl-app), welke thema's nog
+De planning staat in `cssthema.domain.huisstijl`. Hier: welke hosts meedoen (de eigen koppelingen
+en diensten met een huisstijl-app van de gebruiker; themes/hosts-modules.conf is alleen een
+voorbeeld en levert enkel de standaardstapel van `*`), welke thema's nog
 ontbreken (die publiceren we bij toepassen uit themes/), en het toepassen zelf.
 """
 
@@ -101,7 +102,8 @@ async def _plans(
         else baseline.get(host_domain.DEFAULT_HOST)
     )
     wanted = {s for s in [*services, *(extra or [])] if domain.wants_binding(s)}
-    names = set(bindings) | set(baseline) | wanted
+    # Alleen de hosts van deze installatie: de hostnamen in het voorbeeldbestand bestaan hier niet.
+    names = set(bindings) | wanted
     if host_domain.DEFAULT_HOST in names:
         names.discard(host_domain.DEFAULT_HOST)
         ordered = [host_domain.DEFAULT_HOST, *sorted(names)]

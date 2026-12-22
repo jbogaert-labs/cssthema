@@ -201,7 +201,10 @@ export function ServicesPage() {
             className="max-w-[420px] flex-1"
           />
           <div role="group" aria-label={t("services.filterLabel")} className="flex flex-wrap gap-1">
-            {SNAPSHOT_FILTERS.map((value) => (
+            {SNAPSHOT_FILTERS.filter(
+              // "From ClusterForge" only once ClusterForge delivers pages here.
+              (value) => value !== "clusterforge" || filter === value || (counts[value] ?? 0) > 0,
+            ).map((value) => (
               <Button
                 key={value}
                 variant="mini"

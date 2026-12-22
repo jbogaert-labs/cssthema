@@ -508,7 +508,7 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
         body = "\n".join(f"- {r.problem.title} ({problem_id(r.key)})" for r in raises)
         ok, _ = await send(
             config,
-            f"cssthema: {len(raises)} problemen",
+            f"LookForge: {len(raises)} problemen",
             body,
             priority=top.priority,
             tags=top.tags,
@@ -649,7 +649,7 @@ def event_later(
 def worker_failed(job: str, exc: BaseException) -> dict[str, Problem]:
     return {
         f"worker:{job}": Problem(
-            f"cssthema: worker-job {job} mislukt",
+            f"LookForge: worker-job {job} mislukt",
             f"De job {job} faalde met {type(exc).__name__}. Details in het logboek van "
             "cf-cssthema-worker.",
             priority=WARNING,
@@ -663,7 +663,7 @@ def api_failed(path: str, exc: BaseException) -> dict[str, Problem]:
     name = type(exc).__name__
     return {
         f"api:{name}": Problem(
-            "cssthema: fout in de api",
+            "LookForge: fout in de api",
             f"Onverwachte fout {name} op {path[:120]}. Details in het logboek van cf-cssthema-api.",
             priority=WARNING,
             tags="warning,boom",
@@ -675,7 +675,7 @@ def api_failed(path: str, exc: BaseException) -> dict[str, Problem]:
 def wrong_code(user_id: object, email: str) -> dict[str, Problem]:
     return {
         f"aanmelding:{user_id}": Problem(
-            "cssthema: juist wachtwoord, foute code",
+            "LookForge: juist wachtwoord, foute code",
             f"Iemand gaf het juiste wachtwoord van {email}, maar een foute MFA-code. Was je dit "
             "niet zelf? Kies dan een nieuw wachtwoord en bekijk je aanmeldingen in Instellingen.",
             priority=WARNING,
@@ -689,7 +689,7 @@ def theme_broken(hostname: str, missing: Iterable[str]) -> dict[str, Problem]:
     count = len(list(missing))
     return {
         f"thema:{hostname}": Problem(
-            f"cssthema: thema van {hostname} breekt",
+            f"LookForge: thema van {hostname} breekt",
             f"Na een app-update vindt het thema {count} selector(s) niet meer terug. "
             "Open Hosts om het verschil te zien.",
             priority=DEGRADED,
@@ -706,7 +706,7 @@ def publish_key(slug: str) -> str:
 def publish_failed(slug: str, what: str) -> dict[str, Problem]:
     return {
         publish_key(slug): Problem(
-            f"cssthema: publicatie van {slug} bereikt de apps niet",
+            f"LookForge: publicatie van {slug} bereikt de apps niet",
             f"Het thema {slug} is gepubliceerd, maar {what}. De apps krijgen mogelijk nog de "
             "oude CSS; publiceer opnieuw of kijk in het logboek van cf-cssthema-api.",
             priority=DEGRADED,
@@ -736,7 +736,7 @@ def sso_failed(code: str) -> dict[str, Problem]:
     }.get(code, code)
     return {
         SSO_KEY: Problem(
-            "cssthema: Authentik-koppeling faalt",
+            "LookForge: Authentik-koppeling faalt",
             f"{reason}. Aanmelden met Authentik werkt niet; lokaal aanmelden wel. "
             "Controleer Beheer > Authentik (Verbinding testen).",
             priority=DEGRADED,

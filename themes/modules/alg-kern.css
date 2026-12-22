@@ -2,8 +2,8 @@
    niet met de hand aanpassen. Laadt na alg-kern.css (zie themes/README.md). */
 /* ==========================================================================
    ALGEMEEN THEMA - cssthema
-   Eén donker thema voor alle self-hosted services, in de stijl van allow en
-   aiverslag: radiale grijze achtergrond, glazen panelen, grijze knoppen met
+   Eén donker thema voor alle self-hosted services, in de huisstijl:
+   radiale grijze achtergrond, glazen panelen, grijze knoppen met
    gloed, monospace, en een bewegend netwerk van stippen en 0/1-tekens dat de
    muis volgt (dat tekent algemeen.js; CSS alleen kan dat niet).
 
@@ -200,7 +200,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   theme.park-namen (zoals in Jonas' Proxmox-thema). Via :where(:root) hebben
+   theme.park-namen (zoals in bestaande Proxmox-thema's). Via :where(:root) hebben
    ze specificiteit 0: definieert een app zelf zo'n variabele, dan wint de app.
    -------------------------------------------------------------------------- */
 :where(:root) {
@@ -459,7 +459,7 @@ dialog::backdrop {
 /* ---------- Netwerkachtergrond ----------------------------------------- */
 /* algemeen.js tekent een canvas#alg-netwerk als kind van html: vast over het
    viewport, z-index -1, dus boven de gradient van html en onder alle inhoud;
-   klikt nergens tussen. Geen scanlijnen meer (op vraag van Jonas). */
+   klikt nergens tussen. Geen scanlijnen. */
 #alg-netwerk {
   pointer-events: none !important;
 }
@@ -496,7 +496,7 @@ dialog::backdrop {
   caret-color: var(--alg-tekst-sterk);
 }
 
-/* focus zoals in allow: lichte rand + zachte ring. De outline-regel heeft
+/* focus zoals in de huisstijl: lichte rand + zachte ring. De outline-regel heeft
    dezelfde specificiteit (0,2,0) als de algemene focusregel in 10 en staat
    later, dus wint hij voor tekstvelden: 1px #aaa op de rand (8.5:1 tegen
    het veld) in plaats van de witte ring van 2px ernaast. */

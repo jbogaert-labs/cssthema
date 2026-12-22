@@ -103,7 +103,7 @@ html:not(head > link#manifestPlaceholder) .button--flat.button--grey {
 }
 
 /* ---------- Bestandslijst ---------------------------------------------- */
-/* tegels: lijstitem-stijl van allow (licht vlak, dunne rand als ring, zodat
+/* tegels: lijstitem-huisstijl (licht vlak, dunne rand als ring, zodat
    niets verschuift); geselecteerde tegels houden de knopkleur hierboven */
 html:not(head > link#manifestPlaceholder) #listing.mosaic .item:not(.header, [aria-selected="true"]) {
   background: var(--alg-rij) !important;
@@ -134,7 +134,7 @@ html:not(head > link#manifestPlaceholder) .vue-simple-progress-bar {
   background: var(--alg-accent-kleur) !important;
 }
 
-/* ---------- Velden en knoppen: afronding zoals allow ------------------- */
+/* ---------- Velden en knoppen: afronding zoals de huisstijl ------------------- */
 html:not(head > link#manifestPlaceholder) :is(.input, .button:not(.button--flat)) {
   border-radius: var(--alg-radius) !important;
 }

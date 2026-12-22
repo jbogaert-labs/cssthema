@@ -371,7 +371,7 @@ html[ng-app="portainer"] {
   border-color: var(--alg-rand) !important;
 }
 
-/* knoppen in de stijl van allow: grijs, wit, vet, gloed bij hover */
+/* knoppen in de huisstijl: grijs, wit, vet, gloed bij hover */
 [ng-app=portainer] .btn.btn-primary {
   background-color: var(--alg-knop) !important;
   border-color: transparent !important;
@@ -411,7 +411,7 @@ html[ng-app="portainer"] {
   opacity: .45;
 }
 
-/* links: grijs zoals in allow (Portainer kleurt ze blauw) */
+/* links: grijs zoals in de huisstijl (Portainer kleurt ze blauw) */
 [ng-app=portainer] a:not(.btn, [class*="text-"]) {
   color: var(--alg-link);
 }

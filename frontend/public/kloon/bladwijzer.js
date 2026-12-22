@@ -6,7 +6,7 @@
  * hem aan op een pagina van een app, dan legt hij die pagina vast en toont rechtsboven een
  * paneel met twee wegen naar cssthema:
  *
- * - **Opslaan in cssthema**: opent `/kloon/ontvang.html` van het dashboard in een venster en
+ * - **Opslaan in LookForge**: opent `/kloon/ontvang.html` van het dashboard in een venster en
  *   geeft de pagina door met `postMessage`, alleen aan de origin van het dashboard. Dat venster
  *   bewaart ze met jouw sessie; in de bladwijzer staat geen wachtwoord of API-key.
  * - **Downloaden**: een bestand `<host>-<pagina>.cssthema.json` voor Services › Webpagina
@@ -40,7 +40,7 @@ function cssthemaBladwijzer(instelling) {
       onleesbaar: "{n} stylesheet(s) van een andere host waren niet te lezen.",
       teGroot: "{n} bestand(en) pasten er niet meer bij.",
       naam: "Naam van de pagina",
-      opslaan: "Opslaan in cssthema",
+      opslaan: "Opslaan in LookForge",
       download: "Downloaden",
       sluiten: "Sluiten",
       wachten: "Wacht op het venster van cssthema…",
@@ -59,7 +59,7 @@ function cssthemaBladwijzer(instelling) {
       onleesbaar: "{n} stylesheet(s) on another host could not be read.",
       teGroot: "{n} file(s) no longer fitted.",
       naam: "Page name",
-      opslaan: "Save to cssthema",
+      opslaan: "Save to LookForge",
       download: "Download",
       sluiten: "Close",
       wachten: "Waiting for the cssthema window…",

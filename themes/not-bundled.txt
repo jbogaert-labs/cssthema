@@ -1,0 +1,18 @@
+# Themes and scripts in this folder that a new install does NOT publish at its first start.
+# They stay in the repository and can still be imported by hand (Themes > Import), and an
+# existing install keeps whatever it already has: nothing is ever removed.
+#
+# One name per line (without .css or .js); a trailing * matches every name with that prefix.
+# Themes whose header says they are not tested are left out automatically as well.
+
+# Pages that only exist on the author's own network.
+alg-agenda
+alg-database
+alg-guest
+alg-thebogaertbay
+alg-weer
+alg-www
+hs-www
+
+# Themes for the author's own apps (they ship their own look) and their colour variants.
+eigen-*

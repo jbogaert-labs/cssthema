@@ -159,7 +159,7 @@
   color: var(--alg-gedempt) !important;
 }
 
-/* links: grijs zoals in allow (de standaard primaire kleur is blauw of groen
+/* links: grijs zoals in de huisstijl (de standaard primaire kleur is blauw of groen
    en haalt op donker geen 4.5:1) */
 .MuiLink-root {
   color: var(--alg-link) !important;
@@ -383,7 +383,7 @@
 }
 
 /* notistack (meldingen rechts- of linksonder, v2 en v3): donker glas met
-   een gekleurde rand en tekst, zoals de meldingen in allow */
+   een gekleurde rand en tekst, zoals de meldingen van de huisstijl */
 :is(.notistack-MuiContent, .SnackbarContent-root, [class*="SnackbarItem-variant"]) {
   background-color: var(--alg-glas-sterk) !important;
   border: 1px solid var(--alg-rand-sterk);

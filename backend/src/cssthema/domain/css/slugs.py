@@ -89,7 +89,7 @@ def validate_slug(slug: str) -> None:
             "of cijfer.",
         )
     if slug in RESERVED_SLUGS:
-        raise InvalidSlug(slug, f"'{slug}' is gereserveerd voor cssthema zelf.")
+        raise InvalidSlug(slug, f"'{slug}' is gereserveerd voor LookForge zelf.")
 
 
 def with_suffix(slug: str, number: int) -> str:

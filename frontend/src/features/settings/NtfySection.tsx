@@ -34,7 +34,7 @@ function errorText(error: unknown): string {
 
 /**
  * Beheer > Meldingen (ntfy), plugin ntfy (alleen Admin). Het token gaat er alleen in; de api
- * bewaart het versleuteld en geeft het nooit terug. Velden uit de omgeving (ClusterForge) winnen.
+ * bewaart het versleuteld en geeft het nooit terug. Velden uit de omgeving winnen.
  */
 export function NtfySection() {
   const { t } = useI18n();
@@ -82,8 +82,7 @@ function NtfyForm({ data }: { data: NtfySettings }) {
   const [clickBase, setClickBase] = useState(data.click_base);
   const [testing, setTesting] = useState(false);
   const anyEnv = [data.url_source, data.topic_source, data.token_source].includes("omgeving");
-  const source = (value: string) =>
-    value === "omgeving" ? ` ${t("beheer.ntfySource", { source: value })}` : "";
+  const source = (value: string) => (value === "omgeving" ? ` ${t("beheer.ntfySource")}` : "");
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

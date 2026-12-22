@@ -70,7 +70,7 @@ def _send(ctx: ServiceContext, what: str, path: str) -> None:
         ctx.delivery.sessionmaker,
         ctx.settings,
         ntfy.Problem(
-            "cssthema: scripts gewijzigd",
+            "LookForge: scripts gewijzigd",
             f"{what}\nDoor {who}. Klopt dit niet? Kies dan een nieuw wachtwoord en kijk de "
             "scripts na.",
             priority=ntfy.WARNING,

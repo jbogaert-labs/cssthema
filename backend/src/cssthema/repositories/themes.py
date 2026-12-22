@@ -77,9 +77,21 @@ class PublicCssRow:
     published_at: datetime
 
 
-# Z3: zo staat het in de kop van de app-thema's uit themes/apps ("... is NIET getest").
-UNTESTED_MARK = "NIET getest"
+# Z3: zo staat het in de kop van de app-thema's uit themes/apps ("... are NOT tested"; oudere
+# versies, die bestaande installaties nog hebben, zeggen "NIET getest").
+UNTESTED_MARKS = ("NOT tested", "NIET getest")
 UNTESTED_HEAD = 4000
+
+
+def untested_header(text: str) -> bool:
+    """De kop (de eerste UNTESTED_HEAD tekens) meldt dat het thema niet getest is."""
+    head = text[:UNTESTED_HEAD]
+    return any(mark in head for mark in UNTESTED_MARKS)
+
+
+def _untested_expression() -> ColumnElement[bool]:
+    head = func.left(Theme.draft_css, UNTESTED_HEAD)
+    return or_(*(func.strpos(head, mark) > 0 for mark in UNTESTED_MARKS))
 
 
 def draft_dirty_expression() -> ColumnElement[bool]:
@@ -104,7 +116,7 @@ def _theme_rows() -> Select[Any]:
             _published_source.version_number,
             draft_dirty_expression(),
             func.octet_length(Theme.draft_css),
-            func.strpos(func.left(Theme.draft_css, UNTESTED_HEAD), UNTESTED_MARK) > 0,
+            _untested_expression(),
         )
         .outerjoin(_published, _published.id == Theme.published_version_id)
         .outerjoin(_published_source, _published_source.id == _published.source_version_id)

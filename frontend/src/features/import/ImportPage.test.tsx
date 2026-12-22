@@ -549,7 +549,7 @@ describe("Import: uploaden", () => {
       expect.arrayContaining([
         {
           tone: "err",
-          text: "foto's.zip is geen cssthema-bundel en bevat geen .css- of .js-bestanden.",
+          text: "foto's.zip is geen LookForge-bundel en bevat geen .css- of .js-bestanden.",
         },
         {
           tone: "err",

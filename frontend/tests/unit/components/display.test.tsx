@@ -64,7 +64,7 @@ describe("Card en TerminalBar", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Thema's" })).toHaveClass("ui-shine");
     expect(screen.getByText("Al je thema's").querySelector(".ui-cursor")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Nieuw" })).toBeInTheDocument();
-    expect(document.title).toBe("Thema's · cssthema");
+    expect(document.title).toBe("Thema's · LookForge");
   });
 
   it("Hint zonder cursor", () => {

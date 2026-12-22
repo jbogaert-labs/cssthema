@@ -1,11 +1,13 @@
 <p align="center">
-  <img src="docs/assets/logo.svg" alt="cssthema" width="96">
+  <img src="docs/assets/logo.svg" alt="LookForge" width="96">
 </p>
 
-<h1 align="center">cssthema</h1>
+<h1 align="center">LookForge</h1>
 
 <p align="center">
-  <b>One look for all your self-hosted web apps: manage themes and colour palettes in one place and apply them to every service behind your reverse proxy.</b><br>
+  <b>LookForge: one look for all your self-hosted apps</b><br>
+  Manage themes and colour palettes in one place and apply them to every service behind your reverse proxy.<br>
+  <sub>The repository, images and commands are called <code>cssthema</code>.</sub><br>
   English · <a href="README.nl.md">Nederlands</a>
 </p>
 
@@ -27,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/dashboard.png" alt="cssthema dashboard" width="900">
+  <img src="docs/assets/screenshots/dashboard.png" alt="LookForge dashboard" width="900">
 </p>
 
 <details>
@@ -41,7 +43,7 @@
 </details>
 
 > [!WARNING]
-> **Early stage.** cssthema styles my own homelab every day, but themes for third-party apps can break when those apps update. Expect breaking changes before v1.0.
+> **Early stage.** LookForge styles my own homelab every day, but themes for third-party apps can break when those apps update. Expect breaking changes before v1.0.
 
 ## Key features
 
@@ -50,7 +52,7 @@
 - **Works with your reverse proxy**: the theme is injected via Nginx Proxy Manager (bulk script included), no changes to the apps themselves.
 - **Import** existing themes and CSS.
 - **Users and roles**, local login with MFA, SSO (OIDC) as an optional extra.
-- **Lightweight**: cssthema itself uses about 90 MB RAM.
+- **Lightweight**: about 300 MB RAM in use, including the database.
 - English and Dutch interface, built-in **About &amp; updates**.
 
 ## Quick start
@@ -59,31 +61,34 @@
 ```bash
 curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
 ```
+On a minimal Debian: apt install curl first; as root, leave out sudo.
 
 **Windows** (PowerShell, Docker Desktop):
 ```powershell
 irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
 ```
 
-The script checks your system, offers to install Docker, creates a `.env` with random secrets and starts cssthema.
+The script checks your system, offers to install Docker, creates a `.env` with random secrets and starts LookForge.
 Running the same command again updates it; your `.env` is never overwritten.
 Then open the URL it prints and sign in with the first admin account it shows (one-time password); you then choose your own password and set up MFA.
+Last step: put a host for your CSS domain in your reverse proxy and set that address as `PUBLIC_BASE_URL` in `/opt/cssthema/.env` (see [After the install](https://docs.jbogaert.be/cssthema/install/#after-the-install)).
 
 ## Requirements
 
 | | Minimum | Recommended |
 |---|---|---|
 | CPU | 1 core (amd64 or arm64) | 1 core |
-| RAM | 512 MB (256 MB on Debian without Docker) | 1 GB (512 MB on Debian without Docker) |
+| RAM | 512 MB (about 300 MB in use) | 1 GB |
 | Disk | 3 GB (2 GB on Debian without Docker) | 5 GB |
 | Software | Docker with Compose 2.20+ | a reverse proxy, e.g. Nginx Proxy Manager |
+| Container | Proxmox LXC: unprivileged, with nesting and keyctl enabled. | |
 
 Without optional parts. With all plugins and real use, and on Windows (Docker Desktop needs 4 GB RAM), see [Installation](https://docs.jbogaert.be/cssthema/install/).
 
 ## Other ways to install
 
 - **Docker Compose by hand**: download [`compose.yaml`](compose.yaml) and [`deploy/docker/env.example`](deploy/docker/env.example) (save it as `.env`), fill in the secrets, `docker compose up -d`. See [Installation](https://docs.jbogaert.be/cssthema/install/).
-- **High availability with ClusterForge**: install cssthema as an app on a 3-node ClusterForge cluster. See [ClusterForge](https://github.com/jbogaert-labs/clusterforge).
+- **High availability with ClusterForge**: install LookForge as an app on a 3-node ClusterForge cluster. See [ClusterForge](https://github.com/jbogaert-labs/clusterforge).
 
 ## Documentation
 
@@ -99,7 +104,7 @@ Found a vulnerability? Please **do not** open a public issue. Report it privatel
 
 ## Support the project
 
-cssthema is free. If it helps you, you can [💖 sponsor me on GitHub](https://github.com/sponsors/Jonasz1996) or [☕ buy me a coffee](https://buymeacoffee.com/jbogaertlabs). It keeps the updates coming.
+LookForge is free. If it helps you, you can [💖 sponsor me on GitHub](https://github.com/sponsors/Jonasz1996) or [☕ buy me a coffee](https://buymeacoffee.com/jbogaertlabs). It keeps the updates coming.
 
 ## About this project
 

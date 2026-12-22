@@ -32,7 +32,7 @@ html:is(:not(head > meta[name="application-name"][content="Home Assistant"]), :n
   --mdc-dialog-scrim-color: var(--alg-overlay) !important;
   --wa-color-overlay-modal: var(--alg-overlay) !important;
   --app-header-backdrop-filter: var(--alg-blur) !important;
-  /* lettertype: monospace zoals allow (iconen zijn svg, geen icoonfont) */
+  /* lettertype: monospace zoals de huisstijl (iconen zijn svg, geen icoonfont) */
   --ha-font-family-body: var(--alg-font) !important;
   --ha-font-family-heading: var(--alg-font) !important;
   --ha-font-family-longform: var(--alg-font) !important;

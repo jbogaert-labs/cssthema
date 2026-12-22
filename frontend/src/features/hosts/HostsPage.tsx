@@ -42,6 +42,7 @@ import { HostDialog, type HostDialogTarget } from "./components/HostDialog";
 import { HostStatus } from "./components/HostStatus";
 import { ImportHostsDialog } from "./components/ImportHostsDialog";
 import { NpmConfigDialog } from "./components/NpmConfigDialog";
+import { LocalBaseUrlCallout } from "./components/LocalBaseUrlCallout";
 import { NpmSnippet } from "./components/NpmSnippet";
 import { UnboundHosts } from "./components/UnboundHosts";
 import {
@@ -540,6 +541,7 @@ export function HostsPage() {
   return (
     <div>
       <PageHeader title={t("hosts.title")} hint={t("hosts.hint")} actions={actions} />
+      <LocalBaseUrlCallout />
       <Callout className="max-w-[90ch]">{t("hosts.intro")}</Callout>
 
       <NpmSnippet />

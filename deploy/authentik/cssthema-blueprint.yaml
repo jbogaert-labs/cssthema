@@ -3,7 +3,7 @@
 #   - de OAuth2/OpenID-provider "cssthema" (confidential, PKCE, scopes openid/email/profile);
 #   - de applicatie "cssthema", die alleen leden van die groepen binnenlaat.
 # Daarna hoef je alleen jezelf in cssthema-admins te zetten en het client secret over te nemen.
-# Uitleg: docs/ops/authentik-login.md, "Snel: met de blueprint".
+# Uitleg: https://docs.jbogaert.be/cssthema/configuration/#authentik-optional
 #
 # Voor Authentik 2024.12 of nieuwer (redirect-URI's als lijst, invalidation flow verplicht).
 # Een andere redirect-URI? Pas de regel redirect_uri hieronder aan vóór je de blueprint laadt.

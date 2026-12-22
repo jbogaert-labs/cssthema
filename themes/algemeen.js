@@ -2,7 +2,7 @@
  * algemeen.js - netwerkachtergrond bij algemeen.css (cssthema)
  *
  * Bewegende stippen en 0/1-tekens met lijnen tussen buren, lijnen naar de muis, en de muis
- * duwt de deeltjes weg (zoals cssthema, allow en aiverslag). Tekent op één vaste canvas
+ * duwt de deeltjes weg (zoals het dashboard van LookForge). Tekent op één vaste canvas
  * achter de app (z-index -1); algemeen.css maakt de paginaachtergrond doorzichtig zodat
  * het netwerk overal zichtbaar is waar de app geen eigen vlak tekent.
  *
@@ -12,8 +12,8 @@
  * :root { --alg-netwerk-kleur: 136, 192, 208; } (r, g, b), wordt elke KIJK_MS opnieuw gelezen.
  * Bij prefers-reduced-motion: één stilstaand beeld, geen muiseffect.
  * Draait niet in iframes. Staat stil en leeg zolang de app een eigen vaste canvas over het
- * hele venster heeft (allow, aiverslag), en stil als het tabblad verborgen is of de app het
- * netwerk helemaal bedekt (weer). De snelheid hangt af van de tijd, niet van de
+ * hele venster heeft (zoals een app die zelf zo'n netwerk tekent), en stil als het tabblad verborgen is of de app het
+ * netwerk helemaal bedekt. De snelheid hangt af van de tijd, niet van de
  * verversingsfrequentie; boven ~110 Hz tekent het om het andere beeld.
  */
 (function () {
@@ -70,8 +70,8 @@
     return v === "0" || v === "uit" || v === "none";
   }
 
-  // Een vaste canvas van de app zelf over (bijna) het hele venster: allow en aiverslag tekenen
-  // hetzelfde netwerk, dan geen tweede erbij. Alleen position: fixed telt: een grote canvas in
+  // Een vaste canvas van de app zelf over (bijna) het hele venster: zo'n app tekent zelf een
+  // netwerk, dan geen tweede erbij. Alleen position: fixed telt: een grote canvas in
   // de pagina (pdf.js, een grafiek, een kaart) scrolt mee en valt hoogstens onder bedekt().
   // De effecten van cssthema (themes/effecten/, data-cssthema-laag) tellen niet: die komen
   // erbij, het netwerk blijft.

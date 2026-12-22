@@ -48,7 +48,7 @@ body.app-grafana.theme-dark .rdg {
   --rdg-border-color: var(--alg-rand) !important;
 }
 
-/* loginvak: glas zoals in allow (zonder vervaging: geen overlay) */
+/* loginvak: glas zoals in de huisstijl (zonder vervaging: geen overlay) */
 body.app-grafana.theme-dark .login-content-box {
   background-color: var(--alg-glas) !important;
   border: 1px solid var(--alg-rand-sterk);

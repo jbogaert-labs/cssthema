@@ -556,7 +556,7 @@ describe("Nieuw thema", () => {
     const { dialog, api } = openNew();
     fireEvent.change(dialog.getByLabelText("Naam"), { target: { value: "API" } });
     expect(dialog.getByLabelText("Slug (URL)")).toHaveAccessibleDescription(
-      /„api” is gereserveerd voor cssthema zelf\./,
+      /„api” is gereserveerd voor LookForge zelf\./,
     );
     fireEvent.click(dialog.getByRole("button", { name: "Aanmaken" }));
     expect(api.callsTo("POST", "/api/v1/themes")).toHaveLength(0);

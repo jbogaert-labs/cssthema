@@ -10,7 +10,7 @@ test("API-key maken, gebruiken, intrekken en terugvinden in het logboek", async 
 }) => {
   const name = uniqueSlug("key");
   await page.goto("/settings");
-  await expect(page.getByTestId("app-version")).toHaveText(/^cssthema \d+\.\d+\.\d+ /);
+  await expect(page.getByTestId("app-version")).toHaveText(/^LookForge \d+\.\d+\.\d+ /);
 
   await page.getByLabel("Naam").fill(name);
   await page.getByRole("button", { name: "Key maken" }).click();

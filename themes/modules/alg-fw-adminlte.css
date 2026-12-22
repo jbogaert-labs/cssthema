@@ -216,7 +216,7 @@
 /* ---------- Gekleurde vlakken: getint glas ----------------------------- */
 /* small-boxes, gevulde box-koppen en callouts: de felle AdminLTE-kleuren
    halen met witte tekst geen 4.5:1 en zijn grote lichte vlakken. Zoals in
-   allow: donker glas met een tint, de statuskleur op het getal en de rand. */
+   de huisstijl: donker glas met een tint, de statuskleur op het getal en de rand. */
 .small-box:is(.bg-success, .bg-green, .bg-olive, .bg-lime),
 .box.box-solid.box-success > .box-header,
 .callout.callout-success {

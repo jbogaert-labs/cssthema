@@ -10,7 +10,7 @@ the changes are in the
 
 ## Debian: one click
 
-Pick the release, enter your password and MFA code, and click **Update to …**. cssthema then:
+Pick the release, enter your password and MFA code, and click **Update to …**. LookForge then:
 
 1. makes a backup of the database and configuration;
 2. installs the release;
@@ -28,12 +28,13 @@ Run the install script again, or in the folder with `compose.yaml` (`/opt/cssthe
 docker compose pull && docker compose up -d
 ```
 
-To stay on a fixed version, set `CSSTHEMA_VERSION` in `.env` to a release tag such as `v1.2.3`.
+To stay on a fixed version, set `CSSTHEMA_VERSION` in `.env` to a release tag such as `v1.2.3`
+(`1.2.3` works too; `v1.2` or `1.2` follows the patch releases of that version).
 Database migrations run automatically when the api starts.
 
 ## ClusterForge
 
-Do not update from cssthema itself. In ClusterForge (its screens are in Dutch): **Clusters ›
+Do not update from LookForge itself. In ClusterForge (its screens are in Dutch): **Clusters ›
 cssthema › Specificatie › Wijzigen…**, set **Versie van cssthema** to the release tag or commit
 shown on **About & updates**, then **Plan bekijken › Toepassen**. ClusterForge updates the nodes one by one, each with a backup first.
 

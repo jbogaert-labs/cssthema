@@ -21,7 +21,7 @@ export function Loading({ label, className }: { label?: ReactNode; className?: s
 }
 
 export const calloutVariants = cva(
-  "mb-3.5 rounded-[10px] border px-3.5 py-3 text-[13px] leading-[1.6] whitespace-pre-line text-heading",
+  "mb-3.5 rounded-[10px] border px-3.5 py-3 text-[13px] leading-[1.6] [overflow-wrap:anywhere] whitespace-pre-line text-heading",
   {
     variants: {
       tone: {

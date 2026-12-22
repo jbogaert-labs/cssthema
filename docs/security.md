@@ -7,11 +7,11 @@ vulnerability reporting: open the **Security** tab of the repository and choose
 **Report a vulnerability**. Include the version (Admin › About & updates), how to reproduce it
 and what an attacker could do. Only the latest release receives security fixes.
 
-Every cssthema host also answers `/.well-known/security.txt` (RFC 9116). Set your own contact
+Every LookForge host also answers `/.well-known/security.txt` (RFC 9116). Set your own contact
 with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an optional
 `SECURITY_POLICY_URL`.
 
-## What cssthema does itself
+## What LookForge does itself
 
 - **Sign-in** with email address, password and MFA (TOTP) for every account. Authentik (OIDC)
   can be added as an extra way to sign in; it never replaces the local login and never creates
@@ -43,13 +43,13 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **Other headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
 - **Secrets** (Authentik client secret, notification token) are stored encrypted.
-- **No telemetry.** cssthema only contacts GitHub to check for new releases, and you can turn
+- **No telemetry.** LookForge only contacts GitHub to check for new releases, and you can turn
   that off.
 
 ## What belongs to your reverse proxy
 
 TLS, HSTS, open ports and the firewall are the same for all your apps, so they are set up once
-at the reverse proxy or on the host, not in each app. cssthema does not send HSTS itself: turn
+at the reverse proxy or on the host, not in each app. LookForge does not send HSTS itself: turn
 on *HSTS* for the host in Nginx Proxy Manager (SSL tab), or in the proxy you use.
 
 ## Themes and scripts
@@ -72,4 +72,4 @@ notifications (ntfy) on, every change to a script or to the scripts of a host se
 The fixed block per host (*Hosts › NPM config*, or `regel.py --per-app`) pins each script with
 `integrity="sha384-…"`: a browser only runs the exact file you copied the block for. Copy the
 block again after you replace a script; until then that script does not load. The rule with
-`$host` follows the *Hosts* page without a new block, so it cannot pin the content.
+`$ct_host` follows the *Hosts* page without a new block, so it cannot pin the content.

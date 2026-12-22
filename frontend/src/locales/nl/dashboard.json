@@ -48,7 +48,7 @@
   "backupOldLast": "De laatste geslaagde back-up was op {time}.",
   "backupNever": "Er is nog geen geslaagde back-up.",
   "backupOldHelp": "Kijk op de server: systemctl status cssthema-backup.timer en cssthema-backup lijst.",
-  "backupOldHelpClusterforge": "Beheerd door ClusterForge: kijk op de node met het VIP van cssthema naar systemctl status cf-cssthema-backup.timer en /usr/local/lib/clusterforge/cssthema-ctl.sh backups.",
+  "backupOldHelpClusterforge": "Beheerd door ClusterForge: kijk op de node met het VIP van LookForge naar systemctl status cf-cssthema-backup.timer en /usr/local/lib/clusterforge/cssthema-ctl.sh backups.",
   "kpiClusterforge": "Van ClusterForge",
   "kpiClusterforgeSub": "pagina's bij Services",
   "kpiClusterforgeChanged": "{n} veranderd na publicatie",
@@ -58,5 +58,15 @@
   "toServices": "Naar Services",
   "untestedTitle_one": "{count} thema is nog niet getest",
   "untestedTitle_other": "{count} thema's zijn nog niet getest",
-  "untestedText": "Hun kop zegt \"NIET getest\": meestal was alleen de loginpagina vastgelegd. Bekijk ze eens op een ingelogd scherm en pas de kop aan als het klopt."
+  "untestedText": "Hun kop zegt \"NOT tested\" of \"NIET getest\": meestal was alleen de loginpagina vastgelegd. Bekijk ze eens op een ingelogd scherm en pas de kop aan als het klopt.",
+  "firstTitle": "Eerste stappen",
+  "firstDone": "klaar",
+  "firstAddressTitle": "Stel het adres in waar je apps de CSS ophalen",
+  "firstAddressText": "Maak in je reverse proxy een host voor je CSS-domein die naar LookForge doorstuurt, zet dat adres als PUBLIC_BASE_URL in het instellingenbestand en herstart. De waarschuwing hierboven toont waar.",
+  "firstDefaultTitle": "Kies de standaardlook",
+  "firstDefaultText": "Stel op Hosts de koppeling * in: de thema's die elke host krijgt zonder eigen koppeling.",
+  "firstHostsTitle": "Voeg je hosts toe",
+  "firstHostsText": "Importeer ze op Hosts uit Nginx Proxy Manager of voeg ze een voor een toe; Huisstijl op alle hosts kiest daarna per app een passend thema.",
+  "firstRuleTitle": "Plak de regel voor NPM in je proxy hosts",
+  "firstRuleText": "Kopieer de regel van Hosts naar Advanced van elke proxy host. Vanaf dan bereikt een wijziging hier de app zonder NPM nog aan te raken."
 }

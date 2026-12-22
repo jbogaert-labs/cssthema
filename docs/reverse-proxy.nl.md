@@ -1,7 +1,7 @@
 # Reverse proxy
 
-cssthema verandert niets aan je apps. Je reverse proxy zet één regel in elke HTML-pagina die
-hij doorgeeft: een `<link>` naar de CSS die cssthema voor die host serveert. De voorbeelden
+LookForge verandert niets aan je apps. Je reverse proxy zet één regel in elke HTML-pagina die
+hij doorgeeft: een `<link>` naar de CSS die LookForge voor die host serveert. De voorbeelden
 gebruiken Nginx Proxy Manager (NPM); elke proxy op basis van nginx met `sub_filter` werkt
 hetzelfde.
 
@@ -13,12 +13,13 @@ hetzelfde.
 | Publiek CSS-domein, bv. `https://css.example.com` | Alleen gepubliceerde CSS en JS | Elke browser die een van je apps opent |
 
 Zet het publieke domein in `PUBLIC_BASE_URL`. Dat domein serveert nooit het dashboard (daar
-antwoordt het bewust 404). Maak er in NPM een proxy host voor die naar cssthema wijst.
+antwoordt het bewust 404). Maak er in NPM een proxy host voor die naar LookForge wijst.
 
 ## De regel voor elke host
 
 Open **Hosts › Regel voor NPM** in het dashboard en kopieer het blok. Het is voor elke proxy
-host hetzelfde, want het gebruikt `$host`:
+host hetzelfde, want het leest de hostnaam van elk verzoek (`$host`), controleert die en
+gebruikt de gecontroleerde kopie `$ct_host`:
 
 - het vraagt de app om een niet-gecomprimeerde pagina, alleen voor HTML-pagina's, zodat
   `sub_filter` `</head>` vindt;

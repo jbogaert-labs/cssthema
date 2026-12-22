@@ -94,11 +94,11 @@ def test_layout_and_determinism() -> None:
     ("files", "fragment"),
     [
         ({"draft.css": ""}, "manifest.json ontbreekt"),
-        ({"alg-a.css": "", "algemeen.js": "", "LEESMIJ.txt": ""}, "geen cssthema-bundel"),
+        ({"alg-a.css": "", "algemeen.js": "", "LEESMIJ.txt": ""}, "geen LookForge-bundel"),
         ({"thema/manifest.json": manifest(), "thema/draft.css": ""}, "niet de map zelf"),
         ({"manifest.json": "{nee"}, "geen geldige JSON"),
         ({"manifest.json": "[]"}, "object"),
-        ({"manifest.json": manifest(format="iets")}, "geen cssthema-bundel"),
+        ({"manifest.json": manifest(format="iets")}, "geen LookForge-bundel"),
         ({"manifest.json": manifest(format_version=2)}, "niet ondersteund"),
         ({"manifest.json": manifest()}, "ontbreekt"),
         ({"manifest.json": manifest(), "draft.css": "", "../x.css": ""}, "Ongeldig pad"),

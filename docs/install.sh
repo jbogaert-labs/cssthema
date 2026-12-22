@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# cssthema: install or update with Docker in one line (Linux, amd64 or arm64).
+# LookForge (cssthema): install or update with Docker in one line (Linux, amd64 or arm64).
+# LookForge: one look for all your self-hosted apps.
 #
 #   curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
 #
@@ -28,9 +29,9 @@
 # Nothing is sent anywhere except the downloads from GitHub, GHCR and Docker.
 set -euo pipefail
 
-# Requirements for "Linux with Docker", "Without optional parts" (estimated from the measured
-# Debian install plus the Docker engine and the PostgreSQL, Redis and nginx containers); the same
-# values are in the README and on the Install page. Below the minimum the script stops, between
+# Requirements for "Linux with Docker", "Without optional parts" (measured: about 290 MB in use
+# right after the install, up to 370 MB while working); the same values are in the README and on
+# the Install page. Below the minimum the script stops, between
 # minimum and recommended it warns.
 MIN_RAM_MB=512
 REC_RAM_MB=1024      # 1 GB
@@ -48,7 +49,7 @@ HTTP_PORT="${HTTP_PORT:-8080}"
 say() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
 fail() {
-    printf '\033[1;31mcssthema install:\033[0m %s\n' "$*" >&2
+    printf '\033[1;31mLookForge install:\033[0m %s\n' "$*" >&2
     exit 1
 }
 
@@ -68,13 +69,14 @@ ask_yes() {
     if ! { exec 3</dev/tty; } 2>/dev/null; then
         fail "no terminal to ask: run again with NONINTERACTIVE=1 in front of bash to answer yes."
     fi
+    # Enter means yes: [Y/n].
     local answer=""
-    printf '%s [y/N] ' "$1" >/dev/tty
+    printf '%s [Y/n] ' "$1" >/dev/tty
     read -r answer <&3 || true
     exec 3<&-
     case "$answer" in
-        y | Y | yes | YES | j | J | ja | JA) return 0 ;;
-        *) return 1 ;;
+        n | N | no | NO | nee | NEE) return 1 ;;
+        *) return 0 ;;
     esac
 }
 
@@ -107,7 +109,7 @@ command -v curl >/dev/null 2>&1 || fail "curl is not installed."
 case "$(uname -m)" in
     x86_64 | amd64) arch=amd64 ;;
     aarch64 | arm64) arch=arm64 ;;
-    *) fail "CPU architecture $(uname -m) is not supported; cssthema needs amd64 or arm64." ;;
+    *) fail "CPU architecture $(uname -m) is not supported; LookForge needs amd64 or arm64." ;;
 esac
 cpus="$(nproc 2>/dev/null || echo 1)"
 say "CPU: $arch, $cpus core(s)"
@@ -116,7 +118,7 @@ ram_mb="$(awk '/^MemTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)"
 say "RAM: ${ram_mb} MB"
 # A machine with 512 MB reports a little less as MemTotal (kernel, firmware): allow 10%.
 if [ "$ram_mb" -lt $((MIN_RAM_MB * 9 / 10)) ]; then
-    below_minimum "cssthema with Docker needs at least ${MIN_RAM_MB} MB RAM, this host has ${ram_mb} MB."
+    below_minimum "LookForge with Docker needs at least ${MIN_RAM_MB} MB RAM, this host has ${ram_mb} MB."
 elif [ "$ram_mb" -lt $((REC_RAM_MB * 9 / 10)) ]; then
     warn "$((REC_RAM_MB / 1024)) GB RAM is recommended; with all plugins and real data 2 GB."
 fi
@@ -142,7 +144,7 @@ compose_version="${compose_version#v}"
 [ -n "$compose_version" ] ||
     fail "Docker Compose v2 is missing (the 'docker compose' plugin). Install docker-compose-plugin, or Docker from get.docker.com."
 version_ge "$compose_version" "$MIN_COMPOSE" ||
-    fail "Docker Compose $compose_version is too old; cssthema needs $MIN_COMPOSE or newer."
+    fail "Docker Compose $compose_version is too old; LookForge needs $MIN_COMPOSE or newer."
 say "Docker Compose $compose_version"
 
 # Disk: the images and the database live in Docker's data folder.
@@ -150,7 +152,7 @@ docker_root="$(as_root docker info --format '{{.DockerRootDir}}' 2>/dev/null || 
 disk_gb="$(free_gb "$docker_root")"
 say "Free disk space for Docker ($docker_root): ${disk_gb} GB"
 if [ "$disk_gb" -lt "$MIN_DISK_GB" ]; then
-    below_minimum "cssthema needs at least $MIN_DISK_GB GB free disk space, $docker_root has ${disk_gb} GB."
+    below_minimum "LookForge needs at least $MIN_DISK_GB GB free disk space, $docker_root has ${disk_gb} GB."
 elif [ "$disk_gb" -lt "$REC_DISK_GB" ]; then
     warn "$REC_DISK_GB GB free disk space is recommended; with all plugins and real data 10 GB (snapshots, screenshots, backups)."
 fi
@@ -214,22 +216,38 @@ if [ "${CSSTHEMA_PULL:-1}" != 0 ]; then
 fi
 say "Starting (database migrations run automatically)"
 as_root docker compose up -d --wait --wait-timeout 300 ||
-    fail "cssthema did not become healthy; see: cd $DIR && sudo docker compose logs"
+    fail "LookForge did not become healthy; see: cd $DIR && sudo docker compose logs"
 
 if [ "$new_install" = yes ]; then
     say "Creating the first admin account $ADMIN_EMAIL"
-    as_root docker compose exec -T api cssthema-account nieuw "$ADMIN_EMAIL" --rol admin ||
+    # </dev/null: without it the command reads the rest of this script from the pipe (curl | bash).
+    as_root docker compose exec -T api cssthema-account nieuw "$ADMIN_EMAIL" --rol admin </dev/null ||
         warn "could not create the account. Try: cd $DIR && sudo docker compose exec api cssthema-account nieuw $ADMIN_EMAIL --rol admin"
 fi
 
 port="$(as_root sed -n 's/^HTTP_PORT=//p' "$DIR/.env" | head -n 1)"
+css_url="$(as_root sed -n 's/^PUBLIC_BASE_URL=//p' "$DIR/.env" | head -n 1)"
 ip="$(hostname -I 2>/dev/null | awk '{ print $1 }')"
 cat <<EOF
 
-cssthema is running.
+LookForge is running.
   Dashboard:     http://${ip:-localhost}:${port:-$HTTP_PORT}/
                  (log in with the account above, then choose your own password and MFA)
+  CSS address:   ${css_url:-not set}
   Documentation: $DOCS_URL
   Update:        run the same command again
   Settings:      $DIR/.env (then: cd $DIR && sudo docker compose up -d)
 EOF
+case "$css_url" in
+    "" | http://localhost* | https://localhost* | http://127.* | https://127.*)
+        cat <<EOF
+
+Next step: the CSS address still points at this machine, so the rule for your reverse proxy
+does nothing yet. Create a host for your CSS domain in your reverse proxy that forwards to
+port ${port:-$HTTP_PORT} on this machine, set that address as PUBLIC_BASE_URL in $DIR/.env,
+for example
+  PUBLIC_BASE_URL=https://css.example.com
+then run: cd $DIR && sudo docker compose up -d
+EOF
+        ;;
+esac

@@ -120,7 +120,7 @@ html:not(head > meta[name="application-name"][content="Jellyfin"]) :is(.defaultC
 html:not(head > meta[name="application-name"][content="Jellyfin"]) .defaultCardBackground3 { background-color: #3a3a3a !important; }
 
 /* ---------- Velden, knoppen, menu's ------------------------------------ */
-/* afronding zoals allow */
+/* afronding zoals de huisstijl */
 html:not(head > meta[name="application-name"][content="Jellyfin"]) :is(.emby-input, .emby-textarea, .emby-select-withcolor, .button-submit, .raised:not(.fab)) {
   border-radius: var(--alg-radius) !important;
 }

@@ -86,7 +86,7 @@
   "slugTooShort": "A slug has at least 2 characters.",
   "slugTooLong": "A slug has at most 64 characters.",
   "slugFormat": "Lowercase letters, digits and hyphens only; start and end with a letter or digit.",
-  "slugReserved": "“{slug}” is reserved for cssthema itself.",
+  "slugReserved": "“{slug}” is reserved for LookForge itself.",
   "nameRequired": "Enter a name.",
   "copyRequired": "Choose a theme to copy.",
   "chooseTheme": "Choose a theme…",
@@ -224,7 +224,7 @@
   "favoriteOff": "Remove {name} from favourites",
   "serviceHint": "The app {host} on Services (pages, screenshots)",
   "untested": "not tested",
-  "untestedHint": "This theme's header says \"NIET getest\" (for example only the login page was captured).",
+  "untestedHint": "This theme's header says \"NOT tested\" (for example only the login page was captured).",
   "commandCount_one": "{count} theme",
   "commandCount_other": "{count} themes"
 }

@@ -1,12 +1,46 @@
 # Changelog
 
-All notable changes to cssthema. Versions follow [Semantic Versioning](https://semver.org/):
+All notable changes to LookForge (repository and images: `cssthema`). Versions follow [Semantic Versioning](https://semver.org/):
 a database migration you cannot roll back without a backup, or a changed reverse-proxy rule, is
 a new major version. Release notes of each version are the section below with its number.
 
 ## [Unreleased]
 
+### Added
+
+- The app is now called **LookForge** ("LookForge: one look for all your self-hosted apps") in
+  the dashboard, the README and the documentation. The repository, images, paths, environment
+  variables, API and commands keep the name `cssthema`.
+- A warning on the dashboard and on *Hosts* while `PUBLIC_BASE_URL` still points at localhost,
+  with the file and the command to change it. The installer shows the CSS address at the end and
+  explains the next step.
+- A *First steps* card on the dashboard of a new install.
+- Documentation: uninstalling, restoring a Docker backup into a fresh install, and an example
+  of a nightly backup.
+
 ### Changed
+
+- A new install publishes a standard set of themes: themes whose header says they are not tested
+  and the themes listed in `themes/not-bundled.txt` are left out. Existing installs keep every
+  theme they have.
+- *House style on all hosts* only works on the hosts of the install itself;
+  `themes/hosts-modules.conf` is an example and only supplies the default stack of `*`.
+- Texts about ClusterForge only appear when the install is managed by ClusterForge or receives
+  pages from it.
+- Requirements: about 300 MB RAM in use; minimum 512 MB, recommended 1 GB, also for Debian
+  without Docker. The AI library is only loaded when an AI proposal is requested, which saves
+  about 40 MB per process.
+- The installer asks "Install Docker now?" with yes as the default (`[Y/n]`).
+- Release images are tagged with and without the `v` (`v1.2.3` and `1.2.3`, `v1.2` and `1.2`).
+- CI: a draft pull request runs only the quick checks; closing or a new push stops the previous
+  run; every job has a time limit; the documentation deploy retries once.
+
+### Fixed
+
+- The one-line Docker installer (`curl … | bash`) stopped after creating the first account and
+  never printed the address: the account command read the rest of the script from the pipe.
+- Links to internal documents that are not in this repository now point to the documentation
+  site.
 
 - New setting `REAL_IP_PROXIES`: the IP address of your reverse proxy, from which cssthema takes
   the address of the client. `TRUSTED_PROXIES` now only decides who may reach the dashboard and
@@ -36,7 +70,7 @@ a new major version. Release notes of each version are the section below with it
 
 ## [0.13.0] - 2026-12-21
 
-Security release: fixes for all findings of an external security review that need no new
+Security release: fixes for all findings of a separate AI-assisted security review that need no new
 feature, plus stricter defaults. Read *Changed* before updating: some defaults and permissions
 are stricter now.
 

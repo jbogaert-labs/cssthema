@@ -25,6 +25,7 @@ import { type AuthState, resetCommand, useSetAuthState } from "./queries";
 
 /** Kaart in de stijl van het dashboard, zonder navigatie (voor aanmelden en instellen). */
 function AuthFrame({ command, children }: { command: string; children: ReactNode }) {
+  const { t } = useI18n();
   return (
     <div className="ui-stage">
       <BackgroundCanvas mode="running" />
@@ -32,7 +33,10 @@ function AuthFrame({ command, children }: { command: string; children: ReactNode
         <Card>
           <TerminalBar command={command} />
           <CardBody>
-            <div className="mb-2 flex justify-end">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <p className="m-0 text-[12.5px] text-muted" data-testid="tagline">
+                {t("common.tagline")}
+              </p>
               <LanguageToggle />
             </div>
             <main id="main" className="min-w-0">

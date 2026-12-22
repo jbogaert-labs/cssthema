@@ -7,11 +7,11 @@ van GitHub: open het tabblad **Security** van de repository en kies
 **Report a vulnerability**. Vermeld de versie (Beheer › Over & updates), hoe je het probleem
 opwekt en wat een aanvaller ermee kan. Alleen de nieuwste release krijgt beveiligingsfixes.
 
-Elke host van cssthema antwoordt ook op `/.well-known/security.txt` (RFC 9116). Zet je eigen
+Elke host van LookForge antwoordt ook op `/.well-known/security.txt` (RFC 9116). Zet je eigen
 contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en eventueel
 `SECURITY_POLICY_URL`.
 
-## Wat cssthema zelf doet
+## Wat LookForge zelf doet
 
 - **Aanmelden** met e-mailadres, wachtwoord en MFA (TOTP) voor elk account. Authentik (OIDC)
   kan erbij als extra manier om aan te melden; het vervangt de lokale login nooit en maakt of
@@ -45,13 +45,13 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Andere headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` en `Cross-Origin-Opener-Policy`.
 - **Geheimen** (client secret van Authentik, token voor meldingen) staan versleuteld bewaard.
-- **Geen telemetrie.** cssthema neemt alleen contact op met GitHub om nieuwe releases te
+- **Geen telemetrie.** LookForge neemt alleen contact op met GitHub om nieuwe releases te
   zoeken, en dat kan je uitzetten.
 
 ## Wat bij je reverse proxy hoort
 
 TLS, HSTS, open poorten en de firewall zijn voor al je apps dezelfde, dus die stel je één keer
-in bij de reverse proxy of op de host, niet in elke app. cssthema stuurt zelf geen HSTS: zet
+in bij de reverse proxy of op de host, niet in elke app. LookForge stuurt zelf geen HSTS: zet
 *HSTS* aan voor de host in Nginx Proxy Manager (tabblad SSL), of in de proxy die je gebruikt.
 
 ## Thema's en scripts
@@ -75,4 +75,4 @@ melding.
 Het vaste blok per host (*Hosts › NPM-config*, of `regel.py --per-app`) legt elk script vast met
 `integrity="sha384-…"`: een browser voert alleen precies het bestand uit waarvoor je het blok
 kopieerde. Kopieer het blok opnieuw als je een script vervangt; tot dan laadt dat script niet. De
-regel met `$host` volgt de pagina *Hosts* zonder nieuw blok en kan de inhoud dus niet vastleggen.
+regel met `$ct_host` volgt de pagina *Hosts* zonder nieuw blok en kan de inhoud dus niet vastleggen.

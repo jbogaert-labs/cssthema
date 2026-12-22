@@ -19,7 +19,7 @@ A palette is a set of colours as `--ct-*` variables (`--ct-bg`, `--ct-surface`, 
 `--ct-muted`, `--ct-accent`, …). A theme that uses those variables follows its palette: pick
 another palette and every app with that theme changes colour at the same time.
 
-cssthema has built-in palettes (Nord, Dracula, Catppuccin, Gruvbox, Solarized, Tokyo Night,
+LookForge has built-in palettes (Nord, Dracula, Catppuccin, Gruvbox, Solarized, Tokyo Night,
 Terminal) and shows a WCAG contrast check for each. Duplicate a built-in palette to change it,
 or import one as JSON.
 
@@ -34,19 +34,30 @@ caching.
 
 ## Ready-made themes, colors and effects
 
-The repository comes with a theme library in [`themes/`](https://github.com/jbogaert-labs/cssthema/tree/main/themes) that you upload on **Import**:
+A new install publishes the standard set from
+[`themes/`](https://github.com/jbogaert-labs/cssthema/tree/main/themes) at its first start, so
+it can be picked on **Hosts** right away:
 
-- **General theme**: `algemeen.css` (or its lighter modules) works on almost any app, with the
-  network background of `algemeen.js` that follows the mouse.
+- **General theme**: `algemeen.css` and its lighter modules (`alg-kern`, `alg-fw-*`,
+  `alg-app-*`) work on almost any app, with the network background of `algemeen.js` that follows
+  the mouse.
+- **App themes** (`alg-<app>`) for dozens of common self-hosted apps.
+- **House style** (`huisstijl`, `hs-*`): **Hosts › House style on all hosts** puts it on your own
+  hosts, with a matching theme per recognised app. It is a dry run first.
 - **Color variants**: 46 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
   `alg-var-kerst` ...) plus a light and an automatic variant. Pick one per host in the **Color**
   column on **Hosts**; the network stays grey.
-- **Own themes** for Vault-X, ClusterForge, the media platform, Lokale AI, ModLab and the pentest
-  interface (`eigen-*`), with the same palettes as `eigen-var-*`.
 - **Effects**: 22 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
   northern lights, a synthwave grid, sparks, rain with an umbrella around the cursor,
   fireworks, a school of fish, circuit-board traces, a radar, a cursor trail and tilting cards
   (`eff-*`).
+
+Left out of the standard set: app themes whose header says they are not tested yet, and the
+themes listed in
+[`themes/not-bundled.txt`](https://github.com/jbogaert-labs/cssthema/blob/main/themes/not-bundled.txt)
+(pages and apps of the author's own network). They stay in the repository: upload one on
+**Import** when you want it. An existing install keeps every theme it already has. Set
+`BUNDLED_THEMES=false` to start without any of them.
 
 CSS and JS stay separate: on **Hosts** a host gets its themes (look and colors) and its scripts
 (network and effects) independently, while the rule in the proxy stays the same for every host.
@@ -64,9 +75,9 @@ The best way to bring in a page is **Services › Clone with your browser**: you
 you see it, signed in and after JavaScript, with the menu or dialog open that you want to style.
 This also works for apps behind Authentik and for apps that build everything with JavaScript.
 
-1. Drag the **cssthema clone** button to your bookmarks bar.
+1. Drag the **LookForge clone** button to your bookmarks bar.
 2. Open the page of the app and click the bookmark. A panel appears top right.
-3. Choose **Save to cssthema**: a window of the dashboard stores the page with your own session
+3. Choose **Save to LookForge**: a window of the dashboard stores the page with your own session
    (the bookmark holds no password or API key). If that does not work (pop-ups blocked, or the
    app does not allow a window to another site), choose **Download** and upload the
    `.cssthema.json` file under **Upload a web page**.
@@ -75,10 +86,13 @@ The app's CSS, images and fonts come along, so the preview looks the same. Scrip
 what you typed into fields do not. If a bookmark does nothing on a page, paste the script
 (**Copy script** button) into the browser console (F12).
 
-A page fetched by its URL or by ClusterForge only sees the server's HTML: for an app that builds
+A page fetched by its URL (or delivered by an agent) only sees the server's HTML: for an app that builds
 its page with JavaScript that is an empty page. It gets the status **empty page**; capture it with
 the bookmark instead.
-- Optional plugins add AI proposals, version detection after an app update and a contrast check.
+
+## Optional plugins
+
+Optional plugins add AI proposals, version detection after an app update and a contrast check.
 
 Apps change their markup when they update. **Hosts › Check all** and the version detection
 point out which themes need a look.

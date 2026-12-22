@@ -254,7 +254,7 @@ async def authenticate(
     if user.must_change_password and user.password_expires_at and user.password_expires_at < now:
         raise TempPasswordExpiredError(
             "Tijdelijk wachtwoord verlopen",
-            detail="Vraag de beheerder opnieuw `cssthema-account reset` uit te voeren.",
+            detail="Vraag de beheerder opnieuw `LookForge-account reset` uit te voeren.",
         )
     if user.totp_secret is not None:
         if not code or not code.strip():
@@ -405,7 +405,7 @@ async def enable_local_temporary(
     local = await find_local(session, email)
     if local is not None:
         raise StateConflictError(
-            f"{email} is al een lokaal account", detail="Gebruik `cssthema-account reset`."
+            f"{email} is al een lokaal account", detail="Gebruik `LookForge-account reset`."
         )
     result = await session.execute(
         select(User).where(
@@ -476,7 +476,7 @@ async def start_mfa(session: AsyncSession, user: User) -> MfaSetup:
         raise StateConflictError("Kies eerst een nieuw wachtwoord")
     if user.totp_secret is not None:
         raise StateConflictError(
-            "MFA is al ingesteld", detail="Opnieuw instellen kan na `cssthema-account reset`."
+            "MFA is al ingesteld", detail="Opnieuw instellen kan na `LookForge-account reset`."
         )
     secret = totp.new_secret()
     user.totp_pending_secret = secret

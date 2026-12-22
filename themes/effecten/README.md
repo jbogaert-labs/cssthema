@@ -86,8 +86,8 @@ Example: no effects on phones, and less snow everywhere else:
 
 - **prefers-reduced-motion**: a still image (or nothing for `eff-spoor` and `eff-kantel`).
 - Nothing runs in an iframe, and an effect pauses when the tab is hidden, when the app covers
-  the whole window, or when the app draws its own canvas over the window (the Homepage, allow,
-  aiverslag).
+  the whole window, or when the app draws its own canvas over the window (an app that draws its
+  own network).
 - Every effect checks every two seconds whether its CSS changed (color, on/off, amount): a
   different variant takes effect without reloading.
 - Cost: about as much as the network of `algemeen.js` (measured 15 to 55 ms of script per second

@@ -26,16 +26,50 @@ tar czf backups/files.tar.gz .env css-files
 docker compose exec -T api tar -C /data -czf - storage > backups/storage.tar.gz
 ```
 
-Terugzetten in een nieuwe installatie (zelfde versie):
+Terugzetten, in dezelfde map, met dezelfde versie als de back-up. De eerste stap wist wat er nu
+staat, want de databank moet opnieuw beginnen met het wachtwoord uit de `.env` van de back-up;
+zonder die stap stopt de api op *password authentication failed*.
+
+!!! warning "Let op"
+    `docker compose down -v` wist de huidige databank en bewaarde bestanden van deze
+    installatie. Voer het alleen uit als de back-up de gegevens zijn die je wil houden.
 
 ```bash
-tar xzf backups/files.tar.gz
-docker compose up -d postgres
-docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
-docker compose up -d
-docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
-docker compose restart api worker
+cd /opt/cssthema
+sudo docker compose down -v
+sudo tar xzf backups/files.tar.gz
+sudo docker compose up -d postgres --wait
+sudo docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
+sudo docker compose up -d --wait
+sudo docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
+sudo docker compose restart api worker
 ```
+
+### Nachtelijke back-up
+
+Een script dat per weekdag één back-up bewaart, bijvoorbeeld `/opt/cssthema/backup.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd /opt/cssthema
+dir="backups/$(date +%a)"
+mkdir -p "$dir"
+docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$dir/database.dump"
+tar czf "$dir/files.tar.gz" .env css-files
+docker compose exec -T api tar -C /data -czf - storage > "$dir/storage.tar.gz"
+chmod -R go-rwx backups
+```
+
+Maak het uitvoerbaar en laat het elke nacht om 03:30 als root lopen:
+
+```bash
+sudo chmod 700 /opt/cssthema/backup.sh
+echo '30 3 * * * root /opt/cssthema/backup.sh' | sudo tee /etc/cron.d/cssthema-backup
+```
+
+Om er een terug te zetten, volg je de stappen hierboven met die map (bijvoorbeeld
+`backups/Mon/files.tar.gz`). Kopieer de back-ups ook naar een andere machine.
 
 `storage` bevat de paginasnapshots, vastgelegde bestanden en schermafbeeldingen waar de
 databank naar verwijst.

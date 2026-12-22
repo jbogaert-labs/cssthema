@@ -35,7 +35,7 @@ html:not(head > meta[property="og:site_name"][content="Navidrome"]) .MuiGridList
   color: var(--alg-tekst) !important;
 }
 
-/* gewone links (artiest in tabellen en albumkop): grijs zoals in allow */
+/* gewone links (artiest in tabellen en albumkop): grijs zoals in de huisstijl */
 html:not(head > meta[property="og:site_name"][content="Navidrome"]) a:not([class*="Mui"]):not(.MuiGridListTile-root *) {
   color: var(--alg-link) !important;
 }

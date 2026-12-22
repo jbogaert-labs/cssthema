@@ -266,11 +266,11 @@ async def login(
                 {"sub": subject, "reden": "geen_account", "email": email},
             )
             await session.commit()
-            raise OidcError("geen_account", f"Geen cssthema-account gekoppeld aan {name}")
+            raise OidcError("geen_account", f"Geen LookForge-account gekoppeld aan {name}")
         if role is None:
             _audit(session, "account.oidc_denied", None, ip, {"sub": subject, "groups": groups})
             await session.commit()
-            raise OidcError("geen_rol", f"{name} zit in geen enkele cssthema-groep")
+            raise OidcError("geen_rol", f"{name} zit in geen enkele LookForge-groep")
         user = User(
             oidc_subject=subject,
             email=email,
@@ -290,7 +290,7 @@ async def login(
             if role is None:
                 _audit(session, "account.oidc_denied", user, ip, {"groups": groups})
                 await session.commit()
-                raise OidcError("geen_rol", f"{name} zit in geen enkele cssthema-groep meer")
+                raise OidcError("geen_rol", f"{name} zit in geen enkele LookForge-groep meer")
             user.role = role
         user.email = email or user.email
         user.display_name = name

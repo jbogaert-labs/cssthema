@@ -428,7 +428,7 @@ async def check_host(
         verdict = domain.Verdict(
             domain.Level.ERROR,
             domain.Code.UNREACHABLE,
-            f"Niet bereikbaar vanaf cssthema ({type(exc).__name__}).",
+            f"Niet bereikbaar vanaf LookForge ({type(exc).__name__}).",
         )
         return _result(verdict, None)
 
@@ -726,7 +726,7 @@ async def notify(
     ]
     text = "cssthema: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
     body = {
-        "title": locales.translate("cssthema: thema-controle", language, "meldingen"),
+        "title": locales.translate("LookForge: thema-controle", language, "meldingen"),
         "text": text,
         "content": text[:1900],
         "message": text,

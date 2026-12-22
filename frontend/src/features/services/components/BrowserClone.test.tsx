@@ -42,7 +42,7 @@ describe("BrowserClone", () => {
     render(<BrowserClone />);
     expect(screen.getByText("De bladwijzer wordt gemaakt…")).toBeInTheDocument();
     const link = await screen.findByTestId("clone-bookmarklet");
-    expect(link).toHaveTextContent("cssthema-kloon");
+    expect(link).toHaveTextContent("LookForge-kloon");
     const script = scriptOf(link);
     const key = readStorage(CAPTURE_KEY_STORAGE);
     expect(key).toMatch(/^[0-9a-f]{32}$/);
@@ -97,7 +97,7 @@ describe("BrowserClone", () => {
     setLocale("en");
     render(<BrowserClone />);
     const link = await screen.findByTestId("clone-bookmarklet");
-    expect(link).toHaveTextContent("cssthema clone");
+    expect(link).toHaveTextContent("LookForge clone");
     expect(scriptOf(link)).toContain('"taal":"en"});');
   });
 

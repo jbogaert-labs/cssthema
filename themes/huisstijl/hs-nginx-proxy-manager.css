@@ -1,6 +1,6 @@
 /* ==========================================================================
    hs-nginx-proxy-manager.css - huisstijl voor Nginx Proxy Manager (NPM)
-   Hosts: nginx.example.com, nginx01.example.com (beheerpagina, poort 81)
+   Hosts: nginx.example.com, npm.example.com (beheerpagina, poort 81)
 
    ANDERS DAN DE ANDERE APPS: de beheerpagina van NPM krijgt NOOIT de
    NPM-regel (een fout in de regel zou je NPM-beheer onbereikbaar maken; de

@@ -126,7 +126,7 @@ describe("OverSection (Beheer)", () => {
     await screen.findByTestId("over-available");
     open();
     const coffee = await screen.findByTestId("over-coffee");
-    expect(coffee).toHaveTextContent("Koop me een koffie als je updates");
+    expect(coffee).toHaveTextContent("Een koffie helpt me om eraan te blijven bouwen");
     expect(screen.getByTestId("over-coffee-link")).toHaveAttribute(
       "href",
       "https://buymeacoffee.com/x",
@@ -205,8 +205,8 @@ describe("OverSection (Beheer)", () => {
         "Geen fouten bewaard.",
       ),
     );
-    // Docker: ook de uitleg voor wie ClusterForge gebruikt.
-    expect(screen.getByTestId("over-cf-note")).toHaveTextContent("Gebruik je ClusterForge?");
+    // Zonder ClusterForge geen uitleg over ClusterForge.
+    expect(screen.queryByTestId("over-cf-note")).toBeNull();
   });
 
   it("toont het log van een lopende update live", async () => {

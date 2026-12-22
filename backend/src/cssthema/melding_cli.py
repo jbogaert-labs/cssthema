@@ -42,7 +42,7 @@ async def _run(args: argparse.Namespace) -> str:
             config = await ntfy.load_config(session, settings)
         ok, error = await ntfy.send(
             config,
-            "cssthema: testmelding",
+            "LookForge: testmelding",
             "Testmelding vanaf de server (cssthema-melding test).",
             priority=ntfy.INFO,
             tags="white_check_mark,cssthema",

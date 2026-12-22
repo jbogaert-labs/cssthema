@@ -3,9 +3,17 @@ name: Audit
 # Bekende kwetsbaarheden in de afhankelijkheden die op de server draaien (geen dev-tools).
 # Ook wekelijks, want een nieuwe melding komt zonder dat er code verandert.
 on:
+  # The same paths on main as on a pull request; the weekly run covers new advisories.
   push:
     branches: [main]
+    paths:
+      - backend/pyproject.toml
+      - backend/uv.lock
+      - frontend/package.json
+      - frontend/pnpm-lock.yaml
+      - .github/workflows/audit.yml
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, closed]
     paths:
       - backend/pyproject.toml
       - backend/uv.lock
@@ -20,13 +28,18 @@ on:
 permissions:
   contents: read
 
+# One run per pull request (by number: the ref of a closed pull request can differ) and one
+# per branch otherwise. A new push, closing or merging stops the run of a pull request; a run
+# that started on main is never stopped (a newer merge only replaces a waiting one).
 concurrency:
-  group: audit-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   python:
     runs-on: ubuntu-latest
+    if: github.event.action != 'closed'
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -40,6 +53,8 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    if: github.event.action != 'closed'
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend

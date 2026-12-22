@@ -3,8 +3,8 @@
 # workflow .github/public-workflows/release.yml van de publieke repo (bij een gepubliceerde release).
 # Lokaal: pip install -r requirements-docs.txt && mkdocs build --strict (of mkdocs serve).
 # Een taal erbij: <pagina>.<code>.md naast elke pagina en één item onder `languages`.
-site_name: cssthema
-site_description: Central CSS theme builder for self-hosted apps behind a reverse proxy
+site_name: LookForge
+site_description: "LookForge: one look for all your self-hosted apps"
 site_url: https://docs.jbogaert.be/cssthema/
 repo_url: https://github.com/jbogaert-labs/cssthema
 repo_name: jbogaert-labs/cssthema

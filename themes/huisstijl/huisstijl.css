@@ -5,7 +5,7 @@
    (alg-fw-*, alg-app-*, alg-<app>) tekent met de --alg-*-tokens, dus zo
    volgt elke app de homepage zonder eigen regels.
 
-   De homepage (www.example.com, "Bogaert.be Dashboard"):
+   De homepage (www.example.com):
    - achtergrond: radiaal verloop, midden #383838, randen zwart;
    - kaarten: bijna ondoorzichtig #242424, ronde hoeken 16px, diepe schaduw;
    - tegels: iets lichter dan de kaart, hoeken 12px, zachte rand;

@@ -31,7 +31,7 @@
   stop-color: var(--alg-knop);
 }
 
-/* startknop: grijs zoals de knoppen in allow, met witte tekst */
+/* startknop: grijs zoals de knoppen van de huisstijl, met witte tekst */
 #RadialGradient1 stop:first-child {
   stop-color: var(--alg-knop-hover);
 }
