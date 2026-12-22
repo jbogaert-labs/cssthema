@@ -244,3 +244,19 @@ async def test_run_check_if_due_respects_the_interval(monkeypatch: pytest.Monkey
     off = Settings(host_check_interval_minutes=0)
     assert await host_health.run_check_if_due(None, None, off) == 0  # type: ignore[arg-type]
     assert len(runs) == 2
+
+
+def test_unreadable_page_keeps_the_previous_drift_verdict() -> None:
+    from cssthema.services.host_health import drift_changes, keep_previous_drift
+
+    broken = {"drift": {"status": "broken", "missing": ["a"]}}
+    down = {"level": "unknown", "code": "unreachable"}
+    [(name, kept)] = keep_previous_drift({"h": broken}, [("h", down)])
+    assert name == "h" and kept["drift"]["status"] == "broken" and kept["drift"]["stale"]
+    assert kept["code"] == "unreachable"
+    # Not reported again while unreadable, and no "fixed" in between.
+    assert drift_changes({"h": broken}, [("h", kept)]) == []
+    # A host that is readable again is compared as usual.
+    fresh = {"drift": {"status": "same"}}
+    assert keep_previous_drift({"h": broken}, [("h", fresh)]) == [("h", fresh)]
+    assert keep_previous_drift({}, [("h", down)]) == [("h", down)]

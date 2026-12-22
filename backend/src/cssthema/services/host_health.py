@@ -332,6 +332,7 @@ async def run_check(
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
             results = await apply_drift(redis, results, themes, bundles, versions)
+            results = keep_previous_drift(previous, results)
             language = await _installation_language(sessionmaker, settings)
             await notify(settings, previous, results, http=webhook_client, language=language)
             await notify_ntfy(sessionmaker, settings, results, partial=only is not None)
@@ -663,6 +664,21 @@ async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> 
     return accepted
 
 
+def keep_previous_drift(
+    previous: dict[str, dict[str, Any]], results: list[tuple[str, dict[str, Any]]]
+) -> list[tuple[str, dict[str, Any]]]:
+    """A host whose page could not be read this round (unreachable, error, sign-in, no HTML)
+    keeps its previous drift verdict, so a broken theme is not reported as fixed and then as
+    new again once the host is back. The kept verdict is marked `stale`."""
+    out = []
+    for name, result in results:
+        before = (previous.get(name) or {}).get("drift")
+        if not result.get("drift") and before:
+            result = {**result, "drift": {**before, "stale": True}}
+        out.append((name, result))
+    return out
+
+
 def drift_changes(
     previous: dict[str, dict[str, Any]], results: list[tuple[str, dict[str, Any]]]
 ) -> list[tuple[str, dict[str, Any]]]:
@@ -671,7 +687,7 @@ def drift_changes(
     for name, result in results:
         drift = result.get("drift") or {}
         status = drift.get("status")
-        if status not in ("broken", "updated"):
+        if status not in ("broken", "updated") or drift.get("stale"):
             continue
         before = (previous.get(name) or {}).get("drift") or {}
         already = before.get("status") == "broken" and set(drift.get("missing", [])) <= set(
