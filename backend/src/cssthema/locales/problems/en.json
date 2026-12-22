@@ -42,6 +42,8 @@
   "Alleen lezen": "Read-only",
   "Alleen manifest.json en .css-bestanden zijn toegestaan: {name}": "Only manifest.json and .css files are allowed: {name}",
   "Alleen vanuit het dashboard": "Only from the dashboard",
+  "Definitief verwijderen kan niet met een API-key; meld je aan op het dashboard.": "Deleting permanently is not possible with an API key; sign in to the dashboard.",
+  "Dit zet iets live of haalt iets weg dat live is; deze key mist de scope themes:publish.": "This publishes something or removes something that is live; this key lacks the scope themes:publish.",
   "Alleen voor Admin": "Admins only",
   "Alleen voor admins": "Admins only",
   "Antwoord van NPM te groot": "NPM response too large",

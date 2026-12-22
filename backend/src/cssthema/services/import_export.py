@@ -37,7 +37,7 @@ from cssthema.domain.export.bundle import (
 from cssthema.repositories import palettes as palette_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import themes as schemas
-from cssthema.services import audit
+from cssthema.services import audit, publish_rights
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import (
     InvalidInputError,
@@ -54,6 +54,7 @@ from cssthema.services.theme_service import (
     live_version,
     load_theme,
     new_theme,
+    release_redirect,
     run_lint,
     slug_conflict,
     theme_view,
@@ -341,7 +342,7 @@ async def _import_css(
     if result is not None and not result.ok:
         raise lint_failed(result)
 
-    redirect_removed = await theme_repo.delete_redirect(ctx.session, slug)
+    redirect_removed = await release_redirect(ctx, slug)
     theme = new_theme(ctx, slug=slug, name=theme_name, css=css)
     ctx.session.add(theme)
     await flush_guarded(ctx, theme.id, slug=slug)
@@ -507,7 +508,7 @@ async def _import_bundle(
         else None
     )
     tokens = await palette_tokens(ctx, palette.id) if palette else None
-    redirect_removed = await theme_repo.delete_redirect(ctx.session, slug)
+    redirect_removed = await release_redirect(ctx, slug)
     theme = new_theme(
         ctx,
         slug=slug,
@@ -728,6 +729,8 @@ def _theme_name_from_slug(slug: str) -> str:
 async def import_local_files(
     ctx: ServiceContext, request: schemas.LocalImportRequest
 ) -> schemas.LocalImportResult:
+    if request.publish:
+        publish_rights.require(ctx)
     imported: list[schemas.ImportedTheme] = []
     skipped: list[schemas.SkippedFile] = []
     for name in request.names:
@@ -773,7 +776,7 @@ async def _import_local_file(
 
     live = False
     try:
-        redirect_removed = await theme_repo.delete_redirect(ctx.session, slug)
+        redirect_removed = await release_redirect(ctx, slug)
         theme = new_theme(ctx, slug=slug, name=_theme_name_from_slug(slug), css=css)
         ctx.session.add(theme)
         await flush_guarded(ctx, theme.id, slug=slug)

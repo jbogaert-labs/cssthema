@@ -20,7 +20,7 @@ from cssthema.repositories import palettes as palette_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.repositories.themes import DraftStateRow
 from cssthema.schemas import themes as schemas
-from cssthema.services import audit, publish_service
+from cssthema.services import audit, publish_rights, publish_service
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import PreconditionFailedError, ServiceError
 from cssthema.services.locking import LockExpectation
@@ -165,6 +165,8 @@ async def _apply(
 
 
 async def run(ctx: ServiceContext, request: schemas.BulkDraftRequest) -> schemas.BulkDraftResult:
+    if request.action == "publish":
+        publish_rights.require(ctx)
     targets: Sequence[schemas.BulkDraftTarget] | None = request.themes
     expected = {t.id: t.lock_version for t in targets} if targets is not None else {}
     rows = await theme_repo.draft_state_rows(

@@ -23,7 +23,7 @@ from cssthema.domain.palettes.builtin import ordered_tokens, unsafe_token
 from cssthema.repositories import palettes as palette_repo
 from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import themes as schemas
-from cssthema.services import audit
+from cssthema.services import audit, publish_rights
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import LintFailedError, StateConflictError
 from cssthema.services.locking import LockExpectation
@@ -81,6 +81,8 @@ async def create_version(
     thema, zodat lock_version maar één stap zet. Verwacht CSS die door de linter kwam.
     Flusht, maar commit niet.
     """
+    if make_live:
+        publish_rights.require(ctx)
     if tokens:
         # De linter zag alleen de bron; de paletwaarden komen er pas bij het compileren bij.
         problem = await run_in_threadpool(unsafe_token, tokens, ctx.settings.css_allowed_hosts)

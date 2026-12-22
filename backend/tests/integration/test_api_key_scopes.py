@@ -7,6 +7,7 @@ gebruikers, instellingen, scripts of host-koppelingen beheren.
 import uuid
 from collections.abc import AsyncIterator
 
+import httpx
 import pytest
 
 from tests.integration.api_helpers import Api
@@ -111,3 +112,127 @@ async def test_read_scope_of_one_area_does_not_open_another(api: Api) -> None:
 async def test_session_still_follows_the_role(api: Api) -> None:
     assert (await api.client.get("/api/v1/users")).status_code == 200
     assert (await api.client.get("/api/v1/system")).status_code == 200
+
+
+WRITER = ("themes:read", "themes:write")
+
+
+async def _live_state(api: Api, theme_id: str) -> tuple[str, int | None, bool]:
+    view = (await api.client.get(f"/api/v1/themes/{theme_id}")).json()
+    live = view["published_version"]
+    return view["slug"], live and live["version_number"], view["deleted_at"] is not None
+
+
+def _forbidden(response: httpx.Response, code: str = "forbidden_scope") -> None:
+    assert response.status_code == 403, response.text
+    assert response.json()["code"] == code
+
+
+async def test_write_key_cannot_import_something_live(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    live = await api.published_theme(".a{color:red}")
+    before = await _live_state(api, live["id"])
+    for data in (
+        {"publish": "true", "on_conflict": "rename"},
+        {"publish": "true", "on_conflict": "new_version"},
+    ):
+        _forbidden(
+            await api.client.post(
+                "/api/v1/themes/import",
+                files={"file": (f"{live['slug']}.css", b".b{color:blue}", "text/css")},
+                data=data,
+                headers=writer,
+            )
+        )
+    # Een bundel zet standaard zijn live versie weer live.
+    bundle = await api.client.get(f"/api/v1/themes/{live['id']}/export?format=bundle")
+    upload = {"file": ("x.cssthema.zip", bundle.content, "application/zip")}
+    _forbidden(await api.client.post("/api/v1/themes/import", files=upload, headers=writer))
+    assert await _live_state(api, live["id"]) == before
+    draft = await api.client.post(
+        "/api/v1/themes/import", files=upload, data={"publish": "false"}, headers=writer
+    )
+    assert draft.status_code == 201, draft.text
+    assert draft.json()["published_version"] is None
+
+
+async def test_write_key_cannot_import_local_files_live(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    slug = f"it-{uuid.uuid4().hex[:8]}"
+    (api.css_dir / f"{slug}.css").write_text(".a{color:red}")
+    url = "/api/v1/themes/local-files/import"
+    _forbidden(await api.client.post(url, json={"names": [f"{slug}.css"]}, headers=writer))
+    assert (api.css_dir / f"{slug}.css").is_file()
+    draft = await api.client.post(
+        url, json={"names": [f"{slug}.css"], "publish": False}, headers=writer
+    )
+    assert draft.status_code == 200, draft.text
+    assert draft.json()["imported"][0]["published_version"] is None
+
+
+async def test_write_key_cannot_publish_in_bulk(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    theme = await api.published_theme(".a{color:red}")
+    await api.save_draft(theme, ".a{color:blue}")
+    themes = [{"id": theme["id"], "lock_version": theme["lock_version"]}]
+    url = "/api/v1/themes/bulk-drafts"
+    for dry_run in (True, False):
+        body = {"action": "publish", "dry_run": dry_run, "themes": themes}
+        _forbidden(await api.client.post(url, json=body, headers=writer))
+    assert (await _live_state(api, theme["id"]))[1] == 1
+    discard = await api.client.post(
+        url, json={"action": "discard", "dry_run": False, "themes": themes}, headers=writer
+    )
+    assert discard.status_code == 200 and discard.json()["done"] == 1
+
+
+async def test_write_key_cannot_remove_restore_or_rename_a_live_theme(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    publisher = await _key(api, *WRITER, "themes:publish")
+    theme = await api.published_theme(".a{color:red}")
+    url = f"/api/v1/themes/{theme['id']}"
+    before = await _live_state(api, theme["id"])
+    _forbidden(await api.client.delete(url, headers=writer))
+    lock = {"If-Match": f'"lv-{theme["lock_version"]}"'}
+    renamed = {"slug": f"{theme['slug']}-x"}
+    _forbidden(await api.client.patch(url, json=renamed, headers={**writer, **lock}))
+    assert await _live_state(api, theme["id"]) == before
+
+    assert (await api.client.delete(url, headers=publisher)).status_code == 204
+    _forbidden(await api.client.post(f"{url}/restore", headers=writer))
+    assert (await api.client.post(f"{url}/restore", headers=publisher)).status_code == 200
+
+
+async def test_permanent_delete_needs_a_session(api: Api) -> None:
+    publisher = await _key(api, *WRITER, "themes:publish")
+    theme = await api.create_theme()
+    url = f"/api/v1/themes/{theme['id']}"
+    _forbidden(await api.client.delete(f"{url}?hard=true", headers=publisher), "session_required")
+    assert (await api.client.get(url)).status_code == 200
+    assert (await api.client.delete(f"{url}?hard=true")).status_code == 204
+
+
+async def test_write_key_still_manages_drafts(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    theme = await api.create_theme()
+    url = f"/api/v1/themes/{theme['id']}"
+    lock = {"If-Match": f'"lv-{theme["lock_version"]}"'}
+    renamed = await api.client.patch(
+        url, json={"slug": f"{theme['slug']}-x"}, headers={**writer, **lock}
+    )
+    assert renamed.status_code == 200, renamed.text
+    assert (await api.client.delete(url, headers=writer)).status_code == 204
+    assert (await api.client.post(f"{url}/restore", headers=writer)).status_code == 200
+
+
+async def test_write_key_cannot_take_over_a_redirected_name(api: Api) -> None:
+    writer = await _key(api, *WRITER)
+    theme = await api.published_theme(".a{color:red}")
+    old = theme["slug"]
+    lock = {"If-Match": f'"lv-{theme["lock_version"]}"'}
+    moved = await api.client.patch(
+        f"/api/v1/themes/{theme['id']}", json={"slug": f"{old}-x"}, headers=lock
+    )
+    assert moved.status_code == 200, moved.text
+    body = {"name": "x", "slug": old}
+    _forbidden(await api.client.post("/api/v1/themes", json=body, headers=writer))
