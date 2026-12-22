@@ -769,7 +769,8 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
 
 async def test_npm_config_per_host_and_default(api: Api) -> None:
     await api.client.delete(f"{HOSTS}/seen")
-    (api.css_dir / "huisstijl.css").write_text("a{}\n")
+    for style in ("huisstijl", "hs-proxmox"):
+        (api.css_dir / f"{style}.css").write_text("a{}\n")
     gone = f"weg-{uuid.uuid4().hex[:8]}"
     own = await create(api, styles=["huisstijl", "hs-proxmox", gone], scripts=["weg-script"])
     response = await api.client.get(

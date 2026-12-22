@@ -139,6 +139,8 @@ export function makePalette(overrides: Partial<Palette> = {}): Palette {
     },
     is_builtin: true,
     theme_count: 0,
+    published: true,
+    publish_pending: false,
     created_at: NOW,
     ...overrides,
   };

@@ -128,6 +128,21 @@ describe("PalettesPage", () => {
     );
   });
 
+  it("zet een gewijzigd palet in de themaset", async () => {
+    let current = { ...nord, publish_pending: true };
+    const mock = createServer()
+      .on("GET", "/api/v1/palettes", () => json([current]))
+      .on("POST", `/api/v1/palettes/${nord.id}/publish`, () => {
+        current = { ...nord, publish_pending: false };
+        return json(current);
+      });
+    renderPage(<PalettesPage />, { path: "/palettes", server: mock });
+    expect(await screen.findByText("wijzigingen niet in themaset")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("palette-publish"));
+    await waitFor(() => expect(screen.queryByTestId("palette-publish")).toBeNull());
+    expect(toastTexts()).toContainEqual({ tone: "ok", text: "Palet Nord staat in de themaset" });
+  });
+
   it("onbekend palet in de URL valt terug op het eerste", async () => {
     renderPage(<PalettesPage />, { path: "/palettes?palette=bestaat-niet", server: server() });
     await waitFor(() => expect(detail().dataset.paletteDetail).toBe("terminal"));

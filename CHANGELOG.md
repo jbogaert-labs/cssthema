@@ -47,6 +47,9 @@ a new major version. Release notes of each version are the section below with it
   the API. If `TRUSTED_PROXIES` lists your proxy by its own address, nothing changes; if it only
   lists networks, set `REAL_IP_PROXIES`, otherwise everyone behind the proxy shares one sign-in
   limit and the audit log shows the address of the proxy.
+- A new or changed palette appears in the shared theme set (`/ct/`) after *Publish to theme set*
+  on the Palettes page. Existing palettes stay as they are. API keys need `themes:publish` for it.
+  A palette is at most 32 KB, all published palettes together 256 KB.
 
 ### Security
 

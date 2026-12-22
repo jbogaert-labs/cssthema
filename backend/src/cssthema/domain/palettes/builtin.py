@@ -221,7 +221,7 @@ def unsafe_token(tokens: Mapping[str, str], allowed_hosts: Collection[str] = ())
     buiten de allowlist), of `None`.
 
     Paletwaarden komen na de lint van het thema in de CSS (`:root{--ct-…}`) en, via de
-    gedeelde themaset, zonder publicatie in `/ct/`. Daarom dezelfde regels als voor de CSS
+    gedeelde themaset, los van een thema in `/ct/`. Daarom dezelfde regels als voor de CSS
     van een thema: `data:`-afbeeldingen en relatieve paden mogen, een externe URL niet.
     """
     for name, value in tokens.items():

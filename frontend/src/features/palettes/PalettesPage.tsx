@@ -1,6 +1,11 @@
 import { useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { useCreatePalette, useDeletePalette, usePalettes } from "@/api/queries/palettes";
+import {
+  useCreatePalette,
+  useDeletePalette,
+  usePalettes,
+  usePublishPalette,
+} from "@/api/queries/palettes";
 import { saveBlob } from "@/api/client";
 import type { Palette } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
@@ -128,6 +133,7 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
   const css = paletteCss(palette.tokens);
   const create = useCreatePalette();
   const remove = useDeletePalette();
+  const publish = usePublishPalette();
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const duplicate = () =>
@@ -150,7 +156,26 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
         </h2>
         {palette.is_builtin && <Tag>{t("palettes.builtin")}</Tag>}
         <Tag>{palette.slug}</Tag>
+        {palette.publish_pending && (
+          <Tag>{palette.published ? t("palettes.pending") : t("palettes.unpublished")}</Tag>
+        )}
         <span className="ml-auto flex flex-wrap gap-1.5">
+          {palette.publish_pending && !editing && (
+            <Button
+              variant="mini"
+              title={t("palettes.publishHint")}
+              disabled={publish.isPending}
+              onClick={() =>
+                publish.mutate(palette.id, {
+                  onSuccess: () => toast.ok(t("palettes.publishDone", { name: palette.name })),
+                  onError: (error) => toast.err(errorText(error, i18n)),
+                })
+              }
+              data-testid="palette-publish"
+            >
+              ⬆ {t("palettes.publish")}
+            </Button>
+          )}
           <Button
             variant="mini"
             onClick={duplicate}

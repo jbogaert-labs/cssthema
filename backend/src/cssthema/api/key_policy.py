@@ -64,6 +64,7 @@ KEY_SCOPES: dict[str, frozenset[ApiKeyScope]] = {
     "palettes_create": _W,
     "palettes_update": _W,
     "palettes_delete": _W,
+    "palettes_publish": _P,
     "themes_publish": _P,
     "themes_rollback": _P,
     "themes_ai_proposal": frozenset({ApiKeyScope.AI_GENERATE}),

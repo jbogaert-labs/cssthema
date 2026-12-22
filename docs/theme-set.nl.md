@@ -21,7 +21,7 @@ LookForge serveert alles onder `/ct/`:
 | Bestand | Wat het is |
 |---|---|
 | `ct-tokens.css` | Het tokenschema met de waarden van het donkere thema: kleuren (`--ct-bg`, `--ct-surface`, `--ct-fg`, `--ct-muted`, `--ct-accent`, `--ct-success`, `--ct-warning`, `--ct-danger`, `--ct-info`), afgeleide tinten, achtergrond, glas, lettertypes, afronding, schaduw en beweging. |
-| `ct-themas.css` | De zes ingebouwde thema's (`auto`, `donker`, `licht`, `hoog-contrast`, `wolk` nachtwolk, `terminal`) plus elk palet van LookForge als extra thema. |
+| `ct-themas.css` | De zes ingebouwde thema's (`auto`, `donker`, `licht`, `hoog-contrast`, `wolk` nachtwolk, `terminal`) plus elk gepubliceerd palet van LookForge als extra thema. |
 | `ct-thema.js` | Kiest en onthoudt het thema en zet `<html data-ct-thema="…">`. |
 | `ct-base.css` | Optionele `.ct-*`-klassen (panelen, knoppen, badges, tabellen, meldingen) voor nieuwe schermen. |
 | `adapters/<app>.css` | Koppelt de eigen CSS-variabelen van een app aan de `--ct-*`-tokens. |
