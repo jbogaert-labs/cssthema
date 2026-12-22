@@ -444,5 +444,7 @@
   "Daar vraagt LookForge je huidige wachtwoord en MFA-code.": "There LookForge asks for your current password and MFA code.",
   "Je eigen wachtwoord en MFA wijzig je in Instellingen": "Change your own password and MFA in Settings",
   "Wachtwoord en MFA van een Authentik-gebruiker beheer je in Authentik.": "The password and MFA of an Authentik user are managed in Authentik.",
-  "Een token van ntfy bestaat alleen uit letters, cijfers en tekens zoals _.": "An ntfy token only contains letters, digits and characters such as _."
+  "Een token van ntfy bestaat alleen uit letters, cijfers en tekens zoals _.": "An ntfy token only contains letters, digits and characters such as _.",
+  "Er loopt een controle": "A check is running",
+  "Er loopt net een controle van de hosts. Aanvaard opnieuw als ze klaar is.": "A check of the hosts is running. Accept again once it has finished."
 }

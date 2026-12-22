@@ -63,7 +63,9 @@ WEBHOOK_TIMEOUT_S = 5.0
 # Bundels van de app (voor single-page apps): alleen van de host zelf, begrensd.
 MAX_BUNDLES = 15
 MAX_BUNDLE_BYTES = 4 * 1024 * 1024
-CHECK_LOCK_TTL_S = 600
+# Longer than the worker's job_timeout (900 s): the lock may not expire while a slow round
+# still runs, or a second round would start next to it.
+CHECK_LOCK_TTL_S = 960
 CHECK_CONCURRENCY = 8
 CHECK_TIMEOUT_S = 8.0
 MAX_REDIRECTS = 4
@@ -630,10 +632,17 @@ async def fetch_bundles(
     return texts
 
 
+class CheckRunningError(Exception):
+    """A host check is running; accepting now would be overwritten when it finishes."""
+
+
 async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> list[str]:
     """Aanvaardt de huidige pagina als nieuwe basis (na het thema aangepast te hebben, of als
     de melding vals was). None: alle hosts met een gebroken thema. Geeft de hosts terug."""
-    checks, _ = await check_results(redis)
+    checks, meta = await check_results(redis)
+    if meta.get("running"):
+        # The running round would write its own baselines over this one when it finishes.
+        raise CheckRunningError()
     if hostnames is None:
         names = [n for n, r in checks.items() if (r.get("drift") or {}).get("status") == "broken"]
     else:
@@ -740,7 +749,7 @@ async def notify(
         locales.translate(theme_drift.summary_text(name, drift), language, "meldingen") or ""
         for name, drift in changes
     ]
-    text = "cssthema: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
+    text = "LookForge: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
     body = {
         "title": locales.translate("LookForge: thema-controle", language, "meldingen"),
         "text": text,
@@ -750,11 +759,13 @@ async def notify(
     }
     try:
         if http is not None:
-            await http.post(url, json=body, timeout=WEBHOOK_TIMEOUT_S)
+            response = await http.post(url, json=body, timeout=WEBHOOK_TIMEOUT_S)
         else:
             async with httpx.AsyncClient(timeout=WEBHOOK_TIMEOUT_S) as client:
-                await client.post(url, json=body)
-    except httpx.HTTPError as exc:
+                response = await client.post(url, json=body)
+        if response.status_code >= 400:
+            log.warning("theme_drift_webhook_failed", status=response.status_code)
+    except (httpx.HTTPError, httpx.InvalidURL, UnicodeError, ValueError) as exc:
         log.warning("theme_drift_webhook_failed", error=repr(exc))
     return len(changes)
 
