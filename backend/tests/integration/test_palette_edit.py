@@ -3,9 +3,11 @@
 import json
 import uuid
 
+import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from cssthema.services import palette_service
 from tests.integration.api_helpers import Api
 
 
@@ -110,3 +112,38 @@ async def test_palette_tokens_may_not_load_external_urls(api: Api, engine: Async
     assert palette["slug"] not in [t["slug"] for t in themaset["themes"]]
     ct = await api.client.get("/ct/ct-themas.css")
     assert "attacker.example" not in ct.text
+
+
+async def test_theme_set_shows_the_published_version_only(api: Api) -> None:
+    url = "/api/v1/palettes"
+    made = (await api.client.post(url, json={"name": name(), "tokens": {"bg": "#010203"}})).json()
+    sheet = f"/ct/themas/{made['slug']}.css"
+    assert (made["published"], made["publish_pending"]) == (False, True)
+    assert (await api.client.get(sheet)).status_code == 404
+
+    published = (await api.client.post(f"{url}/{made['id']}/publish")).json()
+    assert (published["published"], published["publish_pending"]) == (True, False)
+    assert "#010203" in (await api.client.get(sheet)).text
+
+    edited = await api.client.patch(f"{url}/{made['id']}", json={"tokens": {"bg": "#040506"}})
+    assert edited.json()["publish_pending"] is True
+    assert "#040506" not in (await api.client.get(sheet)).text
+    assert (await api.client.post(f"{url}/{made['id']}/publish")).status_code == 200
+    assert "#040506" in (await api.client.get(sheet)).text
+
+    assert (await api.client.delete(f"{url}/{made['id']}")).status_code == 204
+    assert (await api.client.get(sheet)).status_code == 404
+
+
+async def test_total_size_is_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "/api/v1/palettes"
+    big = {f"t-{n}": "red " * 490 for n in range(20)}
+    refused = await api.client.post(url, json={"name": name(), "tokens": big})
+    assert refused.status_code == 422 and "32 KB" in refused.json()["detail"]
+
+    small = {"bg": "#010203"}
+    made = (await api.client.post(url, json={"name": name(), "tokens": small})).json()
+    monkeypatch.setattr(palette_service, "MAX_PUBLISHED_BYTES", 1024)
+    full = await api.client.post(f"{url}/{made['id']}/publish")
+    assert full.status_code == 422 and full.json()["title"] == "Themaset te groot"
+    await api.client.delete(f"{url}/{made['id']}")

@@ -3,18 +3,27 @@
 De ingebouwde paletten (migratie 0002) blijven vast: dupliceer er een om het aan te passen.
 Een palet wordt bij het publiceren in de CSS van een thema gezet; een wijziging komt dus pas
 live bij de volgende publicatie van de thema's die het gebruiken (de editor toont ze meteen).
+De gedeelde themaset (`/ct/`) toont de laatst gepubliceerde versie van elk palet: een nieuw of
+gewijzigd palet komt daar pas in met `publish_palette`.
 """
 
 import uuid
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from datetime import UTC, datetime
 
 from cssthema.db.models import Palette as PaletteModel
 from cssthema.domain.css.slugs import is_valid_slug, slugify
 from cssthema.domain.palettes.builtin import ordered_tokens, unsafe_token, validate_tokens
 from cssthema.repositories import palettes as palette_repo
-from cssthema.schemas.palettes import MAX_TOKENS, Palette, PaletteCreate, PaletteUpdate
-from cssthema.services import audit
+from cssthema.schemas.palettes import (
+    MAX_PALETTE_BYTES,
+    MAX_PUBLISHED_BYTES,
+    MAX_TOKENS,
+    Palette,
+    PaletteCreate,
+    PaletteUpdate,
+)
+from cssthema.services import audit, publish_rights
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import (
     InvalidInputError,
@@ -33,8 +42,18 @@ def _view(palette: PaletteModel, theme_count: int) -> Palette:
         tokens=ordered_tokens(palette.tokens or {}),
         is_builtin=palette.is_builtin,
         theme_count=theme_count,
+        published=palette.published is not None,
+        publish_pending=palette.published != _publishable(palette),
         created_at=palette.created_at,
     )
+
+
+def _publishable(palette: PaletteModel) -> dict[str, object]:
+    return {"name": palette.name, "tokens": dict(palette.tokens or {})}
+
+
+def _size(tokens: Mapping[str, object]) -> int:
+    return sum(len(f"--ct-{name}:{value};".encode()) for name, value in tokens.items())
 
 
 async def list_palettes(ctx: ServiceContext) -> list[Palette]:
@@ -54,6 +73,11 @@ def _clean_tokens(tokens: dict[str, str], allowed_hosts: Collection[str]) -> dic
             "Te veel tokens", detail=f"Een palet heeft hoogstens {MAX_TOKENS} tokens."
         )
     cleaned = {name.strip(): value.strip() for name, value in tokens.items()}
+    if _size(cleaned) > MAX_PALETTE_BYTES:
+        raise InvalidInputError(
+            "Palet te groot",
+            detail=f"Een palet is samen hoogstens {MAX_PALETTE_BYTES // 1024} KB.",
+        )
     try:
         validate_tokens(cleaned)
     except ValueError as exc:
@@ -140,6 +164,37 @@ async def update_palette(
     return await get_palette(ctx, palette_id)
 
 
+async def publish_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> Palette:
+    """Zet het palet zoals het nu is in de gedeelde themaset (`/ct/`)."""
+    publish_rights.require(ctx)
+    palette = await _active(ctx, palette_id)
+    wanted = _publishable(palette)
+    if palette.published != wanted:
+        # Opnieuw controleren: de allowlist kan intussen strenger zijn.
+        tokens = _clean_tokens(dict(palette.tokens or {}), ctx.settings.css_allowed_hosts)
+        others = sum(
+            _size(p.published["tokens"])
+            for p, _ in await palette_repo.list_palettes(ctx.session)
+            if p.id != palette.id and p.published is not None
+        )
+        if others + _size(tokens) > MAX_PUBLISHED_BYTES:
+            raise InvalidInputError(
+                "Themaset te groot",
+                detail="Alle gepubliceerde paletten samen zijn hoogstens "
+                f"{MAX_PUBLISHED_BYTES // 1024} KB; verwijder eerst een ander palet.",
+            )
+        palette.published = wanted
+        audit.record(
+            ctx,
+            "palette.publish",
+            entity_id=palette.id,
+            entity_type="palette",
+            changes={"slug": palette.slug, "tokens": sorted(tokens)},
+        )
+        await ctx.session.commit()
+    return await get_palette(ctx, palette_id)
+
+
 async def delete_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> None:
     found = await palette_repo.get_palette_with_count(ctx.session, palette_id)
     if found is None:
@@ -152,6 +207,8 @@ async def delete_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> None:
             "Palet in gebruik",
             detail=f"{count} thema('s) gebruiken dit palet; kies daar eerst een ander palet.",
         )
+    if palette.published is not None:
+        publish_rights.require(ctx)
     palette.deleted_at = datetime.now(UTC)
     audit.record(ctx, "palette.delete", entity_id=palette.id, entity_type="palette")
     await ctx.session.commit()

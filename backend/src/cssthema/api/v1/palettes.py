@@ -58,6 +58,17 @@ async def update_palette(palette_id: uuid.UUID, data: PaletteUpdate, ctx: Ctx) -
     return await palette_service.update_palette(ctx, palette_id, data)
 
 
+@router.post(
+    "/{palette_id}/publish",
+    response_model=Palette,
+    operation_id="palettes_publish",
+    summary="Het palet zoals het nu is in de gedeelde themaset zetten",
+    responses=_ERRORS,
+)
+async def publish_palette(palette_id: uuid.UUID, ctx: Ctx) -> Palette:
+    return await palette_service.publish_palette(ctx, palette_id)
+
+
 @router.delete(
     "/{palette_id}",
     status_code=status.HTTP_204_NO_CONTENT,
