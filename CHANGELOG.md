@@ -22,6 +22,8 @@ a new major version. Release notes of each version are the section below with it
   notification when notifications are on.
 - API keys need the scope `themes:publish` for every action that publishes a theme or removes a
   published one; deleting permanently needs a dashboard session.
+- Removing or renaming a host binding needs the Admin role when the host would then get the
+  scripts of the default binding (`*`).
 
 ## [0.13.0] - 2026-12-21
 

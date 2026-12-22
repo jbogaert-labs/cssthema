@@ -153,3 +153,37 @@ async def test_editor_cannot_add_scripts_to_the_theme_set(api: Api, editor: Asyn
         f"/api/v1/themaset/hosts/{host}", json={"standaard": "licht", "extra_js": ["it-x"]}
     )
     assert again.status_code == 200, again.text
+
+
+async def _create(client: AsyncClient, hostname: str, **extra: object) -> str:
+    created = await client.post("/api/v1/hosts", json={"hostname": hostname, **extra})
+    assert created.status_code == 201, created.text
+    return str(created.json()["id"])
+
+
+async def test_editor_cannot_let_a_host_fall_back_to_scripts_of_the_default(
+    api: Api, editor: AsyncClient
+) -> None:
+    default_id = await _create(api.client, "*", styles=["a"], scripts=["algemeen"])
+    plain, off, same = _host(), _host(), _host()
+    plain_id = await _create(editor, plain, styles=["a"])
+    off_id = await _create(editor, off, styles=["a"], enabled=False)
+    same_id = await _create(api.client, same, styles=["b"], scripts=["algemeen"])
+    for binding_id in (plain_id, off_id):
+        _refused(await editor.delete(f"/api/v1/hosts/{binding_id}"))
+    _refused(
+        await editor.put(f"/api/v1/hosts/{plain_id}", json={"hostname": _host(), "styles": ["a"]})
+    )
+    names = {b["hostname"] for b in (await api.client.get("/api/v1/hosts")).json()}
+    assert {plain, off, same} <= names
+    # Dezelfde scripts als `*`: er verandert niets, dus dat mag.
+    assert (await editor.delete(f"/api/v1/hosts/{same_id}")).status_code == 204
+    # Een admin mag het wel.
+    assert (await api.client.delete(f"/api/v1/hosts/{off_id}")).status_code == 204
+    # Staat `*` uit of heeft het geen scripts, dan komt er niets bij.
+    off_default = await api.client.put(
+        f"/api/v1/hosts/{default_id}",
+        json={"hostname": "*", "styles": ["a"], "scripts": ["algemeen"], "enabled": False},
+    )
+    assert off_default.status_code == 200, off_default.text
+    assert (await editor.delete(f"/api/v1/hosts/{plain_id}")).status_code == 204
