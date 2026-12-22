@@ -28,7 +28,14 @@ from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.schemas.hosts import HealthLevel
-from cssthema.services import audit, host_health, script_files, script_notice, script_rights
+from cssthema.services import (
+    audit,
+    host_health,
+    script_files,
+    script_notice,
+    script_rights,
+    sneeuw,
+)
 from cssthema.services.context import ServiceContext
 from cssthema.services.css_delivery import CssDelivery, HostBindingView
 from cssthema.services.errors import NotFoundError, ServiceError
@@ -577,10 +584,33 @@ async def render(
         for name in binding.styles:
             parts.append(await _style_part(delivery, directory, name))
     else:
-        for name in binding.scripts:
-            content = await run_in_threadpool(_read_file, directory / f"{name}.js")
-            parts.append(domain.Part(name, content, "bestand" if content is not None else ""))
+        parts = await _script_parts(delivery, settings, binding)
     return build(hostname, binding.hostname, parts, enabled=True)
+
+
+async def _script_parts(
+    delivery: CssDelivery, settings: Settings, binding: HostBindingView
+) -> list[domain.Part]:
+    """De scripts van een host; de plugin Sneeuw beslist over `eff-winter`."""
+    names = [str(name) for name in binding.scripts]
+    snow_plan = await sneeuw.plan(delivery.sessionmaker, settings, list(binding.styles))
+    if not snow_plan.allowed:
+        names = [name for name in names if name != sneeuw.SCRIPT]
+    elif snow_plan.snow is not None and sneeuw.SCRIPT not in names:
+        names.append(sneeuw.SCRIPT)
+    directory = settings.css_files_dir
+    parts: list[domain.Part] = []
+    for name in names:
+        if snow_plan.snow is not None and name == sneeuw.SCRIPT:
+            parts.append(domain.Part("sneeuw", sneeuw.setup_script(snow_plan.snow), "plugin"))
+        content = await run_in_threadpool(_read_file, directory / f"{name}.js")
+        if content is None and name == sneeuw.SCRIPT:
+            # Zelf weggehaald bij Scripts: de versie uit de repo.
+            content = await run_in_threadpool(
+                _read_file, settings.themes_dir / "effecten" / f"{name}.js"
+            )
+        parts.append(domain.Part(name, content, "bestand" if content is not None else ""))
+    return parts
 
 
 async def _style_part(delivery: CssDelivery, directory: Path, name: str) -> domain.Part:

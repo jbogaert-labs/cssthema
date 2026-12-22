@@ -8,6 +8,13 @@ a new major version. Release notes of each version are the section below with it
 
 ### Added
 
+- Color variant **Cloud** (`alg-var-wolk`, and `eigen-var-wolk` for the own themes): a glowing
+  cloud above a network globe, with its moving layer `eff-wolk`.
+- Effect `eff-winter`: snow that falls behind the page and settles on cards, buttons and the
+  cloud; the mouse brushes it off. Its amount follows `--eff-winter-dichtheid`.
+- Plugin **Snow** (experimental, *Settings › Snow*): switch snow on per theme, with a period that
+  comes back every year and an amount. Off for every theme by default; with the plugin off the
+  winter effect loads on no host. No new publication is needed for a change.
 - *Users*: admins can add a local account (*New user*), give another local account a one-time
   password (*Change password*, MFA stays) and reset its MFA (*Reset MFA*, the password stays).
   These actions are refused for every other role and for API keys. The page also shows the

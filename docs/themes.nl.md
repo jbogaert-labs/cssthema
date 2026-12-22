@@ -46,13 +46,14 @@ kiezen op **Hosts**:
 - **App-thema's** (`alg-<app>`) voor tientallen bekende self-hosted apps.
 - **Huisstijl** (`huisstijl`, `hs-*`): **Hosts › Huisstijl op alle hosts** zet hem op je eigen
   hosts, met per herkende app een passend thema. Eerst als proefronde.
-- **Kleurvarianten**: 46 donkere paletten (`alg-var-nord`, `alg-var-tokyonight`,
-  `alg-var-matrix`, `alg-var-kerst` ...) plus een lichte en een automatische variant. Kies er
+- **Kleurvarianten**: 47 donkere paletten (`alg-var-nord`, `alg-var-tokyonight`,
+  `alg-var-matrix`, `alg-var-kerst`, `alg-var-wolk` ...) plus een lichte en een automatische variant. Kies er
   per host een in de kolom **Kleur** op **Hosts**; het netwerk blijft grijs.
-- **Effecten**: 22 scripts die op de muis reageren, zoals sneeuw, sterren, matrix-regen,
+- **Effecten**: 24 scripts die op de muis reageren, zoals sneeuw, sterren, matrix-regen,
   vuurvliegjes, noorderlicht, een synthwave-raster, vonken, regen met een paraplu rond de
-  cursor, vuurwerk, een school vissen, printplaat-sporen, een radar, een cursorspoor en
-  kantelende kaarten (`eff-*`).
+  cursor, vuurwerk, een school vissen, printplaat-sporen, een radar, een cursorspoor,
+  kantelende kaarten, de bewegende laag van de variant Wolk en wintersneeuw die op kaarten blijft
+  liggen (`eff-*`).
 
 Niet in de standaardset: app-thema's waarvan de kop zegt dat ze nog niet getest zijn, en de
 thema's in
@@ -97,6 +98,14 @@ app die haar pagina met JavaScript opbouwt, is dat een lege pagina. Die krijgt d
 
 Optionele plugins voegen AI-voorstellen, versiedetectie na een app-update en een
   contrastcontrole toe.
+
+**Sneeuw** (Beheer › Sneeuw, experimenteel): per thema valt er sneeuw op elke host die het laadt,
+in een periode die elk jaar terugkomt (bijvoorbeeld 12-01 tot 02-29) en in de hoeveelheid die je
+kiest. Het staat voor elk thema uit tot je het aanzet. Sneeuw blijft achter de tekst, neemt nooit
+een klik, valt niet voor bezoekers die minder beweging vragen en stopt in een verborgen tabblad.
+Hosts volgen een wijziging binnen ongeveer een minuut, zonder opnieuw te publiceren. Staat de
+plugin uit, dan laadt het wintereffect `eff-winter` nergens, ook niet waar het met de hand bij een
+host staat.
 
 Apps veranderen hun opmaak bij een update. **Hosts › Alles controleren** en de versiedetectie
 tonen welke thema's een blik nodig hebben.

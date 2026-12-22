@@ -194,5 +194,20 @@
   "languageDefault": "Standaardtaal van deze installatie",
   "languageDefaultHint": "Voor accounts die zelf geen taal kozen, en op het aanmeldscherm.",
   "languageDefaultEnv": "Vast via DEFAULT_LANGUAGE in de omgeving.",
-  "languageSaved": "Taal bewaard"
+  "languageSaved": "Taal bewaard",
+  "snow": "Sneeuw",
+  "snowHint": "Kies per thema of er sneeuw valt op de hosts die het laden, in welke periode van het jaar en hoeveel. De datum is die van de bezoeker. Sneeuw neemt nooit een klik, blijft achter de tekst en valt niet voor wie minder beweging vraagt. Wijzigingen gelden binnen een minuut, zonder opnieuw te publiceren. Zet je de plugin uit, dan valt er nergens meer sneeuw.",
+  "snowCount": "aan voor {count}",
+  "snowNone": "uit",
+  "snowEmpty": "Nog geen thema met sneeuw.",
+  "snowFrom": "Van (maand-dag)",
+  "snowTo": "Tot en met (maand-dag)",
+  "snowDayInvalid": "Maand-dag, zoals 12-01 of 02-29.",
+  "snowDensity": "Hoeveelheid: {value}",
+  "snowRemove": "Weghalen",
+  "snowAdd": "Thema",
+  "snowPick": "Kies een thema",
+  "snowAddButton": "Toevoegen",
+  "snowSave": "Sneeuw bewaren",
+  "snowSaved": "Sneeuw bewaard"
 }

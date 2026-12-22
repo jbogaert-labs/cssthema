@@ -108,6 +108,8 @@ hebben eigen instellingen:
   `--winter-vlakken` (een selector van de vlakken waar sneeuw op blijft liggen, of `none` voor
   alleen vallende sneeuw) en `--eff-winter-dichtheid` (0.1 tot 3). De datum is die van de
   bezoeker.
+- De plugin **Sneeuw** (*Beheer › Sneeuw*) voegt `eff-winter` per thema toe, met een eigen periode
+  en hoeveelheid, en de plugin uitzetten haalt het van elke host.
 - Een installatie die al eigen scripts `eigen-wolk` of `eigen-winter` heeft (van een vroegere
   handgemaakte versie), laadt die niet op dezelfde host als `eff-wolk` of `eff-winter`: kies er
   op *Hosts* één van de twee.

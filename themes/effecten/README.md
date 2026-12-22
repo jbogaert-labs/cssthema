@@ -107,6 +107,8 @@ their own settings:
   (`"12-01 / 02-29"`, the northern winter; `"06-01 / 08-31"` for the southern one),
   `--winter-vlakken` (a selector of the surfaces that carry snow, or `none` for falling snow
   only) and `--eff-winter-dichtheid` (0.1 to 3). The date is the visitor's.
+- The **Snow** plugin (*Settings › Snow*) adds `eff-winter` per theme, with its own period and
+  amount, and switching the plugin off removes it from every host.
 - An install that already has its own scripts `eigen-wolk` or `eigen-winter` (from an earlier
   hand-made version) should not load them on the same host as `eff-wolk` or `eff-winter`: pick
   one of the two on *Hosts*.

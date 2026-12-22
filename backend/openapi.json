@@ -6918,6 +6918,88 @@
         }
       }
     },
+    "/api/v1/settings/snow": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Snow",
+        "description": "De thema's met een sneeuw-instelling.",
+        "operationId": "snow_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnowSettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Snow",
+        "description": "De hele lijst bewaren. Hosts volgen binnen een minuut, zonder opnieuw te publiceren.",
+        "operationId": "snow_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnowSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnowSettings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige slug of datum",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plugins": {
       "get": {
         "tags": [
@@ -14867,6 +14949,80 @@
           "imported_at"
         ],
         "title": "SnapshotSummary"
+      },
+      "SnowSettings": {
+        "properties": {
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/SnowTheme"
+            },
+            "type": "array",
+            "title": "Themes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "themes"
+        ],
+        "title": "SnowSettings"
+      },
+      "SnowSettingsUpdate": {
+        "properties": {
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/SnowTheme"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Themes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "themes"
+        ],
+        "title": "SnowSettingsUpdate"
+      },
+      "SnowTheme": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Slug",
+            "description": "De slug van het thema."
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "Sneeuw aan voor hosts met dit thema.",
+            "default": false
+          },
+          "start": {
+            "type": "string",
+            "title": "Start",
+            "description": "Eerste dag, maand-dag (12-01).",
+            "default": "12-01"
+          },
+          "end": {
+            "type": "string",
+            "title": "End",
+            "description": "Laatste dag, maand-dag (02-29).",
+            "default": "02-29"
+          },
+          "density": {
+            "type": "number",
+            "maximum": 3.0,
+            "minimum": 0.1,
+            "title": "Density",
+            "description": "Hoeveelheid: 1 is gewoon, 0.1 heel weinig, 3 veel.",
+            "default": 1.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug"
+        ],
+        "title": "SnowTheme"
       },
       "SsoLinkStart": {
         "properties": {

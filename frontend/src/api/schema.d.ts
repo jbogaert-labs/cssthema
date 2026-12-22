@@ -1777,6 +1777,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/snow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Snow
+         * @description De thema's met een sneeuw-instelling.
+         */
+        get: operations["snow_get"];
+        /**
+         * Update Snow
+         * @description De hele lijst bewaren. Hosts volgen binnen een minuut, zonder opnieuw te publiceren.
+         */
+        put: operations["snow_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plugins": {
         parameters: {
             query?: never;
@@ -5229,6 +5253,48 @@ export interface components {
             agent?: components["schemas"]["AgentSource"] | null;
             /** @description De app kreeg bij deze snapshot een nieuwe versie (V1); null als niet. */
             version_change?: components["schemas"]["VersionChange"] | null;
+        };
+        /** SnowSettings */
+        SnowSettings: {
+            /** Themes */
+            themes: components["schemas"]["SnowTheme"][];
+        };
+        /** SnowSettingsUpdate */
+        SnowSettingsUpdate: {
+            /** Themes */
+            themes: components["schemas"]["SnowTheme"][];
+        };
+        /** SnowTheme */
+        SnowTheme: {
+            /**
+             * Slug
+             * @description De slug van het thema.
+             */
+            slug: string;
+            /**
+             * Enabled
+             * @description Sneeuw aan voor hosts met dit thema.
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Start
+             * @description Eerste dag, maand-dag (12-01).
+             * @default 12-01
+             */
+            start: string;
+            /**
+             * End
+             * @description Laatste dag, maand-dag (02-29).
+             * @default 02-29
+             */
+            end: string;
+            /**
+             * Density
+             * @description Hoeveelheid: 1 is gewoon, 0.1 heel weinig, 3 veel.
+             * @default 1
+             */
+            density: number;
         };
         /** SsoLinkStart */
         SsoLinkStart: {
@@ -11311,6 +11377,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NtfyTestResult"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnowSettings"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snow_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnowSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnowSettings"];
+                };
+            };
+            /** @description Ongeldige slug of datum */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
             /** @description Interne fout */

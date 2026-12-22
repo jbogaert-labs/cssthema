@@ -446,5 +446,8 @@
   "Wachtwoord en MFA van een Authentik-gebruiker beheer je in Authentik.": "The password and MFA of an Authentik user are managed in Authentik.",
   "Een token van ntfy bestaat alleen uit letters, cijfers en tekens zoals _.": "An ntfy token only contains letters, digits and characters such as _.",
   "Er loopt een controle": "A check is running",
-  "Er loopt net een controle van de hosts. Aanvaard opnieuw als ze klaar is.": "A check of the hosts is running. Accept again once it has finished."
+  "Er loopt net een controle van de hosts. Aanvaard opnieuw als ze klaar is.": "A check of the hosts is running. Accept again once it has finished.",
+  "Ongeldige periode": "Invalid period",
+  "'{slug[:64]}' is geen geldige slug of staat er twee keer in.": "'{slug[:64]}' is not a valid slug or is listed twice.",
+  "Een dag is maand-dag, zoals 12-01 of 02-29.": "A day is month-day, such as 12-01 or 02-29."
 }

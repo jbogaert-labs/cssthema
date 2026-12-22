@@ -47,13 +47,13 @@ it can be picked on **Hosts** right away:
 - **App themes** (`alg-<app>`) for dozens of common self-hosted apps.
 - **House style** (`huisstijl`, `hs-*`): **Hosts › House style on all hosts** puts it on your own
   hosts, with a matching theme per recognised app. It is a dry run first.
-- **Color variants**: 46 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
-  `alg-var-kerst` ...) plus a light and an automatic variant. Pick one per host in the **Color**
+- **Color variants**: 47 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
+  `alg-var-kerst`, `alg-var-wolk` ...) plus a light and an automatic variant. Pick one per host in the **Color**
   column on **Hosts**; the network stays grey.
-- **Effects**: 22 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
+- **Effects**: 24 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
   northern lights, a synthwave grid, sparks, rain with an umbrella around the cursor,
-  fireworks, a school of fish, circuit-board traces, a radar, a cursor trail and tilting cards
-  (`eff-*`).
+  fireworks, a school of fish, circuit-board traces, a radar, a cursor trail, tilting cards, the
+  moving layer of the Cloud variant and winter snow that settles on cards (`eff-*`).
 
 Left out of the standard set: app themes whose header says they are not tested yet, and the
 themes listed in
@@ -96,6 +96,13 @@ the bookmark instead.
 ## Optional plugins
 
 Optional plugins add AI proposals, version detection after an app update and a contrast check.
+
+**Snow** (Settings › Snow, experimental): per theme, snow falls on every host that loads it, in
+a period that comes back each year (for example 12-01 to 02-29) and in the amount you choose.
+It is off for every theme until you switch it on. Snow stays behind the text, never takes a
+click, does not fall for visitors who ask for less motion and stops in a hidden tab. Hosts follow
+a change within about a minute, without publishing again. With the plugin off, the winter effect
+`eff-winter` loads nowhere, also where it was added to a host by hand.
 
 Apps change their markup when they update. **Hosts › Check all** and the version detection
 point out which themes need a look.

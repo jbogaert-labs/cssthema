@@ -181,6 +181,14 @@ PLUGINS: tuple[Plugin, ...] = (
         experimental=True,
     ),
     Plugin(
+        "sneeuw",
+        "Sneeuw",
+        "Sneeuw per thema in een periode die elk jaar terugkomt (standaard uit). Staat de plugin "
+        "uit, dan laadt het winter-effect op geen enkele host meer.",
+        frozenset({"snow_get", "snow_update"}),
+        experimental=True,
+    ),
+    Plugin(
         "ongetest",
         "Markering 'NIET getest'",
         "Toont thema's waarvan de kop 'NIET getest' zegt als label en op het dashboard.",

@@ -16,6 +16,7 @@ from cssthema.api.v1 import (
     scripts,
     security,
     services,
+    sneeuw,
     sso_settings,
     taal,
     themaset,
@@ -44,6 +45,7 @@ _protected.include_router(security.router)
 _protected.include_router(users.router)
 _protected.include_router(sso_settings.router)
 _protected.include_router(ntfy.router)
+_protected.include_router(sneeuw.router)
 _protected.include_router(plugins.router)
 _protected.include_router(over.router)
 _protected.include_router(taal.router)

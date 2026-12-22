@@ -46,6 +46,8 @@ SESSION_ONLY = {
     "language_default_update",
     "ntfy_settings_get",
     "ntfy_settings_update",
+    "snow_get",
+    "snow_update",
     "ntfy_test",
     "over_crashlog",
     "over_crashlog_clear",
