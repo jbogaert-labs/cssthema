@@ -23,13 +23,13 @@ test("kleur vervangen, dubbele selectors, onbekende tokens en commentaar", async
   await page.goto(`/editor/${theme.id}`);
   await waitForEditor(page);
 
-  await command(page, "kleuren in dit thema");
-  const colors = page.getByRole("dialog", { name: "Kleuren in dit thema" });
-  await colors.getByRole("button", { name: "#ff0000 overal vervangen" }).click();
-  await colors.getByLabel("Nieuwe kleur voor #ff0000").fill("#00ff00");
-  await colors.getByRole("button", { name: "Vervangen" }).click();
-  await expect(page.getByText("#ff0000 → #00ff00 (2×)", { exact: false })).toBeVisible();
-  await page.keyboard.press("Escape");
+  await command(page, "kleurpaneel");
+  const colors = page.getByRole("dialog", { name: "Kleurpaneel" });
+  const value = colors.getByLabel("Waarde van #ff0000 (hex, rgb of hsl)");
+  await value.fill("#00ff00");
+  await value.press("Enter");
+  await expect(colors.getByTestId("colors-changed")).toHaveText("1 kleur aangepast");
+  await colors.getByRole("button", { name: "Klaar" }).click();
   await expect.poll(async () => (await api.draft(theme.id)).css).toContain("#00ff00");
 
   await command(page, "dubbele selectors");

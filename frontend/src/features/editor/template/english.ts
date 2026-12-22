@@ -67,6 +67,9 @@ const LINES: Readonly<Record<string, string>> = {
   " * Een waarde var(--tpl-…) betekent: had op de pagina dezelfde kleur. Vervang ze door een":
     " * A value var(--tpl-…) means: it had the same color on the page. Replace it with a color",
   " * eigen kleur om dat onderdeel los te kleuren.": " * of its own to color that part separately.",
+  " * De rollen volgen het palet van het thema (var(--ct-…)); de kleur van de pagina is de":
+    " * The roles follow the palette of the theme (var(--ct-…)); the color of the page is the",
+  " * terugval.": " * fallback.",
   "/* Basis: de elementen van de pagina */": "/* Base: the elements of the page */",
   "/* Classes en id's van deze pagina (meest voorkomend eerst) */":
     "/* Classes and ids of this page (most common first) */",

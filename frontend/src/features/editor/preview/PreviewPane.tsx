@@ -282,7 +282,7 @@ export function PreviewPane({
           ? `${snapshotDocument.hostname} · ${snapshotLabel(source.selected.snapshot)}`
           : snapshotDocument.hostname
         : t("editor.previewSourceDemo");
-      const css = await templateFromDocument(doc, name);
+      const css = await templateFromDocument(doc, name, paletteTokens ?? null);
       const current = session?.getSnapshot().css ?? "";
       if (current.trim()) setTemplate({ status: "choose", css });
       else {

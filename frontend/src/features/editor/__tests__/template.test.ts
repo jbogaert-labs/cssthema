@@ -15,7 +15,7 @@ const PAGE = `<!doctype html><html><head><style>
   </main>
 </body></html>`;
 
-function render(html: string) {
+function render(html: string, palette: Record<string, string> | null = null) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   // jsdom past de stijlen van een DOMParser-document niet toe: in een iframe wel.
   const frame = document.createElement("iframe");
@@ -30,8 +30,25 @@ function render(html: string) {
     getStyle: (element) => view.getComputedStyle(element),
     source: "test · pagina",
     date: "2026-10-20",
+    palette,
   });
 }
+
+describe("generateTemplate met een palet", () => {
+  it("laat de rollen naar de tokens van het palet wijzen, met de pagina als terugval", () => {
+    const css = render(PAGE, { bg: "#000000", fg: "#ffffff", accent: "#ff0000" });
+    expect(css).toMatch(/--tpl-achtergrond: +var\(--ct-bg, #141414\);/);
+    expect(css).toMatch(/--tpl-tekst: +var\(--ct-fg, #e5e5e5\);/);
+    expect(css).toMatch(/--tpl-accent: +var\(--ct-accent, #2563eb\);/);
+    // Geen token "border" in dit palet: de rand blijft de kleur van de pagina.
+    expect(css).not.toContain("--ct-border");
+    expect(css).toContain("De rollen volgen het palet van het thema");
+  });
+
+  it("verandert niets zonder palet", () => {
+    expect(render(PAGE)).not.toContain("--ct-");
+  });
+});
 
 describe("parseColor", () => {
   it("leest rgb, rgba en hex", () => {

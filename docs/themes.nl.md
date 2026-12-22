@@ -9,6 +9,12 @@ publieke CSS-domein.
   publicatie is een nieuwe versie, met een diff tegenover de vorige en **terugzetten** in één klik.
 - **Live editor**: Monaco met CSS-aanvulling en linting, en ernaast een preview op een snapshot
   van de echte app-pagina (uit **Services**).
+- **Kleurpaneel** (Ctrl+K › *Kleurpaneel*): elke kleur van het thema als staal met hex en RGB,
+  en de `--`-variabelen waarin ze staat. Een wijziging staat meteen in de editor en de preview;
+  **Terug naar origineel** draait ze allemaal terug, **Als variant bewaren** zet ze in een nieuw
+  thema (als concept) en zet dit thema terug. Werkt op elk thema, met of zonder palet.
+- **CSS-template maken** (preview): met een gekoppeld palet wijzen de rollen in `:root` naar zijn
+  tokens (`var(--ct-bg, …)`), met de kleur van de pagina als terugval.
 - **Dupliceren, exporteren en importeren**: per thema, of alle thema's in één bestand.
 - **Controle bij publiceren**: syntaxfouten, `url()` of `@import` naar een host buiten de
   allowlist en scripttrucs (`expression(`, `javascript:`) worden geweigerd, met het regelnummer.

@@ -36,7 +36,40 @@ export interface TemplateInput {
   date?: string;
   /** Taal van het dashboard: anders dan `nl` wordt het template Engels (`english.ts`). */
   language?: string;
+  /**
+   * De tokens van het palet van het thema (`bg`, `fg`, `accent` ...): de rollen in `:root`
+   * verwijzen dan naar `var(--ct-…)`, met de kleur van de pagina als terugval.
+   */
+  palette?: Readonly<Record<string, string>> | null;
 }
+
+/** Welk palet-token bij welke rol past (`TOKEN_NAMES` in de backend). */
+export const PALETTE_ROLES: Readonly<Record<string, string>> = {
+  achtergrond: "bg",
+  tekst: "fg",
+  accent: "accent",
+  link: "accent",
+  "kop-achtergrond": "surface",
+  "kop-tekst": "fg",
+  "zijbalk-achtergrond": "surface",
+  "zijbalk-tekst": "fg",
+  "paneel-achtergrond": "surface",
+  "paneel-tekst": "fg",
+  titel: "fg",
+  rand: "border",
+  "knop-achtergrond": "accent",
+  "knop-tekst": "accent-fg",
+  "knop-rand": "accent",
+  "invoer-achtergrond": "bg",
+  "invoer-tekst": "fg",
+  "invoer-rand": "border",
+  "tabel-kop-achtergrond": "surface",
+  "tabel-kop-tekst": "fg",
+  "tabel-achtergrond": "bg",
+  "tabel-rand": "border",
+  "voet-achtergrond": "surface",
+  "voet-tekst": "muted",
+};
 
 interface Rgba {
   r: number;
@@ -482,6 +515,7 @@ export function generateTemplate({
   source,
   date,
   language = "nl",
+  palette: tokens = null,
 }: TemplateInput): string {
   const elements = Array.from(document.body?.querySelectorAll("*") ?? []).slice(0, MAX_ELEMENTS);
   const background = pageBackground(document, getStyle);
@@ -670,6 +704,16 @@ export function generateTemplate({
       return block([key], declarations);
     });
 
+  // Met een palet: de rollen volgen de tokens, de kleur van de pagina blijft als terugval.
+  const usesPalette = Boolean(tokens && Object.keys(tokens).length);
+  if (tokens && usesPalette) {
+    for (const variable of palette.vars) {
+      const token = PALETTE_ROLES[variable.name];
+      if (token && tokens[token] !== undefined)
+        variable.value = `var(--ct-${token}, ${variable.value})`;
+    }
+  }
+
   const longest = Math.max(...palette.vars.map((v) => v.name.length));
   const vars = palette.vars.map(
     (v) =>
@@ -686,6 +730,12 @@ export function generateTemplate({
     " * Pas alleen de kleuren in :root aan: alle regels hieronder verwijzen ernaar.",
     " * Een waarde var(--tpl-…) betekent: had op de pagina dezelfde kleur. Vervang ze door een",
     " * eigen kleur om dat onderdeel los te kleuren.",
+    ...(usesPalette
+      ? [
+          " * De rollen volgen het palet van het thema (var(--ct-…)); de kleur van de pagina is de",
+          " * terugval.",
+        ]
+      : []),
     " */",
     "",
     `:root {\n${vars.join("\n")}\n}`,

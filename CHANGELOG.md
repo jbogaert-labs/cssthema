@@ -15,6 +15,12 @@ a new major version. Release notes of each version are the section below with it
 - Plugin **Snow** (experimental, *Settings › Snow*): switch snow on per theme, with a period that
   comes back every year and an amount. Off for every theme by default; with the plugin off the
   winter effect loads on no host. No new publication is needed for a change.
+- Editor **color panel** (replaces *Colors in this theme*): every color as a swatch with hex and
+  RGB fields and the variables that hold it, applied live to the editor and the preview, with
+  *Back to original* and *Save as variant* (a new draft theme with the new colors). Works on any
+  theme, also without a palette.
+- *Make CSS template* follows the palette of the theme: the roles in `:root` point to its
+  `--ct-*` tokens, with the color of the page as the fallback.
 - *Users*: admins can add a local account (*New user*), give another local account a one-time
   password (*Change password*, MFA stays) and reset its MFA (*Reset MFA*, the password stays).
   These actions are refused for every other role and for API keys. The page also shows the

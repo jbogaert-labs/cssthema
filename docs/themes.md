@@ -9,6 +9,12 @@ public CSS domain.
   new version, with a diff against the previous one and a one-click **rollback**.
 - **Live editor**: Monaco with CSS autocomplete and linting, and a preview on a snapshot of the
   real app page (from **Services**) next to it.
+- **Color panel** (Ctrl+K › *Color panel*): every color of the theme as a swatch with its hex
+  and RGB values, and the `--` variables that hold it. A change shows at once in the editor and
+  the preview; **Back to original** undoes all of them, **Save as variant** keeps them in a new
+  draft theme and puts this one back. It works on any theme, with or without a palette.
+- **Make CSS template** (preview): with a palette linked, the roles in `:root` point to its
+  tokens (`var(--ct-bg, …)`), with the color of the page as the fallback.
 - **Duplicate, export and import**: per theme, or all themes at once as one file.
 - **Lint on publish**: syntax errors, `url()` or `@import` to a host outside the allowlist and
   script tricks (`expression(`, `javascript:`) are refused, with the line number.

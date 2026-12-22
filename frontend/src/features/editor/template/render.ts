@@ -10,9 +10,14 @@ const LOAD_TIMEOUT_MS = 15_000;
  * De iframe heeft `sandbox="allow-same-origin"` zonder `allow-scripts`: er draait niets (ook
  * het bridge-script van de preview niet), maar het dashboard kan `getComputedStyle` lezen, zodat
  * de kleuren uit de eigen CSS van de app komen zoals de browser ze toepast. Desktopbreedte, zodat
- * de opmaak die van de gewone pagina is.
+ * de opmaak die van de gewone pagina is. Met de tokens van het palet van het thema verwijzen de
+ * rollen naar dat palet.
  */
-export function templateFromDocument(srcdoc: string, source: string): Promise<string> {
+export function templateFromDocument(
+  srcdoc: string,
+  source: string,
+  palette: Readonly<Record<string, string>> | null = null,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-same-origin");
@@ -48,6 +53,7 @@ export function templateFromDocument(srcdoc: string, source: string): Promise<st
             getStyle: (element) => view.getComputedStyle(element),
             source,
             language: getLocale(),
+            palette,
           }),
         );
       } catch (error) {
