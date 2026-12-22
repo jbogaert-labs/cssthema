@@ -102,7 +102,8 @@ PLUGINS: tuple[Plugin, ...] = (
             {
                 "palettes_list",
                 "palettes_create",
-                "palettes_get",
+                # palettes_get stays: a theme's palette still applies when it is published, so
+                # the editor preview needs its tokens too.
                 "palettes_update",
                 "palettes_delete",
             }
@@ -138,8 +139,8 @@ PLUGINS: tuple[Plugin, ...] = (
     Plugin(
         "ntfy",
         "Meldingen (ntfy)",
-        "Meldt een mislukte back-up, een fout in de worker of api en een thema dat breekt na "
-        "een app-update op ntfy (topic cssthema), met een melding als het weer in orde is.",
+        "Meldt een fout in de worker of api, een publicatie die de apps niet bereikt en een "
+        "thema dat breekt na een app-update op ntfy, met een melding als het weer in orde is.",
         frozenset({"ntfy_settings_get", "ntfy_settings_update", "ntfy_test"}),
     ),
     Plugin(
@@ -178,6 +179,28 @@ PLUGINS: tuple[Plugin, ...] = (
             }
         ),
         experimental=True,
+    ),
+    Plugin(
+        "sneeuw",
+        "Sneeuw",
+        "Sneeuw per thema in een periode die elk jaar terugkomt (standaard uit). Staat de plugin "
+        "uit, dan laadt het winter-effect op geen enkele host meer.",
+        frozenset({"snow_get", "snow_update"}),
+        experimental=True,
+    ),
+    Plugin(
+        "uiterlijk",
+        "Uiterlijk van LookForge",
+        "Een eigen accentkleur, achtergrondfoto en logo voor het dashboard en het aanmeldscherm. "
+        "Zonder keuze, of met de plugin uit, ziet LookForge eruit zoals altijd.",
+        frozenset(
+            {
+                "appearance_get",
+                "appearance_update",
+                "appearance_image_put",
+                "appearance_image_delete",
+            }
+        ),
     ),
     Plugin(
         "ongetest",

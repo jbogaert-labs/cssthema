@@ -30,9 +30,9 @@ test("kleuren in dit thema en stijlregels in de statusbalk", async ({ page, api 
 
   await page.locator(".monaco-editor .view-lines").click();
   await page.keyboard.press("Control+k");
-  await page.keyboard.type("kleuren in dit thema");
+  await page.keyboard.type("kleurpaneel");
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Kleuren in dit thema" });
+  const dialog = page.getByRole("dialog", { name: "Kleurpaneel" });
   const rows = dialog.getByRole("listitem");
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText("#ff0000");

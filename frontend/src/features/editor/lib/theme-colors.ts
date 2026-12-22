@@ -5,6 +5,8 @@ export interface ThemeColor {
   count: number;
   line: number;
   column: number;
+  /** De eigen variabelen (`--x: kleur`) die deze kleur als waarde hebben, zonder dubbels. */
+  variables?: string[];
 }
 
 // #rgb, #rgba, #rrggbb, #rrggbbaa en rgb()/rgba()/hsl()/hsla() zonder geneste haakjes.
@@ -52,6 +54,37 @@ export function replaceColor(
   return { css: out + css.slice(last), count };
 }
 
+/**
+ * Vervangt in één keer meerdere kleuren: `changes` gaat van de genormaliseerde kleur (zoals
+ * `ThemeColor.value`) naar de nieuwe waarde. Altijd vanaf dezelfde CSS, zodat twee kleuren die
+ * even gelijk worden later toch weer elk hun eigen waarde kunnen krijgen.
+ */
+export function replaceColors(
+  css: string,
+  changes: ReadonlyMap<string, string>,
+): { css: string; count: number } {
+  if (changes.size === 0) return { css, count: 0 };
+  const text = blankComments(css);
+  let out = "";
+  let last = 0;
+  let count = 0;
+  for (const match of text.matchAll(COLOR_RE)) {
+    const to = changes.get(normalize(match[0]));
+    if (to === undefined || to === normalize(match[0])) continue;
+    const index = match.index ?? 0;
+    out += css.slice(last, index) + to;
+    last = index + match[0].length;
+    count++;
+  }
+  return { css: out + css.slice(last), count };
+}
+
+/** De naam van de eigen variabele waarin deze positie staat (`--x: …`), of `null`. */
+function customPropertyAt(text: string, index: number): string | null {
+  const start = Math.max(text.lastIndexOf(";", index), text.lastIndexOf("{", index)) + 1;
+  return /^\s*(--[\w-]+)\s*:/.exec(text.slice(start, index))?.[1] ?? null;
+}
+
 export function themeColors(css: string): ThemeColor[] {
   const found = new Map<string, ThemeColor>();
   const text = blankComments(css);
@@ -62,15 +95,24 @@ export function themeColors(css: string): ThemeColor[] {
   const firstSeen = new Map<string, number>();
   for (const match of text.matchAll(COLOR_RE)) {
     const value = normalize(match[0]);
+    const index = match.index ?? 0;
+    const variable = customPropertyAt(text, index);
     const existing = found.get(value);
     if (existing) {
       existing.count += 1;
+      if (variable && !existing.variables?.includes(variable))
+        existing.variables = [...(existing.variables ?? []), variable];
       continue;
     }
-    const index = match.index ?? 0;
     let line = 0;
     while (line + 1 < starts.length && starts[line + 1]! <= index) line++;
-    found.set(value, { value, count: 1, line: line + 1, column: index - starts[line]! + 1 });
+    found.set(value, {
+      value,
+      count: 1,
+      line: line + 1,
+      column: index - starts[line]! + 1,
+      ...(variable ? { variables: [variable] } : {}),
+    });
     firstSeen.set(value, order++);
   }
   return [...found.values()].sort(
@@ -80,8 +122,7 @@ export function themeColors(css: string): ThemeColor[] {
 
 /** Staat de positie in de waarde van een eigen variabele (`--x: …`)? Die laten we staan. */
 function inCustomProperty(text: string, index: number): boolean {
-  const start = Math.max(text.lastIndexOf(";", index), text.lastIndexOf("{", index)) + 1;
-  return /^\s*--[\w-]+\s*:/.test(text.slice(start, index));
+  return customPropertyAt(text, index) !== null;
 }
 
 /**

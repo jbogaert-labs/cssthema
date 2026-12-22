@@ -555,6 +555,16 @@ async def test_service_lists_its_themes(api: Api) -> None:
     assert (await service_of(api, name))["themes"] == []
 
 
+async def test_deleting_a_service_unlinks_its_themes(api: Api) -> None:
+    name = host()
+    assert (await upload(api, capture_zip(name))).status_code == 200
+    service = await service_of(api, name)
+    theme = await api.create_theme(service_id=service["id"])
+    assert (await api.client.delete(f"/api/v1/services/{service['id']}")).status_code == 204
+    detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
+    assert detail["service_id"] is None
+
+
 async def test_service_finds_unlinked_theme_by_name(api: Api) -> None:
     """R17-1: `alg-<app>` zonder koppeling hoort bij `<app>.<domein>` (by_name)."""
     first = f"r17{uuid.uuid4().hex[:6]}"

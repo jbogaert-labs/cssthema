@@ -53,6 +53,18 @@ tmp=  # globaal: de EXIT-trap draait na het einde van maak(), waar een `local` a
 opruimen() { if [ -n "$tmp" ]; then rm -rf -- "$tmp"; fi; }
 trap opruimen EXIT
 
+# tar exits with 1 when a file changed while it was read (for example a theme that was saved
+# just then): the archive is complete apart from that file, so that is a warning, not a failure.
+pak() {
+    local code=0
+    tar -C "$DATA_DIR" -czf "$2" "$1" || code=$?
+    if [ "$code" -eq 1 ]; then
+        echo "cssthema-backup: note: a file in $1 changed during the backup; the next backup has the new version." >&2
+    elif [ "$code" -ne 0 ]; then
+        die "tar of $1 failed (exit code $code)"
+    fi
+}
+
 maak() {
     local label=${1:-handmatig} prune=${2:-ja}
     case $label in *[!a-z0-9-]*) die "a label may only contain lower-case letters, digits and -" ;; esac
@@ -70,9 +82,9 @@ maak() {
     tmp=$(mktemp -d "$BACKUP_DIR/.bezig-XXXXXX")
 
     runuser -u postgres -- pg_dump -Fc "$POSTGRES_DB" >"$tmp/database.dump"
-    tar -C "$DATA_DIR" -czf "$tmp/css-files.tar.gz" css-files
+    pak css-files "$tmp/css-files.tar.gz"
     if [ -d "$DATA_DIR/storage" ]; then
-        tar -C "$DATA_DIR" -czf "$tmp/storage.tar.gz" storage
+        pak storage "$tmp/storage.tar.gz"
     fi
     # Bevat SECRET_KEY en het databasewachtwoord: zonder dit bestand is een terugzetting op
     # een nieuwe container lastiger. De back-upmap is daarom alleen leesbaar voor root.

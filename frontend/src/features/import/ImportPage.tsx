@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import { usePluginOn } from "@/api/queries/plugins";
 import { useShellCommand } from "@/app/shell-command";
 import { PageHeader, TabPanel, Tabs } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
@@ -10,8 +11,9 @@ type ImportTab = "server" | "upload" | "scripts";
 
 const TABS_ID = "import";
 
-function tabOf(value: string | null): ImportTab {
-  return value === "upload" || value === "scripts" ? value : "server";
+function tabOf(value: string | null, localFiles: boolean): ImportTab {
+  if (value === "upload" || value === "scripts") return value;
+  return localFiles ? "server" : "upload";
 }
 
 /**
@@ -22,7 +24,9 @@ function tabOf(value: string | null): ImportTab {
 export function ImportPage() {
   const { t } = useI18n();
   const [params, setParams] = useSearchParams();
-  const tab = tabOf(params.get("tab"));
+  // Plugin "Lokale CSS-bestanden" uit: geen tab voor de bestanden op de server.
+  const localFiles = usePluginOn("lokale-bestanden");
+  const tab = tabOf(params.get("tab"), localFiles);
 
   // De tab Uploaden zet zijn eigen commando (`cssthema scripts upload …` als er alleen
   // scripts gekozen zijn).
@@ -34,7 +38,7 @@ export function ImportPage() {
     setParams(
       (previous) => {
         const search = new URLSearchParams(previous);
-        if (next === "server") search.delete("tab");
+        if (next === (localFiles ? "server" : "upload")) search.delete("tab");
         else search.set("tab", next);
         return search;
       },
@@ -50,15 +54,19 @@ export function ImportPage() {
         value={tab}
         onValueChange={setTab}
         items={[
-          { value: "server", label: `🗄️ ${t("import.tabServer")}` },
+          ...(localFiles
+            ? [{ value: "server" as const, label: `🗄️ ${t("import.tabServer")}` }]
+            : []),
           { value: "upload", label: `⬆️ ${t("import.tabUpload")}` },
           { value: "scripts", label: `📜 ${t("import.tabScripts")}` },
         ]}
         className="mb-3.5"
       />
-      <TabPanel id={TABS_ID} value="server" selected={tab} className="p-0.5">
-        <LocalFilesPanel />
-      </TabPanel>
+      {localFiles && (
+        <TabPanel id={TABS_ID} value="server" selected={tab} className="p-0.5">
+          <LocalFilesPanel />
+        </TabPanel>
+      )}
       <TabPanel id={TABS_ID} value="upload" selected={tab} className="p-0.5">
         <UploadPanel />
       </TabPanel>

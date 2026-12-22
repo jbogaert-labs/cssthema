@@ -304,6 +304,9 @@ def index_json(themes: Sequence[CtTheme]) -> str:
             "scheme": theme.scheme,
             "desc": theme.description,
             "bron": theme.source,
+            # English next to the Dutch fields (the file is the same for every visitor).
+            "label_en": locales.translate(theme.label, "en", "teksten") or theme.label,
+            "desc_en": locales.translate(theme.description, "en", "teksten") or theme.description,
         }
         for theme in themes
     }

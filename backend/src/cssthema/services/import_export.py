@@ -10,9 +10,11 @@ import os
 import re
 import stat
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
+from typing import Protocol
 from urllib.parse import urlsplit
 
 from sqlalchemy import select
@@ -67,6 +69,12 @@ MAX_LISTED_FILES = 2000
 MAX_BUNDLE_VERSIONS = 200
 LOCAL_FILE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]\.css$")
 ZIP_MAGIC = b"PK\x03\x04"
+
+
+class _Numbered(Protocol):
+    @property
+    def version_number(self) -> int: ...
+
 
 REASON_SYMLINK = "Symbolische link; die wordt niet gevolgd."
 REASON_BAD_NAME = (
@@ -144,6 +152,19 @@ async def export_userstyle(
     return f"{theme.slug}.user.css", text
 
 
+def bundle_versions[V: _Numbered](versions: Sequence[V], live_number: int | None) -> list[V]:
+    """The versions a bundle carries: at most MAX_BUNDLE_VERSIONS, the newest ones, always with
+    the live version, so that every exported bundle can be imported again."""
+    ordered = sorted(versions, key=lambda v: v.version_number)
+    if len(ordered) <= MAX_BUNDLE_VERSIONS:
+        return ordered
+    newest = ordered[-MAX_BUNDLE_VERSIONS:]
+    if live_number is None or any(v.version_number == live_number for v in newest):
+        return newest
+    live = [v for v in ordered if v.version_number == live_number]
+    return live + newest[1:]
+
+
 async def export_bundle(ctx: ServiceContext, theme_id: uuid.UUID) -> tuple[str, bytes]:
     """`<slug>.cssthema.zip` met manifest, draft en de bron van alle versies."""
     theme = await load_theme(ctx, theme_id)
@@ -152,6 +173,7 @@ async def export_bundle(ctx: ServiceContext, theme_id: uuid.UUID) -> tuple[str, 
     live_number = next(
         (v.version_number for v in versions if v.id == theme.published_version_id), None
     )
+    versions = bundle_versions(versions, live_number)
     bundle = Bundle(
         theme=BundleTheme(
             slug=theme.slug,

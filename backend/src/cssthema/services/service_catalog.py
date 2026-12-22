@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from starlette.concurrency import run_in_threadpool
 
 from cssthema import plugins
@@ -203,6 +203,15 @@ def filter_services(
     return out
 
 
+async def _unlink_themes(ctx: ServiceContext, service_ids: list[uuid.UUID]) -> None:
+    """Themes of a removed service lose the link, so they match by host name again and a new
+    import of the same host shows them with the new service."""
+    if service_ids:
+        await ctx.session.execute(
+            update(Theme).where(Theme.service_id.in_(service_ids)).values(service_id=None)
+        )
+
+
 async def delete_service(ctx: ServiceContext, service_id: uuid.UUID) -> None:
     """Dienst weg uit de lijst, zijn snapshots echt weg, en daarmee hun assets in storage.
 
@@ -214,6 +223,7 @@ async def delete_service(ctx: ServiceContext, service_id: uuid.UUID) -> None:
         raise NotFoundError("Dienst niet gevonden")
     await storage.lock(ctx.session)
     service.deleted_at = utcnow()
+    await _unlink_themes(ctx, [service.id])
     await ctx.session.execute(delete(DomSnapshot).where(DomSnapshot.service_id == service.id))
     removed = await storage.delete_unreferenced(ctx.session)
     audit.record(
@@ -275,6 +285,7 @@ async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.Age
     now = utcnow()
     for service in emptied:
         service.deleted_at = now
+    await _unlink_themes(ctx, [service.id for service in emptied])
     removed = await storage.delete_unreferenced(ctx.session)
     audit.record(
         ctx,

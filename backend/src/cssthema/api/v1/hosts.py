@@ -40,6 +40,7 @@ from cssthema.schemas.hosts import (
     RepoThemeUpdateRequest,
 )
 from cssthema.services import host_health, host_service, huisstijl_service, npm_service
+from cssthema.services.errors import StateConflictError
 
 router = APIRouter(prefix="/hosts", tags=["hosts"])
 
@@ -153,7 +154,22 @@ async def accept_drift(data: HostDriftAccept, ctx: Ctx) -> HostDriftAccepted:
         names = [
             n.strip().lower() for n in data.hostnames if HOSTNAME_RE.fullmatch(n.strip().lower())
         ]
-    accepted = await host_health.accept_drift(ctx.delivery.redis, names)
+    try:
+        accepted = await host_health.accept_drift(ctx.delivery.redis, names)
+    except host_health.CheckRunningError as exc:
+        raise StateConflictError(
+            "Er loopt een controle",
+            detail="Er loopt net een controle van de hosts. Aanvaard opnieuw als ze klaar is.",
+        ) from exc
+    if accepted:
+        # ntfy: the report for these hosts is resolved now, not only after the next full round.
+        from cssthema.services import ntfy  # lokaal: de plugins importeren de api-laag
+
+        ntfy.report_later(
+            ctx.delivery.sessionmaker,
+            ctx.settings,
+            resolved=[f"thema:{name}" for name in accepted],
+        )
     return HostDriftAccepted(accepted=accepted)
 
 

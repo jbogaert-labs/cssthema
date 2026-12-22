@@ -431,3 +431,42 @@
     }
   }
 }
+
+/*
+ * Uiterlijk van LookForge (Beheer): alleen als een admin iets koos (lib/appearance.ts zet de
+ * variabelen en de attributen op <html>). In @layer components: utility-klassen winnen nog.
+ */
+@layer components {
+  html[data-lf-accent] a:not(.no-underline) {
+    color: var(--lf-accent-text);
+  }
+  html[data-lf-accent] :focus-visible {
+    outline-color: var(--lf-accent-text);
+  }
+  html[data-lf-accent] ::selection {
+    background: var(--lf-selection);
+    color: var(--ui-ink);
+  }
+  html[data-lf-accent] .ui-card::before {
+    background: conic-gradient(
+      from var(--ui-angle),
+      color-mix(in oklab, var(--lf-accent-text) 8%, transparent),
+      var(--lf-accent-text),
+      color-mix(in oklab, var(--lf-accent-text) 8%, transparent) 40%,
+      color-mix(in oklab, var(--lf-accent-text) 8%, transparent)
+    );
+  }
+  html[data-lf-bg] body {
+    background-image: var(--lf-bg-image);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+  html[data-lf-bg] .ui-card {
+    background: color-mix(in srgb, var(--ct-bg) 90%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  html[data-lf-bg] .ui-topbar {
+    background: color-mix(in srgb, var(--ct-bg) 82%, transparent);
+  }
+}

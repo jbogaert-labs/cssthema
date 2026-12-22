@@ -75,6 +75,13 @@ function row(name: string) {
 }
 
 describe("Import: CSS-bestanden op de server", () => {
+  it("plugin Lokale CSS-bestanden uit: geen tab voor de server, meteen Uploaden", async () => {
+    const api = localServer().on("GET", "/api/v1/plugins/uit", () => json(["lokale-bestanden"]));
+    renderPage(<ImportPage />, { path: "/import", server: api });
+    await waitFor(() => expect(screen.queryByRole("tab", { name: /op de server/ })).toBeNull());
+    expect(screen.getByRole("tab", { name: /Uploaden/ })).toHaveAttribute("aria-selected", "true");
+  });
+
   it("toont de bestanden met hun status en de map", async () => {
     renderPage(<ImportPage />, { path: "/import", server: localServer() });
     await screen.findByRole("table", { name: "Handgemaakte CSS-bestanden op de server" });

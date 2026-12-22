@@ -334,6 +334,12 @@ async def send(
         error = type(exc).__name__
         log.warning("ntfy_failed", error=error, url=config.url)
         return False, f"ntfy niet bereikbaar ({error})"
+    except (httpx.InvalidURL, UnicodeError, ValueError) as exc:
+        # An address, topic, token or click link that is not a valid URL or header (for example
+        # with an é): a clear error instead of a crash, and later reports keep working.
+        error = type(exc).__name__
+        log.warning("ntfy_invalid_setting", error=error)
+        return False, f"ntfy-instelling ongeldig ({error})"
     if response.status_code >= 400:
         log.warning("ntfy_failed", status=response.status_code, url=config.url)
         hint = {401: "token ongeldig", 403: "token mag niet naar dit topic"}.get(
@@ -375,6 +381,9 @@ class _Resolve:
 class _Plan:
     raise_: list[_Raise] = field(default_factory=list)
     resolve: list[_Resolve] = field(default_factory=list)
+    # Filled by _deliver: keys whose report or "resolved" could not be sent.
+    failed_raise: set[str] = field(default_factory=set)
+    failed_resolve: set[str] = field(default_factory=set)
 
 
 async def update(
@@ -405,7 +414,34 @@ async def update(
         log.warning("ntfy_state_failed", error=type(exc).__name__)
         await session.rollback()
         return 0
-    return await _deliver(config, plan, http=http)
+    sent = await _deliver(config, plan, http=http)
+    if plan.failed_raise or plan.failed_resolve:
+        try:
+            await _mark_failed(session, plan)
+        except Exception as exc:
+            log.warning("ntfy_state_failed", error=type(exc).__name__)
+            await session.rollback()
+    return sent
+
+
+async def _mark_failed(session: AsyncSession, plan: _Plan) -> None:
+    """A report that did not get through counts as not sent, so the next round tries again
+    (instead of after REMIND_AFTER); a "resolved" that did not get through keeps the problem
+    open, so the next round sends it again."""
+    row = await _row(session, STATE_KEY, lock=True)
+    if row is None:
+        await session.rollback()
+        return
+    state: dict[str, dict[str, Any]] = dict((row.value or {}).get("problems", {}))
+    for key in plan.failed_raise:
+        if key in state:
+            state[key] = {**state[key], "sent": False, "last_sent": None}
+    for key in plan.failed_resolve:
+        if key in state:
+            entry = {k: v for k, v in state[key].items() if k != "resolved_at"}
+            state[key] = {**entry, "open": True}
+    row.value = {**(row.value or {}), "problems": state}
+    await session.commit()
 
 
 async def _plan(
@@ -516,6 +552,8 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
             http=http,
         )
         sent += ok
+        if not ok:
+            plan.failed_raise.update(r.key for r in raises)
     else:
         for item in raises:
             problem = item.problem
@@ -535,6 +573,8 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
                 http=http,
             )
             sent += ok
+            if not ok:
+                plan.failed_raise.add(item.key)
     resolves = [r for r in plan.resolve if PRIORITIES[r.priority] >= minimum]
     if len(resolves) > MAX_SINGLE:
         body = "\n".join(f"- {r.title} ({problem_id(r.key)})" for r in resolves)
@@ -548,6 +588,8 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
             http=http,
         )
         sent += ok
+        if not ok:
+            plan.failed_resolve.update(r.key for r in resolves)
     else:
         for solved in resolves:
             ok, _ = await send(
@@ -561,6 +603,8 @@ async def _deliver(config: Config, plan: _Plan, *, http: httpx.AsyncClient | Non
                 http=http,
             )
             sent += ok
+            if not ok:
+                plan.failed_resolve.add(solved.key)
     return sent
 
 
@@ -650,8 +694,7 @@ def worker_failed(job: str, exc: BaseException) -> dict[str, Problem]:
     return {
         f"worker:{job}": Problem(
             f"LookForge: worker-job {job} mislukt",
-            f"De job {job} faalde met {type(exc).__name__}. Details in het logboek van "
-            "cf-cssthema-worker.",
+            f"De job {job} faalde met {type(exc).__name__}. Details in het logboek van de worker.",
             priority=WARNING,
             tags="warning,gear",
             path="/settings",
@@ -664,7 +707,7 @@ def api_failed(path: str, exc: BaseException) -> dict[str, Problem]:
     return {
         f"api:{name}": Problem(
             "LookForge: fout in de api",
-            f"Onverwachte fout {name} op {path[:120]}. Details in het logboek van cf-cssthema-api.",
+            f"Onverwachte fout {name} op {path[:120]}. Details in het logboek van de api.",
             priority=WARNING,
             tags="warning,boom",
             path="/settings",
@@ -708,7 +751,7 @@ def publish_failed(slug: str, what: str) -> dict[str, Problem]:
         publish_key(slug): Problem(
             f"LookForge: publicatie van {slug} bereikt de apps niet",
             f"Het thema {slug} is gepubliceerd, maar {what}. De apps krijgen mogelijk nog de "
-            "oude CSS; publiceer opnieuw of kijk in het logboek van cf-cssthema-api.",
+            "oude CSS; publiceer opnieuw of kijk in het logboek van de api.",
             priority=DEGRADED,
             tags="art,warning",
             path="/themes",

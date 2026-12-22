@@ -192,6 +192,7 @@ async def require_login(request: Request, user: CurrentUser) -> None:
         request.method not in SAFE_METHODS
         and user.role == UserRole.VIEWER
         and not (scopes is None and (request.method, request.url.path) in OWN_PREFERENCES)
+        and getattr(request.scope.get("route"), "operation_id", None) not in READ_ONLY_POSTS
     ):
         raise ProblemError(
             403,
@@ -206,6 +207,8 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS", "TRACE"})
 # Eigen voorkeuren van het account (geen gedeelde gegevens): ook een Viewer mag ze wijzigen,
 # met zijn sessie; een API-key niet.
 OWN_PREFERENCES = frozenset({("PUT", "/api/v1/account/taal")})
+# POSTs that only read (they need a request body) and change nothing: a Viewer may use them.
+READ_ONLY_POSTS = frozenset({"themes_lint"})
 # `none`: door de gebruiker zelf gestart (adresbalk, bladwijzer), geen andere pagina.
 _OWN_SITES = frozenset({"same-origin", "none"})
 

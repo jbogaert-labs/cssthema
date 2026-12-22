@@ -10,6 +10,7 @@ def test_all_mvp_tables_are_registered() -> None:
     assert set(Base.metadata.tables) == {
         "users",
         "api_keys",
+        "appearance_images",
         "assets",
         "services",
         "dom_snapshots",

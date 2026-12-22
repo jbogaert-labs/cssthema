@@ -10,9 +10,9 @@ import {
 } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { AUTH_EXPIRED, saveBlob } from "@/api/client";
-import { useDraft, useLint, useSaveDraft, useThemeUsage } from "@/api/queries/editor";
+import { saveDraft, useDraft, useLint, useSaveDraft, useThemeUsage } from "@/api/queries/editor";
 import { usePalette } from "@/api/queries/palettes";
-import { useExportTheme, useTheme } from "@/api/queries/themes";
+import { useDuplicateTheme, useExportTheme, useTheme } from "@/api/queries/themes";
 import type { LintIssue } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
 import { Button, ButtonLink, Callout, CardTitle, Loading, Tag, toast } from "@/components/ui";
@@ -56,7 +56,7 @@ import { type DuplicateSelector, duplicateSelectors } from "./lib/duplicate-sele
 import { type SelectorPlace, selectorList } from "./lib/selector-list";
 import { removeEmptyRules } from "./lib/empty-rules";
 import { importantPositions, nextImportant } from "./lib/important";
-import { colorsToTokens, replaceColor, type ThemeColor, themeColors } from "./lib/theme-colors";
+import { colorsToTokens } from "./lib/theme-colors";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeSettingsDialog } from "./components/ThemeSettingsDialog";
 import { useFillHeight, useMediaQuery } from "./lib/layout-hooks";
@@ -289,7 +289,9 @@ export function EditorPage() {
   const [paletteItems, setPaletteItems] = useState<PaletteItem[] | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [colors, setColors] = useState<ThemeColor[] | null>(null);
+  // Het kleurpaneel: de CSS toen het openging (ook voor "terug naar origineel"), of null.
+  const [colorsBase, setColorsBase] = useState<string | null>(null);
+  const duplicate = useDuplicateTheme();
   const [duplicates, setDuplicates] = useState<DuplicateSelector[] | null>(null);
   const [selectorPlaces, setSelectorPlaces] = useState<SelectorPlace[] | null>(null);
   const [unknown, setUnknown] = useState<UnknownToken[] | null>(null);
@@ -556,7 +558,7 @@ export function EditorPage() {
           id: "theme-colors",
           label: t("editor.colorsCmd"),
           keywords: "kleuren kleur colors palet hex rgb hsl",
-          run: () => setColors(themeColors(session?.getSnapshot().css ?? "")),
+          run: () => setColorsBase(session?.getSnapshot().css ?? ""),
         },
         {
           id: "go-to-selector",
@@ -1049,22 +1051,34 @@ export function EditorPage() {
         }}
       />
       <ThemeColorsDialog
-        colors={colors}
-        onClose={() => setColors(null)}
+        base={colorsBase}
+        onClose={() => setColorsBase(null)}
         onPick={(color) => {
-          setColors(null);
+          setColorsBase(null);
           // Na het sluiten: de dialoog geeft de focus terug en zou de sprong anders overschrijven.
           window.setTimeout(() => editorHandle.current?.reveal(color.line, color.column), 50);
         }}
         readOnly={readOnly}
-        onReplace={(color, to) => {
-          if (!session) return;
-          const result = replaceColor(session.getSnapshot().css, color.value, to);
-          if (result.count === 0) return;
-          editorHandle.current?.setContent(result.css, "replace");
-          setColors(themeColors(result.css));
-          toast.ok(t("editor.colorsReplaced", { from: color.value, to, count: result.count }));
+        onApply={(css) => {
+          if (!session || readOnly || css === session.getSnapshot().css) return;
+          editorHandle.current?.setContent(css, "replace");
         }}
+        variantName={theme ? t("editor.colorsVariantDefault", { name: theme.name }) : ""}
+        onSaveVariant={
+          theme && !readOnly
+            ? async (name, css) => {
+                try {
+                  const copy = await duplicate.mutateAsync({ themeId: theme.id, name });
+                  await saveDraft({ themeId: copy.data.id, css, lockVersion: copy.lockVersion });
+                  toast.ok(t("editor.colorsVariantSaved", { name: copy.data.name }));
+                  return true;
+                } catch (error) {
+                  toast.err(errorText(error, i18n));
+                  return false;
+                }
+              }
+            : undefined
+        }
       />
 
       <StatusBar

@@ -368,6 +368,26 @@ async def test_a_changed_page_starts_the_theme_check(
     assert calls == ["start", "start"]
 
 
+async def test_no_theme_check_with_the_host_check_plugin_off(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cssthema import plugins
+
+    calls: list[str] = []
+
+    async def fake_start(*args: Any) -> bool:
+        calls.append("start")
+        return True
+
+    async def off(_session: Any, _settings: Any, key: str) -> bool:
+        return key != "hostcontrole"
+
+    monkeypatch.setattr(host_health, "start_check", fake_start)
+    monkeypatch.setattr(plugins, "enabled", off)
+    result = await push(api, host(), agent_zip())
+    assert result["host_check_started"] is False and calls == []
+
+
 async def test_no_second_check_while_one_runs(api: Api) -> None:
     # De autouse-fixture houdt het slot vast: dan start er geen tweede controle.
     result = await push(api, host(), agent_zip())

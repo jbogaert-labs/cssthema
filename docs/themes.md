@@ -9,6 +9,12 @@ public CSS domain.
   new version, with a diff against the previous one and a one-click **rollback**.
 - **Live editor**: Monaco with CSS autocomplete and linting, and a preview on a snapshot of the
   real app page (from **Services**) next to it.
+- **Color panel** (Ctrl+K › *Color panel*): every color of the theme as a swatch with its hex
+  and RGB values, and the `--` variables that hold it. A change shows at once in the editor and
+  the preview; **Back to original** undoes all of them, **Save as variant** keeps them in a new
+  draft theme and puts this one back. It works on any theme, with or without a palette.
+- **Make CSS template** (preview): with a palette linked, the roles in `:root` point to its
+  tokens (`var(--ct-bg, …)`), with the color of the page as the fallback.
 - **Duplicate, export and import**: per theme, or all themes at once as one file.
 - **Lint on publish**: syntax errors, `url()` or `@import` to a host outside the allowlist and
   script tricks (`expression(`, `javascript:`) are refused, with the line number.
@@ -47,13 +53,13 @@ it can be picked on **Hosts** right away:
 - **App themes** (`alg-<app>`) for dozens of common self-hosted apps.
 - **House style** (`huisstijl`, `hs-*`): **Hosts › House style on all hosts** puts it on your own
   hosts, with a matching theme per recognised app. It is a dry run first.
-- **Color variants**: 46 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
-  `alg-var-kerst` ...) plus a light and an automatic variant. Pick one per host in the **Color**
+- **Color variants**: 47 dark palettes (`alg-var-nord`, `alg-var-tokyonight`, `alg-var-matrix`,
+  `alg-var-kerst`, `alg-var-wolk` ...) plus a light and an automatic variant. Pick one per host in the **Color**
   column on **Hosts**; the network stays grey.
-- **Effects**: 22 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
+- **Effects**: 24 scripts that react to the mouse, such as snow, stars, matrix rain, fireflies,
   northern lights, a synthwave grid, sparks, rain with an umbrella around the cursor,
-  fireworks, a school of fish, circuit-board traces, a radar, a cursor trail and tilting cards
-  (`eff-*`).
+  fireworks, a school of fish, circuit-board traces, a radar, a cursor trail, tilting cards, the
+  moving layer of the Cloud variant and winter snow that settles on cards (`eff-*`).
 
 Left out of the standard set: app themes whose header says they are not tested yet, and the
 themes listed in
@@ -96,6 +102,21 @@ the bookmark instead.
 ## Optional plugins
 
 Optional plugins add AI proposals, version detection after an app update and a contrast check.
+
+**LookForge appearance** (Settings › LookForge appearance): your own accent color, one
+background photo and a logo for the dashboard and the sign-in screen. Button text turns black or
+white to stay readable, and links, the focus ring and the card border use a version of the accent
+with at least 4.5:1 contrast in the current mode (dark, light, high contrast ...). With a photo,
+the panel stays 90% opaque with a blur and the top bar 82%; a switch hides the photo without
+deleting it. Images are PNG, JPEG or WebP only (checked on their content, never SVG): a logo up
+to 1 MB, a background up to 5 MB. Each part has its own reset; without a choice nothing changes.
+
+**Snow** (Settings › Snow, experimental): per theme, snow falls on every host that loads it, in
+a period that comes back each year (for example 12-01 to 02-29) and in the amount you choose.
+It is off for every theme until you switch it on. Snow stays behind the text, never takes a
+click, does not fall for visitors who ask for less motion and stops in a hidden tab. Hosts follow
+a change within about a minute, without publishing again. With the plugin off, the winter effect
+`eff-winter` loads nowhere, also where it was added to a host by hand.
 
 Apps change their markup when they update. **Hosts › Check all** and the version detection
 point out which themes need a look.

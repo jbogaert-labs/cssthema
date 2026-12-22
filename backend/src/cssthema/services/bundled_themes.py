@@ -27,6 +27,7 @@ from starlette.concurrency import run_in_threadpool
 from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.logging import get_logger
+from cssthema.repositories import themes as theme_repo
 from cssthema.repositories import users as user_repo
 from cssthema.repositories.themes import UNTESTED_HEAD, untested_header
 from cssthema.services import import_export, script_files
@@ -106,10 +107,15 @@ async def sync(
     for name, (source, css) in sorted(styles.items()):
         if name in seen or not is_bundled(name, css, skip):
             continue
-        offered.add(name)
         if await _style_exists(delivery, settings.css_files_dir, name):
+            offered.add(name)
             continue
         async with sessionmaker() as session:
+            # A theme of the user's own with this slug, also an unpublished draft, is never
+            # overwritten: offering it again is up to them.
+            if await theme_repo.active_theme_id_by_slug(session, name) is not None:
+                offered.add(name)
+                continue
             ctx = ServiceContext(session, settings, _ACTOR, delivery)
             try:
                 await import_export.import_upload(
@@ -121,15 +127,17 @@ async def sync(
                     name=name,
                 )
             except ServiceError as exc:
+                # Not remembered as offered: the next start tries again.
                 log.warning("bundled_theme_failed", name=name, source=source, error=exc.title)
                 continue
+        offered.add(name)
         added.append(name)
     if settings.css_files_dir.is_dir():
         for label, path in sorted(scripts.items()):
             if label in seen or not is_bundled(label[: -len(".js")], "", skip):
                 continue
-            offered.add(label)
             if await run_in_threadpool(_is_file, settings.css_files_dir / label):
+                offered.add(label)
                 continue
             data = await run_in_threadpool(_read, path)
             if data is None:
@@ -144,6 +152,7 @@ async def sync(
                 except ServiceError as exc:
                     log.warning("bundled_script_failed", name=label, error=exc.title)
                     continue
+            offered.add(label)
             added.append(label)
     if offered != seen:
         async with sessionmaker() as session:

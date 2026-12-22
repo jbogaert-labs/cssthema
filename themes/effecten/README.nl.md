@@ -31,6 +31,8 @@ de CSS bepaalt de vorm en de kleuren, het script voegt de beweging toe. Het netw
 | `eff-kompas` | een veld naaldjes, als ijzervijlsel rond een magneet | ze wijzen allemaal naar de muis | een schokgolf waarop ze tollen | `cobalt`, `storm`, `flexoki` |
 | `eff-spoor` | een komeetstaart achter de aanwijzer | het spoor zelf | een kring met sterretjes | elke variant |
 | `eff-kantel` | kaarten kantelen mee met de muis (geen canvas) | de kaart onder de muis draait naar je toe | | elke variant |
+| `eff-wolk` | lichtpulsen over de netwerkbol en uit de wolk, met deeltjes die verbinden | deeltjes volgen de muis | | `wolk` |
+| `eff-winter` | sneeuw die achter de pagina valt en op kaarten, knoppen en de wolk blijft liggen | veegt de sneeuw weg | | elke donkere variant, `wolk` |
 
 Alle behalve `eff-spoor` en `eff-kantel` tekenen **achter** de pagina, zoals het netwerk.
 `eff-spoor` tekent erboven (klikken gaan er gewoon door); `eff-kantel` draait de kaarten zelf.
@@ -94,6 +96,23 @@ Voorbeeld: op een gsm geen effecten, en elders minder sneeuw:
   seconde op een venster van 1280×800, zonder GPU); de zwaarste (`eff-aurora` en `eff-mist`)
   tekenen 30 beelden per seconde.
 - `eff-kantel` laat grote vlakken met rust en kantelt geen kaart waarin je aan het typen bent.
+
+## Wolk en winter
+
+`eff-wolk` en `eff-winter` zijn met de hand geschreven (het script hieronder laat ze staan) en
+hebben eigen instellingen:
+
+- `eff-wolk`: `--eff-wolk: 0` zet het uit, `--wolk-deeltjes: 0` houdt alleen de lichtpulsen.
+- `eff-winter`: `--winter` (`auto` volgens de datum, `1` altijd, `0` nooit), `--winter-periode`
+  (`"12-01 / 02-29"`, de noordelijke winter; `"06-01 / 08-31"` voor de zuidelijke),
+  `--winter-vlakken` (een selector van de vlakken waar sneeuw op blijft liggen, of `none` voor
+  alleen vallende sneeuw) en `--eff-winter-dichtheid` (0.1 tot 3). De datum is die van de
+  bezoeker.
+- De plugin **Sneeuw** (*Beheer › Sneeuw*) voegt `eff-winter` per thema toe, met een eigen periode
+  en hoeveelheid, en de plugin uitzetten haalt het van elke host.
+- Een installatie die al eigen scripts `eigen-wolk` of `eigen-winter` heeft (van een vroegere
+  handgemaakte versie), laadt die niet op dezelfde host als `eff-wolk` of `eff-winter`: kies er
+  op *Hosts* één van de twee.
 
 ## Een effect maken of aanpassen
 

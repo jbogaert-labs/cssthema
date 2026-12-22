@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colorsToTokens, replaceColor, themeColors } from "./theme-colors";
+import { colorsToTokens, replaceColor, replaceColors, themeColors } from "./theme-colors";
 
 describe("themeColors (R11-4)", () => {
   it("vindt hex-, rgb- en hsl-kleuren met hun eerste positie", () => {
@@ -61,5 +61,27 @@ describe("colorsToTokens (R16-4)", () => {
 
   it("negeert tokens die geen kleur zijn", () => {
     expect(colorsToTokens("a { margin: 10px; }", tokens).count).toBe(0);
+  });
+});
+
+describe("replaceColors en variabelen (kleurpaneel)", () => {
+  it("vervangt meerdere kleuren in één keer vanaf dezelfde CSS", () => {
+    const css = "a { color: #FFF; background: #000; } /* #fff */ b { color: #ff0000 }";
+    const changes = new Map([
+      ["#fff", "#000000"],
+      ["#000", "#ffffff"],
+    ]);
+    expect(replaceColors(css, changes)).toEqual({
+      css: "a { color: #000000; background: #ffffff; } /* #fff */ b { color: #ff0000 }",
+      count: 2,
+    });
+    expect(replaceColors(css, new Map())).toEqual({ css, count: 0 });
+  });
+
+  it("noemt de eigen variabelen die een kleur als waarde hebben", () => {
+    const css = ":root { --bg: #111; --panel: #111; --fg: #eee; } a { color: #111; }";
+    const colors = themeColors(css);
+    expect(colors[0]).toMatchObject({ value: "#111", count: 3, variables: ["--bg", "--panel"] });
+    expect(colors[1]).toMatchObject({ value: "#eee", variables: ["--fg"] });
   });
 });

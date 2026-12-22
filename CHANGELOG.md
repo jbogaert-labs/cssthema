@@ -8,6 +8,24 @@ a new major version. Release notes of each version are the section below with it
 
 ### Added
 
+- Color variant **Cloud** (`alg-var-wolk`, and `eigen-var-wolk` for the own themes): a glowing
+  cloud above a network globe, with its moving layer `eff-wolk`.
+- Effect `eff-winter`: snow that falls behind the page and settles on cards, buttons and the
+  cloud; the mouse brushes it off. Its amount follows `--eff-winter-dichtheid`.
+- Plugin **Snow** (experimental, *Settings › Snow*): switch snow on per theme, with a period that
+  comes back every year and an amount. Off for every theme by default; with the plugin off the
+  winter effect loads on no host. No new publication is needed for a change.
+- Editor **color panel** (replaces *Colors in this theme*): every color as a swatch with hex and
+  RGB fields and the variables that hold it, applied live to the editor and the preview, with
+  *Back to original* and *Save as variant* (a new draft theme with the new colors). Works on any
+  theme, also without a palette.
+- **LookForge appearance** (*Settings*): an accent color (`#rrggbb`), a background photo and a
+  logo for the dashboard and the sign-in screen. Button text and link colors are derived to
+  stay readable (at least 4.5:1 per mode). Uploads accept PNG, JPEG and WebP only, checked on
+  their content (logo up to 1 MB, background up to 5 MB). Stored in the database; adds the
+  migration `0010` with a new, empty table, so existing installs look exactly as before.
+- *Make CSS template* follows the palette of the theme: the roles in `:root` point to its
+  `--ct-*` tokens, with the color of the page as the fallback.
 - *Users*: admins can add a local account (*New user*), give another local account a one-time
   password (*Change password*, MFA stays) and reset its MFA (*Reset MFA*, the password stays).
   These actions are refused for every other role and for API keys. The page also shows the
@@ -67,6 +85,37 @@ a new major version. Release notes of each version are the section below with it
   update stops when a release tag changed after it was published or is not part of `main`.
 
 ### Fixed
+
+- Host check: a host that cannot be read for one round keeps its earlier verdict, so a broken
+  theme is no longer reported as fixed and then as new again. Accepting a change waits for a
+  running check and clears the ntfy report at once. The check lock outlasts the slowest round,
+  and the webhook's answer code is logged.
+- A theme bundle with more than 200 versions exports the newest 200 (always with the live
+  version), so every export can be imported again.
+- Plugins: switching off *Importer* no longer hides the whole Import page; with *Local CSS files*
+  off its tab is gone; with *Palettes* off the editor preview still uses the theme's palette; an
+  agent push no longer starts the host check when that plugin is off.
+- Viewers can use the CSS check (lint) in the editor.
+- Bundled themes and *House style on all hosts* never overwrite a theme of your own with the
+  same name, also not an unpublished draft; a bundled theme that failed is offered again.
+- ntfy: a report that could not be sent is sent on the next round (also "resolved"); an address,
+  topic, token or link that is not valid gives an error instead of a server error; texts no
+  longer promise backup reports or name units that only exist under ClusterForge.
+- URL import: a host name with an empty or too long part is refused instead of failing.
+- Removing a service unlinks its themes, so a new import of the same host finds them again.
+- Theme set: saving several hosts at the same time no longer loses changes; `index.json` has
+  English labels and descriptions next to the Dutch ones.
+- Self-update: a running update counts as busy for as long as the update service may run; the
+  release check limits repeated checks after an error too.
+- The limit on agent pushes sets its counter and expiry together.
+- Backup: a file that changes while it is archived is a warning instead of a failed backup. The
+  Debian installer's header describes updating a release checkout.
+- Uploads just over the limit get the API's clear message instead of a bare 413 from nginx.
+- `DEFAULT_LANGUAGE` is case-insensitive, an invalid value no longer blocks the setting in the
+  dashboard, and API answers without `Accept-Language` follow the language chosen for the
+  installation.
+- Docker: the worker also mounts `css-files` (read-only), so the scheduled host check builds a
+  host's CSS the same way as the API.
 
 - Editing a palette now makes every theme that uses it publishable again, and publishing puts the
   new colours live. Before, publishing was refused as "no changes" and the old colours stayed.

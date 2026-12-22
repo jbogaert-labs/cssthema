@@ -72,6 +72,46 @@ async def test_environment_wins(settings: Settings, engine: AsyncEngine) -> None
         assert refused.status_code == 409
 
 
+async def test_invalid_environment_language_does_not_block(
+    settings: Settings, engine: AsyncEngine
+) -> None:
+    await _clear(engine)
+    assert Settings(default_language=" NL ").default_language == "nl"
+    app = create_app(
+        settings.model_copy(update={"auth_mode": "lokaal", "default_language": "nederlands!"})
+    )
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c,
+    ):
+        email, secret = await _ready_local(engine, mfa=True)
+        await _local_login(c, engine, email, secret)
+        saved = await c.put("/api/v1/settings/taal", json={"language": "nl"})
+        assert saved.status_code == 200, saved.text
+    await _clear(engine)
+
+
+async def test_answers_without_accept_language_follow_the_chosen_default(
+    settings: Settings, engine: AsyncEngine
+) -> None:
+    await _clear(engine)
+    app = create_app(settings.model_copy(update={"auth_mode": "lokaal", "default_language": "en"}))
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c,
+    ):
+        email, secret = await _ready_local(engine, mfa=True)
+        await _local_login(c, engine, email, secret)
+        missing = await c.get("/api/v1/themes/00000000-0000-7000-8000-000000000000")
+        assert missing.status_code == 404
+        assert missing.json()["title"] == "Theme not found"
+        dutch = await c.get(
+            "/api/v1/themes/00000000-0000-7000-8000-000000000000",
+            headers={"Accept-Language": "nl"},
+        )
+        assert dutch.json()["title"] == "Thema niet gevonden"
+
+
 async def test_viewer_may_change_own_language_only(
     client: AsyncClient, engine: AsyncEngine
 ) -> None:

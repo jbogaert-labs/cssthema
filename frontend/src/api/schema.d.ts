@@ -367,6 +367,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/appearance/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Image
+         * @description Het logo of de achtergrond van het dashboard (ook op het aanmeldscherm).
+         */
+        get: operations["appearance_image_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -1777,6 +1797,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/snow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Snow
+         * @description De thema's met een sneeuw-instelling.
+         */
+        get: operations["snow_get"];
+        /**
+         * Update Snow
+         * @description De hele lijst bewaren. Hosts volgen binnen een minuut, zonder opnieuw te publiceren.
+         */
+        put: operations["snow_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/appearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Appearance */
+        get: operations["appearance_get"];
+        /**
+         * Update Appearance
+         * @description Accent en de schakelaar van de achtergrond. Leeg accent = terug naar het eigen accent.
+         */
+        put: operations["appearance_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/appearance/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Image
+         * @description Een logo (hoogstens 1 MB) of achtergrond (hoogstens 5 MB) bewaren; vervangt de vorige.
+         */
+        put: operations["appearance_image_put"];
+        post?: never;
+        /**
+         * Delete Image
+         * @description Het logo of de achtergrond weghalen (terug naar het eigen uiterlijk).
+         */
+        delete: operations["appearance_image_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plugins": {
         parameters: {
             query?: never;
@@ -2496,6 +2585,50 @@ export interface components {
              */
             root_selectors: string[];
         };
+        /** AppearanceUpdate */
+        AppearanceUpdate: {
+            /**
+             * Accent
+             * @description `#rrggbb` of null.
+             */
+            accent?: string | null;
+            /**
+             * Background On
+             * @default true
+             */
+            background_on: boolean;
+        };
+        /**
+         * AppearanceView
+         * @description Wat het dashboard toepast; alles leeg of uit = zoals voorheen.
+         */
+        AppearanceView: {
+            /**
+             * Accent
+             * @description `#rrggbb`, of null: het eigen accent.
+             */
+            accent?: string | null;
+            /**
+             * Background On
+             * @description De achtergrondfoto staat aan (als er een is).
+             */
+            background_on: boolean;
+            /**
+             * Logo Url
+             * @description Het logo, of null.
+             */
+            logo_url?: string | null;
+            /**
+             * Background Url
+             * @description De achtergrond, of null (geen foto, of uitgezet).
+             */
+            background_url?: string | null;
+            /**
+             * Has Background
+             * @description Er is een achtergrondfoto bewaard (ook als hij uit staat).
+             */
+            has_background: boolean;
+        };
         /** AuditEntry */
         AuditEntry: {
             /** Id */
@@ -2618,6 +2751,14 @@ export interface components {
              * @description Opgevraagd pad
              */
             path?: string | null;
+        };
+        /** Body_appearance_image_put */
+        Body_appearance_image_put: {
+            /**
+             * File
+             * @description PNG, JPEG of WebP
+             */
+            file: string;
         };
         /** Body_captures_import */
         Body_captures_import: {
@@ -4224,6 +4365,8 @@ export interface components {
              * @default en
              */
             default_language: string;
+            /** @description Uiterlijk van LookForge (accent, achtergrond, logo); null = het eigen. */
+            appearance?: components["schemas"]["AppearanceView"] | null;
         };
         /** MfaConfirm */
         MfaConfirm: {
@@ -5229,6 +5372,48 @@ export interface components {
             agent?: components["schemas"]["AgentSource"] | null;
             /** @description De app kreeg bij deze snapshot een nieuwe versie (V1); null als niet. */
             version_change?: components["schemas"]["VersionChange"] | null;
+        };
+        /** SnowSettings */
+        SnowSettings: {
+            /** Themes */
+            themes: components["schemas"]["SnowTheme"][];
+        };
+        /** SnowSettingsUpdate */
+        SnowSettingsUpdate: {
+            /** Themes */
+            themes: components["schemas"]["SnowTheme"][];
+        };
+        /** SnowTheme */
+        SnowTheme: {
+            /**
+             * Slug
+             * @description De slug van het thema.
+             */
+            slug: string;
+            /**
+             * Enabled
+             * @description Sneeuw aan voor hosts met dit thema.
+             * @default false
+             */
+            enabled: boolean;
+            /**
+             * Start
+             * @description Eerste dag, maand-dag (12-01).
+             * @default 12-01
+             */
+            start: string;
+            /**
+             * End
+             * @description Laatste dag, maand-dag (02-29).
+             * @default 02-29
+             */
+            end: string;
+            /**
+             * Density
+             * @description Hoeveelheid: 1 is gewoon, 0.1 heel weinig, 3 veel.
+             * @default 1
+             */
+            density: number;
         };
         /** SsoLinkStart */
         SsoLinkStart: {
@@ -6834,6 +7019,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MetaInfo"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    appearance_image_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `logo` of `achtergrond` */
+                kind: "logo" | "achtergrond";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/jpeg": unknown;
+                    "image/webp": unknown;
+                };
+            };
+            /** @description Geen afbeelding, of de plugin staat uit */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */
@@ -11311,6 +11546,252 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NtfyTestResult"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snow_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnowSettings"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    snow_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SnowSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnowSettings"];
+                };
+            };
+            /** @description Ongeldige slug of datum */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    appearance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppearanceView"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    appearance_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppearanceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppearanceView"];
+                };
+            };
+            /** @description Geen kleur in de vorm #rrggbb */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    appearance_image_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `logo` of `achtergrond` */
+                kind: "logo" | "achtergrond";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_appearance_image_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppearanceView"];
+                };
+            };
+            /** @description Te groot (logo 1 MB, achtergrond 5 MB) */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Geen PNG, JPEG of WebP */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Leeg bestand */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    appearance_image_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description `logo` of `achtergrond` */
+                kind: "logo" | "achtergrond";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppearanceView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

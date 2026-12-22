@@ -443,5 +443,18 @@
   "Deze key maakte vandaag al {limit} nieuwe hosts aan; bestaande hosts blijven werken.": "This key already created {limit} new hosts today; existing hosts keep working.",
   "Daar vraagt LookForge je huidige wachtwoord en MFA-code.": "There LookForge asks for your current password and MFA code.",
   "Je eigen wachtwoord en MFA wijzig je in Instellingen": "Change your own password and MFA in Settings",
-  "Wachtwoord en MFA van een Authentik-gebruiker beheer je in Authentik.": "The password and MFA of an Authentik user are managed in Authentik."
+  "Wachtwoord en MFA van een Authentik-gebruiker beheer je in Authentik.": "The password and MFA of an Authentik user are managed in Authentik.",
+  "Een token van ntfy bestaat alleen uit letters, cijfers en tekens zoals _.": "An ntfy token only contains letters, digits and characters such as _.",
+  "Er loopt een controle": "A check is running",
+  "Er loopt net een controle van de hosts. Aanvaard opnieuw als ze klaar is.": "A check of the hosts is running. Accept again once it has finished.",
+  "Ongeldige periode": "Invalid period",
+  "'{slug[:64]}' is geen geldige slug of staat er twee keer in.": "'{slug[:64]}' is not a valid slug or is listed twice.",
+  "Een dag is maand-dag, zoals 12-01 of 02-29.": "A day is month-day, such as 12-01 or 02-29.",
+  "Ongeldige kleur": "Invalid color",
+  "Een kleur is # met zes hexadecimale tekens, zoals #3b82f6.": "A color is # with six hexadecimal digits, such as #3b82f6.",
+  "Leeg bestand": "Empty file",
+  "Te groot": "Too large",
+  "Een logo is hoogstens 1 MB, een achtergrond hoogstens 5 MB.": "A logo is at most 1 MB, a background at most 5 MB.",
+  "Geen PNG, JPEG of WebP": "Not PNG, JPEG or WebP",
+  "Alleen PNG, JPEG of WebP; SVG en andere bestanden worden geweigerd.": "Only PNG, JPEG or WebP; SVG and other files are refused."
 }

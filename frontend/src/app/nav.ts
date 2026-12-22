@@ -24,7 +24,8 @@ export const mainNav: readonly NavItem[] = [
   { to: "/hosts", emoji: "🌐", labelKey: "nav.hosts" },
   { to: "/themaset", emoji: "🌗", labelKey: "nav.themaset", plugin: "themaset" },
   { to: "/services", emoji: "📸", labelKey: "nav.services" },
-  { to: "/import", emoji: "📥", labelKey: "nav.import", plugin: "importer" },
+  // Niet aan de plugin Importer: de pagina dient ook voor uploaden en de thema-scripts.
+  { to: "/import", emoji: "📥", labelKey: "nav.import" },
   { to: "/settings", emoji: "🔐", labelKey: "nav.beheer" },
   { to: "/users", emoji: "👥", labelKey: "nav.users", adminOnly: true },
 ];

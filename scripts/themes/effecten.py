@@ -101,6 +101,10 @@ def render(naam: str, uitleg: str, code: str, kerncode: str) -> str:
     return "\n".join(kop + lichaam).replace(f"DEFS[{naam!r}]", f'DEFS["{naam}"]')
 
 
+# Written by hand, not by this script: never removed, never flagged as extra.
+HANDGEMAAKT = frozenset({"eff-wolk.js", "eff-winter.js"})
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="alleen controleren (CI)")
@@ -116,7 +120,11 @@ def main() -> int:
             for n, text in expected.items()
             if not (TARGET / n).is_file() or (TARGET / n).read_text() != text
         ]
-        extra = sorted(p.name for p in TARGET.glob("eff-*.js") if p.name not in expected)
+        extra = sorted(
+            p.name
+            for p in TARGET.glob("eff-*.js")
+            if p.name not in expected and p.name not in HANDGEMAAKT
+        )
         if stale or extra:
             print(f"verouderd: {stale}, overbodig: {extra}", file=sys.stderr)
             print("Draai: python scripts/themes/effecten.py", file=sys.stderr)
@@ -124,7 +132,7 @@ def main() -> int:
         return 0
     TARGET.mkdir(parents=True, exist_ok=True)
     for old in TARGET.glob("eff-*.js"):
-        if old.name not in expected:
+        if old.name not in expected and old.name not in HANDGEMAAKT:
             old.unlink()
     for filename, text in expected.items():
         (TARGET / filename).write_text(text)

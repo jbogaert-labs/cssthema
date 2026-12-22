@@ -22,6 +22,14 @@ _VALID_REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 log = get_logger("cssthema.access")
 
 
+def default_language(scope: Scope) -> str | None:
+    """The installation's chosen default language (main.py, api/v1/taal.py), if any."""
+    app = scope.get("app")
+    state = getattr(app, "state", None)
+    value = getattr(state, "request_language", None)
+    return value if isinstance(value, str) else None
+
+
 class RequestContextMiddleware:
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -36,7 +44,11 @@ class RequestContextMiddleware:
         # Gedeeld met request.state, ook in de exception handlers buiten deze middleware.
         scope.setdefault("state", {})["request_id"] = request_id
         # Taal voor vertaalde velden in het antwoord (cssthema.locales).
-        locales.set_current(locales.request_language(Headers(scope=scope).get("accept-language")))
+        locales.set_current(
+            locales.request_language(
+                Headers(scope=scope).get("accept-language"), default_language(scope)
+            )
+        )
         structlog.contextvars.clear_contextvars()
         structlog.contextvars.bind_contextvars(request_id=request_id)
 

@@ -100,6 +100,8 @@ services:
       <<: *backend-env
     volumes:
       - storage:/data/storage
+      # The scheduled host check builds a host's CSS the same way as the api, files included.
+      - ./css-files:/var/lib/cssthema/css-files:ro
     depends_on:
       api:
         condition: service_healthy

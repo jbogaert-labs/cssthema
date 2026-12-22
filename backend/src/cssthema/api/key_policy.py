@@ -6,7 +6,7 @@ telt nergens als schrijfrecht. Een endpoint dat hier niet staat, weigert elke ke
 default): nieuwe endpoints zijn dus pas met een key bruikbaar als iemand ze hier toevoegt.
 
 Bewust alleen met een sessie (staan hier niet): gebruikers, aanmeldingen, API-keys, plugin-
-instellingen, Authentik, ntfy, Over & updates, taal, de themaset, scripts en
+instellingen, Authentik, ntfy, sneeuw, uiterlijk, Over & updates, taal, de themaset, scripts en
 host-koppelingen. Scripts en koppelingen bepalen welke JavaScript in elke app draait; daar
 hoort een aangemelde persoon bij.
 """

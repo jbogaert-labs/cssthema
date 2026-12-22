@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI
 from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from cssthema import __version__
 from cssthema.api import ct_public, health, public, well_known
@@ -16,10 +17,22 @@ from cssthema.api.middleware import RequestContextMiddleware
 from cssthema.config import MIN_SECRET_LENGTH, Settings, get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import bundled_themes, crashlog, url_import
+from cssthema.services import bundled_themes, crashlog, taal, url_import
 from cssthema.services.css_delivery import REFRESH_TIMEOUT_S, CssDelivery
 
 log = get_logger(__name__)
+
+
+async def _chosen_language(
+    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings
+) -> str | None:
+    """DEFAULT_LANGUAGE or the language an admin chose in the dashboard; None when neither."""
+    try:
+        async with sessionmaker() as session:
+            code, source = await taal.default_language(session, settings)
+    except Exception:  # the language may never stop the start
+        return None
+    return None if source == "standaard" else code
 
 
 def create_app(
@@ -74,6 +87,8 @@ def create_app(
             app.state.redis, refresh_http, settings.css_refresh_url, app.state.sessionmaker
         )
         app.state.background_tasks = set()  # bv. de host-controle (services/host_health.py)
+        # API answers without Accept-Language follow the installation's chosen default language.
+        app.state.request_language = await _chosen_language(app.state.sessionmaker, settings)
         if settings.bundled_themes and settings.environment != "test":
             task = asyncio.create_task(
                 bundled_themes.sync_at_startup(

@@ -1237,6 +1237,10 @@ def _eigen_file(name: str, titel: str, tokens: dict[str, str], checks: dict[str,
     return "\n".join(lines)
 
 
+# Written by hand, not by this script: never removed, never flagged as extra.
+HANDGEMAAKT = frozenset({"alg-var-wolk.css", "eigen-var-wolk.css"})
+
+
 def _sync(target: Path, pattern: str, expected: dict[str, str], check: bool) -> bool:
     """Schrijft `expected` naar `target` (of controleert het); True als alles klopt."""
     if check:
@@ -1245,14 +1249,18 @@ def _sync(target: Path, pattern: str, expected: dict[str, str], check: bool) -> 
             for n, text in expected.items()
             if not (target / n).is_file() or (target / n).read_text() != text
         ]
-        extra = sorted(p.name for p in target.glob(pattern) if p.name not in expected)
+        extra = sorted(
+            p.name
+            for p in target.glob(pattern)
+            if p.name not in expected and p.name not in HANDGEMAAKT
+        )
         if stale or extra:
             print(f"{target.name}: verouderd: {stale}, overbodig: {extra}", file=sys.stderr)
             return False
         return True
     target.mkdir(parents=True, exist_ok=True)
     for old in target.glob(pattern):
-        if old.name not in expected:
+        if old.name not in expected and old.name not in HANDGEMAAKT:
             old.unlink()
     for filename, text in expected.items():
         (target / filename).write_text(text)

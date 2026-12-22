@@ -63,7 +63,9 @@ WEBHOOK_TIMEOUT_S = 5.0
 # Bundels van de app (voor single-page apps): alleen van de host zelf, begrensd.
 MAX_BUNDLES = 15
 MAX_BUNDLE_BYTES = 4 * 1024 * 1024
-CHECK_LOCK_TTL_S = 600
+# Longer than the worker's job_timeout (900 s): the lock may not expire while a slow round
+# still runs, or a second round would start next to it.
+CHECK_LOCK_TTL_S = 960
 CHECK_CONCURRENCY = 8
 CHECK_TIMEOUT_S = 8.0
 MAX_REDIRECTS = 4
@@ -332,6 +334,7 @@ async def run_check(
             themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
             bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
             results = await apply_drift(redis, results, themes, bundles, versions)
+            results = keep_previous_drift(previous, results)
             language = await _installation_language(sessionmaker, settings)
             await notify(settings, previous, results, http=webhook_client, language=language)
             await notify_ntfy(sessionmaker, settings, results, partial=only is not None)
@@ -629,10 +632,17 @@ async def fetch_bundles(
     return texts
 
 
+class CheckRunningError(Exception):
+    """A host check is running; accepting now would be overwritten when it finishes."""
+
+
 async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> list[str]:
     """Aanvaardt de huidige pagina als nieuwe basis (na het thema aangepast te hebben, of als
     de melding vals was). None: alle hosts met een gebroken thema. Geeft de hosts terug."""
-    checks, _ = await check_results(redis)
+    checks, meta = await check_results(redis)
+    if meta.get("running"):
+        # The running round would write its own baselines over this one when it finishes.
+        raise CheckRunningError()
     if hostnames is None:
         names = [n for n, r in checks.items() if (r.get("drift") or {}).get("status") == "broken"]
     else:
@@ -663,6 +673,21 @@ async def accept_drift(redis: Redis, hostnames: Iterable[str] | None = None) -> 
     return accepted
 
 
+def keep_previous_drift(
+    previous: dict[str, dict[str, Any]], results: list[tuple[str, dict[str, Any]]]
+) -> list[tuple[str, dict[str, Any]]]:
+    """A host whose page could not be read this round (unreachable, error, sign-in, no HTML)
+    keeps its previous drift verdict, so a broken theme is not reported as fixed and then as
+    new again once the host is back. The kept verdict is marked `stale`."""
+    out = []
+    for name, result in results:
+        before = (previous.get(name) or {}).get("drift")
+        if not result.get("drift") and before:
+            result = {**result, "drift": {**before, "stale": True}}
+        out.append((name, result))
+    return out
+
+
 def drift_changes(
     previous: dict[str, dict[str, Any]], results: list[tuple[str, dict[str, Any]]]
 ) -> list[tuple[str, dict[str, Any]]]:
@@ -671,7 +696,7 @@ def drift_changes(
     for name, result in results:
         drift = result.get("drift") or {}
         status = drift.get("status")
-        if status not in ("broken", "updated"):
+        if status not in ("broken", "updated") or drift.get("stale"):
             continue
         before = (previous.get(name) or {}).get("drift") or {}
         already = before.get("status") == "broken" and set(drift.get("missing", [])) <= set(
@@ -724,7 +749,7 @@ async def notify(
         locales.translate(theme_drift.summary_text(name, drift), language, "meldingen") or ""
         for name, drift in changes
     ]
-    text = "cssthema: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
+    text = "LookForge: " + ("\n".join(lines) if len(lines) > 1 else lines[0])
     body = {
         "title": locales.translate("LookForge: thema-controle", language, "meldingen"),
         "text": text,
@@ -734,11 +759,13 @@ async def notify(
     }
     try:
         if http is not None:
-            await http.post(url, json=body, timeout=WEBHOOK_TIMEOUT_S)
+            response = await http.post(url, json=body, timeout=WEBHOOK_TIMEOUT_S)
         else:
             async with httpx.AsyncClient(timeout=WEBHOOK_TIMEOUT_S) as client:
-                await client.post(url, json=body)
-    except httpx.HTTPError as exc:
+                response = await client.post(url, json=body)
+        if response.status_code >= 400:
+            log.warning("theme_drift_webhook_failed", status=response.status_code)
+    except (httpx.HTTPError, httpx.InvalidURL, UnicodeError, ValueError) as exc:
         log.warning("theme_drift_webhook_failed", error=repr(exc))
     return len(changes)
 

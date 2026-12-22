@@ -146,6 +146,10 @@ async def _availability(
         if await _style_exists(ctx.delivery, css_dir, name):
             continue
         source = await run_in_threadpool(_repo_style, themes_dir, name)
+        # An unpublished theme of the user's own with this slug is never overwritten by the
+        # bundled one: it counts as missing until they publish it.
+        if source is not None and await theme_repo.active_theme_id_by_slug(ctx.session, name):
+            source = None
         if source is None:
             missing.append(name)
         else:

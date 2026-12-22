@@ -759,6 +759,11 @@ async def test_drift_reports_an_app_update_that_breaks_the_theme(api: Api) -> No
 
     # Blijft gebroken tot je aanvaardt; daarna is de nieuwe pagina de basis.
     assert (await run())["check"]["drift"]["status"] == "broken"
+    # While a round runs, accepting is refused: the round would overwrite it.
+    await state.redis.set(host_health.CHECK_LOCK_KEY, "1", ex=30)
+    busy = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
+    await state.redis.delete(host_health.CHECK_LOCK_KEY)
+    assert busy.status_code == 409, busy.text
     response = await api.client.post(f"{HOSTS}/drift/accept", json={"hostnames": [name]})
     assert response.json() == {"accepted": [name]}
     assert (await run())["check"]["drift"]["status"] == "same"
