@@ -35,7 +35,7 @@ from cssthema.db.models.enums import PageKind, ServiceSource, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.logging import get_logger
 from cssthema.schemas import captures as schemas
-from cssthema.services import audit, snapshot_analysis, storage
+from cssthema.services import audit, html_clean, snapshot_analysis, storage
 from cssthema.services.context import ServiceContext
 from cssthema.services.errors import InvalidInputError
 
@@ -395,9 +395,11 @@ async def _import_pages(
         html = ""
         snapshot_info = page.files.get("snapshot.html")
         if snapshot_info is not None:
-            raw = _read(archive, snapshot_info)
-            html = raw.decode("utf-8", errors="replace")
-            document = await put(raw, "text/html; charset=utf-8")
+            # Zonder code bewaard, zoals een geüploade pagina (html_clean).
+            html = html_clean.clean_html(
+                _read(archive, snapshot_info).decode("utf-8", errors="replace")
+            )
+            document = await put(html.encode(), "text/html; charset=utf-8")
             for name in dict.fromkeys(_CSS_LINK_RE.findall(html)):
                 asset = await css_asset(page, name)
                 if asset is None:
