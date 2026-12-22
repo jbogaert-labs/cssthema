@@ -477,5 +477,10 @@
   "contrastNote": "Only what the preview shows now; text on an image is skipped. Switch page or colour mode and measure again.",
   "settingsTagsPlaceholder": "media, light",
   "templateTimeout": "The page did not load in time.",
-  "templateUnreadable": "The page could not be read."
+  "templateUnreadable": "The page could not be read.",
+  "previewOnlyTheme": "Only this theme",
+  "previewOnlyThemeHint": "Show the page with this theme alone, without what the host already gets (for example the live theme). The host itself does not change.",
+  "previewLoginPage": "This is the sign-in page",
+  "previewLoginPageBody": "LookForge fetches pages without your sign-in, so the sign-in page came along instead of the app. Clone the page with your own browser after you sign in: without sessions, cookies or what you typed, and with examples instead of your texts and images if you want.",
+  "previewLoginPageBodyNoClone": "LookForge fetches pages without your sign-in, so the sign-in page came along instead of the app. Switch on the Importer plugin under Admin › Plugins to clone the page with your own browser after you sign in."
 }

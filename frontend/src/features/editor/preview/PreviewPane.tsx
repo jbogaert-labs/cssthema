@@ -34,7 +34,7 @@ import { AnalysisDialog } from "./AnalysisDialog";
 import { ContrastDialog, type ContrastResult } from "./ContrastDialog";
 import { PreviewChannel } from "./channel";
 import { previewFrameHeight, previewScale } from "./scale";
-import { looksLikeScriptShell } from "./script-shell";
+import { snapshotKind } from "./script-shell";
 import { formatBytes } from "../lib/format";
 import { demoBodyHtml } from "./demo-page";
 import { demoTexts } from "./demo-texts";
@@ -185,7 +185,7 @@ export function PreviewPane({
   const stackQuery = usePreviewStack(stackHost, theme?.slug);
   // Alleen het opstartscherm van een JavaScript-app: uitleg + de weg via de eigen browser.
   const scriptShell = useMemo(
-    () => (snapshotDocument ? looksLikeScriptShell(snapshotDocument.html) : false),
+    () => (snapshotDocument ? snapshotKind(snapshotDocument.html) : null),
     [snapshotDocument],
   );
   // Een kloon uit de bladwijzer (ander venster, zelfde dashboard) meteen tonen.
@@ -204,7 +204,14 @@ export function PreviewPane({
   }, [queryClient, selectSnapshot]);
   const stack = stackHost && stackQuery.data ? stackQuery.data : null;
   const stackPending = stackHost !== null && Boolean(theme) && stackQuery.isPending;
-  const docStack = useMemo(() => (stack ? snapshotStack(stack) : null), [stack]);
+  // "Alleen dit thema": zonder de rest van de host, zodat kleuren van het live thema op die host
+  // een nieuw concept niet overschaduwen.
+  const [onlyTheme, setOnlyTheme] = useState(false);
+  const stackParts = stack ? stack.before.length + stack.after.length : 0;
+  const docStack = useMemo(
+    () => (stack && !onlyTheme ? snapshotStack(stack) : null),
+    [stack, onlyTheme],
+  );
   const frameTitle = snapshotDocument
     ? t("editor.previewFrameTitleSnapshot", {
         name: source.selected
@@ -665,7 +672,18 @@ export function PreviewPane({
             ⇆ {t("editor.previewCompare")}
           </Button>
         )}
-        {source.snapshotId && stack && <StackInfo stack={stack} />}
+        {source.snapshotId && stack && !onlyTheme && <StackInfo stack={stack} />}
+        {source.snapshotId && stackParts > 0 && (
+          <Button
+            variant="mini"
+            aria-pressed={onlyTheme}
+            onClick={() => setOnlyTheme((value) => !value)}
+            title={t("editor.previewOnlyThemeHint")}
+            data-testid="preview-only-theme"
+          >
+            {t("editor.previewOnlyTheme")}
+          </Button>
+        )}
         <div role="group" aria-label={t("editor.viewportLabel")} className="flex flex-wrap gap-1">
           {PRESETS.map((preset) => (
             <Button
@@ -857,7 +875,11 @@ export function PreviewPane({
           <Callout
             tone="mid"
             role="status"
-            title={t("editor.previewScriptShell")}
+            title={
+              scriptShell === "login"
+                ? t("editor.previewLoginPage")
+                : t("editor.previewScriptShell")
+            }
             data-testid="preview-script-shell"
             actions={
               importerOn ? (
@@ -867,9 +889,13 @@ export function PreviewPane({
               ) : undefined
             }
           >
-            {importerOn
-              ? t("editor.previewScriptShellBody")
-              : t("editor.previewScriptShellBodyNoClone")}
+            {scriptShell === "login"
+              ? importerOn
+                ? t("editor.previewLoginPageBody")
+                : t("editor.previewLoginPageBodyNoClone")
+              : importerOn
+                ? t("editor.previewScriptShellBody")
+                : t("editor.previewScriptShellBodyNoClone")}
           </Callout>
         )}
         {srcdoc && tooLargeMax && (

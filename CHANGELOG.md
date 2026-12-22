@@ -40,7 +40,10 @@ a new major version. Release notes of each version are the section below with it
 - The theme editor preview of an app that builds its pages with JavaScript only showed the app's
   start screen (a logo and a spinner), because pages are fetched without running scripts. The
   preview now says so and offers *Clone with your browser* right there; a clone saved from the
-  bookmark opens in the editor straight away.
+  bookmark opens in the editor straight away. The same notice appears for an app frame whose
+  content only comes after JavaScript, and for a snapshot that is only the sign-in page.
+- The editor preview of a snapshot can leave out what the host already gets (*Only this theme*),
+  so the colours of the live theme on that host no longer hide a new draft.
 - *Clone with your browser* first asks whether the texts and images of the page come along, or
   are replaced with examples (recommended): text becomes placeholder text, images and canvases
   in the page become grey blocks of the same size, and the page title and path are left out.

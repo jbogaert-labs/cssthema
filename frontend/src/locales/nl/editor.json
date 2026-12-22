@@ -477,5 +477,10 @@
   "contrastNote": "Alleen wat de preview nu toont; tekst op een afbeelding wordt overgeslagen. Wissel van pagina of kleurmodus en meet opnieuw.",
   "settingsTagsPlaceholder": "media, licht",
   "templateTimeout": "De pagina laadde niet op tijd.",
-  "templateUnreadable": "De pagina kon niet gelezen worden."
+  "templateUnreadable": "De pagina kon niet gelezen worden.",
+  "previewOnlyTheme": "Alleen dit thema",
+  "previewOnlyThemeHint": "Toon de pagina met alleen dit thema, zonder wat de host al krijgt (bijvoorbeeld het live thema). Aan de host zelf verandert niets.",
+  "previewLoginPage": "Dit is de aanmeldpagina",
+  "previewLoginPageBody": "LookForge haalt pagina's op zonder jouw aanmelding, dus kwam de aanmeldpagina mee in plaats van de app. Kloon de pagina met je eigen browser nadat je je aanmeldt: zonder sessies, cookies of wat je typte, en als je wilt met voorbeelden in plaats van je teksten en beelden.",
+  "previewLoginPageBodyNoClone": "LookForge haalt pagina's op zonder jouw aanmelding, dus kwam de aanmeldpagina mee in plaats van de app. Zet de plugin Importer aan onder Beheer › Plugins om de pagina na het aanmelden met je eigen browser te klonen."
 }
