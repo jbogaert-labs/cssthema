@@ -33,7 +33,13 @@ function cssthemaBladwijzer(instelling) {
   var WACHT_OP_VENSTER = 12000;
   var TEKST = {
     nl: {
-      titel: "cssthema · pagina vastleggen",
+      titel: "LookForge · pagina vastleggen",
+      privacy:
+        "Je legt deze pagina vast zoals jij ze nu ziet. Sessies, cookies, tokens, wachtwoorden en wat je in velden typte gaan nooit mee. De teksten en beelden van de pagina (namen, bestandsnamen, foto's) wel, tenzij je ze vervangt.",
+      kiesVoorbeeld: "Teksten en beelden vervangen door voorbeelden (aanbevolen)",
+      kiesEcht: "Teksten en beelden van de pagina meenemen",
+      vastleggen: "Vastleggen",
+      voorbeeldGedaan: "Teksten en beelden zijn vervangen door voorbeelden.",
       bezig: "Bezig met vastleggen…",
       klaar:
         "Vastgelegd: {elementen} elementen, {sheets} stylesheets, {bestanden} afbeeldingen/fonts ({grootte}).",
@@ -43,16 +49,22 @@ function cssthemaBladwijzer(instelling) {
       opslaan: "Opslaan in LookForge",
       download: "Downloaden",
       sluiten: "Sluiten",
-      wachten: "Wacht op het venster van cssthema…",
-      versturen: "Versturen naar cssthema…",
-      opgeslagen: "Opgeslagen in cssthema als {pagina} van {host}.",
+      wachten: "Wacht op het venster van LookForge…",
+      versturen: "Versturen naar LookForge…",
+      opgeslagen: "Opgeslagen in LookForge als {pagina} van {host}.",
       geenVenster:
-        "Het venster van cssthema antwoordt niet (pop-ups geblokkeerd, of deze app laat geen venster naar een andere site toe). Gebruik Downloaden en upload het bestand in Services › Webpagina uploaden.",
-      gedownload: "Gedownload. Upload het bestand in cssthema bij Services › Webpagina uploaden.",
+        "Het venster van LookForge antwoordt niet (pop-ups geblokkeerd, of deze app laat geen venster naar een andere site toe). Gebruik Downloaden en upload het bestand in Services › Webpagina uploaden.",
+      gedownload: "Gedownload. Upload het bestand in LookForge bij Services › Webpagina uploaden.",
       fout: "Vastleggen mislukte: {tekst}",
     },
     en: {
-      titel: "cssthema · capture page",
+      titel: "LookForge · capture page",
+      privacy:
+        "You capture this page the way you see it now. Sessions, cookies, tokens, passwords and what you typed into fields never come along. The texts and images of the page (names, file names, photos) do, unless you replace them.",
+      kiesVoorbeeld: "Replace texts and images with examples (recommended)",
+      kiesEcht: "Keep the texts and images of the page",
+      vastleggen: "Capture",
+      voorbeeldGedaan: "Texts and images were replaced with examples.",
       bezig: "Capturing…",
       klaar:
         "Captured: {elementen} elements, {sheets} stylesheets, {bestanden} images/fonts ({grootte}).",
@@ -62,12 +74,12 @@ function cssthemaBladwijzer(instelling) {
       opslaan: "Save to LookForge",
       download: "Download",
       sluiten: "Close",
-      wachten: "Waiting for the cssthema window…",
-      versturen: "Sending to cssthema…",
-      opgeslagen: "Saved in cssthema as {pagina} of {host}.",
+      wachten: "Waiting for the LookForge window…",
+      versturen: "Sending to LookForge…",
+      opgeslagen: "Saved in LookForge as {pagina} of {host}.",
       geenVenster:
-        "The cssthema window does not answer (pop-ups blocked, or this app does not allow a window to another site). Use Download and upload the file in Services › Upload a web page.",
-      gedownload: "Downloaded. Upload the file in cssthema under Services › Upload a web page.",
+        "The LookForge window does not answer (pop-ups blocked, or this app does not allow a window to another site). Use Download and upload the file in Services › Upload a web page.",
+      gedownload: "Downloaded. Upload the file in LookForge under Services › Upload a web page.",
       fout: "Capturing failed: {tekst}",
     },
   };
@@ -137,8 +149,33 @@ function cssthemaBladwijzer(instelling) {
   kruis.setAttribute("type", "button");
   kruis.setAttribute("aria-label", T.sluiten);
   kop.appendChild(kruis);
-  var status = maak("div", "color:#c8d0dc;overflow-wrap:anywhere", T.bezig);
+  var status = maak("div", "color:#c8d0dc;overflow-wrap:anywhere;display:none", T.bezig);
   status.setAttribute("role", "status");
+  // Eerst kiezen wat er meegaat; pas daarna leggen we vast (persoonlijke gegevens alleen bewust).
+  var keuze = maak("div", "display:flex;flex-direction:column;gap:7px");
+  keuze.appendChild(maak("div", "color:#c8d0dc;overflow-wrap:anywhere", T.privacy));
+  function optie(waarde, inhoud, aan) {
+    var regel = maak("label", "display:flex;gap:7px;align-items:flex-start;cursor:pointer");
+    var rondje = maak("input", "margin:3px 0 0;flex:none");
+    rondje.setAttribute("type", "radio");
+    rondje.setAttribute("name", "ct-kloon-keuze");
+    rondje.value = waarde;
+    rondje.checked = aan;
+    regel.appendChild(rondje);
+    regel.appendChild(maak("span", "overflow-wrap:anywhere", inhoud));
+    keuze.appendChild(regel);
+    return rondje;
+  }
+  var voorbeeldKeuze = optie("voorbeeld", T.kiesVoorbeeld, true);
+  optie("echt", T.kiesEcht, false);
+  var vastleggen = maak(
+    "button",
+    KNOP +
+      "align-self:flex-start;background:#2f6fde;border-color:#2f6fde;color:#fff;font-weight:600",
+    T.vastleggen,
+  );
+  vastleggen.setAttribute("type", "button");
+  keuze.appendChild(vastleggen);
   var let_op = maak("div", "color:#f0b860;display:none;overflow-wrap:anywhere");
   var label = maak("label", "display:none;flex-direction:column;gap:3px;color:#9aa4b2");
   label.appendChild(maak("span", "", T.naam));
@@ -164,6 +201,7 @@ function cssthemaBladwijzer(instelling) {
   knoppen.appendChild(opslaan);
   knoppen.appendChild(download);
   doos.appendChild(kop);
+  doos.appendChild(keuze);
   doos.appendChild(status);
   doos.appendChild(let_op);
   doos.appendChild(label);
@@ -319,36 +357,45 @@ function cssthemaBladwijzer(instelling) {
     if (event.key === "Enter") opslaan.click();
   });
 
-  cssthemaVastleggen({ elementen: false }).then(
-    function (resultaat) {
-      gegevens = resultaat;
-      var b = resultaat.stats.bestanden;
-      toon(
-        tekst("klaar", {
-          elementen: resultaat.stats.elementen,
-          sheets: resultaat.sheets.length,
-          bestanden: b.ingesloten,
-          grootte: grootte(resultaat.snapshot.length + resultaat.sheets.join("").length),
-        }),
-      );
-      var meldingen = [];
-      if (resultaat.stats.onleesbareCss.length) {
-        meldingen.push(tekst("onleesbaar", { n: resultaat.stats.onleesbareCss.length }));
-      }
-      if (b.te_groot) meldingen.push(tekst("teGroot", { n: b.te_groot }));
-      if (meldingen.length) {
-        let_op.textContent = meldingen.join(" ");
-        let_op.style.display = "block";
-      }
-      label.style.display = "flex";
-      knoppen.style.display = "flex";
-      opslaan.focus();
-    },
-    function (fout) {
-      toon(
-        tekst("fout", { tekst: String((fout && fout.message) || fout).slice(0, 300) }),
-        "#ff8f8f",
-      );
-    },
-  );
+  function legVast() {
+    var anoniem = voorbeeldKeuze.checked;
+    keuze.style.display = "none";
+    status.style.display = "block";
+    toon(T.bezig);
+    cssthemaVastleggen({ elementen: false, anoniem: anoniem }).then(
+      function (resultaat) {
+        gegevens = resultaat;
+        var b = resultaat.stats.bestanden;
+        toon(
+          tekst("klaar", {
+            elementen: resultaat.stats.elementen,
+            sheets: resultaat.sheets.length,
+            bestanden: b.ingesloten,
+            grootte: grootte(resultaat.snapshot.length + resultaat.sheets.join("").length),
+          }),
+        );
+        var meldingen = [];
+        if (resultaat.stats.onleesbareCss.length) {
+          meldingen.push(tekst("onleesbaar", { n: resultaat.stats.onleesbareCss.length }));
+        }
+        if (b.te_groot) meldingen.push(tekst("teGroot", { n: b.te_groot }));
+        if (anoniem) meldingen.unshift(T.voorbeeldGedaan);
+        if (meldingen.length) {
+          let_op.textContent = meldingen.join(" ");
+          let_op.style.display = "block";
+        }
+        label.style.display = "flex";
+        knoppen.style.display = "flex";
+        opslaan.focus();
+      },
+      function (fout) {
+        toon(
+          tekst("fout", { tekst: String((fout && fout.message) || fout).slice(0, 300) }),
+          "#ff8f8f",
+        );
+      },
+    );
+  }
+  vastleggen.addEventListener("click", legVast);
+  vastleggen.focus();
 }

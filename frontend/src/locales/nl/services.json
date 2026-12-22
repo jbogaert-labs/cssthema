@@ -210,7 +210,7 @@
   "cloneStep1": "Sleep deze knop naar je bladwijzerbalk (Ctrl+Shift+B toont de balk):",
   "cloneButton": "LookForge-kloon",
   "cloneDragHint": "Niet klikken: sleep de knop naar je bladwijzerbalk en klik hem daarna aan op de pagina van een app.",
-  "cloneStep2": "Open de pagina van de app, zet ze zoals je ze wil zien en klik op de bladwijzer. Rechtsboven verschijnt een paneel met wat er vastgelegd is.",
+  "cloneStep2": "Open de pagina van de app, zet ze in de toestand die je wil zien en klik op de bladwijzer. Rechtsboven verschijnt een paneel: kies of teksten en beelden vervangen worden door voorbeelden, en dan Vastleggen.",
   "cloneStep3": "Kies Opslaan in LookForge: er opent een venster van dit dashboard dat de pagina als snapshot bewaart. Komt dat venster er niet (pop-ups geblokkeerd, of de app laat geen venster naar een andere site toe), kies dan Downloaden en upload het bestand hieronder bij Webpagina uploaden.",
   "cloneCopy": "Script kopiëren",
   "cloneConsole": "Geen bladwijzerbalk, of doet de bladwijzer niets op een pagina? Plak dit script in de console van de browser (F12) op de pagina van de app: zelfde paneel.",

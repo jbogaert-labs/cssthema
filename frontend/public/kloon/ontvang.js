@@ -196,6 +196,14 @@
 
   function klaar(resultaat) {
     bezig = false;
+    // Een open editor van dit dashboard kiest de nieuwe snapshot meteen (zelfde origin).
+    try {
+      var kanaal = new BroadcastChannel("lookforge-kloon");
+      kanaal.postMessage({ type: "opgeslagen", snapshot_id: String(resultaat.snapshot_id || "") });
+      kanaal.close();
+    } catch {
+      // oudere browser: dan kies je de snapshot zelf in de preview
+    }
     var host = String(resultaat.hostname || pagina.host);
     var naam = String(resultaat.page || pagina.naam);
     status(

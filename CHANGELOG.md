@@ -37,6 +37,14 @@ a new major version. Release notes of each version are the section below with it
 
 ### Fixed
 
+- The theme editor preview of an app that builds its pages with JavaScript only showed the app's
+  start screen (a logo and a spinner), because pages are fetched without running scripts. The
+  preview now says so and offers *Clone with your browser* right there; a clone saved from the
+  bookmark opens in the editor straight away.
+- *Clone with your browser* first asks whether the texts and images of the page come along, or
+  are replaced with examples (recommended): text becomes placeholder text, images and canvases
+  in the page become grey blocks of the same size, and the page title and path are left out.
+  Sessions, cookies, tokens, passwords and typed input never came along and still do not.
 - The one-line Docker installer (`curl … | bash`) stopped after creating the first account and
   never printed the address: the account command read the rest of the script from the pipe.
 - Links to internal documents that are not in this repository now point to the documentation

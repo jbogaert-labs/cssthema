@@ -2,11 +2,13 @@ import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { isApiError } from "@/api/client";
 import { usePluginOn } from "@/api/queries/plugins";
 import { usePreviewStack, useVersion } from "@/api/queries/editor";
-import { useRefetchSnapshot } from "@/api/queries/services";
+import { servicesQuery, useRefetchSnapshot } from "@/api/queries/services";
+import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { PreviewStack, Theme } from "@/api/types";
 import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
 import { ChangesDialog, type ChangesTarget } from "@/features/services/components/ChangesDialog";
+import { BrowserClone } from "@/features/services/components/BrowserClone";
 import { PageUpload } from "@/features/services/components/PageUpload";
 import { UrlImport } from "@/features/services/components/UrlImport";
 import { errorText } from "@/features/themes/lib/errors";
@@ -32,6 +34,7 @@ import { AnalysisDialog } from "./AnalysisDialog";
 import { ContrastDialog, type ContrastResult } from "./ContrastDialog";
 import { PreviewChannel } from "./channel";
 import { previewFrameHeight, previewScale } from "./scale";
+import { looksLikeScriptShell } from "./script-shell";
 import { formatBytes } from "../lib/format";
 import { demoBodyHtml } from "./demo-page";
 import { demoTexts } from "./demo-texts";
@@ -147,6 +150,8 @@ export function PreviewPane({
   const contrastOn = usePluginOn("contrastcheck");
   const [contrast, setContrast] = useState<ContrastResult | null>(null);
   const aiEnabled = useMeta().data?.ai_enabled === true && aiPluginOn;
+  const importerOn = usePluginOn("importer");
+  const queryClient = useQueryClient();
   // Draft en gepubliceerde versie naast elkaar, op dezelfde pagina.
   const [compare, setCompare] = useState(false);
   // Voor/na (D8): de pagina even zonder het thema (het palet blijft, dat stijlt zelf niets).
@@ -178,6 +183,25 @@ export function PreviewPane({
     ? (source.selected?.group.hostname ?? snapshotDocument?.hostname ?? null)
     : null;
   const stackQuery = usePreviewStack(stackHost, theme?.slug);
+  // Alleen het opstartscherm van een JavaScript-app: uitleg + de weg via de eigen browser.
+  const scriptShell = useMemo(
+    () => (snapshotDocument ? looksLikeScriptShell(snapshotDocument.html) : false),
+    [snapshotDocument],
+  );
+  // Een kloon uit de bladwijzer (ander venster, zelfde dashboard) meteen tonen.
+  const selectSnapshot = source.select;
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("lookforge-kloon");
+    channel.onmessage = (event: MessageEvent<{ type?: string; snapshot_id?: string }>) => {
+      const id = event.data?.type === "opgeslagen" ? event.data.snapshot_id : undefined;
+      void queryClient.invalidateQueries({ queryKey: servicesQuery().queryKey }).then(() => {
+        if (id) selectSnapshot(id);
+      });
+      setUploadOpen(false);
+    };
+    return () => channel.close();
+  }, [queryClient, selectSnapshot]);
   const stack = stackHost && stackQuery.data ? stackQuery.data : null;
   const stackPending = stackHost !== null && Boolean(theme) && stackQuery.isPending;
   const docStack = useMemo(() => (stack ? snapshotStack(stack) : null), [stack]);
@@ -829,6 +853,25 @@ export function PreviewPane({
             </Button>
           </div>
         )}
+        {srcdoc && scriptShell && (
+          <Callout
+            tone="mid"
+            role="status"
+            title={t("editor.previewScriptShell")}
+            data-testid="preview-script-shell"
+            actions={
+              importerOn ? (
+                <Button variant="alt" size="sm" onClick={() => setUploadOpen(true)}>
+                  {t("editor.previewScriptShellClone")}
+                </Button>
+              ) : undefined
+            }
+          >
+            {importerOn
+              ? t("editor.previewScriptShellBody")
+              : t("editor.previewScriptShellBodyNoClone")}
+          </Callout>
+        )}
         {srcdoc && tooLargeMax && (
           <Callout tone="mid" role="status" title={t("editor.previewTooLarge")}>
             {t("editor.previewTooLargeBody", {
@@ -953,7 +996,15 @@ export function PreviewPane({
         command="cssthema pages upload"
       >
         <div className="flex flex-col gap-4">
-          <section>
+          {importerOn && (
+            <section>
+              <h3 className="m-0 mb-2 text-[12.5px] font-bold text-heading">
+                {t("editor.previewImportBrowser")}
+              </h3>
+              <BrowserClone />
+            </section>
+          )}
+          <section className={cn(importerOn && "border-t border-line pt-3")}>
             <h3 className="m-0 mb-2 text-[12.5px] font-bold text-heading">
               {t("editor.previewImportUrl")}
             </h3>
