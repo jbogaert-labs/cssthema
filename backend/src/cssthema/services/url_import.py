@@ -132,7 +132,7 @@ async def check_url(url: str) -> list[str]:
         infos = await asyncio.get_running_loop().getaddrinfo(
             host, port or (443 if parts.scheme == "https" else 80), type=socket.SOCK_STREAM
         )
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:  # UnicodeError: an empty or too long label (a..b)
         raise _invalid(f"{host} is niet te vinden (DNS).") from exc
     addresses = _ordered(infos)
     if not addresses or any(_blocked(a) for a in addresses):
