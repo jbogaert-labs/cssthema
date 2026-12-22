@@ -105,6 +105,15 @@ app die haar pagina met JavaScript opbouwt, is dat een lege pagina. Die krijgt d
 Optionele plugins voegen AI-voorstellen, versiedetectie na een app-update en een
   contrastcontrole toe.
 
+**Uiterlijk van LookForge** (Beheer › Uiterlijk van LookForge): een eigen accentkleur, één
+achtergrondfoto en een logo voor het dashboard en het aanmeldscherm. Tekst op knoppen wordt zwart
+of wit zodat ze leesbaar blijft, en links, de focusrand en de rand van de kaart krijgen een versie
+van het accent met minstens 4,5:1 contrast in de huidige modus (donker, licht, hoog contrast ...).
+Met een foto blijft het paneel 90% dekkend met vervaging en de bovenbalk 82%; een schakelaar
+verbergt de foto zonder hem te wissen. Afbeeldingen zijn alleen PNG, JPEG of WebP (gecontroleerd
+op de inhoud, nooit SVG): een logo tot 1 MB, een achtergrond tot 5 MB. Elk onderdeel heeft een
+eigen knop om terug te gaan; zonder keuze verandert er niets.
+
 **Sneeuw** (Beheer › Sneeuw, experimenteel): per thema valt er sneeuw op elke host die het laadt,
 in een periode die elk jaar terugkomt (bijvoorbeeld 12-01 tot 02-29) en in de hoeveelheid die je
 kiest. Het staat voor elk thema uit tot je het aanzet. Sneeuw blijft achter de tekst, neemt nooit

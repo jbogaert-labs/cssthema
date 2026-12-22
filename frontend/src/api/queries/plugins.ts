@@ -21,7 +21,8 @@ export type PluginKey =
   | "ntfy"
   | "updates"
   | "themaset"
-  | "sneeuw";
+  | "sneeuw"
+  | "uiterlijk";
 
 export const pluginKeys = {
   all: ["plugins"] as const,

@@ -103,6 +103,14 @@ the bookmark instead.
 
 Optional plugins add AI proposals, version detection after an app update and a contrast check.
 
+**LookForge appearance** (Settings › LookForge appearance): your own accent color, one
+background photo and a logo for the dashboard and the sign-in screen. Button text turns black or
+white to stay readable, and links, the focus ring and the card border use a version of the accent
+with at least 4.5:1 contrast in the current mode (dark, light, high contrast ...). With a photo,
+the panel stays 90% opaque with a blur and the top bar 82%; a switch hides the photo without
+deleting it. Images are PNG, JPEG or WebP only (checked on their content, never SVG): a logo up
+to 1 MB, a background up to 5 MB. Each part has its own reset; without a choice nothing changes.
+
 **Snow** (Settings › Snow, experimental): per theme, snow falls on every host that loads it, in
 a period that comes back each year (for example 12-01 to 02-29) and in the amount you choose.
 It is off for every theme until you switch it on. Snow stays behind the text, never takes a

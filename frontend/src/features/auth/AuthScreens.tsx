@@ -1,3 +1,4 @@
+import { AppLogo } from "@/app/AppLogo";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { api, fieldErrorsOf, isApiError, send } from "@/api/client";
 import { LanguageToggle } from "@/app/ShellControls";
@@ -33,6 +34,7 @@ function AuthFrame({ command, children }: { command: string; children: ReactNode
         <Card>
           <TerminalBar command={command} />
           <CardBody>
+            <AppLogo className="mb-3 h-10 max-w-[200px]" />
             <div className="mb-2 flex items-center justify-between gap-3">
               <p className="m-0 text-[12.5px] text-muted" data-testid="tagline">
                 {t("common.tagline")}

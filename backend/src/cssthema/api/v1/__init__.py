@@ -21,6 +21,7 @@ from cssthema.api.v1 import (
     taal,
     themaset,
     themes,
+    uiterlijk,
     users,
 )
 from cssthema.plugins import require_enabled
@@ -32,6 +33,7 @@ router = APIRouter(prefix="/api/v1", dependencies=[Depends(require_same_origin)]
 # /meta (naam, versie) ook: geen geheimen.
 router.include_router(auth.router, dependencies=[Depends(refuse_api_key)])
 router.include_router(meta.router)
+router.include_router(uiterlijk.public_router)
 # Na de login: een route van een plugin die uit staat, antwoordt 404 (cssthema.plugins).
 _protected = APIRouter(dependencies=[Depends(require_login), Depends(require_enabled)])
 _protected.include_router(dashboard.router)
@@ -46,6 +48,7 @@ _protected.include_router(users.router)
 _protected.include_router(sso_settings.router)
 _protected.include_router(ntfy.router)
 _protected.include_router(sneeuw.router)
+_protected.include_router(uiterlijk.router)
 _protected.include_router(plugins.router)
 _protected.include_router(over.router)
 _protected.include_router(taal.router)

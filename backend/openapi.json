@@ -829,6 +829,66 @@
         }
       }
     },
+    "/api/v1/appearance/{kind}": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Get Image",
+        "description": "Het logo of de achtergrond van het dashboard (ook op het aanmeldscherm).",
+        "operationId": "appearance_image_get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "logo",
+                "achtergrond"
+              ],
+              "type": "string",
+              "description": "`logo` of `achtergrond`",
+              "title": "Kind"
+            },
+            "description": "`logo` of `achtergrond`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {},
+              "image/jpeg": {},
+              "image/webp": {}
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Geen afbeelding, of de plugin staat uit"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/dashboard": {
       "get": {
         "tags": [
@@ -7000,6 +7060,233 @@
         }
       }
     },
+    "/api/v1/settings/appearance": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Appearance",
+        "operationId": "appearance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppearanceView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Update Appearance",
+        "description": "Accent en de schakelaar van de achtergrond. Leeg accent = terug naar het eigen accent.",
+        "operationId": "appearance_update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppearanceUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppearanceView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Geen kleur in de vorm #rrggbb",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/settings/appearance/{kind}": {
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Put Image",
+        "description": "Een logo (hoogstens 1 MB) of achtergrond (hoogstens 5 MB) bewaren; vervangt de vorige.",
+        "operationId": "appearance_image_put",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "logo",
+                "achtergrond"
+              ],
+              "type": "string",
+              "description": "`logo` of `achtergrond`",
+              "title": "Kind"
+            },
+            "description": "`logo` of `achtergrond`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_appearance_image_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppearanceView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Te groot (logo 1 MB, achtergrond 5 MB)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Geen PNG, JPEG of WebP",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Leeg bestand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Delete Image",
+        "description": "Het logo of de achtergrond weghalen (terug naar het eigen uiterlijk).",
+        "operationId": "appearance_image_delete",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "logo",
+                "achtergrond"
+              ],
+              "type": "string",
+              "description": "`logo` of `achtergrond`",
+              "title": "Kind"
+            },
+            "description": "`logo` of `achtergrond`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppearanceView"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/plugins": {
       "get": {
         "tags": [
@@ -8921,6 +9208,87 @@
         ],
         "title": "AppDetection"
       },
+      "AppearanceUpdate": {
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 7
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent",
+            "description": "`#rrggbb` of null."
+          },
+          "background_on": {
+            "type": "boolean",
+            "title": "Background On",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "AppearanceUpdate"
+      },
+      "AppearanceView": {
+        "properties": {
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent",
+            "description": "`#rrggbb`, of null: het eigen accent."
+          },
+          "background_on": {
+            "type": "boolean",
+            "title": "Background On",
+            "description": "De achtergrondfoto staat aan (als er een is)."
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url",
+            "description": "Het logo, of null."
+          },
+          "background_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Background Url",
+            "description": "De achtergrond, of null (geen foto, of uitgezet)."
+          },
+          "has_background": {
+            "type": "boolean",
+            "title": "Has Background",
+            "description": "Er is een achtergrondfoto bewaard (ook als hij uit staat)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "background_on",
+          "has_background"
+        ],
+        "title": "AppearanceView",
+        "description": "Wat het dashboard toepast; alles leeg of uit = zoals voorheen."
+      },
       "AuditEntry": {
         "properties": {
           "id": {
@@ -9253,6 +9621,21 @@
           "hostname"
         ],
         "title": "Body_agent_snapshots_push"
+      },
+      "Body_appearance_image_put": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "PNG, JPEG of WebP"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_appearance_image_put"
       },
       "Body_captures_import": {
         "properties": {
@@ -12808,6 +13191,17 @@
             "title": "Default Language",
             "description": "Standaardtaal van het dashboard voor wie zelf niets koos.",
             "default": "en"
+          },
+          "appearance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppearanceView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Uiterlijk van LookForge (accent, achtergrond, logo); null = het eigen."
           }
         },
         "type": "object",

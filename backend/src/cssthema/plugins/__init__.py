@@ -189,6 +189,20 @@ PLUGINS: tuple[Plugin, ...] = (
         experimental=True,
     ),
     Plugin(
+        "uiterlijk",
+        "Uiterlijk van LookForge",
+        "Een eigen accentkleur, achtergrondfoto en logo voor het dashboard en het aanmeldscherm. "
+        "Zonder keuze, of met de plugin uit, ziet LookForge eruit zoals altijd.",
+        frozenset(
+            {
+                "appearance_get",
+                "appearance_update",
+                "appearance_image_put",
+                "appearance_image_delete",
+            }
+        ),
+    ),
+    Plugin(
         "ongetest",
         "Markering 'NIET getest'",
         "Toont thema's waarvan de kop 'NIET getest' zegt als label en op het dashboard.",

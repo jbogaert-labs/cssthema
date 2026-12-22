@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { BackgroundCanvas } from "@/components/BackgroundCanvas";
 import { useDisabledPlugins } from "@/api/queries/plugins";
 import { ButtonLink, Card, CardBody, TerminalBar, Toaster } from "@/components/ui";
+import { AppLogo } from "./AppLogo";
 import { SHAKE_TARGET_ID } from "@/lib/fx";
 import { useI18n } from "@/lib/i18n";
 import { useGoKeys } from "@/lib/go-keys";
@@ -98,6 +99,7 @@ export function AppShell() {
           <TerminalBar command={commandOverride ?? routeCommand(pathname)} />
           <CardBody>
             <header className="mb-[22px] flex flex-wrap items-center gap-x-2.5 gap-y-3 border-b border-line pb-[18px]">
+              <AppLogo />
               <MainNav pathname={pathname} />
               <div className="ml-auto flex flex-wrap items-center gap-1.5">
                 <SystemStatus />

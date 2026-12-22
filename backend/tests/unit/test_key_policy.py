@@ -7,7 +7,8 @@ from cssthema.db.models.enums import ApiKeyScope
 from cssthema.main import create_app
 
 # Zonder aanmelding (geen key nodig) of publiek.
-PUBLIC_PREFIXES = ("/api/v1/meta",)
+# Zonder login (ook het aanmeldscherm): /meta en het logo en de achtergrond van het dashboard.
+PUBLIC_PREFIXES = ("/api/v1/meta", "/api/v1/appearance/")
 # Bewust alleen met een aangemelde sessie in het dashboard: nooit met een API-key.
 SESSION_ONLY = {
     "account_language_update",
@@ -48,6 +49,10 @@ SESSION_ONLY = {
     "ntfy_settings_update",
     "snow_get",
     "snow_update",
+    "appearance_get",
+    "appearance_update",
+    "appearance_image_put",
+    "appearance_image_delete",
     "ntfy_test",
     "over_crashlog",
     "over_crashlog_clear",

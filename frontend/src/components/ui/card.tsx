@@ -63,7 +63,7 @@ export function TerminalBar({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 overflow-hidden rounded-t-2xl border-b border-line bg-white/4",
+        "ui-topbar flex items-center gap-2 overflow-hidden rounded-t-2xl border-b border-line bg-white/4",
         "px-4 py-[11px] text-[12.5px] whitespace-nowrap text-muted",
         className,
       )}

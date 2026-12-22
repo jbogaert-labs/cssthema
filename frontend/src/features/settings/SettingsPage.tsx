@@ -49,6 +49,7 @@ import { formatBytes } from "@/features/themes/lib/format";
 import { intlLocale, type MessageKey, useI18n } from "@/lib/i18n";
 import { dateInDays, EXPIRY_PRESETS, isStaleKey, STALE_DAYS } from "./api-keys";
 import { AuthentikSection } from "./AuthentikSection";
+import { AppearanceSection } from "./AppearanceSection";
 import { NtfySection } from "./NtfySection";
 import { SnowSection } from "./SnowSection";
 import { LanguageSection } from "./LanguageSection";
@@ -97,6 +98,7 @@ export function SettingsPage() {
       <LanguageSection />
       <SystemSection />
       <AuthentikSection />
+      <AppearanceSection />
       <NtfySection />
       <SnowSection />
       <PluginsSection />

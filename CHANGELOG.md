@@ -19,6 +19,11 @@ a new major version. Release notes of each version are the section below with it
   RGB fields and the variables that hold it, applied live to the editor and the preview, with
   *Back to original* and *Save as variant* (a new draft theme with the new colors). Works on any
   theme, also without a palette.
+- **LookForge appearance** (*Settings*): an accent color (`#rrggbb`), a background photo and a
+  logo for the dashboard and the sign-in screen. Button text and link colors are derived to
+  stay readable (at least 4.5:1 per mode). Uploads accept PNG, JPEG and WebP only, checked on
+  their content (logo up to 1 MB, background up to 5 MB). Stored in the database; adds the
+  migration `0010` with a new, empty table, so existing installs look exactly as before.
 - *Make CSS template* follows the palette of the theme: the roles in `:root` point to its
   `--ct-*` tokens, with the color of the page as the fallback.
 - *Users*: admins can add a local account (*New user*), give another local account a one-time

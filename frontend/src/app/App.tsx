@@ -3,6 +3,7 @@ import { useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { AuthGate } from "@/features/auth/AuthGate";
 import { ConfirmIdentityDialog } from "@/features/auth/ConfirmIdentityDialog";
+import { useAppearance } from "./appearance";
 import { useLanguageSync } from "./language";
 import { createQueryClient } from "./query-client";
 import { routes } from "./routes";
@@ -26,8 +27,12 @@ export function App() {
   );
 }
 
-/** Taal van het account, de browser of de installatie toepassen (ook op het aanmeldscherm). */
+/**
+ * Taal van het account, de browser of de installatie, en het uiterlijk uit Beheer toepassen (ook
+ * op het aanmeldscherm).
+ */
 function LanguageSync() {
   useLanguageSync();
+  useAppearance();
   return null;
 }
