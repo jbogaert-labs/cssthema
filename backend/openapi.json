@@ -340,6 +340,58 @@
         }
       }
     },
+    "/api/v1/auth/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm",
+        "description": "Opnieuw wachtwoord en MFA-code, vóór het wijzigen van scripts (`confirmation_required`).\n\nEen account zonder lokaal wachtwoord bevestigt via Authentik (`/auth/sso/reauth`).",
+        "operationId": "auth_confirm",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Confirmed"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/mfa/start": {
       "post": {
         "tags": [
@@ -641,8 +693,25 @@
           "auth"
         ],
         "summary": "Sso Reauth",
-        "description": "Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord\nkiezen (S5). Na de terugkeer: `/settings?sso=bevestigd`.",
+        "description": "Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord\nkiezen (S5) of 10 minuten scripts wijzigen. Na de terugkeer: `/settings?sso=bevestigd` of\n`/settings?sso=scripts`.",
         "operationId": "auth_sso_reauth",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ReauthRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -660,6 +729,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -9234,6 +9313,20 @@
         ],
         "title": "CaptureSkipped"
       },
+      "Confirmed": {
+        "properties": {
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In",
+            "description": "Zoveel seconden kan je scripts wijzigen."
+          }
+        },
+        "type": "object",
+        "required": [
+          "expires_in"
+        ],
+        "title": "Confirmed"
+      },
       "CrashEntry": {
         "properties": {
           "timestamp": {
@@ -11472,7 +11565,7 @@
           "password"
         ],
         "title": "IdentityConfirm",
-        "description": "Wachtwoord en MFA-code opnieuw, vóór koppelen of ontkoppelen (S4)."
+        "description": "Wachtwoord en MFA-code opnieuw, vóór een gevoelige stap (S4, scripts)."
       },
       "ImportedTheme": {
         "properties": {
@@ -13451,6 +13544,22 @@
           "expected_lock_version"
         ],
         "title": "PublishRequest"
+      },
+      "ReauthRequest": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "lokaal",
+              "scripts"
+            ],
+            "title": "Purpose",
+            "description": "Waarvoor: een eigen wachtwoord kiezen, of scripts wijzigen.",
+            "default": "lokaal"
+          }
+        },
+        "type": "object",
+        "title": "ReauthRequest"
       },
       "Release": {
         "properties": {

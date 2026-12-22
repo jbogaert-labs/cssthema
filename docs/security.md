@@ -61,5 +61,9 @@ a password manager.
 Because a script runs in the session of whoever opens a themed app, only an **Admin signed in to
 the dashboard** can upload, replace or delete scripts, add or remove scripts on a host binding
 (including `*` and the bulk, import and house-style actions), turn on or rename a binding that
-carries scripts, remove or rename a binding whose host would then get the scripts of `*`, or change `extra_js` in the shared theme set. Editors manage themes, palettes
-and the CSS of hosts. API keys can never change scripts.
+carries scripts, remove or rename a binding whose host would then get the scripts of `*`, or
+change `extra_js` in the shared theme set. Editors manage themes, palettes and the CSS of hosts.
+API keys can never change scripts.
+
+With sign-in on, the dashboard asks for your password and MFA code (or a new sign-in with SSO)
+before such a change. That confirmation counts for 10 minutes in the same browser.

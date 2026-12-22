@@ -28,7 +28,12 @@ def test_login_limit_uses_the_established_address() -> None:
     text = CONF.read_text(encoding="utf-8")
     keys = re.search(r'map "\$request_method:\$uri" \$ct_login_limit_key \{(.*?)\}', text, re.S)
     assert keys is not None
-    for path in (LOGIN, "/api/v1/auth/mfa/confirm", "/api/v1/auth/password"):
+    for path in (
+        LOGIN,
+        "/api/v1/auth/mfa/confirm",
+        "/api/v1/auth/password",
+        "/api/v1/auth/confirm",
+    ):
         assert re.search(rf'"POST:{re.escape(path)}"\s+\$binary_remote_addr;', keys.group(1))
     api = text.split("location /api/ {", 1)[1].split("\n    }", 1)[0]
     assert "limit_req zone=login burst=" in api

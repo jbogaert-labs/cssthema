@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { AuthGate } from "@/features/auth/AuthGate";
+import { ConfirmIdentityDialog } from "@/features/auth/ConfirmIdentityDialog";
 import { useLanguageSync } from "./language";
 import { createQueryClient } from "./query-client";
 import { routes } from "./routes";
@@ -19,6 +20,7 @@ export function App() {
       <LanguageSync />
       <AuthGate>
         <RouterProvider router={router} />
+        <ConfirmIdentityDialog />
       </AuthGate>
     </QueryClientProvider>
   );

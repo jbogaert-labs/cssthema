@@ -434,6 +434,7 @@ function SsoLink({ state }: { state: AuthState }) {
   useEffect(() => {
     if (!result && !failure) return;
     if (result === "gekoppeld") toast.ok(t("beheer.ssoDone"));
+    if (result === "scripts") toast.ok(t("auth.confirmDoneAuthentik"));
     if (failure) {
       const known = SSO_ERRORS.find((item) => item === failure);
       toast.err(known ? t(`beheer.ssoError_${known}`) : t("beheer.ssoError_other"));

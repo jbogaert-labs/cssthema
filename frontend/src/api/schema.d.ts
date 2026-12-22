@@ -172,6 +172,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description Opnieuw wachtwoord en MFA-code, vóór het wijzigen van scripts (`confirmation_required`).
+         *
+         *     Een account zonder lokaal wachtwoord bevestigt via Authentik (`/auth/sso/reauth`).
+         */
+        post: operations["auth_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/start": {
         parameters: {
             query?: never;
@@ -296,7 +318,8 @@ export interface paths {
         /**
          * Sso Reauth
          * @description Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord
-         *     kiezen (S5). Na de terugkeer: `/settings?sso=bevestigd`.
+         *     kiezen (S5) of 10 minuten scripts wijzigen. Na de terugkeer: `/settings?sso=bevestigd` of
+         *     `/settings?sso=scripts`.
          */
         post: operations["auth_sso_reauth"];
         delete?: never;
@@ -2725,6 +2748,14 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** Confirmed */
+        Confirmed: {
+            /**
+             * Expires In
+             * @description Zoveel seconden kan je scripts wijzigen.
+             */
+            expires_in: number;
+        };
         /** CrashEntry */
         CrashEntry: {
             /** Timestamp */
@@ -3758,7 +3789,7 @@ export interface components {
         };
         /**
          * IdentityConfirm
-         * @description Wachtwoord en MFA-code opnieuw, vóór koppelen of ontkoppelen (S4).
+         * @description Wachtwoord en MFA-code opnieuw, vóór een gevoelige stap (S4, scripts).
          */
         IdentityConfirm: {
             /** Password */
@@ -4648,6 +4679,16 @@ export interface components {
              * @description lock_version van de draft die je publiceert.
              */
             expected_lock_version: number;
+        };
+        /** ReauthRequest */
+        ReauthRequest: {
+            /**
+             * Purpose
+             * @description Waarvoor: een eigen wachtwoord kiezen, of scripts wijzigen.
+             * @default lokaal
+             * @enum {string}
+             */
+            purpose: "lokaal" | "scripts";
         };
         /** Release */
         Release: {
@@ -6268,6 +6309,48 @@ export interface operations {
             };
         };
     };
+    auth_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentityConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Confirmed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Interne fout */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     auth_mfa_start: {
         parameters: {
             query?: never;
@@ -6497,7 +6580,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReauthRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -6506,6 +6593,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SsoLinkStart"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Interne fout */

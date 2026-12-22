@@ -6,6 +6,7 @@ verwijderen, scripts aan een host koppelen of een koppeling met scripts aanzette
 
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import httpx
 import pytest
@@ -19,7 +20,7 @@ from cssthema.db.models.enums import UserRole
 from cssthema.main import create_app
 from cssthema.services import accounts, ctset_service
 from tests.integration.api_helpers import Api
-from tests.integration.test_oidc import _local_login, _ready_local
+from tests.integration.test_oidc import PASSWORD, _fresh_code, _local_login, _ready_local
 
 PREFIX = "it-rights-"
 
@@ -27,6 +28,14 @@ PREFIX = "it-rights-"
 @pytest.fixture
 async def editor(settings: Settings, engine: AsyncEngine, api: Api) -> AsyncIterator[AsyncClient]:
     """Een aangemelde Editor, op dezelfde database en css-files-map als `api` (de admin)."""
+    async with _signed_in(settings, engine, api, UserRole.EDITOR) as (client, _, _):
+        yield client
+
+
+@asynccontextmanager
+async def _signed_in(
+    settings: Settings, engine: AsyncEngine, api: Api, role: UserRole
+) -> AsyncIterator[tuple[AsyncClient, str, str]]:
     app = create_app(
         settings.model_copy(update={"auth_mode": "lokaal", "css_files_dir": api.css_dir}),
         css_refresh_transport=httpx.MockTransport(lambda _: httpx.Response(204)),
@@ -39,10 +48,11 @@ async def editor(settings: Settings, engine: AsyncEngine, api: Api) -> AsyncIter
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
             user = await accounts.find_local(session, email)
             assert user is not None
-            user.role = UserRole.EDITOR
+            user.role = role
             await session.commit()
         await _local_login(client, engine, email, secret)
-        yield client
+        assert secret is not None
+        yield client, email, secret
     async with engine.begin() as conn:
         await conn.execute(delete(HostBinding).where(HostBinding.hostname.startswith(PREFIX)))
         await conn.execute(delete(Setting).where(Setting.key == ctset_service.KEY))
@@ -187,3 +197,44 @@ async def test_editor_cannot_let_a_host_fall_back_to_scripts_of_the_default(
     )
     assert off_default.status_code == 200, off_default.text
     assert (await editor.delete(f"/api/v1/hosts/{plain_id}")).status_code == 204
+
+
+async def test_admin_confirms_password_and_code_before_changing_scripts(
+    settings: Settings, engine: AsyncEngine, api: Api
+) -> None:
+    async with _signed_in(settings, engine, api, UserRole.ADMIN) as (client, email, secret):
+        host = _host()
+
+        async def attempts() -> list[httpx.Response]:
+            return [
+                await _upload(client, "it-rights-bevestig", replace=True),
+                await client.put(f"/api/v1/themaset/hosts/{host}", json={"extra_js": ["it-x"]}),
+                await client.post("/api/v1/hosts", json={"hostname": host, "scripts": ["a-b"]}),
+            ]
+
+        for response in await attempts():
+            assert response.status_code == 403, response.text
+            assert response.json()["code"] == "confirmation_required"
+        # Alleen CSS vraagt niets.
+        css = await client.post("/api/v1/hosts", json={"hostname": _host(), "styles": ["a"]})
+        assert css.status_code == 201, css.text
+
+        for body in ({"password": "fout", "code": "000000"}, {"password": PASSWORD}):
+            wrong = await client.post("/api/v1/auth/confirm", json=body)
+            assert wrong.status_code == 422 and "set-cookie" not in wrong.headers
+        code = await _fresh_code(engine, email, secret)
+        ok = await client.post("/api/v1/auth/confirm", json={"password": PASSWORD, "code": code})
+        assert ok.status_code == 200, ok.text
+        assert ok.json() == {"expires_in": 600}
+        for response in await attempts():
+            assert response.status_code in (200, 201), response.text
+
+        # De bevestiging hoort bij deze sessieversie en verdwijnt bij afmelden.
+        kept = client.cookies.get("cssthema_bevestigd")
+        assert kept
+        await client.post("/api/v1/auth/logout-everywhere")
+        assert client.cookies.get("cssthema_bevestigd") is None
+        await _local_login(client, engine, email, secret)
+        client.cookies.set("cssthema_bevestigd", kept, domain="test.local", path="/api/v1")
+        again = await _upload(client, "it-rights-bevestig", replace=True)
+        assert again.json()["code"] == "confirmation_required"

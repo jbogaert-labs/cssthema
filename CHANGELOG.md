@@ -24,6 +24,8 @@ a new major version. Release notes of each version are the section below with it
   published one; deleting permanently needs a dashboard session.
 - Removing or renaming a host binding needs the Admin role when the host would then get the
   scripts of the default binding (`*`).
+- The dashboard asks for your password and MFA code (or a new SSO sign-in) before a change to
+  scripts or to the scripts of a host. The confirmation counts for 10 minutes.
 
 ## [0.13.0] - 2026-12-21
 

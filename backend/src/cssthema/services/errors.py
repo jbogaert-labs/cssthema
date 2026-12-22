@@ -56,6 +56,12 @@ class ForbiddenRoleError(ServiceError):
     status, code = 403, "forbidden_role"
 
 
+class ConfirmationRequiredError(ServiceError):
+    """Eerst opnieuw wachtwoord en MFA-code geven (`POST /auth/confirm`)."""
+
+    status, code = 403, "confirmation_required"
+
+
 class ForbiddenScopeError(ServiceError):
     """De API-key mist een scope voor wat deze call zou doen."""
 

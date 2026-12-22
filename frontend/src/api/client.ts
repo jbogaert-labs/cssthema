@@ -1,4 +1,5 @@
 import createClient, { type Middleware } from "openapi-fetch";
+import { confirmIdentityMiddleware } from "./confirm-identity";
 import type { paths } from "./schema";
 import { getLocale, t } from "@/lib/i18n";
 import type { EtagState, LintIssue, Locked, Problem } from "./types";
@@ -125,6 +126,9 @@ const authMiddleware: Middleware = {
   },
 };
 api.use(authMiddleware);
+// Als laatste: `onResponse` loopt achterstevoren, dus een herhaald verzoek (na het bevestigen)
+// gaat daarna ook langs de controles hierboven.
+api.use(confirmIdentityMiddleware((request) => globalThis.fetch(request)));
 
 // --- ETag / If-Match ("lv-<n>") ----------------------------------------------------------------
 
