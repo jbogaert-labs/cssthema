@@ -32,6 +32,10 @@ def test_every_kind_of_bundled_theme_is_offered() -> None:
     styles = _repo_styles(THEMES)
     for name in ("alg-kern", "alg-var-nord", "alg-var-koraal", "eigen-media", "eigen-var-nord"):
         assert name in styles
+    # The hand-made colour variant Cloud and its scripts.
+    assert {"alg-var-wolk", "eigen-var-wolk"} <= set(styles)
+    scripts = bundled_themes.repo_scripts(THEMES)
+    assert {"eff-wolk.js", "eff-winter.js"} <= set(scripts)
 
 
 def test_bundled_themes_on_by_default() -> None:

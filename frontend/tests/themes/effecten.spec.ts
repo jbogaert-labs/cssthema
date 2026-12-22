@@ -7,7 +7,7 @@ import { expect, type Page, test } from "@playwright/test";
  * algemeen.css en algemeen.js (het netwerk blijft naast een effect), en het effect als script
  * met defer, zoals de sub_filter van NPM. De test faalt bij een consolefout of JavaScript-fout,
  * kijkt of het effect zijn canvas heeft en tekent, één keer draait als het twee keer geïnjecteerd
- * wordt, en verdwijnt met `--eff-<naam>: 0`.
+ * wordt, en verdwijnt met `--eff-<naam>: 0`. `--winter: 1`: eff-winter tekent ook buiten de winter.
  */
 
 const THEMES = fileURLToPath(new URL("../../../themes/", import.meta.url));
@@ -23,6 +23,7 @@ const ALLEEN_BIJ_BEWEGING = new Set(["spoor"]);
 const PAGINA = (effect: string) => `<!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><title>${effect}</title>
 <link rel="stylesheet" href="/algemeen.css">
+<style>:root { --winter: 1; }</style>
 <script src="/algemeen.js" defer></script>
 <script src="/${effect}.js" defer></script>
 </head><body>

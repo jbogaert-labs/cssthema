@@ -31,6 +31,8 @@ themes: the CSS sets the look and colors, the script adds the movement. The netw
 | `eff-kompas` | a field of needles, like iron filings around a magnet | they all point at the mouse | a shock wave that sets them spinning | `cobalt`, `storm`, `flexoki` |
 | `eff-spoor` | a comet trail behind the pointer | the trail itself | a ring with sparkles | any variant |
 | `eff-kantel` | cards tilt along with the mouse (no canvas) | the card under the mouse turns toward you | | any variant |
+| `eff-wolk` | light pulses over the network globe and from the cloud, with linked particles | particles follow the mouse | | `wolk` |
+| `eff-winter` | snow that falls behind the page and settles on cards, buttons and the cloud | brushes the snow off | | any dark variant, `wolk` |
 
 All except `eff-spoor` and `eff-kantel` draw **behind** the page, like the network. `eff-spoor`
 draws on top of it (clicks go straight through); `eff-kantel` turns the cards themselves.
@@ -94,6 +96,20 @@ Example: no effects on phones, and less snow everywhere else:
   on a 1280×800 window, without GPU); the heaviest (`eff-aurora` and `eff-mist`) draw at 30
   frames per second.
 - `eff-kantel` leaves large areas alone and does not tilt a card while you type in it.
+
+## Cloud and winter
+
+`eff-wolk` and `eff-winter` are written by hand (the script below leaves them alone), and follow
+their own settings:
+
+- `eff-wolk`: `--eff-wolk: 0` switches it off, `--wolk-deeltjes: 0` keeps only the light pulses.
+- `eff-winter`: `--winter` (`auto` by date, `1` always, `0` never), `--winter-periode`
+  (`"12-01 / 02-29"`, the northern winter; `"06-01 / 08-31"` for the southern one),
+  `--winter-vlakken` (a selector of the surfaces that carry snow, or `none` for falling snow
+  only) and `--eff-winter-dichtheid` (0.1 to 3). The date is the visitor's.
+- An install that already has its own scripts `eigen-wolk` or `eigen-winter` (from an earlier
+  hand-made version) should not load them on the same host as `eff-wolk` or `eff-winter`: pick
+  one of the two on *Hosts*.
 
 ## Making or changing an effect
 
