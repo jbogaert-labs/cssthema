@@ -12,7 +12,8 @@ venv van cssthema tijdens de update opnieuw, dit script mag daar niet van afhang
 
 Stappen:
 
-1. controleren: de tag bestaat op origin, cssthema-backup en install.sh zijn er;
+1. controleren: de tag bestaat op origin, wijst nog naar dezelfde commit als de vorige keer en
+   hoort bij main; cssthema-backup en install.sh zijn er;
 2. back-up: `cssthema-backup maak voor-zelfupdate` (database, css-files, storage, configuratie);
 3. bijwerken: `git fetch --tags`, `git checkout --detach <tag>`, `bash install.sh`;
 4. gezondheid: /readyz antwoordt binnen 3 minuten en de code staat op de commit van de tag;
@@ -239,11 +240,30 @@ class Updater:
         if not SHA_RE.match(previous):
             raise StepError("controleren", "huidige commit onbekend")
         self.status["from_commit"] = previous
-        self.git("controleren", "fetch", "--tags", "--force", "origin", timeout=300)
+        # Zonder --force: git weigert een tag die nu naar een andere commit wijst dan eerst.
+        try:
+            self.git(
+                "controleren",
+                "fetch",
+                "--tags",
+                "origin",
+                "+refs/heads/main:refs/remotes/origin/main",
+                timeout=300,
+            )
+        except StepError as exc:
+            raise StepError(
+                "controleren",
+                f"releases ophalen mislukt ({exc}); staat er 'would clobber existing tag' in het "
+                "logboek, dan is een release na publicatie veranderd: niet bijwerken",
+            ) from exc
         target = self.git("controleren", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
         if not SHA_RE.match(target):
             raise StepError("controleren", f"tag {tag} niet gevonden op origin")
         self.status["to_commit"] = target
+        try:
+            self.git("controleren", "merge-base", "--is-ancestor", target, "origin/main")
+        except StepError as exc:
+            raise StepError("controleren", f"tag {tag} hoort niet bij de branch main") from exc
         if target == previous:
             raise StepError("controleren", f"{tag} draait al")
         free = self.free_bytes(self.app_dir)

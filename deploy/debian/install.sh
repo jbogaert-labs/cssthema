@@ -25,17 +25,20 @@
 # keep working (https://docs.jbogaert.be/cssthema/configuration/#authentik-optional):
 #   OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 #
-# Options for the one-line install: CSSTHEMA_DIR (default /opt/cssthema), CSSTHEMA_BRANCH
-# (default main), CSSTHEMA_REPO (default the GitHub repository above).
+# Options for the one-line install: CSSTHEMA_DIR (default /opt/cssthema), CSSTHEMA_VERSION (a
+# release tag such as v1.2.3; default the newest release), CSSTHEMA_BRANCH (follow a branch
+# instead, for development), CSSTHEMA_REPO (default the GitHub repository above).
 set -euo pipefail
 
 # One-line install (`curl ... | bash`): there is no checkout next to this script. Install git,
 # clone or update the repository and run the install.sh in it. In a function, so that a cut-off
 # download runs nothing.
+# Default is the newest release tag, not a branch: a branch can change at any moment. Tags are
+# fetched without --force, so git refuses a tag that now points to another commit than before.
 cssthema_bootstrap() {
     local dir=${CSSTHEMA_DIR:-/opt/cssthema}
     local repo=${CSSTHEMA_REPO:-https://github.com/jbogaert-labs/cssthema.git}
-    local branch=${CSSTHEMA_BRANCH:-main}
+    local branch=${CSSTHEMA_BRANCH:-} version=${CSSTHEMA_VERSION:-} target fresh=0
     fail() { printf 'cssthema-install: %s\n' "$*" >&2; exit 1; }
     [ "$(id -u)" -eq 0 ] || fail "run this as root (for example after: su -)"
     command -v apt-get >/dev/null || fail "only Debian (or Ubuntu) with apt is supported"
@@ -46,20 +49,41 @@ cssthema_bootstrap() {
             </dev/null >/dev/null
     fi
     if [ -d "$dir/.git" ]; then
-        printf '\n\033[1m==> %s\033[0m\n' "Updating $dir (branch $branch)"
+        printf '\n\033[1m==> %s\033[0m\n' "Updating $dir${branch:+ (branch $branch)}"
         [ -z "$(git -C "$dir" status --porcelain --untracked-files=no)" ] ||
             fail "$dir has local changes; check them with: git -C $dir status"
-        git -C "$dir" fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" </dev/null
-        if [ "$(git -C "$dir" branch --show-current)" != "$branch" ]; then
-            git -C "$dir" switch -q "$branch" 2>/dev/null || git -C "$dir" switch -q -c "$branch" "origin/$branch"
+        if [ -n "$branch" ]; then
+            git -C "$dir" fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch" </dev/null
+            if [ "$(git -C "$dir" branch --show-current)" != "$branch" ]; then
+                git -C "$dir" switch -q "$branch" 2>/dev/null || git -C "$dir" switch -q -c "$branch" "origin/$branch"
+            fi
+            git -C "$dir" merge -q --ff-only "origin/$branch" ||
+                fail "$dir: branch $branch cannot be fast-forwarded to origin/$branch; check: git -C $dir status"
+        else
+            git -C "$dir" fetch -q --tags origin </dev/null ||
+                fail "could not fetch the releases. If git reports 'would clobber existing tag', a release changed after it was published: do not update, and check the releases page first."
         fi
-        git -C "$dir" merge -q --ff-only "origin/$branch" ||
-            fail "$dir: branch $branch cannot be fast-forwarded to origin/$branch; check: git -C $dir status"
     elif [ -e "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
         fail "$dir exists but is not a git checkout; move it away or set CSSTHEMA_DIR"
     else
-        printf '\n\033[1m==> %s\033[0m\n' "Downloading cssthema ($branch) into $dir"
-        git clone -q --branch "$branch" "$repo" "$dir" </dev/null
+        printf '\n\033[1m==> %s\033[0m\n' "Downloading cssthema into $dir"
+        git clone -q ${branch:+--branch "$branch"} "$repo" "$dir" </dev/null
+        fresh=1
+    fi
+    if [ -z "$branch" ]; then
+        if [ -z "$version" ]; then
+            version=$(git -C "$dir" tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1) ||
+                fail "$repo has no releases; set CSSTHEMA_BRANCH to follow a branch"
+        fi
+        target=$(git -C "$dir" rev-parse -q --verify "refs/tags/$version^{commit}") ||
+            fail "release $version does not exist"
+        # An existing installation only goes forward: its database may be newer than the release.
+        if [ "$fresh" = 0 ] && ! git -C "$dir" merge-base --is-ancestor HEAD "$target"; then
+            fail "$dir has code that is not in release $version (it followed a branch, or is newer); nothing has changed.
+Wait for the next release, or keep following the branch: put CSSTHEMA_BRANCH=main in front of bash."
+        fi
+        git -C "$dir" checkout -q --detach "$target"
+        printf 'cssthema %s (%.12s)\n' "$version" "$target"
     fi
     exec bash "$dir/deploy/debian/install.sh" </dev/null
 }

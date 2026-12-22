@@ -45,7 +45,7 @@
   "cfBranch": "Branch",
   "cfNoRelease": "Geen release gevonden; gebruik de commit die je kreeg (cssthema-ctl.sh status toont wat draait).",
   "cfRollback": "Terugdraaien: zet Versie op de vorige commit ({commit}), Toepassen, en daarna in ClusterForge het commando “Back-up van vóór de update terugzetten”.",
-  "dockerHint": "Docker-containers werken zichzelf niet bij. Op de Docker-host:",
+  "dockerHint": "Docker-containers werken zichzelf niet bij. Draai het installatiescript opnieuw: het zet CSSTHEMA_VERSION in .env op de nieuwste release. Of pas CSSTHEMA_VERSION zelf aan, en draai op de Docker-host:",
   "manualHint": "Werk bij zoals je LookForge installeerde.",
   "selfUpdate": "Zelfupdate",
   "selfUpdateHint": "Eerst een back-up (database, CSS-bestanden, storage en configuratie), dan de update, een gezondheidscontrole en automatisch terug als er iets misgaat.",
