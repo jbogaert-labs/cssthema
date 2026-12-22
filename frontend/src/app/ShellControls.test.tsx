@@ -8,8 +8,8 @@ const me = {
   mode: "oidc",
   user: {
     id: "00000000-0000-0000-0000-000000000001",
-    email: "jonas@example.be",
-    display_name: "Jonas",
+    email: "alex@example.be",
+    display_name: "Alex",
     role: "admin",
   },
   must_change_password: false,

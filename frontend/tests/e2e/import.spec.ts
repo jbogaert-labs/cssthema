@@ -4,7 +4,7 @@ import { makeZip } from "../../src/features/import/testing";
 import { expect, test, uniqueSlug } from "./support/fixtures";
 
 /**
- * Import van handgemaakte CSS (Jonas' migratie, F-TM-05): een bestand in `CSS_FILES_DIR` wordt
+ * Import van handgemaakte CSS: een bestand in `CSS_FILES_DIR` wordt
  * een thema (v1 live) en verhuist naar `.geimporteerd/`, zodat dezelfde URL het thema serveert.
  */
 test("handgemaakt bestand op de server importeren", async ({ page, api, request }) => {
@@ -91,7 +91,7 @@ test("CSS-bestand uploaden en meteen publiceren", async ({ page, api, request })
 });
 
 /**
- * Een gewone zip met losse `.css`-bestanden (zoals Jonas' `alg-themas.zip`): de browser pakt hem
+ * Een gewone zip met losse `.css`-bestanden (zoals `alg-themas.zip`): de browser pakt hem
  * uit en elk bestand wordt een eigen thema.
  */
 test("zip met losse CSS-bestanden uploaden", async ({ page, api, request }) => {

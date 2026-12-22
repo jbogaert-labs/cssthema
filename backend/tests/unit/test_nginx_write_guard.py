@@ -230,7 +230,7 @@ def http_allow_entries(conf: str) -> list[str]:
 
 
 def test_http_allow_from_empty_allows_everyone(tmp_path: Path) -> None:
-    # Pentest 13/12: zonder HTTP_ALLOW_FROM blijft poort 80 open zoals vroeger.
+    # Zonder HTTP_ALLOW_FROM blijft poort 80 open zoals vroeger.
     result = run_script(tmp_path, "192.0.2.10")
     assert result.returncode == 0, result.stderr
     assert http_allow_entries((tmp_path / "real-ip.conf").read_text()) == ["default 1;"]

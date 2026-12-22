@@ -22,7 +22,7 @@ import {
 } from "@/components/ui";
 import { healthSummary, isBareHost } from "@/features/hosts/lib/hosts";
 import { useServices } from "@/api/queries/services";
-import { useThemes } from "@/api/queries/themes";
+import { useThemeIndex } from "@/api/queries/themes";
 import { AgentQuietCallout } from "@/features/services/components/AgentQuietCallout";
 import { VersionChangeCallout } from "@/features/services/components/VersionChangeCallout";
 import { RepoUpdatesCallout } from "@/features/hosts/components/RepoUpdatesCallout";
@@ -106,9 +106,9 @@ function HealthRow({
  */
 function UntestedCallout() {
   const { t, tc } = useI18n();
-  const themes = useThemes({ limit: 200 });
+  const themes = useThemeIndex();
   const on = usePluginOn("ongetest");
-  const untested = (themes.data?.items ?? []).filter((theme) => theme.untested);
+  const untested = listOf(themes.data).filter((theme) => theme.untested);
   if (!on || untested.length === 0) return null;
   return (
     <Callout
@@ -282,9 +282,9 @@ function ServicesWithoutThemeKpi() {
 function ClusterforgeKpi() {
   const { t, locale } = useI18n();
   const services = listOf(useServices().data).filter(fromClusterforge);
-  const themes = useThemes({ limit: 200 }, { enabled: services.length > 0 });
+  const themes = useThemeIndex({ enabled: services.length > 0 });
   if (services.length === 0) return null;
-  const published = lastPublishByService(themes.data?.items ?? [], services);
+  const published = lastPublishByService(listOf(themes.data), services);
   const changed = themes.isSuccess
     ? services.filter((service) => changedAfterPublish(service, published)).length
     : null;

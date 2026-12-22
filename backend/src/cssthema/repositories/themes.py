@@ -140,6 +140,53 @@ def _to_row(row: Any) -> ThemeRow:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class ThemeIndexRow:
+    """Licht overzicht van één thema: zonder CSS, gebruikers of afgeleide maten."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+    service_id: uuid.UUID | None
+    status: ThemeStatus
+    tags: list[str]
+    untested: bool
+    published_at: datetime | None
+
+
+async def list_theme_index(session: AsyncSession) -> list[ThemeIndexRow]:
+    """Alle thema's (niet verwijderd), op naam, zonder limiet: voor keuzelijsten en tellingen."""
+    stmt = (
+        select(
+            Theme.id,
+            Theme.slug,
+            Theme.name,
+            Theme.service_id,
+            Theme.status,
+            Theme.tags,
+            _untested_expression(),
+            _published.created_at,
+        )
+        .outerjoin(_published, _published.id == Theme.published_version_id)
+        .where(Theme.deleted_at.is_(None))
+        .order_by(func.lower(Theme.name), Theme.id)
+    )
+    result = await session.execute(stmt)
+    return [
+        ThemeIndexRow(
+            id=row[0],
+            slug=row[1],
+            name=row[2],
+            service_id=row[3],
+            status=row[4],
+            tags=list(row[5] or []),
+            untested=bool(row[6]),
+            published_at=row[7],
+        )
+        for row in result.all()
+    ]
+
+
 async def get_theme(session: AsyncSession, theme_id: uuid.UUID) -> Theme | None:
     """Volledig thema (incl. draft); ook soft-deleted."""
     return await session.get(Theme, theme_id, populate_existing=True)

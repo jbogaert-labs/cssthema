@@ -43,7 +43,7 @@ describe("SettingsPage (Beheer)", () => {
               id: 1,
               at: "2026-11-30T10:00:00Z",
               actor_user_id: actorId,
-              actor_name: "Jonas",
+              actor_name: "Alex",
               actor_api_key_id: null,
               action: "theme.update",
               entity_type: "theme",
@@ -57,7 +57,7 @@ describe("SettingsPage (Beheer)", () => {
         }),
       );
     renderPage(<SettingsPage />, { server, path: "/settings?audit=theme." });
-    fireEvent.click(await screen.findByRole("button", { name: "Jonas" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Alex" }));
     await waitFor(() =>
       expect(
         server
@@ -66,7 +66,7 @@ describe("SettingsPage (Beheer)", () => {
       ).toBe(true),
     );
     const chip = await screen.findByRole("button", { name: "Filter op wie weghalen" });
-    expect(chip).toHaveTextContent("Alleen Jonas");
+    expect(chip).toHaveTextContent("Alleen Alex");
     fireEvent.click(chip);
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Filter op wie weghalen" })).toBeNull(),
@@ -210,7 +210,7 @@ describe("SettingsPage (Beheer)", () => {
     renderPage(<SettingsPage />, { server, path: "/settings" });
     const info = await screen.findByTestId("system-info");
     expect(info).toHaveTextContent("1.4.0 · 1daad6f (production) · Python 3.13.1 · oidc");
-    // Webcheck 13/12: na een update zie je welke build draait, ook bovenaan.
+    // Na een update zie je welke build draait, ook bovenaan.
     expect(screen.getByTestId("app-version")).toHaveTextContent("LookForge test · 1daad6f (test)");
     expect(info).toHaveTextContent("17.2 · database 12");
     expect(info).toHaveTextContent("migratie 0006");
@@ -235,7 +235,7 @@ describe("SettingsPage (Beheer)", () => {
     await waitFor(() => expect(screen.queryByText("Systeem")).toBeNull());
   });
 
-  it("toont onder ClusterForge geen proefterugzetting (webcheck 13/12)", async () => {
+  it("toont onder ClusterForge geen proefterugzetting", async () => {
     const server = createServer()
       .on("GET", "/api/v1/api-keys", () => json([]))
       .on("GET", "/api/v1/audit", () => json({ items: [], next_before_id: null }))
@@ -264,8 +264,8 @@ describe("SettingsPage (Beheer)", () => {
       mode: "lokaal",
       user: {
         id: "00000000-0000-0000-0000-000000000001",
-        email: "jonas@example.be",
-        display_name: "Jonas",
+        email: "alex@example.be",
+        display_name: "Alex",
         role: "admin",
       },
       must_change_password: false,
@@ -286,12 +286,12 @@ describe("SettingsPage (Beheer)", () => {
     const logins = await screen.findByTestId("recent-logins");
     expect(logins).toHaveTextContent("aangemeld met wachtwoord");
     expect(within(logins).getByText("geweigerd").closest("li")).toHaveTextContent("203.0.113.9");
-    // Webcheck 13/12: datums in de taal van de interface (nl-BE), niet die van de browser.
+    // Datums in de taal van de interface (nl-BE), niet die van de browser.
     expect(logins).toHaveTextContent("30/11/2026");
     expect(logins).not.toHaveTextContent("11/30/2026");
     expect(logins).not.toHaveTextContent(/AM|PM/);
 
-    expect(await screen.findByText("Aangemeld als jonas@example.be.")).toBeInTheDocument();
+    expect(await screen.findByText("Aangemeld als alex@example.be.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Overal afmelden" }));
     const dialog = await screen.findByRole("dialog", { name: "Overal afmelden" });
     expect(dialog).toHaveTextContent("op je andere toestellen");
@@ -305,7 +305,7 @@ describe("SettingsPage (Beheer)", () => {
   describe("Authentik koppelen (S4)", () => {
     const meWith = (extra: Record<string, unknown>) => ({
       mode: "oidc",
-      user: { email: "jonas@example.be", display_name: "Jonas", role: "admin" },
+      user: { email: "alex@example.be", display_name: "Alex", role: "admin" },
       must_change_password: false,
       mfa_setup_required: false,
       sso_available: true,

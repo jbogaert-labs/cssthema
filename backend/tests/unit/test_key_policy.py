@@ -69,8 +69,11 @@ SESSION_ONLY = {
     "themaset_host_npm",
     "themaset_host_put",
     "themaset_settings_update",
+    "users_create",
     "users_list",
     "users_logins",
+    "users_new_password",
+    "users_reset_mfa",
     "users_sso_unlink",
     "users_update",
 }

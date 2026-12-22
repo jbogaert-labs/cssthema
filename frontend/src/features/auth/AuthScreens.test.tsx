@@ -40,7 +40,7 @@ describe("LoginScreen (S3: SSO is een toevoeging)", () => {
   });
 });
 
-describe("SetupScreen (testinstallatie 14/12: geen Nederlands in de Engelse UI)", () => {
+describe("SetupScreen (geen Nederlands in de Engelse UI)", () => {
   const state = (extra: Partial<AuthState>) =>
     ({ must_change_password: false, ...extra }) as AuthState;
 

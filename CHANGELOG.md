@@ -8,6 +8,15 @@ a new major version. Release notes of each version are the section below with it
 
 ### Added
 
+- *Users*: admins can add a local account (*New user*), give another local account a one-time
+  password (*Change password*, MFA stays) and reset its MFA (*Reset MFA*, the password stays).
+  These actions are refused for every other role and for API keys. The page also shows the
+  server command `docker compose exec api cssthema-account new <email> --role viewer`.
+- A visit from an address outside `TRUSTED_PROXIES` gets a full-screen page with the address
+  LookForge saw, the file to change and the command to add it, and explains that API keys only
+  work from such an address.
+- `GET /api/v1/themes/index`: every theme in a light form, without a page limit, for pick lists
+  and counts.
 - The app is now called **LookForge** ("LookForge: one look for all your self-hosted apps") in
   the dashboard, the README and the documentation. The repository, images, paths, environment
   variables, API and commands keep the name `cssthema`.
@@ -20,6 +29,15 @@ a new major version. Release notes of each version are the section below with it
 
 ### Changed
 
+- *Hosts* and *Services* show the list first once there is something in it; the explanation is
+  folded away below the list and the rule for NPM opens with a button.
+- On screens narrower than 640 px, form fields use 16 px text (no zoom on iOS), buttons are at
+  least 40 px, and the main menu is a single row that scrolls sideways.
+- Pick lists, tag counts and the dashboard use the full list of themes instead of the first 200.
+- Documentation: a short connect timeout for the proxy host of the CSS domain, so apps do not
+  wait up to a minute for their stylesheet while LookForge is stopped.
+- Internal notes and personal names were removed from code comments, tests and themes;
+  `BACKLOG.md` moved to `.github/`.
 - A new install publishes a standard set of themes: themes whose header says they are not tested
   and the themes listed in `themes/not-bundled.txt` are left out. Existing installs keep every
   theme they have.
@@ -61,6 +79,12 @@ a new major version. Release notes of each version are the section below with it
   are replaced with examples (recommended): text becomes placeholder text, images and canvases
   in the page become grey blocks of the same size, and the page title and path are left out.
   Sessions, cookies, tokens, passwords and typed input never came along and still do not.
+- The first start no longer logs a cache refresh error for every bundled theme: nginx is
+  refreshed once after all of them are published.
+- Creating or duplicating themes with the same name at the same moment answers 409 for all but
+  one, also when the database reports a deadlock or another conflict, instead of an occasional 500.
+- The Dutch hint for an expired one-time password named a command that does not exist; it is
+  `cssthema-account reset`.
 - The one-line Docker installer (`curl … | bash`) stopped after creating the first account and
   never printed the address: the account command read the rest of the script from the pipe.
 - Links to internal documents that are not in this repository now point to the documentation

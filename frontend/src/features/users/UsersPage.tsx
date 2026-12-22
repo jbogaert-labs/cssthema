@@ -5,6 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import {
   Button,
   Callout,
+  Category,
   Checkbox,
   ConfirmDialog,
   Input,
@@ -28,10 +29,14 @@ import {
 } from "./filter";
 import { useState } from "react";
 import { UserNameCell } from "./UserNameCell";
+import { AccountCommand, NewUserDialog, OneTimePasswordDialog } from "./AccountDialogs";
 import {
   type LoginEvent,
+  type OneTimePassword,
   type UserRow,
   useLoginEvents,
+  useNewPassword,
+  useResetMfa,
   useSsoUnlinkUser,
   useUpdateUser,
   useUsers,
@@ -81,6 +86,14 @@ export function UsersPage() {
   const update = useUpdateUser();
   const unlink = useSsoUnlinkUser();
   const [unlinking, setUnlinking] = useState<UserRow | null>(null);
+  // Accounts vanuit Gebruikers: nieuw, eenmalig wachtwoord en MFA wissen (alleen Admin; deze
+  // pagina is alleen voor admins, en de api weigert het voor elke andere rol).
+  const [creating, setCreating] = useState(false);
+  const [oneTime, setOneTime] = useState<OneTimePassword | null>(null);
+  const [passwordFor, setPasswordFor] = useState<UserRow | null>(null);
+  const [mfaFor, setMfaFor] = useState<UserRow | null>(null);
+  const newPassword = useNewPassword();
+  const resetMfa = useResetMfa();
 
   function save(user: UserRow, body: Parameters<typeof update.mutate>[0]["body"]) {
     update.mutate(
@@ -177,6 +190,33 @@ export function UsersPage() {
       ),
     },
     {
+      key: "account",
+      header: t("users.account"),
+      cell: (user) =>
+        user.source === "lokaal" && !user.is_me ? (
+          <span className="flex flex-wrap gap-1.5">
+            <Button
+              variant="mini"
+              aria-label={t("users.newPasswordNamed", { name: user.display_name })}
+              disabled={newPassword.isPending}
+              onClick={() => setPasswordFor(user)}
+            >
+              🔑 {t("users.newPassword")}
+            </Button>
+            {user.mfa && (
+              <Button
+                variant="mini"
+                aria-label={t("users.resetMfaNamed", { name: user.display_name })}
+                disabled={resetMfa.isPending}
+                onClick={() => setMfaFor(user)}
+              >
+                🛡 {t("users.resetMfa")}
+              </Button>
+            )}
+          </span>
+        ) : null,
+    },
+    {
       key: "last",
       header: t("users.lastLogin"),
       // R13-8: relatief ("3 dagen geleden"), de volledige datum als tooltip.
@@ -212,7 +252,15 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title={t("users.title")} hint={t("users.hint")} />
+      <PageHeader
+        title={t("users.title")}
+        hint={t("users.hint")}
+        actions={
+          users.isSuccess ? (
+            <Button onClick={() => setCreating(true)}>+ {t("users.new")}</Button>
+          ) : undefined
+        }
+      />
       {users.isPending ? (
         <Loading />
       ) : users.isError ? (
@@ -279,6 +327,15 @@ export function UsersPage() {
           />
         </>
       )}
+      <Category
+        title={t("users.commandTitle")}
+        storageKey="users.command"
+        className="mt-6 max-w-[90ch]"
+      >
+        <div className="px-1 pt-1 pb-1">
+          <AccountCommand />
+        </div>
+      </Category>
       <h2 className="mt-8 mb-1 text-[14px] font-normal text-muted">{t("users.loginsTitle")}</h2>
       {logins.isPending ? (
         <Loading />
@@ -315,6 +372,58 @@ export function UsersPage() {
       >
         {t("users.ssoUnlinkText")}
       </ConfirmDialog>
+      {creating && (
+        <NewUserDialog
+          onClose={() => setCreating(false)}
+          onCreated={(result) => {
+            setCreating(false);
+            setOneTime(result);
+            toast.ok(t("users.created", { email: result.user.email ?? "" }));
+          }}
+        />
+      )}
+      <ConfirmDialog
+        open={passwordFor !== null}
+        title={t("users.newPasswordTitle", { name: passwordFor?.display_name ?? "" })}
+        confirmLabel={t("users.newPassword")}
+        busy={newPassword.isPending}
+        onCancel={() => setPasswordFor(null)}
+        onConfirm={() => {
+          const user = passwordFor;
+          if (!user) return;
+          newPassword.mutate(user.id, {
+            onSuccess: (result) => {
+              setPasswordFor(null);
+              setOneTime(result);
+            },
+            onError: (error) => toast.err(errorText(error, i18n)),
+          });
+        }}
+      >
+        {t("users.newPasswordText", { name: passwordFor?.display_name ?? "" })}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={mfaFor !== null}
+        title={t("users.resetMfaTitle", { name: mfaFor?.display_name ?? "" })}
+        confirmLabel={t("users.resetMfa")}
+        tone="danger"
+        busy={resetMfa.isPending}
+        onCancel={() => setMfaFor(null)}
+        onConfirm={() => {
+          const user = mfaFor;
+          if (!user) return;
+          resetMfa.mutate(user.id, {
+            onSuccess: () => {
+              setMfaFor(null);
+              toast.ok(t("users.mfaReset", { name: user.display_name }));
+            },
+            onError: (error) => toast.err(errorText(error, i18n)),
+          });
+        }}
+      >
+        {t("users.resetMfaText")}
+      </ConfirmDialog>
+      <OneTimePasswordDialog result={oneTime} onClose={() => setOneTime(null)} />
     </>
   );
 }

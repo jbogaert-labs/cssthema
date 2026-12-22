@@ -36,7 +36,9 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Het dashboard is niet publiek**: het antwoordt alleen op de hostnamen in `DASHBOARD_HOST`
   en op de IP-adressen van de machine. De api aanvaardt alleen verzoeken van
   `TRUSTED_PROXIES`; het adres van de client komt alleen van de proxy in `REAL_IP_PROXIES`, en
-  `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt.
+  `HTTP_ALLOW_FROM` beperkt wie poort 80 überhaupt bereikt. Een browser van een ander adres
+  krijgt een pagina met het adres dat LookForge zag en het commando om het toe te voegen; een
+  API-key van zo'n adres wordt geweigerd, ook een geldige.
 - **Verzoeken van andere sites worden geweigerd**: een verzoek uit een browser dat iets wijzigt,
   moet een passende `Origin` en `Sec-Fetch-Site: same-origin` (of `none`) meesturen, en het
   sessiecookie is `SameSite=Strict`. Scripts en tools zoals curl sturen geen van beide; zij

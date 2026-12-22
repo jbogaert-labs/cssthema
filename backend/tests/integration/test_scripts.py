@@ -148,7 +148,7 @@ async def test_replace_without_existing_file_is_new(api: Api) -> None:
         ("jquery.min.js", None, "jquery-min"),
         ("upload.js", "Netwerk Achtergrond", "netwerk-achtergrond"),
         ("upload.js", "  Café Crème.js ", "cafe-creme"),
-        ("C:\\Users\\jonas\\algemeen.js", None, "algemeen"),
+        ("C:\\Users\\alex\\algemeen.js", None, "algemeen"),
     ],
 )
 async def test_names_are_normalized(

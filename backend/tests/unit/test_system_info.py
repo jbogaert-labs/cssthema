@@ -24,7 +24,7 @@ def test_disk_info_missing_folder(tmp_path: Path) -> None:
 
 
 def test_collect_backup_by_clusterforge(tmp_path: Path) -> None:
-    """Webcheck 13/12: onder ClusterForge geen "proefterugzetting nog nooit"."""
+    """Onder ClusterForge geen "proefterugzetting nog nooit"."""
     import asyncio
     from unittest.mock import AsyncMock, MagicMock
 
@@ -42,7 +42,7 @@ def test_collect_backup_by_clusterforge(tmp_path: Path) -> None:
 
 
 def test_collect_reports_commit(tmp_path: Path) -> None:
-    """Webcheck 13/12: Beheer toont naast 1.0.0 ook de commit (BUILD_COMMIT of de checkout)."""
+    """Beheer toont naast 1.0.0 ook de commit (BUILD_COMMIT of de checkout)."""
     import asyncio
     from unittest.mock import AsyncMock, MagicMock
 

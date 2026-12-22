@@ -2,6 +2,7 @@
   "title": "Hosts",
   "hint": "Which themes and scripts each proxy host gets.",
   "intro": "Every proxy host in Nginx Proxy Manager gets the same block (with $host). Which themes and scripts a host gets is set here. Hosts without their own row follow Default (*). Changes are live within a minute.",
+  "introToggle": "How hosts work",
   "snippetTitle": "Rule for NPM",
   "snippetIntro": "Paste this block under Advanced (Custom Nginx Configuration) of every proxy host, on its own at server level: never inside a location / (that replaces NPM's own location, and with it the Access List). It is the same everywhere; you never need to change it. Replace your old sub_filter, sub_filter_once and Accept-Encoding lines with it: sub_filter_once twice makes nginx -t fail and takes the host offline.",
   "snippetLabel": "Block for Advanced of every proxy host",

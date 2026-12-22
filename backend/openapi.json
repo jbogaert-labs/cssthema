@@ -1125,6 +1125,42 @@
         }
       }
     },
+    "/api/v1/themes/index": {
+      "get": {
+        "tags": [
+          "themes"
+        ],
+        "summary": "Alle thema's in een lichte lijst, zonder limiet",
+        "description": "Voor keuzelijsten en tellingen: elk thema dat niet verwijderd is, op naam, met alleen\nnaam, slug, dienst, status, tags, de markering \"niet getest\" en het moment van de laatste\npublicatie. Geen CSS en geen paginering.",
+        "operationId": "themes_index",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ThemeIndexEntry"
+                  },
+                  "type": "array",
+                  "title": "Response Themes Index"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/themes/import": {
       "post": {
         "tags": [
@@ -6167,6 +6203,76 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Create User",
+        "description": "Nieuw lokaal account, zoals `cssthema-account new`. Antwoordt één keer met een eenmalig\nwachtwoord; bij de eerste aanmelding kiest de gebruiker een eigen wachtwoord en stelt hij\nMFA in. Alleen vanuit het dashboard (geen API-key).",
+        "operationId": "users_create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OneTimePassword"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Geen admin, of met een API-key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Er is al een account met dit e-mailadres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldig e-mailadres",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/users/{user_id}": {
@@ -6305,6 +6411,174 @@
           },
           "409": {
             "description": "Je eigen account, of niet gekoppeld",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{user_id}/password": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "New Password",
+        "description": "Een eenmalig wachtwoord voor een ander lokaal account (wachtwoord vergeten). MFA blijft\nzoals het was; alle sessies van het account worden afgemeld.",
+        "operationId": "users_new_password",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OneTimePassword"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Geen admin, of met een API-key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gebruiker niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Je eigen account, of geen lokaal account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/users/{user_id}/mfa-reset": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Reset Mfa",
+        "description": "MFA wissen voor een ander lokaal account (toestel kwijt). Het wachtwoord blijft; bij de\nvolgende aanmelding stelt de gebruiker MFA opnieuw in. Alle sessies worden afgemeld.",
+        "operationId": "users_reset_mfa",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Interne fout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Geen admin, of met een API-key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Gebruiker niet gevonden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Je eigen account, of geen lokaal account",
             "content": {
               "application/json": {
                 "schema": {
@@ -12500,6 +12774,37 @@
         ],
         "title": "MfaStart"
       },
+      "NewAccount": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "Email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole",
+            "default": "viewer"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "NewAccount"
+      },
       "NpmFetchRequest": {
         "properties": {
           "base_url": {
@@ -12844,6 +13149,29 @@
           "sent"
         ],
         "title": "NtfyTestResult"
+      },
+      "OneTimePassword": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserOut"
+          },
+          "one_time_password": {
+            "type": "string",
+            "title": "One Time Password"
+          },
+          "valid_hours": {
+            "type": "integer",
+            "title": "Valid Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "one_time_password",
+          "valid_hours"
+        ],
+        "title": "OneTimePassword",
+        "description": "Eenmalig wachtwoord: alleen in dit antwoord, nergens anders te zien."
       },
       "OpenProblem": {
         "properties": {
@@ -15413,6 +15741,76 @@
           "name"
         ],
         "title": "ThemeCreate"
+      },
+      "ThemeIndexEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ThemeStatus"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "untested": {
+            "type": "boolean",
+            "title": "Untested",
+            "description": "De kop van de draft meldt \"NIET getest\"."
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At",
+            "description": "Wanneer de live versie gepubliceerd is."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "service_id",
+          "status",
+          "tags",
+          "untested",
+          "published_at"
+        ],
+        "title": "ThemeIndexEntry",
+        "description": "Eén thema in de lichte lijst (`GET /themes/index`): genoeg voor keuzelijsten en tellingen."
       },
       "ThemePage": {
         "properties": {

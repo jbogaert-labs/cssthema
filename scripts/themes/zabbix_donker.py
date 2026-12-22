@@ -3,7 +3,7 @@
 Zabbix (7.0 tot 8.0) heeft amper CSS-variabelen: elk thema (blue-theme.css, dark-theme.css)
 is een volledige stylesheet met vaste kleuren. Wie in Zabbix het thema "Blue" (standaard)
 kiest, krijgt witte widgets; een thema dat alleen de kaders donker maakt, geeft dan een
-mengsel van donker en wit met lichtgrijze tekst op wit (de klacht van 1/12).
+mengsel van donker en wit met lichtgrijze tekst op wit.
 
 Dit script vergelijkt beide stylesheets en houdt per selector alleen de kleurdeclaraties
 over waarin "Dark" van "Blue" verschilt, met de kleuren van Dark omgezet naar de grijze

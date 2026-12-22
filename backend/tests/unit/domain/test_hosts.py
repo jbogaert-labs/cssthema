@@ -343,7 +343,7 @@ def test_english_theme_readme_shows_the_english_rule() -> None:
 
 
 def test_snippet_comments_follow_the_request_language() -> None:
-    """Testinstallatie 14/12: in een Engelse UI geen Nederlands commentaar in het NPM-blok."""
+    """In een Engelse UI geen Nederlands commentaar in het NPM-blok."""
     from cssthema import locales
 
     locales.set_current("en")

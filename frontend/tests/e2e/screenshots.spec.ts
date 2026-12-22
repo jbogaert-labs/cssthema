@@ -95,8 +95,6 @@ test.describe("README", () => {
 
     await page.goto("/hosts");
     await expect(page.getByText("grafana.demo.example.com").first()).toBeAttached();
-    // De uitleg met de NPM-regel dichtklappen, zodat de demohosts in beeld staan.
-    await page.getByText("Rule for NPM").click();
     await page.getByText("grafana.demo.example.com").first().scrollIntoViewIfNeeded();
     await shot("hosts");
 
@@ -154,8 +152,6 @@ test("demo-GIF", async ({ browser }) => {
   await page.goto("/hosts");
   await hideBanner(page);
   await expect(page.getByText("grafana.demo.example.com").first()).toBeAttached();
-  // De uitleg met de NPM-regel dichtklappen, zodat de demohosts in beeld staan.
-  await page.getByText("Rule for NPM").click();
   await page.getByText("grafana.demo.example.com").first().scrollIntoViewIfNeeded();
   await pause(1800);
 

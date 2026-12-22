@@ -2,6 +2,7 @@
   "title": "Hosts",
   "hint": "Welke thema's en scripts elke proxy host krijgt.",
   "intro": "Elke proxy host in Nginx Proxy Manager krijgt hetzelfde blok (met $host). Welke thema's en scripts een host krijgt, stel je hier in. Hosts zonder eigen rij volgen Standaard (*). Wijzigingen zijn binnen een minuut live.",
+  "introToggle": "Hoe hosts werken",
   "snippetTitle": "Regel voor NPM",
   "snippetIntro": "Plak dit blok bij Advanced (Custom Nginx Configuration) van elke proxy host, los op server-niveau: nooit binnen een location / (die vervangt de location van NPM, en daarmee ook de Access List). Het is overal hetzelfde; je hoeft het nooit aan te passen. Vervang je oude sub_filter-, sub_filter_once- en Accept-Encoding-regels erdoor: twee keer sub_filter_once laat nginx -t falen en zet de host offline.",
   "snippetLabel": "Blok voor Advanced van elke proxy host",

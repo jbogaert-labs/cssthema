@@ -9,11 +9,11 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from cssthema.api.deps import CurrentUser, DbSession, client_ip
+from cssthema.api.deps import CurrentUser, DbSession, EnvSettings, client_ip, refuse_api_key
 from cssthema.api.errors import Problem, ProblemError
 from cssthema.db.models import AuditLog, User
 from cssthema.db.models.enums import UserRole
@@ -61,6 +61,20 @@ class UserUpdate(BaseModel):
     role: UserRole | None = None
     follows_groups: bool | None = None
     is_active: bool | None = None
+
+
+class NewAccount(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    role: UserRole = UserRole.VIEWER
+    display_name: str | None = Field(default=None, max_length=120)
+
+
+class OneTimePassword(BaseModel):
+    """Eenmalig wachtwoord: alleen in dit antwoord, nergens anders te zien."""
+
+    user: UserOut
+    one_time_password: str
+    valid_hours: int
 
 
 class LoginEvent(BaseModel):
@@ -202,6 +216,104 @@ async def sso_unlink_user(
             detail="Alleen een lokaal account met een Authentik-koppeling kan ontkoppeld worden.",
         )
     await oidc_login.unlink(session, user, ip=client_ip(request), by=me)
+    return _out(user, me)
+
+
+_OWN_OR_MISSING: dict[int | str, dict[str, Any]] = {
+    403: {"model": Problem, "description": "Geen admin, of met een API-key"},
+    404: {"model": Problem, "description": "Gebruiker niet gevonden"},
+    409: {"model": Problem, "description": "Je eigen account, of geen lokaal account"},
+}
+
+
+async def _other_local(session: DbSession, user_id: uuid.UUID, me: User) -> User:
+    """Een ander lokaal account: je eigen wachtwoord en MFA wijzig je in Instellingen."""
+    user = await session.get(User, user_id, with_for_update=True)
+    if user is None:
+        raise ProblemError(404, "not_found", "Gebruiker niet gevonden")
+    if user.id == me.id:
+        raise ProblemError(
+            409,
+            "own_account",
+            "Je eigen wachtwoord en MFA wijzig je in Instellingen",
+            detail="Daar vraagt LookForge je huidige wachtwoord en MFA-code.",
+        )
+    if _source(user) != "lokaal":
+        raise ProblemError(
+            409,
+            "not_local",
+            "Geen lokaal account",
+            detail="Wachtwoord en MFA van een Authentik-gebruiker beheer je in Authentik.",
+        )
+    return user
+
+
+@router.post(
+    "",
+    response_model=OneTimePassword,
+    status_code=status.HTTP_201_CREATED,
+    operation_id="users_create",
+    dependencies=[Depends(refuse_api_key)],
+    responses={
+        403: {"model": Problem, "description": "Geen admin, of met een API-key"},
+        409: {"model": Problem, "description": "Er is al een account met dit e-mailadres"},
+        422: {"model": Problem, "description": "Ongeldig e-mailadres"},
+    },
+)
+async def create_user(
+    body: NewAccount, request: Request, session: DbSession, settings: EnvSettings, me: Admin
+) -> OneTimePassword:
+    """Nieuw lokaal account, zoals `cssthema-account new`. Antwoordt één keer met een eenmalig
+    wachtwoord; bij de eerste aanmelding kiest de gebruiker een eigen wachtwoord en stelt hij
+    MFA in. Alleen vanuit het dashboard (geen API-key)."""
+    hours = settings.temp_password_hours
+    user, temp = await accounts.create_local(
+        session,
+        body.email,
+        role=body.role,
+        display_name=body.display_name.strip() if body.display_name else None,
+        hours=hours,
+        actor=me,
+        ip=client_ip(request),
+    )
+    await session.commit()
+    return OneTimePassword(user=_out(user, me), one_time_password=temp, valid_hours=hours)
+
+
+@router.post(
+    "/{user_id}/password",
+    response_model=OneTimePassword,
+    operation_id="users_new_password",
+    dependencies=[Depends(refuse_api_key)],
+    responses=_OWN_OR_MISSING,
+)
+async def new_password(
+    user_id: uuid.UUID, request: Request, session: DbSession, settings: EnvSettings, me: Admin
+) -> OneTimePassword:
+    """Een eenmalig wachtwoord voor een ander lokaal account (wachtwoord vergeten). MFA blijft
+    zoals het was; alle sessies van het account worden afgemeld."""
+    user = await _other_local(session, user_id, me)
+    hours = settings.temp_password_hours
+    temp = await accounts.new_password_by_admin(
+        session, user, hours=hours, actor=me, ip=client_ip(request)
+    )
+    await session.commit()
+    return OneTimePassword(user=_out(user, me), one_time_password=temp, valid_hours=hours)
+
+
+@router.post(
+    "/{user_id}/mfa-reset",
+    response_model=UserOut,
+    operation_id="users_reset_mfa",
+    dependencies=[Depends(refuse_api_key)],
+    responses=_OWN_OR_MISSING,
+)
+async def reset_mfa(user_id: uuid.UUID, request: Request, session: DbSession, me: Admin) -> UserOut:
+    """MFA wissen voor een ander lokaal account (toestel kwijt). Het wachtwoord blijft; bij de
+    volgende aanmelding stelt de gebruiker MFA opnieuw in. Alle sessies worden afgemeld."""
+    user = await _other_local(session, user_id, me)
+    accounts.reset_mfa_by_admin(session, user, actor=me, ip=client_ip(request))
+    await session.commit()
     return _out(user, me)
 
 

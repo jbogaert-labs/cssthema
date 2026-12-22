@@ -118,6 +118,19 @@ class ThemePage(Page[Theme]):
     pass
 
 
+class ThemeIndexEntry(BaseModel):
+    """Eén thema in de lichte lijst (`GET /themes/index`): genoeg voor keuzelijsten en tellingen."""
+
+    id: uuid.UUID
+    slug: str
+    name: str
+    service_id: uuid.UUID | None
+    status: ThemeStatus
+    tags: list[str]
+    untested: bool = Field(description='De kop van de draft meldt "NIET getest".')
+    published_at: datetime | None = Field(description="Wanneer de live versie gepubliceerd is.")
+
+
 class VersionPage(Page[VersionSummary]):
     pass
 

@@ -69,7 +69,7 @@ TEMPLATES: list[tuple[str, str, str, str, str, str]] = [
 ]
 
 
-# Dezelfde mails in het Engels (tweetaligheid, 14/12): in Authentik kies je per e-mailstage
+# Dezelfde mails in het Engels (tweetaligheid): in Authentik kies je per e-mailstage
 # de template in de taal van je gebruikers.
 TEMPLATES_EN: list[tuple[str, str, str, str, str, str]] = [
     (

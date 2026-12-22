@@ -1520,7 +1520,7 @@ _PARAM_RE = re.compile(
     r"((?:[?&#;]|&amp;)(?:" + "|".join(re.escape(n) for n in GEHEIME_PARAMS) + r")=)([^&#\s\"'<>;)\\]+)",
     re.IGNORECASE,
 )
-# Gebruiker en wachtwoord in een URL (https://jonas:geheim@host/).
+# Gebruiker en wachtwoord in een URL (https://alex:geheim@host/).
 _USERINFO_RE = re.compile(r"(\b[a-z][a-z0-9+.-]*://)[^/\s\"'<>@:]+:[^/\s\"'<>@]+@", re.IGNORECASE)
 WEG = "xxx"
 

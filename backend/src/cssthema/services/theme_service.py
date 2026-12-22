@@ -15,10 +15,11 @@ from collections.abc import Awaitable, Callable, Sequence
 from typing import Any, NoReturn
 
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.concurrency import run_in_threadpool
 
+from cssthema import plugins
 from cssthema.db.base import new_id
 from cssthema.db.models import Service, Theme, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus
@@ -122,6 +123,33 @@ async def flush_guarded(ctx: ServiceContext, theme_id: uuid.UUID, *, slug: str |
         if name == VERSION_INDEX:
             await raise_precondition_failed(ctx, theme_id)
         raise
+
+
+# Unieke sleutel geschonden, deadlock, serialisatie: bij gelijktijdige nieuwe thema's met
+# dezelfde naam betekent elk ervan "die naam is net genomen".
+_RACE_STATES = frozenset({"23505", "40P01", "40001"})
+
+
+def _sqlstate(exc: DBAPIError) -> str | None:
+    for candidate in (exc.orig, getattr(exc.orig, "__cause__", None)):
+        for attr in ("sqlstate", "pgcode"):
+            value = getattr(candidate, attr, None)
+            if isinstance(value, str):
+                return value
+    return None
+
+
+async def store_new_theme(ctx: ServiceContext, theme_id: uuid.UUID, slug: str) -> None:
+    """Een nieuw thema wegschrijven. Wie tegelijk dezelfde naam kiest, krijgt altijd 409
+    (`slug_conflict`), nooit 500: ook bij een deadlock of een andere unieke sleutel."""
+    try:
+        await flush_guarded(ctx, theme_id, slug=slug)
+        await ctx.session.commit()
+    except DBAPIError as exc:
+        if _sqlstate(exc) not in _RACE_STATES:
+            raise
+        await ctx.session.rollback()
+        raise slug_conflict(slug) from exc
 
 
 def slug_conflict(slug: str, theme_id: uuid.UUID | None = None) -> SlugConflictError:
@@ -318,6 +346,25 @@ async def list_themes(
     return views, len(rows) > limit
 
 
+async def list_theme_index(ctx: ServiceContext) -> list[schemas.ThemeIndexEntry]:
+    """Alle thema's in een lichte vorm, zonder limiet (keuzelijsten, tags, tellingen)."""
+    rows = await theme_repo.list_theme_index(ctx.session)
+    untested_on = await plugins.enabled(ctx.session, ctx.settings, "ongetest")
+    return [
+        schemas.ThemeIndexEntry(
+            id=row.id,
+            slug=row.slug,
+            name=row.name,
+            service_id=row.service_id,
+            status=row.status,
+            tags=row.tags,
+            untested=untested_on and row.untested,
+            published_at=row.published_at,
+        )
+        for row in rows
+    ]
+
+
 async def get_theme(ctx: ServiceContext, theme_id: uuid.UUID) -> schemas.Theme:
     return await theme_view(ctx, theme_id)
 
@@ -455,8 +502,7 @@ async def create_theme(ctx: ServiceContext, data: schemas.ThemeCreate) -> schema
         entity_id=theme.id,
         changes={"slug": slug, "name": theme.name, "template": template},
     )
-    await flush_guarded(ctx, theme.id, slug=slug)
-    await ctx.session.commit()
+    await store_new_theme(ctx, theme.id, slug)
     if redirect_removed:
         # De oude slug gaf een 301; nu is het een (nog niet gepubliceerd) thema.
         await ctx.delivery.invalidate([slug])
@@ -497,8 +543,7 @@ async def duplicate_theme(
         entity_id=theme.id,
         changes={"source_theme_id": str(source.id), "slug": slug},
     )
-    await flush_guarded(ctx, theme.id, slug=slug)
-    await ctx.session.commit()
+    await store_new_theme(ctx, theme.id, slug)
     if redirect_removed:
         await ctx.delivery.invalidate([slug])
     return await theme_view(ctx, theme.id)

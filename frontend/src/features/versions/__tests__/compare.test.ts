@@ -98,7 +98,7 @@ describe("stepRef (R15-10)", () => {
 
 describe("filterVersions (R16-9)", () => {
   const list = [
-    { version_number: 12, message: "Knoppen donkerder", created_by: { display_name: "Jonas" } },
+    { version_number: 12, message: "Knoppen donkerder", created_by: { display_name: "Alex" } },
     { version_number: 3, message: null, created_by: null },
     { version_number: 1, message: "Eerste versie", created_by: { display_name: "Admin" } },
   ];
@@ -106,7 +106,7 @@ describe("filterVersions (R16-9)", () => {
     expect(filterVersions(list, "KNOPPEN").map((v) => v.version_number)).toEqual([12]);
     expect(filterVersions(list, "v3").map((v) => v.version_number)).toEqual([3]);
     expect(filterVersions(list, "1").map((v) => v.version_number)).toEqual([1]);
-    expect(filterVersions(list, "jonas").map((v) => v.version_number)).toEqual([12]);
+    expect(filterVersions(list, "alex").map((v) => v.version_number)).toEqual([12]);
   });
   it("geeft alles terug zonder zoekterm", () => {
     expect(filterVersions(list, "  ")).toHaveLength(3);

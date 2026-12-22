@@ -14,6 +14,16 @@ Nginx Proxy Manager (NPM); any nginx-based proxy with `sub_filter` works the sam
 Set the public domain as `PUBLIC_BASE_URL`. That domain never serves the dashboard (it answers
 404 there by design). In NPM, create a proxy host for it that points to LookForge.
 
+In the **Advanced** tab of that proxy host, add a short connect timeout:
+
+```nginx
+proxy_connect_timeout 2s;
+```
+
+Every app page waits for its stylesheet before it shows anything. Without this line, a browser
+waits up to a minute (the nginx default) for each page while LookForge is stopped or
+restarting; with it, the page shows without the theme after two seconds.
+
 ## The rule for every host
 
 Open **Hosts › Rule for NPM** in the dashboard and copy the block. It is the same for every

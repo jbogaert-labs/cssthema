@@ -2,8 +2,8 @@ import { Tag } from "@/components/ui/tag";
 
 /**
  * Naam van een gebruiker in de lijst, met het label "jij" voor het eigen account. De spatie
- * vóór het label staat in de tekst zelf, zodat kopiëren en schermlezers "jonas jij" geven en
- * geen "jonasjij".
+ * vóór het label staat in de tekst zelf, zodat kopiëren en schermlezers "alex jij" geven en
+ * geen "alexjij".
  */
 export function UserNameCell({
   name,

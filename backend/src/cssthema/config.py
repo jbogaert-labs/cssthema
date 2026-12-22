@@ -180,7 +180,7 @@ class Settings(BaseSettings):
     # Map op de Docker-host met compose.yaml en .env (gezet door docs/install.sh of install.ps1);
     # alleen voor het updatecommando op Beheer > Over & updates.
     compose_dir: str = ""
-    # /.well-known/security.txt (pentest 13/12): Contact (komma-gescheiden mailto:/https:) en
+    # /.well-known/security.txt: Contact (komma-gescheiden mailto:/https:) en
     # Policy. Leeg = het meldformulier van GitHub van de repository, zoals in SECURITY.md.
     security_contact: str = ""
     security_policy_url: str = ""

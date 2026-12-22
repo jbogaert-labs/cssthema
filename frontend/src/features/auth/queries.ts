@@ -29,6 +29,8 @@ export function useAuthState() {
   return useQuery({
     queryKey: AUTH_KEY,
     queryFn: async ({ signal }) => (await send(api.GET("/api/v1/auth/me", { signal }))).data,
+    // Een 403 (bv. proxy_required) meteen tonen; alleen netwerk- en gatewayfouten opnieuw.
+    retry: shouldRetry,
     staleTime: 60_000,
   });
 }

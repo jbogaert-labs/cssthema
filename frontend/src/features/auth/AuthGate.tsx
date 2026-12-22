@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
-import { LoginScreen, SetupScreen } from "./AuthScreens";
+import { type ReactNode, useState } from "react";
+import { LoginScreen, SetupScreen, UnknownNetworkScreen } from "./AuthScreens";
+import { seenAddress } from "./network";
+import { isApiError } from "@/api/client";
 import { useAuthState } from "./queries";
 
 /**
@@ -9,7 +11,16 @@ import { useAuthState } from "./queries";
  */
 export function AuthGate({ children }: { children: ReactNode }) {
   // Tijdens het laden al het dashboard: zonder login (de standaard) is er niets te wachten.
-  const { data } = useAuthState();
+  const { data, error } = useAuthState();
+  // Een bezoek van buiten TRUSTED_PROXIES: nginx weigert elke api-call. Zeg dan meteen waarom
+  // en hoe het op te lossen is, in plaats van een dashboard vol fouten. Het scherm blijft staan
+  // tot er een antwoord is: een nieuwe poging zet de fout even op "laden".
+  const [blocked, setBlocked] = useState<{ address: string | null } | null>(null);
+  if (data && blocked) setBlocked(null);
+  if (!data && !blocked && isApiError(error) && error.code === "proxy_required") {
+    setBlocked({ address: seenAddress(error) });
+  }
+  if (!data && blocked) return <UnknownNetworkScreen address={blocked.address} />;
   if (!data || data.mode === "geen") return children;
   // Authentik staat aan met AUTH_MODE=oidc, of met lokaal + ingevulde OIDC-waarden (S6).
   if (!data.user) return <LoginScreen mode={data.sso_available ? "oidc" : "lokaal"} />;

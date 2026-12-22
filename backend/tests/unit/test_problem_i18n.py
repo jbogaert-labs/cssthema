@@ -1,4 +1,4 @@
-"""Foutmeldingen van de api in de taal van de gebruiker (locales, webcheck 14/12)."""
+"""Foutmeldingen van de api in de taal van de gebruiker (locales)."""
 
 import ast
 import json

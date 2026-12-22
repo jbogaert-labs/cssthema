@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { fieldErrorsOf, isApiError } from "@/api/client";
 import { usePalettes } from "@/api/queries/palettes";
-import { useCreateTheme, useThemes } from "@/api/queries/themes";
+import { useCreateTheme, useThemeIndex } from "@/api/queries/themes";
 import type { Theme } from "@/api/types";
 import { Callout, Field, Select, Textarea } from "@/components/ui";
 import { useI18n } from "@/lib/i18n";
@@ -54,8 +54,8 @@ function NewThemeDialogContent({
   }>({});
 
   const palettes = listOf(usePalettes().data);
-  const themes = useThemes({ sort: "name", limit: 200 }, { enabled: start === "copy" });
-  const copyCandidates = listOf(themes.data?.items);
+  const themes = useThemeIndex({ enabled: start === "copy" });
+  const copyCandidates = listOf(themes.data);
   const create = useCreateTheme();
   const busy = create.isPending;
 

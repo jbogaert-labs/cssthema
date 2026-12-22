@@ -93,8 +93,8 @@ async def _login(
     sub = uuid.uuid4().hex
     authentik.claims = {
         "sub": sub,
-        "email": f"jonas-{sub[:8]}@example.be",
-        "name": "Jonas",
+        "email": f"alex-{sub[:8]}@example.be",
+        "name": "Alex",
         "groups": groups,
     }
     start = await client.get("/api/v1/auth/oidc/start")
@@ -122,7 +122,7 @@ async def test_full_login_with_pkce_and_role_from_group(
     sent = authentik.token_requests[-1]
     assert sent["client_secret"] == ["s3cret"] and len(sent["code_verifier"][0]) >= 43
     me = (await client.get("/api/v1/auth/me")).json()
-    assert me["user"]["role"] == "editor" and me["user"]["display_name"] == "Jonas"
+    assert me["user"]["role"] == "editor" and me["user"]["display_name"] == "Alex"
     assert me["mfa_setup_required"] is False  # MFA regelt Authentik
     assert (await client.get("/api/v1/themes")).status_code == 200
 

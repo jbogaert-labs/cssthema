@@ -23,6 +23,7 @@ KEY_SCOPES: dict[str, frozenset[ApiKeyScope]] = {
     # Lezen van thema's, paletten, scripts, hosts (o.a. de Zabbix-items en scripts/npm).
     "dashboard_get": _R,
     "themes_list": _R,
+    "themes_index": _R,
     "themes_search_css": _R,
     "themes_list_local_files": _R,
     "themes_export_all": _R,

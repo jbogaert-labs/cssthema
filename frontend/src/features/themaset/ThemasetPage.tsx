@@ -44,7 +44,7 @@ const FILES = [
 ] as const;
 
 /**
- * Pagina Themaset (plugin themaset, 14/12): de gedeelde ct-themaset voor alle eigen apps. Toont
+ * Pagina Themaset (plugin themaset): de gedeelde ct-themaset voor alle eigen apps. Toont
  * elk thema met zijn contrastcheck, de instellingen (cookie-domein, bronadres) en per host het
  * thema, de adapter en de extra's, met het NPM-blok om te kopiëren.
  */

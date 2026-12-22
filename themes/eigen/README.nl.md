@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Thema's voor Jonas' eigen applicaties, in de stijl van aiverslag: donker verloop, het netwerk dat
+Thema's voor de eigen applicaties van de auteur, in de stijl van aiverslag: donker verloop, het netwerk dat
 de muis volgt, glazen kaarten en grijze knoppen met gloed, geen scanlijnen. Anders dan de
 `alg-*`-thema's staan ze **op zichzelf**: ze hebben `algemeen.css` of `alg-kern` niet nodig.
 

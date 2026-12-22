@@ -11,6 +11,7 @@ import {
   makeServiceSummary,
   makeSnapshotSummary,
   testId,
+  themeIndexOf,
 } from "@/api/testing/fixtures";
 import type { HostBinding, HostHealthOverview, HostOptions } from "@/api/types";
 import { createServer, currentUrl, renderPage, toastTexts } from "@/features/themes/testing";
@@ -84,9 +85,7 @@ describe("HostsPage", () => {
     const nord = makeTheme({ id: testId(42), slug: "nord", name: "Nord" });
     renderPage(<HostsPage />, {
       path: "/hosts",
-      server: server().on("GET", "/api/v1/themes", () =>
-        json({ items: [nord], next_cursor: null }),
-      ),
+      server: server().on("GET", "/api/v1/themes/index", () => json(themeIndexOf([nord]))),
     });
     const links = await screen.findAllByTestId("host-theme-link");
     expect(links.every((link) => link.getAttribute("href") === `/editor/${testId(42)}`)).toBe(true);
@@ -102,7 +101,21 @@ describe("HostsPage", () => {
     renderPage(<HostsPage />, { path: "/hosts", server: server(undefined, undefined, options) });
     expect(await screen.findByRole("table", { name: "Host-koppelingen" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Hosts" })).toBeInTheDocument();
-    expect(document.querySelector("[data-snippet-code]")).toHaveTextContent("/host/$host.css");
+    // Met hosts staat de regel achter een knop en de uitleg ingeklapt onder de lijst.
+    expect(document.querySelector("[data-snippet-code]")).toBeNull();
+    expect(screen.getByText("Hoe hosts werken").closest("details")).not.toHaveAttribute("open");
+    const rule = screen.getByRole("button", { name: "Regel voor NPM" });
+    expect(rule).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(rule);
+    expect(rule).toHaveAttribute("aria-expanded", "true");
+    const table = screen.getByRole("table", { name: "Host-koppelingen" });
+    const snippet = await waitFor(() => {
+      const found = document.querySelector("[data-snippet-code]");
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    expect(table.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(snippet).toHaveTextContent("/host/$host.css");
     expect(document.querySelector("[data-snippet-own-domain]")).toHaveTextContent("/alg-thema/");
     expect(document.querySelector("[data-snippet-own-domain-script]")).toHaveTextContent(
       "/alg-thema/host/$host.js",
@@ -815,7 +828,7 @@ describe("HostsPage", () => {
       )
       .on("GET", "/api/v1/hosts/huisstijl/pakket/emails", () =>
         json([
-          { name: "cssthema-wachtwoord-vergeten.html", html: "<p>Hallo Jonas</p>" },
+          { name: "cssthema-wachtwoord-vergeten.html", html: "<p>Hallo Alex</p>" },
           { name: "cssthema-uitnodiging.html", html: "<p>Uitnodiging</p>" },
         ]),
       );
@@ -826,7 +839,7 @@ describe("HostsPage", () => {
     fireEvent.click(dialog.getByRole("button", { name: "E-mails bekijken" }));
     const frame = await screen.findByTitle("Voorbeeld van cssthema-wachtwoord-vergeten.html");
     expect(frame.getAttribute("sandbox")).toBe("");
-    expect(frame.getAttribute("srcdoc")).toContain("Hallo Jonas");
+    expect(frame.getAttribute("srcdoc")).toContain("Hallo Alex");
     fireEvent.change(screen.getByTestId("email-choice"), {
       target: { value: "cssthema-uitnodiging.html" },
     });

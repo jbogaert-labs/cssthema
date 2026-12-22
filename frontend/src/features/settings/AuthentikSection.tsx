@@ -90,7 +90,7 @@ export function AuthentikSection() {
           <p className="m-0 text-err">{errorText(query.error)}</p>
         ) : (
           // Alleen na een bewaring opnieuw opbouwen, niet bij elke refetch (bv. terug naar dit
-          // venster): anders gingen getypte velden verloren en werd leeg bewaard (bug 6/12).
+          // venster): anders gingen getypte velden verloren en werd leeg bewaard.
           <AuthentikForm key={query.data.updated_at ?? "nieuw"} data={query.data} />
         )}
       </div>

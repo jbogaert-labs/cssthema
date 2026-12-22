@@ -45,6 +45,7 @@ from cssthema.schemas.themes import (
     SortOrder,
     Theme,
     ThemeCreate,
+    ThemeIndexEntry,
     ThemePage,
     ThemeUpdate,
     UploadedTheme,
@@ -138,6 +139,19 @@ async def list_themes(
         }.get(sort, last.updated_at)
         next_cursor = encode_cursor(sort, value, last.id)
     return ThemePage(items=items, next_cursor=next_cursor)
+
+
+@router.get(
+    "/index",
+    response_model=list[ThemeIndexEntry],
+    operation_id="themes_index",
+    summary="Alle thema's in een lichte lijst, zonder limiet",
+)
+async def theme_index(ctx: Ctx) -> list[ThemeIndexEntry]:
+    """Voor keuzelijsten en tellingen: elk thema dat niet verwijderd is, op naam, met alleen
+    naam, slug, dienst, status, tags, de markering "niet getest" en het moment van de laatste
+    publicatie. Geen CSS en geen paginering."""
+    return await theme_service.list_theme_index(ctx)
 
 
 @router.post(

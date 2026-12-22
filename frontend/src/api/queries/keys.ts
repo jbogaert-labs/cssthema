@@ -34,6 +34,8 @@ export const themeKeys = {
   lists: () => [...themeKeys.all, "list"] as const,
   list: (filters: ThemeListFilters = {}) =>
     [...themeKeys.lists(), "page", normalizeThemeFilters(filters)] as const,
+  /** De lichte lijst zonder limiet; onder `lists()`, zodat elke wijziging hem ververst. */
+  index: () => [...themeKeys.lists(), "index"] as const,
   infinite: (filters: ThemeListFilters = {}) =>
     [...themeKeys.lists(), "infinite", normalizeThemeFilters(filters)] as const,
   detail: (themeId: string) => [...themeKeys.all, "detail", themeId] as const,

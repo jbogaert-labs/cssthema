@@ -48,7 +48,7 @@ const MONACO_CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com"];
  * Monaco is lokaal gebundeld (`src/features/editor/monaco/setup.ts` zet `loader.config({ monaco })`).
  * `@monaco-editor/loader` heeft toch een jsDelivr-URL als standaard; die wordt hier uit de build
  * gehaald, en de build faalt als er nog ergens een CDN-URL in de uitvoer staat (zelfhosting,
- * geen verkeer naar derden; Jonas' LXC heeft misschien niet eens internet).
+ * geen verkeer naar derden; een LXC heeft misschien niet eens internet).
  */
 function monacoLocalOnly(): Plugin {
   return {

@@ -5,8 +5,8 @@ import type { UserRow } from "./queries";
 const user = (over: Partial<UserRow>): UserRow =>
   ({
     id: "1",
-    display_name: "Jonas",
-    email: "jonas@example.test",
+    display_name: "Alex",
+    email: "alex@example.test",
     role: "admin",
     ...over,
   }) as UserRow;
@@ -25,7 +25,7 @@ describe("filterUsers", () => {
 
   it("filtert op rol en combineert met zoeken", () => {
     expect(filterUsers(users, "", "viewer").map((u) => u.id)).toEqual(["2"]);
-    expect(filterUsers(users, "jonas", "editor")).toEqual([]);
+    expect(filterUsers(users, "alex", "editor")).toEqual([]);
     expect(filterUsers(users, " ", "")).toHaveLength(3);
   });
 

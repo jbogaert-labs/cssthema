@@ -1,13 +1,7 @@
 # Backlog
 
-What is still to be done in cssthema. Each item is one pull request with green CI and a test list
+What is still to be done in LookForge. Each item is one pull request with green CI and a test list
 of at most five steps.
-
-Since 20 December 2026 this repository (jbogaert-labs/cssthema) is the source for all
-development. The earlier rounds (B, R2–R17, SSO S1–S7, plugins P1, version detection V1–V7,
-Z1–Z7) are all done; their history, with pull request numbers up to #374, stays in the former
-private development repository, which is now an archive. New items get pull request numbers of
-this repository.
 
 Legend: ✅ done (merged) · 🔨 in progress · ⏳ not started
 

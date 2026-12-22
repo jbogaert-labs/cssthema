@@ -12,6 +12,7 @@ import {
   makeTheme,
   makeVersionSummary,
   testId,
+  themeIndexOf,
 } from "@/api/testing/fixtures";
 import { createServer, currentUrl, renderPage } from "@/features/themes/testing";
 import { setLocale } from "@/lib/i18n";
@@ -218,14 +219,13 @@ describe("DashboardPage", () => {
   });
 
   it("meldt app-thema's die nog niet getest zijn (Z3)", async () => {
-    const server = createServer().on("GET", "/api/v1/themes", () =>
-      json({
-        items: [
+    const server = createServer().on("GET", "/api/v1/themes/index", () =>
+      json(
+        themeIndexOf([
           makeTheme({ id: testId(5), slug: "alg-proxmox", untested: true }),
           makeTheme({ id: testId(6), slug: "alg-zabbix" }),
-        ],
-        next_cursor: null,
-      }),
+        ]),
+      ),
     );
     renderPage(<DashboardPage />, { server });
     const callout = await screen.findByTestId("untested-themes");
@@ -266,8 +266,8 @@ describe("DashboardPage", () => {
   it("verbergt versiewissel en NIET getest als hun plugins uit staan", async () => {
     const server = createServer()
       .on("GET", "/api/v1/plugins/uit", () => json(["versiedetectie", "ongetest"]))
-      .on("GET", "/api/v1/themes", () =>
-        json({ items: [makeTheme({ id: testId(5), untested: true })], next_cursor: null }),
+      .on("GET", "/api/v1/themes/index", () =>
+        json(themeIndexOf([makeTheme({ id: testId(5), untested: true })])),
       )
       .on("GET", "/api/v1/services", () =>
         json([
@@ -456,9 +456,7 @@ describe("DashboardPage", () => {
     const server = createServer()
       .on("GET", "/api/v1/dashboard", () => json(makeDashboard({ recent })))
       .on("GET", "/api/v1/services", () => json([npm, pve, makeServiceSummary()]))
-      .on("GET", "/api/v1/themes", () =>
-        json({ items: [theme("npm"), theme("pve")], next_cursor: null }),
-      );
+      .on("GET", "/api/v1/themes/index", () => json(themeIndexOf([theme("npm"), theme("pve")])));
     renderPage(<DashboardPage />, { server });
     const link = await screen.findByRole("link", { name: /1 veranderd na publicatie/ });
     expect(link).toHaveAttribute("href", "/services?filter=changed");

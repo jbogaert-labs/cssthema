@@ -50,3 +50,43 @@ export function useSsoUnlinkUser() {
     onSettled: () => void client.invalidateQueries({ queryKey: USERS_KEY }),
   });
 }
+
+export type NewAccount = components["schemas"]["NewAccount"];
+export type OneTimePassword = components["schemas"]["OneTimePassword"];
+
+/** Nieuw lokaal account met een eenmalig wachtwoord (Admin, alleen vanuit het dashboard). */
+export function useCreateUser() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: NewAccount) => (await send(api.POST("/api/v1/users", { body }))).data,
+    onSettled: () => void client.invalidateQueries({ queryKey: USERS_KEY }),
+  });
+}
+
+/** Eenmalig wachtwoord voor een ander lokaal account; MFA blijft (Admin). */
+export function useNewPassword() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (
+        await send(
+          api.POST("/api/v1/users/{user_id}/password", { params: { path: { user_id: id } } }),
+        )
+      ).data,
+    onSettled: () => void client.invalidateQueries({ queryKey: USERS_KEY }),
+  });
+}
+
+/** MFA wissen voor een ander lokaal account; het wachtwoord blijft (Admin). */
+export function useResetMfa() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (
+        await send(
+          api.POST("/api/v1/users/{user_id}/mfa-reset", { params: { path: { user_id: id } } }),
+        )
+      ).data,
+    onSettled: () => void client.invalidateQueries({ queryKey: USERS_KEY }),
+  });
+}

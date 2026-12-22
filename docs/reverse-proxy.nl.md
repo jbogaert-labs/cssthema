@@ -15,6 +15,16 @@ hetzelfde.
 Zet het publieke domein in `PUBLIC_BASE_URL`. Dat domein serveert nooit het dashboard (daar
 antwoordt het bewust 404). Maak er in NPM een proxy host voor die naar LookForge wijst.
 
+Zet in het tabblad **Advanced** van die proxy host een korte connect-timeout:
+
+```nginx
+proxy_connect_timeout 2s;
+```
+
+Elke app-pagina wacht op haar stylesheet voor ze iets toont. Zonder deze regel wacht een browser
+tot een minuut (de standaard van nginx) per pagina zolang LookForge gestopt is of herstart; met
+de regel verschijnt de pagina na twee seconden zonder thema.
+
 ## De regel voor elke host
 
 Open **Hosts › Regel voor NPM** in het dashboard en kopieer het blok. Het is voor elke proxy

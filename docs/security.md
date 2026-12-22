@@ -35,7 +35,9 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **The dashboard is not public**: it only answers on the host names in `DASHBOARD_HOST` and on
   the IP addresses of the machine. The API only accepts requests from `TRUSTED_PROXIES`;
   the address of the client is only taken from the proxy in `REAL_IP_PROXIES`, and
-  `HTTP_ALLOW_FROM` limits who may reach port 80 at all.
+  `HTTP_ALLOW_FROM` limits who may reach port 80 at all. A browser from another address gets
+  a page with the address LookForge saw and the command to add it; an API key used from such an
+  address is refused, even a valid one.
 - **Requests from other sites are refused**: a browser request that changes something must
   carry a matching `Origin` and `Sec-Fetch-Site: same-origin` (or `none`), and the session
   cookie is `SameSite=Strict`. Scripts and tools such as curl send neither header; they need a

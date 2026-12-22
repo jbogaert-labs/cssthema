@@ -1,4 +1,4 @@
-"""Gedeelde themaset (plugin `themaset`, 14/12): ct-tokens en ct-thema's voor alle eigen apps.
+"""Gedeelde themaset (plugin `themaset`): ct-tokens en ct-thema's voor alle eigen apps.
 
 cssthema is de bron. Onder `/ct/` staan:
 

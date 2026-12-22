@@ -38,8 +38,8 @@ def test_listing_without_accounts() -> None:
 
 def test_parser_knows_ontkoppel() -> None:
     """R16-6: `cssthema-account ontkoppel <e-mail>`."""
-    args = parse_args(["ontkoppel", "jonas@example.be"])
-    assert args.command == "ontkoppel" and args.email == "jonas@example.be"
+    args = parse_args(["ontkoppel", "alex@example.be"])
+    assert args.command == "ontkoppel" and args.email == "alex@example.be"
 
 
 def test_english_aliases_map_to_the_dutch_commands() -> None:

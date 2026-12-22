@@ -7,10 +7,10 @@ afterEach(cleanup);
 describe("UserNameCell", () => {
   it("separates the name and the 'you' label with a space in the text", () => {
     const { container } = render(
-      <UserNameCell name="jonas" email="jonas@example.com" isMe meLabel="you" />,
+      <UserNameCell name="alex" email="alex@example.com" isMe meLabel="you" />,
     );
-    expect(container.textContent).toBe("jonas youjonas@example.com");
-    expect(container.textContent).not.toContain("jonasyou");
+    expect(container.textContent).toBe("alex youalex@example.com");
+    expect(container.textContent).not.toContain("alexyou");
   });
 
   it("shows no label for other accounts", () => {

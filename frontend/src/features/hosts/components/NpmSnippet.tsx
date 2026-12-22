@@ -17,7 +17,7 @@ async function copyWithToast(text: string, done: string, failed: string) {
  * een `location /`), de hosts die het nooit krijgen, en de varianten via het eigen domein: alleen
  * CSS, en apart (met waarschuwing) mét script.
  */
-export function NpmSnippet() {
+export function NpmSnippet({ id }: { id?: string }) {
   const i18n = useI18n();
   const { t } = i18n;
   const options = useHostOptions();
@@ -48,8 +48,8 @@ export function NpmSnippet() {
   const withScript = options.data?.snippet_own_domain_script ?? "";
 
   return (
-    <Category title={t("hosts.snippetTitle")} storageKey="hosts.snippet" className="mb-4">
-      <div data-npm-snippet="" className="px-1 pt-1">
+    <Category title={t("hosts.snippetTitle")} className="mb-4">
+      <div id={id} data-npm-snippet="" className="px-1 pt-1">
         <p className="m-0 mb-2 max-w-[80ch] text-[12.5px] leading-[1.6] text-muted">
           {t("hosts.snippetIntro")}
         </p>

@@ -10,7 +10,7 @@ import {
   fetchTheme,
   useDeleteTheme,
   useUpdateTheme,
-  useThemes,
+  useThemeIndex,
   useThemesInfinite,
 } from "@/api/queries/themes";
 import { tagCounts } from "./lib/tag-counts";
@@ -112,7 +112,7 @@ export function ThemesPage() {
 
   const themes = useThemesInfinite(apiFilters);
   // R13-3: tags met aantal, uit de eerste 200 thema's (zelfde bron als de tagvoorstellen).
-  const tags = tagCounts(useThemes({ limit: 200 }).data?.items ?? []);
+  const tags = tagCounts(listOf(useThemeIndex().data));
   const paletteList = listOf(usePalettes().data);
   const paletteById = new Map(paletteList.map((palette) => [palette.id, palette]));
   // Welke hosts (aan) elk thema laden (R4-4): slug → hostnamen. Zolang de lijst laadt: niets tonen.

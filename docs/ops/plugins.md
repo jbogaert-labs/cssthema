@@ -39,7 +39,7 @@ within 5 seconds, without a restart. Every change goes into the audit (`settings
 turns those plugins off; the screen then shows them greyed out. In ClusterForge the env is in
 `/opt/cf-cssthema/files/.cf/cssthema.env`.
 
-**Rule (6/12):** every new feature is a plugin right away. When it is off, the core does nothing
+**Rule:** every new feature is a plugin right away. When it is off, the core does nothing
 with it: no routes, no jobs, no computation, no buttons.
 
 **For developers:** the registry is in `backend/src/cssthema/plugins/__init__.py`. A plugin names

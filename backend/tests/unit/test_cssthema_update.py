@@ -111,7 +111,7 @@ def _status(tmp: Path) -> dict[str, object]:
 
 def test_happy_path_backs_up_first_then_updates(tmp_path: Path) -> None:
     server = FakeServer(tmp_path)
-    assert server.updater(tmp_path).run("v1.2.0", request_id="r1", by="jonas") == "gelukt"
+    assert server.updater(tmp_path).run("v1.2.0", request_id="r1", by="alex") == "gelukt"
     kinds = [c[1] if c[0] != "git" else c[3] for c in server.calls]
     assert (
         kinds.index("maak")
