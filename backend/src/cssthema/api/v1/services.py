@@ -91,9 +91,11 @@ async def _agent_push_allowed(ctx: Ctx, key_id: object) -> int | None:
     name = f"cssthema:agent-push:{key_id}"
     try:
         redis = ctx.delivery.redis
-        count = int(await redis.incr(name))
-        if count == 1:
-            await redis.expire(name, AGENT_PUSH_WINDOW)
+        # Count and expiry in one transaction: a key without an expiry would stay blocked.
+        pipe = redis.pipeline(transaction=True)
+        pipe.incr(name)
+        pipe.expire(name, AGENT_PUSH_WINDOW, nx=True)
+        count = int((await pipe.execute())[0])
         if count <= AGENT_PUSH_LIMIT:
             return None
         ttl = int(await redis.ttl(name))
