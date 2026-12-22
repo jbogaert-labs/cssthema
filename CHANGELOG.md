@@ -6,6 +6,22 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-23
+
+The LookForge release: the new name, a color panel in the editor, the Cloud variant with the Snow
+plugin, your own accent color, background and logo for the dashboard, and a large round of fixes
+and hardening. Read *Changed* and *Security* before updating.
+
+**Upgrade notes**
+
+- One new database migration, `0010`. It adds an empty table for the dashboard appearance and
+  changes no existing data. Migrations run automatically when the api starts; make a backup
+  before updating, as always.
+- Copy the fixed NPM blocks of your hosts again after updating (*Hosts* › *NPM config*, or
+  `scripts/npm/regel.py --per-app`): script links now carry a version and an integrity value.
+- If `TRUSTED_PROXIES` only lists networks, set `REAL_IP_PROXIES` to the address of your reverse
+  proxy (see *Changed*).
+
 ### Added
 
 - Color variant **Cloud** (`alg-var-wolk`, and `eigen-var-wolk` for the own themes): a glowing
@@ -149,6 +165,8 @@ a new major version. Release notes of each version are the section below with it
 
 ### Security
 
+- SVG files that come with an imported page (upload, browser clone or agent) are only shown as
+  images. A link inside the page can no longer open such a file as its own document.
 - The sign-in and account endpoints (`/api/v1/auth`) accept a dashboard session only, not an API
   key.
 - A wrong MFA code together with the right password is always in the audit log and sends a
