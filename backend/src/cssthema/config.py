@@ -185,6 +185,12 @@ class Settings(BaseSettings):
     security_contact: str = ""
     security_policy_url: str = ""
 
+    @field_validator("default_language")
+    @classmethod
+    def _language_lower_case(cls, value: str) -> str:
+        """DEFAULT_LANGUAGE=NL means nl; an invalid code is ignored (services/taal.py)."""
+        return value.strip().lower()
+
     @field_validator("css_url_allowlist", mode="before")
     @classmethod
     def _split_allowlist(cls, value: object) -> object:

@@ -72,6 +72,25 @@ async def test_environment_wins(settings: Settings, engine: AsyncEngine) -> None
         assert refused.status_code == 409
 
 
+async def test_invalid_environment_language_does_not_block(
+    settings: Settings, engine: AsyncEngine
+) -> None:
+    await _clear(engine)
+    assert Settings(default_language=" NL ").default_language == "nl"
+    app = create_app(
+        settings.model_copy(update={"auth_mode": "lokaal", "default_language": "nederlands!"})
+    )
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c,
+    ):
+        email, secret = await _ready_local(engine, mfa=True)
+        await _local_login(c, engine, email, secret)
+        saved = await c.put("/api/v1/settings/taal", json={"language": "nl"})
+        assert saved.status_code == 200, saved.text
+    await _clear(engine)
+
+
 async def test_viewer_may_change_own_language_only(
     client: AsyncClient, engine: AsyncEngine
 ) -> None:

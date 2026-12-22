@@ -77,7 +77,8 @@ async def update_default(
     settings: Settings = request.app.state.settings
     code = body.language.strip()
     _check(code)
-    if settings.default_language.strip():
+    # Only a valid DEFAULT_LANGUAGE wins; an invalid one is ignored and does not block this.
+    if taal.valid(settings.default_language):
         raise ProblemError(
             409, "language_from_env", "Ingesteld via DEFAULT_LANGUAGE", detail="DEFAULT_LANGUAGE"
         )
