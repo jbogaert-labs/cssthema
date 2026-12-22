@@ -96,4 +96,6 @@ async def update_default(
         )
         await session.commit()
     language, source = await taal.default_language(session, settings)
+    # API answers without Accept-Language follow it from now on (this process).
+    request.app.state.request_language = language
     return DefaultLanguage(language=language, source=source)

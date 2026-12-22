@@ -93,7 +93,10 @@ def problem_response(
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
     request_id = getattr(request.state, "request_id", None)
-    language = locales.request_language(request.headers.get("accept-language"))
+    language = locales.request_language(
+        request.headers.get("accept-language"),
+        getattr(request.app.state, "request_language", None),
+    )
     title = locales.translate(title, language) or title
     detail = locales.translate(detail, language)
     if errors:

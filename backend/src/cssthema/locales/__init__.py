@@ -127,10 +127,13 @@ def _fill(entry: _Entry, match: re.Match[str], language: str, domain: Domain, de
     return _PLACEHOLDER.sub(lambda m: values.get(m.group(1), m.group(0)), entry.target)
 
 
-def request_language(accept_language: str | None) -> str:
-    """De taal voor de foutteksten uit `Accept-Language` (eerste taal met een vertaling)."""
+def request_language(accept_language: str | None, default: str | None = None) -> str:
+    """De taal voor de foutteksten uit `Accept-Language` (eerste taal met een vertaling).
+
+    Without the header: `default`, the default language an admin chose for the installation
+    (DEFAULT_LANGUAGE or the dashboard), and otherwise the source language."""
     if not accept_language:
-        return SOURCE_LANGUAGE
+        return default if default in languages() or default == SOURCE_LANGUAGE else SOURCE_LANGUAGE
     available = set(languages())
     for part in accept_language.split(","):
         tag = part.split(";", 1)[0].strip().lower()
