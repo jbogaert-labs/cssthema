@@ -11,21 +11,21 @@ the parent domain.
 
 ![The Shared theme set page](assets/screenshots/theme-set.png)
 
-It is the easiest way to try cssthema without writing any CSS: open the demo page, switch themes,
+It is the easiest way to try LookForge without writing any CSS: open the demo page, switch themes,
 then add the block to one of your apps.
 
 ## What is in the set
 
-cssthema serves everything under `/ct/`:
+LookForge serves everything under `/ct/`:
 
 | File | What it is |
 |---|---|
 | `ct-tokens.css` | The token schema with the values of the dark theme: colours (`--ct-bg`, `--ct-surface`, `--ct-fg`, `--ct-muted`, `--ct-accent`, `--ct-success`, `--ct-warning`, `--ct-danger`, `--ct-info`), derived shades, background, glass, fonts, radius, shadow and motion. |
-| `ct-themas.css` | The six built-in themes (`auto`, `donker` dark, `licht` light, `hoog-contrast` high contrast, `wolk` night cloud, `terminal`) plus every cssthema palette as an extra theme. |
+| `ct-themas.css` | The six built-in themes (`auto`, `donker` dark, `licht` light, `hoog-contrast` high contrast, `wolk` night cloud, `terminal`) plus every LookForge palette as an extra theme. |
 | `ct-thema.js` | Picks and remembers the theme and sets `<html data-ct-thema="…">`. |
 | `ct-base.css` | Optional `.ct-*` classes (panels, buttons, badges, tables, alerts) for new screens. |
 | `adapters/<app>.css` | Maps an app's own CSS variables to the `--ct-*` tokens. |
-| `eigen/<name>.css` / `.js` | A published cssthema theme or a script, as an extra per host. |
+| `eigen/<name>.css` / `.js` | A published LookForge theme or a script, as an extra per host. |
 | `themas/index.json` | The list of themes. |
 | `demo.html` | A sample app built only on the tokens, with a theme picker. |
 
@@ -50,7 +50,7 @@ the dark and the light variant.
 3. Click **NPM block** and paste it in NPM › Proxy Host › **Advanced** (server level, never
    inside a `location /`).
 
-The block adds a `location /_ct/` that proxies to cssthema, so the files come from the **same
+The block adds a `location /_ct/` that proxies to LookForge, so the files come from the **same
 origin** as the app and its Content-Security-Policy needs no change. It inserts the tags with one
 `sub_filter` before `</head>`. It replaces the general `# cssthema` block of the **Hosts** page
 on that host, because nginx accepts only one `sub_filter` on `</head>` per server; turn on **Also load this host's alg-\* themes** to keep the Hosts-page themes in the
@@ -85,7 +85,7 @@ From JavaScript: `CTThema.zet("licht")`, `CTThema.huidig()` and `CTThema.lijst`.
 
 ## Use it in your own app
 
-An app that is built on the tokens keeps working without cssthema or the proxy: copy
+An app that is built on the tokens keeps working without LookForge or the proxy: copy
 `ct-tokens.css`, `ct-themas.css` and `ct-thema.js` into the app and load them in `<head>`:
 
 ```html
@@ -95,8 +95,8 @@ An app that is built on the tokens keeps working without cssthema or the proxy: 
 ```
 
 Use `var(--ct-bg)`, `var(--ct-fg)`, `var(--ct-accent)` and so on in your CSS. When the proxy also
-injects the set, the proxy settings win and the cssthema version of the files is used.
+injects the set, the proxy settings win and the LookForge version of the files is used.
 
 For an existing app with its own variables, write an **adapter**: a theme named
-`ct-adapter-<app>` in cssthema, published, that maps the app's variables to the tokens. It is
+`ct-adapter-<app>` in LookForge, published, that maps the app's variables to the tokens. It is
 served as `/ct/adapters/<app>.css` and can be chosen per host.

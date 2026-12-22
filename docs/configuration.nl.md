@@ -10,7 +10,7 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | Adres waar je apps de CSS vandaan halen (https, zonder / op het einde). |
 | `DASHBOARD_HOST` | `localhost` | Hostna(a)m(en) van het dashboard. Andere namen krijgen alleen CSS en scripts. Op het IP van de host staat het dashboard altijd. |
 | `TRUSTED_PROXIES` | `172.16.0.0/12` (Docker-netwerken); de installatieregel schrijft `172.16.0.0/12,10.0.0.0/8,192.168.0.0/16` | Adressen en netwerken die het dashboard en de api mogen gebruiken: je reverse proxy en/of het netwerk van je pc. Van elders krijgt een verzoek 403, ook met een geldige API-key. Maak het zo krap als je kan. |
-| `REAL_IP_PROXIES` | leeg | IP-adres van je reverse proxy: alleen van daar neemt cssthema het adres van de client over (`X-Forwarded-For`), voor de aanmeldlimiet en de auditlog. Nooit een netwerk met gewone toestellen. Leeg = de losse adressen, niet de netwerken, uit `TRUSTED_PROXIES`. |
+| `REAL_IP_PROXIES` | leeg | IP-adres van je reverse proxy: alleen van daar neemt LookForge het adres van de client over (`X-Forwarded-For`), voor de aanmeldlimiet en de auditlog. Nooit een netwerk met gewone toestellen. Leeg = de losse adressen, niet de netwerken, uit `TRUSTED_PROXIES`. |
 | `EXCLUDED_HOSTS` | leeg | Hosts die nooit een thema krijgen, zoals je identity provider. |
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts met wachtwoord + MFA (Authentik kan erbij). `geen` = geen login, alleen om te testen: elke request is de beheerder. |
 | `DEFAULT_LANGUAGE` | `en` | Taal voor nieuwe gebruikers en het aanmeldscherm (`en`, `nl`). |

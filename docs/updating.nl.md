@@ -10,7 +10,7 @@ de wijzigingen staan in de
 
 ## Debian: één klik
 
-Kies de release, vul je wachtwoord en MFA-code in en klik **Bijwerken naar …**. cssthema:
+Kies de release, vul je wachtwoord en MFA-code in en klik **Bijwerken naar …**. LookForge:
 
 1. maakt een back-up van de database en de configuratie;
 2. installeert de release;

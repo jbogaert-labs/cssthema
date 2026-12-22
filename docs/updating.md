@@ -10,7 +10,7 @@ the changes are in the
 
 ## Debian: one click
 
-Pick the release, enter your password and MFA code, and click **Update to …**. cssthema then:
+Pick the release, enter your password and MFA code, and click **Update to …**. LookForge then:
 
 1. makes a backup of the database and configuration;
 2. installs the release;
@@ -34,7 +34,7 @@ Database migrations run automatically when the api starts.
 
 ## ClusterForge
 
-Do not update from cssthema itself. In ClusterForge (its screens are in Dutch): **Clusters ›
+Do not update from LookForge itself. In ClusterForge (its screens are in Dutch): **Clusters ›
 cssthema › Specificatie › Wijzigen…**, set **Versie van cssthema** to the release tag or commit
 shown on **About & updates**, then **Plan bekijken › Toepassen**. ClusterForge updates the nodes one by one, each with a backup first.
 

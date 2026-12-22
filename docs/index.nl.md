@@ -1,6 +1,6 @@
-# cssthema
+# LookForge
 
-cssthema geeft al je self-hosted apps één uitstraling. Je ontwerpt een thema één keer in het
+LookForge geeft al je self-hosted apps één uitstraling. Je ontwerpt een thema één keer in het
 dashboard, met een live voorbeeld van de echte app, en je reverse proxy (bijvoorbeeld Nginx Proxy
 Manager) zet het met één regel in elke app. Geen enkele app hoeft aangepast of opnieuw gebouwd te
 worden.

@@ -10,7 +10,7 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | Address your apps load the CSS from (https, no trailing slash). |
 | `DASHBOARD_HOST` | `localhost` | Host name(s) of the dashboard. Other host names only get CSS and scripts. The dashboard is always reachable on the IP of the host. |
 | `TRUSTED_PROXIES` | `172.16.0.0/12` (Docker networks); the one-line installer writes `172.16.0.0/12,10.0.0.0/8,192.168.0.0/16` | Addresses and networks that may use the dashboard and the API: your reverse proxy and/or the network of your PC. Requests from anywhere else get 403, also with a valid API key. Narrow it down to what you need. |
-| `REAL_IP_PROXIES` | empty | IP address of your reverse proxy: only from there cssthema takes the address of the client (`X-Forwarded-For`), for the sign-in limit and the audit log. Never a network with ordinary devices. Empty = the single addresses, not the networks, in `TRUSTED_PROXIES`. |
+| `REAL_IP_PROXIES` | empty | IP address of your reverse proxy: only from there LookForge takes the address of the client (`X-Forwarded-For`), for the sign-in limit and the audit log. Never a network with ordinary devices. Empty = the single addresses, not the networks, in `TRUSTED_PROXIES`. |
 | `EXCLUDED_HOSTS` | empty | Hosts that never get a theme, such as your identity provider. |
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts with password + MFA (Authentik can be added on top). `geen` = no login, for testing only: every request acts as the administrator. |
 | `DEFAULT_LANGUAGE` | `en` | Language for new users and the login screen (`en`, `nl`). |

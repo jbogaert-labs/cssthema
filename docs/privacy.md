@@ -1,6 +1,6 @@
 # Privacy and telemetry
 
-cssthema has **no telemetry**: it does not collect usage data and does not phone home.
+LookForge has **no telemetry**: it does not collect usage data and does not phone home.
 
 It only connects to the outside world for things you switch on or open yourself:
 

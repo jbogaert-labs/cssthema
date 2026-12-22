@@ -95,14 +95,14 @@ The script checks RAM and free disk space, offers to install Docker Desktop with
 `winget install -e --id Docker.DockerDesktop` when it is missing (then start Docker Desktop and run
 the command again), and tells you clearly when Docker Desktop is not running. It installs in
 `%USERPROFILE%\cssthema`, writes a `.env` with secrets from the Windows random number generator,
-starts cssthema and opens the dashboard in your browser. Run it again to update. Options are
+starts LookForge and opens the dashboard in your browser. Run it again to update. Options are
 listed at the top of [install.ps1](install.ps1).
 
 ## Debian 13 without Docker
 
 Everything directly on the host (nginx, PostgreSQL, Redis, no containers), as root in an empty
 container (LXC) or VM. This is a different script from the Docker one-liner above: it installs
-git, downloads cssthema into `/opt/cssthema` (branch `main`) and sets everything up. Run the same
+git, downloads LookForge into `/opt/cssthema` (branch `main`) and sets everything up. Run the same
 line again to update.
 
 ```bash
@@ -119,8 +119,8 @@ and prints the dashboard address and a first admin account. The same requirement
 
 ## ClusterForge
 
-ClusterForge users pick the cssthema template (LookForge) (three nodes, high availability). ClusterForge
-then manages updates and backups; the self-update in cssthema is switched off.
+ClusterForge users pick the LookForge template (three nodes, high availability). ClusterForge
+then manages updates and backups; the self-update in LookForge is switched off.
 
 ## After the install
 

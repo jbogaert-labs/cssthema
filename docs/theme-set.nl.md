@@ -11,17 +11,17 @@ hoofddomein.
 
 ![De pagina Themaset](assets/screenshots/theme-set.png)
 
-Het is de makkelijkste manier om cssthema te proberen zonder zelf CSS te schrijven: open de
+Het is de makkelijkste manier om LookForge te proberen zonder zelf CSS te schrijven: open de
 demopagina, wissel van thema en zet daarna het blok in een van je apps.
 
 ## Wat zit er in de set
 
-cssthema serveert alles onder `/ct/`:
+LookForge serveert alles onder `/ct/`:
 
 | Bestand | Wat het is |
 |---|---|
 | `ct-tokens.css` | Het tokenschema met de waarden van het donkere thema: kleuren (`--ct-bg`, `--ct-surface`, `--ct-fg`, `--ct-muted`, `--ct-accent`, `--ct-success`, `--ct-warning`, `--ct-danger`, `--ct-info`), afgeleide tinten, achtergrond, glas, lettertypes, afronding, schaduw en beweging. |
-| `ct-themas.css` | De zes ingebouwde thema's (`auto`, `donker`, `licht`, `hoog-contrast`, `wolk` nachtwolk, `terminal`) plus elk palet van cssthema als extra thema. |
+| `ct-themas.css` | De zes ingebouwde thema's (`auto`, `donker`, `licht`, `hoog-contrast`, `wolk` nachtwolk, `terminal`) plus elk palet van LookForge als extra thema. |
 | `ct-thema.js` | Kiest en onthoudt het thema en zet `<html data-ct-thema="…">`. |
 | `ct-base.css` | Optionele `.ct-*`-klassen (panelen, knoppen, badges, tabellen, meldingen) voor nieuwe schermen. |
 | `adapters/<app>.css` | Koppelt de eigen CSS-variabelen van een app aan de `--ct-*`-tokens. |
@@ -50,7 +50,7 @@ donkere en de lichte variant.
 3. Klik **NPM-blok** en plak het in NPM › Proxy Host › **Advanced** (op serverniveau, nooit
    binnen een `location /`).
 
-Het blok maakt een `location /_ct/` die naar cssthema doorstuurt, zodat de bestanden van **dezelfde
+Het blok maakt een `location /_ct/` die naar LookForge doorstuurt, zodat de bestanden van **dezelfde
 origin** komen als de app en de Content-Security-Policy van de app niet hoeft te veranderen. Het
 voegt de tags in met één `sub_filter` vóór `</head>`. Het vervangt het algemene `# cssthema`-blok
 van de pagina **Hosts** op die host, want nginx aanvaardt maar één `sub_filter` op `</head>` per
@@ -86,7 +86,7 @@ Vanuit JavaScript: `CTThema.zet("licht")`, `CTThema.huidig()` en `CTThema.lijst`
 
 ## In je eigen app gebruiken
 
-Een app die op de tokens gebouwd is, blijft werken zonder cssthema of proxy: kopieer
+Een app die op de tokens gebouwd is, blijft werken zonder LookForge of proxy: kopieer
 `ct-tokens.css`, `ct-themas.css` en `ct-thema.js` in de app en laad ze in `<head>`:
 
 ```html
@@ -99,5 +99,5 @@ Gebruik `var(--ct-bg)`, `var(--ct-fg)`, `var(--ct-accent)` enzovoort in je CSS. 
 set ook in, dan winnen de instellingen van de proxy en gelden de bestanden van cssthema.
 
 Voor een bestaande app met eigen variabelen schrijf je een **adapter**: een gepubliceerd thema
-`ct-adapter-<app>` in cssthema dat de variabelen van de app aan de tokens koppelt. Het komt op
+`ct-adapter-<app>` in LookForge dat de variabelen van de app aan de tokens koppelt. Het komt op
 `/ct/adapters/<app>.css` en is per host te kiezen.

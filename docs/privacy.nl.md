@@ -1,6 +1,6 @@
 # Privacy en telemetrie
 
-cssthema heeft **geen telemetrie**: het verzamelt geen gebruiksgegevens en belt nergens naar huis.
+LookForge heeft **geen telemetrie**: het verzamelt geen gebruiksgegevens en belt nergens naar huis.
 
 Het maakt alleen verbinding met de buitenwereld voor wat je zelf aanzet of opent:
 
