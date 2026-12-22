@@ -159,7 +159,11 @@ async def _serve_host(request: Request, hostname: str, *, kind: str) -> Response
         # met een koppeling of via `*` (de regel hoort daar niet, maar staat er soms toch).
         return _host_response(request, domain.build_excluded(name), media_type)
     binding = await delivery.host_binding(name)
-    if kind == "css" and host_health.REFRESH_HEADER not in request.headers:
+    if (
+        kind == "css"
+        and host_health.REFRESH_HEADER not in request.headers
+        and host_health.loaded_by_page(request.headers, settings.public_base_url)
+    ):
         known = binding is not None and binding.hostname == name
         await host_health.record_seen(delivery.redis, name, known=known)
     if name != DEFAULT_HOST and (binding is None or binding.hostname == DEFAULT_HOST):

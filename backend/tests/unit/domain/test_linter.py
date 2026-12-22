@@ -126,7 +126,7 @@ def test_external_import(css: str) -> None:
 @pytest.mark.parametrize(
     "css",
     [
-        '@import "base.css";',
+        '@import "/base.css";',
         "@import url(/themes/base.css);",
         '@import url("https://fonts.googleapis.com/css2?family=Inter");',
         '@import "https://css.example.be/x.css";',
@@ -188,6 +188,26 @@ def test_allowed_urls(css: str) -> None:
         "a { background: url(https://css.example.be/host/x.css) }",
         "a { background: url(/api/v1/auth/logout) }",
         "@import url(/api/v1/meta);",
+        # Zoals nginx: slashes samenvoegen, één keer decoderen, daarna `..` oplossen.
+        "a { background: url(/.//host/x.css) }",
+        "a { background: url(/themes//../..//host//x.css) }",
+        "a { background: url(/%2Fhost/x.css) }",
+        "a { background: url(/host%2Fx.css) }",
+        "a { background: url(/themes/%2e%2e/host/x.css) }",
+        "a { background: url(/themes%2F..%2Fhost/x.css) }",
+        "a { background: url(/host/x.css%0A) }",
+        "a { background: url(/host/x.css?a=1#b) }",
+        # Zoals een browser: een leeg deel telt mee voor `..`.
+        "a { background: url(/host//../x.css) }",
+        # Relatief ten opzichte van de bundel (/host/<naam>.css) en van /alg-thema/.
+        "a { background: url(x.css) }",
+        "a { background: url(./x.js) }",
+        '@import "x.css";',
+        "a { background: url(/alg-thema/host/x.css) }",
+        "a { background: url(https://css.example.be//host/x.css) }",
+        "a { background: url(https:/css.example.be/host/x.css) }",
+        "a { background: url(https:css.example.be/../host/x.css) }",
+        'a { background-image: image-set(var(--n, "/host/x.css") 1x) }',
     ],
 )
 def test_internal_paths_on_the_css_host(css: str) -> None:
@@ -197,7 +217,15 @@ def test_internal_paths_on_the_css_host(css: str) -> None:
 
 @pytest.mark.parametrize(
     "url",
-    ["/host/img/a.png", "/hostess.png", "img/api.png", "/fonts/api.woff2", "/apidocs.png"],
+    [
+        "/host/img/a.png",
+        "/hostess.png",
+        "img/api.png",
+        "/fonts/api.woff2",
+        "/apidocs.png",
+        "x.woff2",
+        "/a.css",
+    ],
 )
 def test_paths_that_only_look_internal_are_allowed(url: str) -> None:
     assert classify_url(url, HOSTS) is None
@@ -357,10 +385,10 @@ def test_duplicate_selector_on_the_same_level() -> None:
 @pytest.mark.parametrize(
     "css",
     [
-        'a { color: red }\n@import "x.css";',
-        '@layer base { a { color: red } }\n@import "x.css";',
-        '@namespace svg url("http://www.w3.org/2000/svg");\n@import "x.css";',
-        '@media print { @import "x.css"; }',
+        'a { color: red }\n@import "/x.css";',
+        '@layer base { a { color: red } }\n@import "/x.css";',
+        '@namespace svg url("http://www.w3.org/2000/svg");\n@import "/x.css";',
+        '@media print { @import "/x.css"; }',
     ],
 )
 def test_misplaced_import_is_a_warning(css: str) -> None:

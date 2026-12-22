@@ -118,6 +118,25 @@ async def record_seen(redis: Redis, hostname: str, *, known: bool = False) -> No
         log.debug("host_seen_record_failed", hostname=hostname, error=repr(exc))
 
 
+def loaded_by_page(headers: Mapping[str, str], public_base_url: str) -> bool:
+    """Vroeg een pagina deze stylesheet op (de regel in de app), en niet een stylesheet?
+
+    Een `url()` of `@import` in een thema stuurt de stylesheet zelf als Referer: het CSS-domein,
+    of `/alg-thema/` op het domein van de app. Zoiets zegt niets over wie de app opende.
+    """
+    if headers.get("sec-fetch-dest", "style").lower() not in ("style", "empty", ""):
+        return False
+    referer = headers.get("referer", "")
+    try:
+        origin = urlsplit(referer)
+        css_host = urlsplit(public_base_url).hostname
+        if origin.hostname and origin.hostname == css_host:
+            return False
+    except ValueError:
+        return False
+    return not origin.path.lower().endswith(".css")
+
+
 async def _prune_unknown(redis: Redis, now: float, count: int) -> None:
     oldest = await _r(redis.zrange(SEEN_UNKNOWN_KEY, 0, count - MAX_SEEN - 1))
     expired = await _r(redis.zrangebyscore(SEEN_UNKNOWN_KEY, "-inf", now - SEEN_UNKNOWN_MAX_AGE_S))
