@@ -42,13 +42,13 @@ from cssthema.services.views import version_view
 async def palette_tokens(
     ctx: ServiceContext, palette_id: uuid.UUID | None
 ) -> dict[str, str] | None:
-    """De tokens van het gekoppelde palet (None zonder palet)."""
+    """De tokens van het gekoppelde palet (None zonder palet; {} voor een palet zonder tokens)."""
     if palette_id is None:
         return None
     palette = await palette_repo.get_active_palette(ctx.session, palette_id)
-    if palette is None or not palette.tokens:
+    if palette is None:
         return None
-    return ordered_tokens(palette.tokens)
+    return ordered_tokens(palette.tokens or {})
 
 
 def palette_changed(snapshot: dict[str, Any] | None, tokens: dict[str, str] | None) -> bool:
@@ -122,7 +122,7 @@ async def create_version(
         source=source,
         source_version_id=source_version_id,
         palette_id=palette_id,
-        palette_snapshot=dict(tokens) if tokens else None,
+        palette_snapshot=dict(tokens) if tokens is not None else None,
         message=message,
         lint_warnings=warnings,
         created_by=ctx.actor.user_id,
@@ -250,7 +250,7 @@ async def rollback(
     # Dezelfde tokens als toen (snapshot), tenzij dat palet intussen verwijderd is.
     if target.palette_id == palette_id:
         snapshot = target.palette_snapshot
-        tokens = ordered_tokens(snapshot) if snapshot else None
+        tokens = ordered_tokens(snapshot) if snapshot is not None else None
     else:
         tokens = await palette_tokens(ctx, palette_id)
 
