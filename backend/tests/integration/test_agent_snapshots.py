@@ -12,7 +12,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from cssthema import plugins
-from cssthema.services import host_health, page_upload, snapshot_analysis, storage
+from cssthema.services import host_health, page_upload, service_catalog, snapshot_analysis, storage
 from tests.integration.api_helpers import Api
 
 
@@ -476,6 +476,8 @@ async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: A
     await push(api, fresh, agent_zip())
     await _age(engine, old)
 
+    async with api.app.state.sessionmaker() as session:  # the nightly job, switched off
+        assert await service_catalog.expire_agent_snapshots(session, api.app.state.settings, 0) == 0
     response = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 30})
     assert response.status_code == 200, response.text
     result = response.json()
@@ -487,6 +489,16 @@ async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: A
     assert again.json() == {"snapshots": 0, "services": 0}
     too_short = await api.client.post("/api/v1/services/agent-cleanup", json={"days": 1})
     assert too_short.status_code == 422
+
+
+async def test_the_nightly_job_removes_the_same_pages(api: Api, engine: AsyncEngine) -> None:
+    old = host()
+    await push(api, old, agent_zip())
+    await _age(engine, old)
+    async with api.app.state.sessionmaker() as session:
+        removed = await service_catalog.expire_agent_snapshots(session, api.app.state.settings, 30)
+    assert removed >= 1
+    assert old not in {s["hostname"] for s in (await api.client.get("/api/v1/services")).json()}
 
 
 async def test_cleanup_keeps_a_page_that_is_refreshed_meanwhile(

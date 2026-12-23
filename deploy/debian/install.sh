@@ -271,6 +271,13 @@ OIDC_ADMIN_GROUPS=cssthema-admins
 OIDC_EDITOR_GROUPS=cssthema-editors
 OIDC_VIEWER_GROUPS=cssthema-viewers
 
+# Cleaned up every night: deleted themes, services and palettes after this many days, and pages
+# that ClusterForge no longer checks. 0 = keep them.
+TRASH_RETENTION_DAYS=90
+AGENT_SNAPSHOT_RETENTION_DAYS=90
+# Versions kept per theme (0 = all); the live version always stays.
+THEME_VERSIONS_KEEP=0
+
 LOG_LEVEL=INFO
 LOG_JSON=true
 EOF

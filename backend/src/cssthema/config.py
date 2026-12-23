@@ -158,6 +158,13 @@ class Settings(BaseSettings):
     host_check_interval_minutes: int = Field(default=360, ge=0)
     # Audit-log: rijen ouder dan zoveel dagen gaan elke nacht weg (0 = alles bewaren).
     audit_retention_days: int = Field(default=730, ge=0)
+    # Per thema zoveel versies bewaren (0 = alle). De live versie en versies waar een rollback op
+    # teruggaat, blijven altijd; `/<thema>@<versie>.css` van een oudere versie geeft daarna 404.
+    theme_versions_keep: int = Field(default=0, ge=0)
+    # Verwijderde thema's, diensten en paletten na zoveel dagen definitief wissen (0 = nooit).
+    trash_retention_days: int = Field(default=0, ge=0)
+    # Pagina's die ClusterForge zoveel dagen niet meer controleerde, 's nachts wissen (0 = nooit).
+    agent_snapshot_retention_days: int = Field(default=0, ge=0)
     # Optioneel: POST (JSON) hierheen als een app-update het thema breekt of een app veranderde,
     # bv. een Discord-, Gotify-, ntfy- of n8n-webhook. Leeg = alleen de Hosts-pagina en de log.
     host_check_webhook_url: str = ""

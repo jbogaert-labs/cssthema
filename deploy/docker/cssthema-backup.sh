@@ -117,7 +117,11 @@ create() {
     [ "$code" -le 1 ] || die "tar of css-files failed"
     cp .env compose.yaml "$tmp/"
     chmod -R go-rwx "$tmp"
-    mv "$tmp" "$BACKUP_DIR/$name"
+    while [ -e "$BACKUP_DIR/$name" ]; do # another backup in the same second
+        sleep 1
+        name=$(date +%Y%m%d-%H%M%S)-$label
+    done
+    mv -T "$tmp" "$BACKUP_DIR/$name"
     tmp=
     echo "$BACKUP_DIR/$name"
     [ "$prune" = yes ] || return 0

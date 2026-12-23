@@ -14,6 +14,10 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `EXCLUDED_HOSTS` | empty | Hosts that never get a theme, such as your identity provider. |
 | `OUTBOUND_ALLOW` | empty | Limits the outgoing requests of LookForge (page import, NPM import) to these host names (`apps.example.com`, or `.example.com` for a domain and its subdomains) and networks (`192.0.2.0/24`). Empty = any address that is not blocked anyway (the server itself, loopback, link-local). |
 | `AGENT_MAX_NEW_HOSTS_PER_DAY` | `25` | New hosts that one API key with `snapshots:push` may create per day. Hosts that already exist always keep working. `0` = no limit. |
+| `THEME_VERSIONS_KEEP` | `0` | Versions kept per theme; older ones are removed at night. `0` = all. The live version and versions that a kept rollback goes back to always stay. The fixed address of a removed version (`/<theme>@3.css`) gives 404. |
+| `TRASH_RETENTION_DAYS` | `0`; new installs `90` | Deleted themes, services and palettes are removed for good after this many days. `0` = never. |
+| `AGENT_SNAPSHOT_RETENTION_DAYS` | `0`; new installs `90` | Pages from ClusterForge that it has not checked for this many days are removed at night, as with **Clean up** on **Services**. `0` = only with the button. |
+| `AUDIT_RETENTION_DAYS` | `730` | Audit log entries older than this are removed at night. `0` = keep everything. |
 | `AI_MAX_PER_HOUR`, `AI_MAX_PER_DAY` | `10`, `50` | AI proposals per user per hour and for the whole installation per day (each one is billed by Anthropic). `0` = no limit. |
 | `API_DOCS` | empty | `true` serves the API docs pages (`/api/docs`, `/api/redoc`). Empty = only when `ENVIRONMENT` is not `production`. Leave it off on a real installation. |
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts with password + MFA (Authentik can be added on top). `geen` = no login, for testing only: every request acts as the administrator. |

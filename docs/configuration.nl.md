@@ -14,6 +14,10 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `EXCLUDED_HOSTS` | leeg | Hosts die nooit een thema krijgen, zoals je identity provider. |
 | `OUTBOUND_ALLOW` | leeg | Beperkt de uitgaande verzoeken van LookForge (pagina importeren, NPM-import) tot deze hostnamen (`apps.example.com`, of `.example.com` voor een domein met subdomeinen) en netwerken (`192.0.2.0/24`). Leeg = elk adres dat niet toch al geblokkeerd is (de server zelf, loopback, link-local). |
 | `AGENT_MAX_NEW_HOSTS_PER_DAY` | `25` | Nieuwe hosts die één API-key met `snapshots:push` per dag mag aanmaken. Hosts die al bestaan blijven altijd werken. `0` = geen limiet. |
+| `THEME_VERSIONS_KEEP` | `0` | Zoveel versies per thema bewaren; oudere gaan 's nachts weg. `0` = alle. De live versie en versies waar een bewaarde rollback op teruggaat, blijven altijd. Het vaste adres van een gewiste versie (`/<thema>@3.css`) geeft 404. |
+| `TRASH_RETENTION_DAYS` | `0`; nieuwe installaties `90` | Verwijderde thema's, diensten en paletten gaan na zoveel dagen definitief weg. `0` = nooit. |
+| `AGENT_SNAPSHOT_RETENTION_DAYS` | `0`; nieuwe installaties `90` | Pagina's van ClusterForge die het zoveel dagen niet meer controleerde, gaan 's nachts weg, zoals met **Opruimen** op **Services**. `0` = alleen met de knop. |
+| `AUDIT_RETENTION_DAYS` | `730` | Regels in het auditlogboek die ouder zijn, gaan 's nachts weg. `0` = alles bewaren. |
 | `AI_MAX_PER_HOUR`, `AI_MAX_PER_DAY` | `10`, `50` | AI-voorstellen per gebruiker per uur en voor de hele installatie per dag (elk voorstel rekent Anthropic aan). `0` = geen limiet. |
 | `API_DOCS` | leeg | `true` toont de api-docspagina's (`/api/docs`, `/api/redoc`). Leeg = alleen als `ENVIRONMENT` niet `production` is. Laat het uit op een echte installatie. |
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts met wachtwoord + MFA (Authentik kan erbij). `geen` = geen login, alleen om te testen: elke request is de beheerder. |

@@ -12,13 +12,22 @@ from arq import cron
 from arq.connections import RedisSettings
 from arq.typing import WorkerCoroutine
 from redis.asyncio import Redis
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema import __version__, plugins
 from cssthema.config import get_settings
 from cssthema.db.models._secret import encrypt_plain_secrets
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
-from cssthema.services import audit, crashlog, host_health, ntfy, url_import
+from cssthema.services import (
+    audit,
+    crashlog,
+    host_health,
+    ntfy,
+    retention,
+    service_catalog,
+    url_import,
+)
 
 log = get_logger(__name__)
 
@@ -80,6 +89,36 @@ async def encrypt_secrets(ctx: dict[str, Any]) -> int:
     return changed
 
 
+@melden
+async def clean_up(ctx: dict[str, Any]) -> dict[str, int]:
+    """Elke nacht: opkuisen volgens de bewaartermijnen (services/retention.py). Een onderdeel dat
+    mislukt, houdt de rest niet tegen."""
+    settings = ctx["settings"]
+    steps: dict[str, Callable[[AsyncSession], Awaitable[int]]] = {
+        "redirects": retention.prune_redirects,
+        "versions": lambda s: retention.prune_versions(s, settings.theme_versions_keep),
+        "trash": lambda s: retention.empty_trash(s, settings.trash_retention_days),
+        "agent_snapshots": lambda s: service_catalog.expire_agent_snapshots(
+            s, settings, settings.agent_snapshot_retention_days
+        ),
+        "files": lambda s: retention.remove_orphans(s, settings.storage_dir),
+    }
+    removed: dict[str, int] = {}
+    failed: Exception | None = None
+    for name, step in steps.items():
+        try:
+            async with ctx["sessionmaker"]() as session:
+                removed[name] = await step(session)
+        except Exception as exc:
+            log.warning("clean_up_failed", step=name, error=repr(exc))
+            failed = exc
+    if any(removed.values()):
+        log.info("cleaned_up", **removed)
+    if failed is not None:
+        raise failed
+    return removed
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     settings = get_settings()
     url_import.configure(settings.outbound_allow)
@@ -115,11 +154,12 @@ def _deserialize(raw: bytes) -> dict[str, Any]:
 
 
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit, encrypt_secrets]
+    functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit, encrypt_secrets, clean_up]
     cron_jobs: ClassVar[list[Any]] = [
         cron(cast(WorkerCoroutine, check_hosts), minute={5, 20, 35, 50}, run_at_startup=False),
         cron(cast(WorkerCoroutine, prune_audit), hour={4}, minute={10}, run_at_startup=False),
         cron(cast(WorkerCoroutine, encrypt_secrets), hour={4}, minute={15}, run_at_startup=False),
+        cron(cast(WorkerCoroutine, clean_up), hour={4}, minute={20}, run_at_startup=False),
     ]
     on_startup = startup
     on_shutdown = shutdown

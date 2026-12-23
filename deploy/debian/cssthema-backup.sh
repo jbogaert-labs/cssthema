@@ -263,7 +263,11 @@ maak() {
     psql_admin -d "$DB" -tAc "SELECT version_num FROM alembic_version" >"$tmp/revisie" 2>/dev/null ||
         echo onbekend >"$tmp/revisie"
     chmod -R go-rwx "$tmp"
-    mv "$tmp" "$BACKUP_DIR/$name"
+    while [ -e "$BACKUP_DIR/$name" ]; do  # een andere back-up in dezelfde seconde
+        sleep 1
+        name=$(date +%Y%m%d-%H%M%S)-$label
+    done
+    mv -T "$tmp" "$BACKUP_DIR/$name"
     tmp=
     date -Iseconds >"$DATA_DIR/laatste-backup"
     echo "$BACKUP_DIR/$name"

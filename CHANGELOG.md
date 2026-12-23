@@ -8,9 +8,10 @@ a new major version. Release notes of each version are the section below with it
 
 **Upgrade notes**
 
-- Three new database migrations. `0011` makes room for encrypted two-factor secrets; `0012`
+- Four new database migrations. `0011` makes room for encrypted two-factor secrets; `0012`
   changes how old audit entries are pruned; `0013` adds and removes indexes and empties a table
-  nothing used. They run automatically when the api starts; make a
+  nothing used; `0014` adds a hash to every theme and version, which can take up to a minute
+  with thousands of versions. They run automatically when the api starts; make a
   backup before updating, as always.
 - Existing two-factor secrets are encrypted by the worker in the first night after the update
   (04:15), not by the migration, so nodes that still run 0.14 keep accepting codes during a
@@ -34,8 +35,15 @@ a new major version. Release notes of each version are the section below with it
 - Docker: `cssthema-backup.sh` makes, lists, test-restores and restores backups, and the install
   script makes a backup before every update (`SKIP_BACKUP=1` skips it). See *Backup and restore*.
 
+- Nightly clean-up. Slug redirects that no longer work and stored files that nothing refers to
+  are always removed. Optional: `THEME_VERSIONS_KEEP` (versions per theme),
+  `TRASH_RETENTION_DAYS` (deleted themes, services and palettes) and
+  `AGENT_SNAPSHOT_RETENTION_DAYS` (pages from ClusterForge). Existing installs keep everything
+  until you set them; new installs start with 90 days for the last two.
+
 ### Changed
 
+- The theme list, dashboard, services and host health read much less from the database.
 - Page imports by URL, AI proposals and other slow outgoing requests no longer keep a database
   connection while they wait. The public CSS and `/readyz` have a connection pool of their own.
 - Many pages pushed at once no longer slow down the dashboard: they are analysed two at a time,

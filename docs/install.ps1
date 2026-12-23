@@ -254,6 +254,8 @@
                 "REDIS_PASSWORD=$(New-Secret)"
                 'AUTH_MODE=lokaal'
                 "DEFAULT_LANGUAGE=$Language"
+                'TRASH_RETENTION_DAYS=90'
+                'AGENT_SNAPSHOT_RETENTION_DAYS=90'
                 "CSSTHEMA_VERSION=$Version"
                 "COMPOSE_DIR=$Dir"
             )
