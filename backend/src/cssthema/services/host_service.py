@@ -27,6 +27,7 @@ from cssthema.domain.css.slugs import SLUG_PATTERN
 from cssthema.domain.host_lint import lint_stack
 from cssthema.logging import get_logger
 from cssthema.repositories import hosts as host_repo
+from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.schemas.hosts import HealthLevel
 from cssthema.services import (
@@ -670,6 +671,27 @@ def _at_least(level: HealthLevel, minimum: HealthLevel) -> HealthLevel:
     return level if _LEVEL_ORDER[level] >= _LEVEL_ORDER[minimum] else minimum
 
 
+async def _existing(ctx: ServiceContext, bindings: list[HostBinding]) -> tuple[set[str], set[str]]:
+    """De stijlen en scripts van alle koppelingen die bestaan: elke naam één keer bekeken, en de
+    thema's in één query."""
+    directory = ctx.settings.css_files_dir
+    styles = {str(name) for binding in bindings for name in binding.styles}
+    scripts = {str(name) for binding in bindings for name in binding.scripts}
+
+    def files() -> tuple[set[str], set[str]]:
+        return (
+            {name for name in styles if _is_file(directory / f"{name}.css")},
+            {name for name in scripts if _is_file(directory / f"{name}.js")},
+        )
+
+    found, found_scripts = await run_in_threadpool(files)
+    slugs = {name for name in styles - found if _SLUG_RE.fullmatch(name)}
+    if slugs:
+        since = theme_repo.redirect_cutoff()
+        found |= await theme_repo.loadable_slugs(ctx.session, slugs, since)
+    return found, found_scripts
+
+
 async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
     redis = ctx.delivery.redis
     bindings = await host_repo.list_bindings(ctx.session)
@@ -697,6 +719,7 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
             if str(name) not in script_problems:
                 source = await run_in_threadpool(_read_file, directory / f"{name}.js")
                 script_problems[str(name)] = js_balance.check(source) if source else None
+    styles, scripts = await _existing(ctx, bindings)
     for binding in bindings:
         lint = (
             [
@@ -711,16 +734,8 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
             if lint_on
             else []
         )
-        missing_styles = [
-            name
-            for name in binding.styles
-            if not await _style_exists(ctx.delivery, directory, str(name))
-        ]
-        missing_scripts = [
-            str(name)
-            for name in binding.scripts
-            if not await run_in_threadpool(_is_file, directory / f"{name}.js")
-        ]
+        missing_styles = [name for name in binding.styles if str(name) not in styles]
+        missing_scripts = [str(name) for name in binding.scripts if str(name) not in scripts]
         is_excluded = binding.hostname in excluded
         active = binding.enabled and not is_excluded
         check = _check_view(checks.get(binding.hostname)) if active else None

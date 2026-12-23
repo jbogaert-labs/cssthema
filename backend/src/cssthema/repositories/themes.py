@@ -1,7 +1,7 @@
 """Queries voor thema's, versies en slug-redirects."""
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -103,7 +103,7 @@ def draft_dirty_expression() -> ColumnElement[bool]:
     return case(
         (Theme.published_version_id.is_(None), Theme.draft_css.regexp_match(r"\S")),
         else_=or_(
-            Theme.draft_css != _published.css_source,
+            Theme.draft_md5 != _published.source_md5,
             Theme.palette_id.is_distinct_from(_published.palette_id),
             palette_changed_expression(),
         ),
@@ -398,6 +398,19 @@ async def recent_redirect_slugs(session: AsyncSession, since: datetime) -> set[s
     return set(result.all())
 
 
+async def loadable_slugs(session: AsyncSession, slugs: Iterable[str], since: datetime) -> set[str]:
+    """Welke van deze slugs geven CSS: een live thema, of een redirect daarnaar."""
+    wanted = list(slugs)
+    live = and_(Theme.deleted_at.is_(None), Theme.published_version_id.is_not(None))
+    direct = select(Theme.slug).where(Theme.slug.in_(wanted), live)
+    moved = (
+        select(ThemeSlugRedirect.old_slug)
+        .join(Theme, Theme.id == ThemeSlugRedirect.theme_id)
+        .where(ThemeSlugRedirect.old_slug.in_(wanted), ThemeSlugRedirect.created_at >= since, live)
+    )
+    return set(await session.scalars(direct.union(moved)))
+
+
 async def redirect_target_slug(session: AsyncSession, old_slug: str, since: datetime) -> str | None:
     """Huidige slug van het thema waarnaar `old_slug` doorverwijst (als dat nog bestaat)."""
     return await session.scalar(
@@ -565,7 +578,7 @@ async def live_sources(session: AsyncSession, slugs: Sequence[str]) -> dict[str,
             Theme.id,
             ThemeVersion.version_number,
             ThemeVersion.css_source,
-            Theme.draft_css != ThemeVersion.css_source,
+            Theme.draft_md5 != ThemeVersion.source_md5,
         )
         .join(ThemeVersion, Theme.published_version_id == ThemeVersion.id)
         .where(Theme.slug.in_(list(slugs)), Theme.deleted_at.is_(None))

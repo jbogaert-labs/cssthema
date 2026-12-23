@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import (
     ARRAY,
     CheckConstraint,
+    Computed,
     ForeignKey,
     Index,
     Integer,
@@ -71,6 +72,10 @@ class Theme(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         pg_enum(ThemeStatus, "theme_status"), default=ThemeStatus.DRAFT
     )
     draft_css: Mapped[str] = mapped_column(Text, default="")
+    # Bijgehouden door de database: "is de draft gewijzigd?" zonder alle CSS te lezen.
+    draft_md5: Mapped[str | None] = mapped_column(
+        String(32), Computed("md5(draft_css)", persisted=True), deferred=True
+    )
     draft_updated_at: Mapped[datetime | None]
     draft_updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     published_version_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -120,6 +125,9 @@ class ThemeVersion(UUIDPrimaryKeyMixin, Base):
     theme_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("themes.id", ondelete="CASCADE"))
     version_number: Mapped[int] = mapped_column(Integer)
     css_source: Mapped[str] = mapped_column(Text)
+    source_md5: Mapped[str | None] = mapped_column(
+        String(32), Computed("md5(css_source)", persisted=True), deferred=True
+    )
     css_compiled: Mapped[str] = mapped_column(Text)
     sha256: Mapped[bytes] = mapped_column(LargeBinary(32))
     size_bytes: Mapped[int] = mapped_column(Integer)

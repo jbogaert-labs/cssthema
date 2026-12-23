@@ -273,6 +273,8 @@ else
         echo "REDIS_PASSWORD=$(random_hex)"
         echo "AUTH_MODE=lokaal"
         echo "DEFAULT_LANGUAGE=${DEFAULT_LANGUAGE:-en}"
+        echo "TRASH_RETENTION_DAYS=90"
+        echo "AGENT_SNAPSHOT_RETENTION_DAYS=90"
         echo "CSSTHEMA_VERSION=$version"
         echo "COMPOSE_DIR=$DIR"
     } | as_root tee "$DIR/.env" >/dev/null

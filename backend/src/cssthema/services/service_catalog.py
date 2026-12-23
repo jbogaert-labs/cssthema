@@ -4,16 +4,19 @@ import hashlib
 import json
 import re
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlsplit
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import defer
 from starlette.concurrency import run_in_threadpool
 
 from cssthema import plugins
-from cssthema.db.models import Asset, DomSnapshot, Service, Theme
+from cssthema.config import Settings
+from cssthema.db.models import Asset, AuditLog, DomSnapshot, Service, Theme
 from cssthema.db.models.enums import SnapshotOrigin
 from cssthema.domain import dom_analysis, fingerprints, version_analysis
 from cssthema.domain.css.diff import unified_diff
@@ -109,6 +112,13 @@ async def list_services(ctx: ServiceContext) -> list[schemas.ServiceSummary]:
         await ctx.session.scalars(
             select(DomSnapshot)
             .where(DomSnapshot.service_id.in_([s.id for s in services]))
+            # The analysis of a page can be hundreds of kB and is not in this list.
+            .options(
+                defer(DomSnapshot.css_variables, raiseload=True),
+                defer(DomSnapshot.components, raiseload=True),
+                defer(DomSnapshot.colors, raiseload=True),
+                defer(DomSnapshot.stylesheets, raiseload=True),
+            )
             .order_by(
                 DomSnapshot.created_at.desc(),
                 DomSnapshot.capture_info["vastgelegd"].astext.desc().nulls_last(),
@@ -203,11 +213,11 @@ def filter_services(
     return out
 
 
-async def _unlink_themes(ctx: ServiceContext, service_ids: list[uuid.UUID]) -> None:
+async def _unlink_themes(session: AsyncSession, service_ids: list[uuid.UUID]) -> None:
     """Themes of a removed service lose the link, so they match by host name again and a new
     import of the same host shows them with the new service."""
     if service_ids:
-        await ctx.session.execute(
+        await session.execute(
             update(Theme).where(Theme.service_id.in_(service_ids)).values(service_id=None)
         )
 
@@ -223,7 +233,7 @@ async def delete_service(ctx: ServiceContext, service_id: uuid.UUID) -> None:
         raise NotFoundError("Dienst niet gevonden")
     await storage.lock(ctx.session)
     service.deleted_at = utcnow()
-    await _unlink_themes(ctx, [service.id])
+    await _unlink_themes(ctx.session, [service.id])
     await ctx.session.execute(delete(DomSnapshot).where(DomSnapshot.service_id == service.id))
     removed = await storage.delete_unreferenced(ctx.session)
     audit.record(
@@ -238,16 +248,45 @@ async def delete_service(ctx: ServiceContext, service_id: uuid.UUID) -> None:
 
 
 async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.AgentCleanupResult:
+    """De knop en `cssthema services cleanup`: zie `_remove_agent_snapshots`."""
+
+    def record(changes: dict[str, Any]) -> None:
+        audit.record(
+            ctx, "service.agent_cleanup", entity_type="service", entity_id=None, changes=changes
+        )
+
+    return await _remove_agent_snapshots(ctx.session, ctx.settings, days, record)
+
+
+async def expire_agent_snapshots(session: AsyncSession, settings: Settings, days: int) -> int:
+    """Hetzelfde, elke nacht door de worker (0 = nooit). Geeft het aantal snapshots."""
+    if days <= 0:
+        return 0
+
+    def record(changes: dict[str, Any]) -> None:
+        session.add(
+            AuditLog(action="service.agent_cleanup", entity_type="service", changes=changes)
+        )
+
+    return (await _remove_agent_snapshots(session, settings, days, record)).snapshots
+
+
+async def _remove_agent_snapshots(
+    session: AsyncSession,
+    settings: Settings,
+    days: int,
+    record: Callable[[dict[str, Any]], None],
+) -> schemas.AgentCleanupResult:
     """Agent-snapshots die ClusterForge `days` dagen niet meer controleerde, weg.
 
     Een `<pagina>-vorige` gaat mee met zijn pagina, nooit los. Een dienst waar daarna niets
     meer in zit, verdwijnt ook (zoals `delete_service`).
     """
     # First the lock, then choose: a page that an agent refreshes meanwhile has to stay.
-    await storage.lock(ctx.session)
+    await storage.lock(session)
     cutoff = utcnow() - timedelta(days=days)
     rows = (
-        await ctx.session.execute(
+        await session.execute(
             select(DomSnapshot.id, DomSnapshot.service_id, DomSnapshot.capture_info)
             .join(Service, Service.id == DomSnapshot.service_id)
             .where(Service.deleted_at.is_(None))
@@ -267,13 +306,13 @@ async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.Age
         and (_agent(info or {}) is not None)
     ]
     if not doomed:
-        await ctx.release_connection()  # and the lock with it
+        await session.commit()  # and the lock with it
         return schemas.AgentCleanupResult(snapshots=0, services=0)
     touched = {service_id for service_id, _ in stale}
-    await ctx.session.execute(delete(DomSnapshot).where(DomSnapshot.id.in_(doomed)))
+    await session.execute(delete(DomSnapshot).where(DomSnapshot.id.in_(doomed)))
     left = set(
         (
-            await ctx.session.scalars(
+            await session.scalars(
                 select(DomSnapshot.service_id).where(DomSnapshot.service_id.in_(touched))
             )
         ).all()
@@ -281,23 +320,17 @@ async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.Age
     emptied = [
         service
         for service in (
-            await ctx.session.scalars(select(Service).where(Service.id.in_(touched - left)))
+            await session.scalars(select(Service).where(Service.id.in_(touched - left)))
         ).all()
     ]
     now = utcnow()
     for service in emptied:
         service.deleted_at = now
-    await _unlink_themes(ctx, [service.id for service in emptied])
-    removed = await storage.delete_unreferenced(ctx.session)
-    audit.record(
-        ctx,
-        "service.agent_cleanup",
-        entity_type="service",
-        entity_id=None,
-        changes={"days": days, "snapshots": len(doomed), "services": len(emptied)},
-    )
-    await ctx.session.commit()
-    await storage.remove_files(ctx.session, ctx.settings.storage_dir, removed)
+    await _unlink_themes(session, [service.id for service in emptied])
+    removed = await storage.delete_unreferenced(session)
+    record({"days": days, "snapshots": len(doomed), "services": len(emptied)})
+    await session.commit()
+    await storage.remove_files(session, settings.storage_dir, removed)
     return schemas.AgentCleanupResult(snapshots=len(doomed), services=len(emptied))
 
 
