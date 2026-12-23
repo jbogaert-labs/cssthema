@@ -1,4 +1,13 @@
-import { test as base, expect, type APIRequestContext, type APIResponse } from "@playwright/test";
+import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type APIResponse,
+  type Page,
+} from "@playwright/test";
 
 /** Het deel van `Theme` (backend `schemas/themes.py`) dat de tests gebruiken. */
 export interface ThemeJson {
@@ -132,6 +141,44 @@ const EXPECTED_CONSOLE = [
   /^Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed/,
 ];
 
+/**
+ * The Content-Security-Policy that nginx sends with the dashboard (dashboard-csp.conf). vite
+ * preview sends none, so the tests add it, with a fresh nonce in the header and in index.html as
+ * nginx does: every test then also proves that the dashboard runs under its real policy.
+ */
+const DASHBOARD_CSP = (() => {
+  // Playwright runs from frontend/ (the folder of playwright.config.ts).
+  const file = resolve(process.cwd(), "../docker/nginx/snippets/dashboard-csp.conf");
+  const match = /add_header Content-Security-Policy "([^"]+)"/.exec(readFileSync(file, "utf8"));
+  if (!match?.[1]) throw new Error(`no Content-Security-Policy in ${file}`);
+  return match[1];
+})();
+
+async function applyDashboardCsp(page: Page): Promise<void> {
+  await page.route(
+    (url) => !/^\/(?:api|kloon|assets|host|ct)\/|\.[a-z0-9]+$/i.test(url.pathname),
+    async (route) => {
+      if (route.request().resourceType() !== "document") return route.fallback();
+      const response = await route.fetch();
+      if (!(response.headers()["content-type"] ?? "").includes("text/html")) {
+        return route.fulfill({ response });
+      }
+      const nonce = randomBytes(16).toString("hex");
+      // The body gets longer (the nonce), so the old length is dropped.
+      const headers = { ...response.headers() };
+      delete headers["content-length"];
+      await route.fulfill({
+        response,
+        body: (await response.text()).replaceAll("__CSP_NONCE__", nonce),
+        headers: {
+          ...headers,
+          "content-security-policy": DASHBOARD_CSP.replaceAll("$request_id", nonce),
+        },
+      });
+    },
+  );
+}
+
 export const test = base.extend<{ api: Api; consoleGuard: void }>({
   api: async ({ request }, use) => {
     const api = new Api(request);
@@ -141,6 +188,7 @@ export const test = base.extend<{ api: Api; consoleGuard: void }>({
   // Elke test faalt op een JavaScript-fout of console.error in de pagina.
   consoleGuard: [
     async ({ page }, use) => {
+      await applyDashboardCsp(page);
       const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
       page.on("console", (message) => {
