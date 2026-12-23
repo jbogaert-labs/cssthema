@@ -161,6 +161,7 @@ function HuisstijlContent({
             <Button
               type="button"
               variant="mini"
+              className="max-w-full whitespace-normal"
               title={t("hosts.huisstijlPackageHint")}
               onClick={() => {
                 downloadHuisstijlPackage().catch((failure: unknown) =>
