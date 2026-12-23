@@ -64,7 +64,7 @@ export interface paths {
         };
         /**
          * Me
-         * @description Wie is aangemeld (`user: null` als niemand), en wat moet nog ingesteld worden.
+         * @description Who is signed in (`user: null` when nobody), and what still needs to be set up.
          */
         get: operations["auth_me"];
         put?: never;
@@ -84,7 +84,7 @@ export interface paths {
         };
         /**
          * Recent Logins
-         * @description De laatste 10 aanmeldingen (en geweigerde pogingen) van je eigen account (R5-4).
+         * @description The last 10 sign-ins (and refused attempts) of your own account.
          */
         get: operations["auth_logins"];
         put?: never;
@@ -106,7 +106,7 @@ export interface paths {
         put?: never;
         /**
          * Login
-         * @description Wachtwoord en, als MFA ingesteld is, de code. Zonder code: 401 `mfa_required`.
+         * @description Password and, when MFA is set up, the code. Without a code: 401 `mfa_required`.
          */
         post: operations["auth_login"];
         delete?: never;
@@ -143,7 +143,7 @@ export interface paths {
         put?: never;
         /**
          * Logout Everywhere
-         * @description Meldt dit account overal af: elke cookie (andere browsers, toestellen) wordt ongeldig.
+         * @description Signs this account out everywhere: every cookie (other browsers, devices) becomes invalid.
          */
         post: operations["auth_logout_everywhere"];
         delete?: never;
@@ -163,7 +163,7 @@ export interface paths {
         put?: never;
         /**
          * Change Password
-         * @description Nieuw wachtwoord; meldt andere sessies af en geeft deze een nieuwe cookie.
+         * @description New password; signs out other sessions and gives this one a new cookie.
          */
         post: operations["auth_password"];
         delete?: never;
@@ -183,9 +183,9 @@ export interface paths {
         put?: never;
         /**
          * Confirm
-         * @description Opnieuw wachtwoord en MFA-code, vóór het wijzigen van scripts (`confirmation_required`).
+         * @description Password and MFA code again, before changing scripts (`confirmation_required`).
          *
-         *     Een account zonder lokaal wachtwoord bevestigt via Authentik (`/auth/sso/reauth`).
+         *     An account without a local password confirms through Authentik (`/auth/sso/reauth`).
          */
         post: operations["auth_confirm"];
         delete?: never;
@@ -205,7 +205,7 @@ export interface paths {
         put?: never;
         /**
          * Mfa Start
-         * @description Nieuw TOTP-geheim met QR-code; geldt pas na `/auth/mfa/confirm` met een juiste code.
+         * @description New TOTP secret with a QR code; only applies after `/auth/mfa/confirm` with a correct code.
          */
         post: operations["auth_mfa_start"];
         delete?: never;
@@ -238,7 +238,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Naar Authentik om aan te melden (authorization code + PKCE) */
+        /** To Authentik to sign in (authorization code + PKCE) */
         get: operations["auth_oidc_start"];
         put?: never;
         post?: never;
@@ -255,7 +255,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Terugkeer van Authentik: code inruilen, aanmelden en naar het dashboard */
+        /** Return from Authentik: exchange the code, sign in and go to the dashboard */
         get: operations["auth_oidc_callback"];
         put?: never;
         post?: never;
@@ -276,8 +276,8 @@ export interface paths {
         put?: never;
         /**
          * Sso Link
-         * @description Authentik aan je eigen (lokale) account koppelen: eerst wachtwoord en MFA-code, dan naar
-         *     Authentik. Na de terugkeer hoort de Authentik-gebruiker bij dit account, nooit bij een ander.
+         * @description Link Authentik to your own (local) account: first password and MFA code, then on to
+         *     Authentik. After the return, the Authentik user belongs to this account, never to another one.
          */
         post: operations["auth_sso_link"];
         delete?: never;
@@ -297,7 +297,7 @@ export interface paths {
         put?: never;
         /**
          * Sso Unlink
-         * @description De koppeling met Authentik weghalen (na wachtwoord en MFA-code).
+         * @description Remove the link with Authentik (after password and MFA code).
          */
         post: operations["auth_sso_unlink"];
         delete?: never;
@@ -317,8 +317,8 @@ export interface paths {
         put?: never;
         /**
          * Sso Reauth
-         * @description Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord
-         *     kiezen (S5) of 10 minuten scripts wijzigen. Na de terugkeer: `/settings?sso=bevestigd` of
+         * @description First sign in to Authentik again; then an Authentik account may choose its own password
+         *     or change scripts for 10 minutes. After the return: `/settings?sso=bevestigd` or
          *     `/settings?sso=scripts`.
          */
         post: operations["auth_sso_reauth"];
@@ -339,9 +339,9 @@ export interface paths {
         put?: never;
         /**
          * Local Enable
-         * @description Een eigen wachtwoord voor een Authentik-account, binnen 10 minuten na een verse
-         *     Authentik-aanmelding (`/auth/sso/reauth`). Daarna vraagt het dashboard meteen MFA in te
-         *     stellen. Het account blijft aan Authentik gekoppeld.
+         * @description An own password for an Authentik account, within 10 minutes after a fresh
+         *     Authentik sign-in (`/auth/sso/reauth`). The dashboard then asks to set up MFA right
+         *     away. The account stays linked to Authentik.
          */
         post: operations["auth_local_enable"];
         delete?: never;
@@ -376,7 +376,7 @@ export interface paths {
         };
         /**
          * Get Image
-         * @description Het logo of de achtergrond van het dashboard (ook op het aanmeldscherm).
+         * @description The logo or the background of the dashboard (also on the sign-in screen).
          */
         get: operations["appearance_image_get"];
         put?: never;
@@ -430,10 +430,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Alle thema's in een lichte lijst, zonder limiet
-         * @description Voor keuzelijsten en tellingen: elk thema dat niet verwijderd is, op naam, met alleen
-         *     naam, slug, dienst, status, tags, de markering "niet getest" en het moment van de laatste
-         *     publicatie. Geen CSS en geen paginering.
+         * All themes in a light list, without a limit
+         * @description For drop-down lists and counts: every theme that is not deleted, by name, with only
+         *     name, slug, service, status, tags, the "not tested" mark and the time of the last
+         *     publication. No CSS and no pagination.
          */
         get: operations["themes_index"];
         put?: never;
@@ -469,9 +469,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Zoeken in de CSS (draft) van alle thema's
-         * @description Welke thema's bevatten deze tekst (bv. `.x-panel`, `--ct-bg`)? Hoofdletterongevoelig, in
-         *     de draft; per thema het aantal regels en de eerste vijf.
+         * Search the CSS (draft) of all themes
+         * @description Which themes contain this text (for example `.x-panel`, `--ct-bg`)? Case-insensitive, in
+         *     the draft; per theme the number of lines and the first five.
          */
         get: operations["themes_search_css"];
         put?: never;
@@ -489,7 +489,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Handgemaakte CSS-bestanden in CSS_FILES_DIR */
+        /** Hand-made CSS files in CSS_FILES_DIR */
         get: operations["themes_list_local_files"];
         put?: never;
         post?: never;
@@ -508,7 +508,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Handgemaakte CSS-bestanden als thema importeren (en archiveren) */
+        /** Import hand-made CSS files as themes (and archive them) */
         post: operations["themes_import_local_files"];
         delete?: never;
         options?: never;
@@ -526,11 +526,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Drafts in bulk publiceren of opruimen (standaard een droge run)
-         * @description Per thema: `publish` maakt van de draft een live versie (met lint), `discard` zet de
-         *     draft en het palet terug naar de live versie. Elk thema is een eigen transactie; wat niet
-         *     kan (lint-fouten, nooit gepubliceerd, intussen gewijzigd) staat met een reden in `items`.
-         *     Zonder `dry_run: false` verandert er niets.
+         * Publish or clean up drafts in bulk (a dry run by default)
+         * @description Per theme: `publish` turns the draft into a live version (with lint), `discard` resets the
+         *     draft and the palette to the live version. Each theme is its own transaction; what cannot
+         *     be done (lint errors, never published, changed in the meantime) is listed with a reason in `items`.
+         *     Without `dry_run: false` nothing changes.
          */
         post: operations["themes_bulk_drafts"];
         delete?: never;
@@ -546,7 +546,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Alle thema's als zip (één .cssthema.zip per thema, met alle versies) */
+        /** All themes as a zip (one .cssthema.zip per theme, with all versions) */
         get: operations["themes_export_all"];
         put?: never;
         post?: never;
@@ -618,7 +618,7 @@ export interface paths {
         };
         /** Get Draft */
         get: operations["themes_get_draft"];
-        /** Draft opslaan (autosave) */
+        /** Save the draft (autosave) */
         put: operations["themes_update_draft"];
         post?: never;
         delete?: never;
@@ -636,7 +636,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Draft terugzetten naar een versie (zonder publiceren) */
+        /** Restore the draft to a version (without publishing) */
         post: operations["themes_reset_draft"];
         delete?: never;
         options?: never;
@@ -653,7 +653,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** CSS-voorstel van Claude voor de app op een snapshot (slaat niets op) */
+        /** CSS proposal from Claude for the app in a snapshot (saves nothing) */
         post: operations["themes_ai_proposal"];
         delete?: never;
         options?: never;
@@ -706,7 +706,7 @@ export interface paths {
         put?: never;
         /**
          * Rollback Theme
-         * @description Nieuwe live versie met de inhoud van versie N; vervangt ook de draft (`If-Match`).
+         * @description New live version with the content of version N; also replaces the draft (`If-Match`).
          */
         post: operations["themes_rollback"];
         delete?: never;
@@ -792,11 +792,11 @@ export interface paths {
         };
         /**
          * List Palettes
-         * @description Alle paletten; de ingebouwde eerst, daarna op naam.
+         * @description All palettes; the built-in ones first, then by name.
          */
         get: operations["palettes_list"];
         put?: never;
-        /** Palet maken of dupliceren (`from_palette_id`) */
+        /** Create or duplicate a palette (`from_palette_id`) */
         post: operations["palettes_create"];
         delete?: never;
         options?: never;
@@ -815,11 +815,11 @@ export interface paths {
         get: operations["palettes_get"];
         put?: never;
         post?: never;
-        /** Eigen palet verwijderen (niet als een thema het gebruikt) */
+        /** Delete an own palette (not when a theme uses it) */
         delete: operations["palettes_delete"];
         options?: never;
         head?: never;
-        /** Naam of tokens van een eigen palet wijzigen */
+        /** Change the name or tokens of an own palette */
         patch: operations["palettes_update"];
         trace?: never;
     };
@@ -832,7 +832,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Het palet zoals het nu is in de gedeelde themaset zetten */
+        /** Put the palette as it is now into the shared theme set */
         post: operations["palettes_publish"];
         delete?: never;
         options?: never;
@@ -847,10 +847,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Scripts in CSS_FILES_DIR (publiek op /<naam>.js) */
+        /** Scripts in CSS_FILES_DIR (public at /<name>.js) */
         get: operations["scripts_list"];
         put?: never;
-        /** Script uploaden of vervangen */
+        /** Upload or replace a script */
         post: operations["scripts_upload"];
         delete?: never;
         options?: never;
@@ -865,11 +865,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Inhoud van een script */
+        /** Content of a script */
         get: operations["scripts_get"];
         put?: never;
         post?: never;
-        /** Script verwijderen (naar .scripts-archief/) */
+        /** Delete a script (to .scripts-archief/) */
         delete: operations["scripts_delete"];
         options?: never;
         head?: never;
@@ -883,10 +883,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Alle host-koppelingen (`*` eerst) */
+        /** All host bindings (`*` first) */
         get: operations["hosts_list"];
         put?: never;
-        /** Koppeling aanmaken */
+        /** Create a binding */
         post: operations["hosts_create"];
         delete?: never;
         options?: never;
@@ -901,7 +901,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Te kiezen thema's en scripts, en de sub_filter-regel voor NPM */
+        /** Themes and scripts to choose from, and the sub_filter rule for NPM */
         get: operations["hosts_options"];
         put?: never;
         post?: never;
@@ -919,8 +919,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Vast Advanced-blok voor één proxy host: de thema's van zijn koppeling als losse links
-         * @description Alternatief voor de regel met `$host`: het blok noemt elk thema en script van de koppeling (of `*`) bij naam, zoals `<basis>/proxmox.css`. Na een wijziging op Hosts opnieuw kopiëren; de hostcontrole meldt een verouderd blok.
+         * Fixed Advanced block for one proxy host: the themes of its binding as separate links
+         * @description Alternative to the rule with `$host`: the block names every theme and script of the binding (or `*`) by name, such as `<base>/proxmox.css`. Copy it again after a change on Hosts; the host check reports an outdated block.
          */
         get: operations["hosts_npm_config"];
         put?: never;
@@ -938,7 +938,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Alle koppelingen voor `scripts/npm/regel.py --per-app` */
+        /** All bindings for `scripts/npm/regel.py --per-app` */
         get: operations["hosts_npm_overview"];
         put?: never;
         post?: never;
@@ -955,7 +955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Gezondheid per host: laatst geladen, ontbrekende onderdelen, laatste controle */
+        /** Health per host: last loaded, missing parts, last check */
         get: operations["hosts_health"];
         put?: never;
         post?: never;
@@ -975,8 +975,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Elke host met een eigen koppeling controleren (op de achtergrond)
-         * @description Met `hostnames` alleen die hosts; de resultaten van de andere blijven staan.
+         * Check every host with its own binding (in the background)
+         * @description With `hostnames` only those hosts; the results of the others stay.
          */
         post: operations["hosts_check"];
         delete?: never;
@@ -993,8 +993,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Hosts waar een app-update het thema breekt (of de app veranderde)
-         * @description Uit de laatste controle. Bedoeld voor Zabbix/Uptime Kuma: `broken` leeg = ok.
+         * Hosts where an app update breaks the theme (or the app changed)
+         * @description From the last check. Meant for Zabbix/Uptime Kuma: `broken` empty = ok.
          */
         get: operations["hosts_drift"];
         put?: never;
@@ -1014,7 +1014,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** De huidige pagina aanvaarden als nieuwe basis (melding wissen) */
+        /** Accept the current page as the new base (clears the report) */
         post: operations["hosts_drift_accept"];
         delete?: never;
         options?: never;
@@ -1032,7 +1032,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Een host uit 'laatst geladen' halen */
+        /** Remove a host from 'last loaded' */
         delete: operations["hosts_forget_seen"];
         options?: never;
         head?: never;
@@ -1049,7 +1049,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Elke host zonder eigen koppeling uit 'laatst geladen' halen */
+        /** Remove every host without its own binding from 'last loaded' */
         delete: operations["hosts_forget_all_seen"];
         options?: never;
         head?: never;
@@ -1065,7 +1065,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Veel koppelingen tegelijk: een naam toevoegen, weghalen of vervangen, of aan/uit */
+        /** Many bindings at once: add, remove or replace a name, or on/off */
         post: operations["hosts_bulk"];
         delete?: never;
         options?: never;
@@ -1082,7 +1082,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Proxy hosts lezen uit Nginx Proxy Manager (inloggen met 2FA; niets wordt bewaard) */
+        /** Read proxy hosts from Nginx Proxy Manager (sign-in with 2FA; nothing is stored) */
         post: operations["hosts_npm_fetch"];
         delete?: never;
         options?: never;
@@ -1099,7 +1099,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Huisstijl op alle hosts: eerst een droge run, dan toepassen */
+        /** House style on all hosts: first a dry run, then apply */
         post: operations["hosts_huisstijl"];
         delete?: never;
         options?: never;
@@ -1115,12 +1115,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Thema's uit de repo die anders zijn dan hun live versie
-         * @description Na een update van cssthema kan `themes/` nieuwere app-thema's hebben dan de versie op de server (een bestaand thema blijft staan). Deze lijst toont ze; `POST` publiceert de repo-versie als nieuwe versie.
+         * Themes from the repository that differ from their live version
+         * @description After an update of cssthema, `themes/` can hold newer app themes than the version on the server (an existing theme stays). This list shows them; `POST` publishes the repository version as a new version.
          */
         get: operations["hosts_huisstijl_updates"];
         put?: never;
-        /** De repo-versie van deze thema's publiceren (nieuwe versie, terug te draaien) */
+        /** Publish the repository version of these themes (new version, can be rolled back) */
         post: operations["hosts_huisstijl_updates_apply"];
         delete?: never;
         options?: never;
@@ -1135,7 +1135,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** De e-mails van het themapakket, ingevuld met voorbeeldgegevens */
+        /** The emails of the theme package, filled in with example data */
         get: operations["hosts_huisstijl_emails"];
         put?: never;
         post?: never;
@@ -1152,7 +1152,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Themapakket: huisstijl voor Authentik (login en e-mails) en NPM, als zip */
+        /** Theme package: house style for Authentik (sign-in and emails) and NPM, as a zip */
         get: operations["hosts_huisstijl_package"];
         put?: never;
         post?: never;
@@ -1169,7 +1169,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Alle koppelingen als JSON-bestand (terug via de import) */
+        /** All bindings as a JSON file (back through the import) */
         get: operations["hosts_export"];
         put?: never;
         post?: never;
@@ -1188,7 +1188,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Koppelingen overnemen uit een NPM-config (`# <host>` boven elke sub_filter) of uit een JSON-export van `GET /hosts/export` */
+        /** Take over bindings from an NPM config (`# <host>` above each sub_filter) or from a JSON export of `GET /hosts/export` */
         post: operations["hosts_import"];
         delete?: never;
         options?: never;
@@ -1204,10 +1204,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Koppeling aanpassen */
+        /** Change a binding */
         put: operations["hosts_update"];
         post?: never;
-        /** Koppeling verwijderen (de host volgt dan `*`) */
+        /** Delete a binding (the host then follows `*`) */
         delete: operations["hosts_delete"];
         options?: never;
         head?: never;
@@ -1223,7 +1223,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Een zip van vastleggen.py importeren als diensten en snapshots */
+        /** Import a zip from vastleggen.py as services and snapshots */
         post: operations["captures_import"];
         delete?: never;
         options?: never;
@@ -1240,7 +1240,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Een opgeslagen webpagina (.html of .zip met de bestanden) als snapshot */
+        /** A saved web page (.html or .zip with the files) as a snapshot */
         post: operations["pages_upload"];
         delete?: never;
         options?: never;
@@ -1258,8 +1258,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Een agent (ClusterForge) levert de pagina van zijn eigen app aan
-         * @description Zoals `/pages`, maar voor een agent op de node van de app: een zip met de HTML (`index.html`) en de gelinkte CSS, afbeeldingen en fonts in `index_files/`. Dezelfde HTML en CSS als de vorige keer laat de snapshot staan (`unchanged`). Gebruik een API-key met scope `snapshots:push` (Beheer → API-keys): die kan niets anders.
+         * An agent (ClusterForge) delivers the page of its own app
+         * @description Like `/pages`, but for an agent on the node of the app: a zip with the HTML (`index.html`) and the linked CSS, images and fonts in `index_files/`. The same HTML and CSS as last time leaves the snapshot as it is (`unchanged`). Use an API key with the scope `snapshots:push` (Admin → API keys): it can do nothing else.
          */
         post: operations["agent_snapshots_push"];
         delete?: never;
@@ -1277,7 +1277,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Een pagina via haar URL ophalen (HTML, CSS, afbeeldingen; geen scripts) als snapshot */
+        /** Fetch a page by its URL (HTML, CSS, images; no scripts) as a snapshot */
         post: operations["pages_import_url"];
         delete?: never;
         options?: never;
@@ -1294,7 +1294,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Een via URL geïmporteerde pagina opnieuw ophalen (zelfde URL, hostnaam en pagina) */
+        /** Fetch a page imported by URL again (same URL, host name and page) */
         post: operations["snapshots_refetch"];
         delete?: never;
         options?: never;
@@ -1310,8 +1310,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Diensten met hun snapshots (nieuwste eerst)
-         * @description Met `source=clusterforge` alleen diensten waarvan ClusterForge een pagina aanlevert; met `changed_since` alleen diensten met een pagina die sindsdien veranderde (volgens ClusterForge, anders de opname of import); met `node` alleen diensten met een pagina van de agent op die node. Handig voor scripts en Zabbix.
+         * Services with their snapshots (newest first)
+         * @description With `source=clusterforge` only services for which ClusterForge delivers a page; with `changed_since` only services with a page that changed since then (according to ClusterForge, otherwise the capture or import); with `node` only services with a page from the agent on that node. Useful for scripts and Zabbix.
          */
         get: operations["services_list"];
         put?: never;
@@ -1331,7 +1331,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Agent-snapshots die ClusterForge al lang niet meer zag opruimen */
+        /** Clean up agent snapshots that ClusterForge has not seen for a long time */
         post: operations["services_agent_cleanup"];
         delete?: never;
         options?: never;
@@ -1349,7 +1349,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Dienst verwijderen (met zijn snapshots en hun bestanden) */
+        /** Delete a service (with its snapshots and their files) */
         delete: operations["services_delete"];
         options?: never;
         head?: never;
@@ -1363,7 +1363,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** HTML en stylesheets van een snapshot, voor de preview in de editor */
+        /** HTML and stylesheets of a snapshot, for the preview in the editor */
         get: operations["snapshots_document"];
         put?: never;
         post?: never;
@@ -1380,7 +1380,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** CSS-verschil met de vorige versie van deze pagina (na een app-update) */
+        /** CSS difference with the previous version of this page (after an app update) */
         get: operations["snapshots_changes"];
         put?: never;
         post?: never;
@@ -1400,8 +1400,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Na een app-update: automatisch blok voor nieuwe lichte regels in de draft (V3)
-         * @description Per thema van de dienst een blok `/* cssthema: automatisch na <app> <versie> *\/` met palet-tokens in de draft; een vorig automatisch blok wordt vervangen. Publiceert niets.
+         * After an app update: automatic block for new light rules in the draft
+         * @description Per theme of the service, a block `/* cssthema: automatisch na <app> <versie> *\/` with palette tokens in the draft; a previous automatic block is replaced. Publishes nothing.
          */
         post: operations["snapshots_version_proposal"];
         delete?: never;
@@ -1417,7 +1417,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** DOM-analyse van een snapshot: classes, id's, variabelen, componenten, structuur */
+        /** DOM analysis of a snapshot: classes, ids, variables, components, structure */
         get: operations["snapshots_analysis"];
         put?: never;
         post?: never;
@@ -1434,7 +1434,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Een screenshot uit een capture */
+        /** A screenshot from a capture */
         get: operations["assets_image"];
         put?: never;
         post?: never;
@@ -1451,7 +1451,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** De stapel van een host (eigen koppeling, anders `*`) vóór en na een thema */
+        /** The stack of a host (own binding, otherwise `*`) before and after a theme */
         get: operations["preview_stack"];
         put?: never;
         post?: never;
@@ -1468,7 +1468,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Welke hosts een thema krijgen (eigen koppelingen en `*`) */
+        /** Which hosts get a theme (own bindings and `*`) */
         get: operations["preview_usage"];
         put?: never;
         post?: never;
@@ -1512,7 +1512,7 @@ export interface paths {
         head?: never;
         /**
          * Rename Api Key
-         * @description Een key hernoemen (R10-6). Eigen keys; een Admin ook die van anderen.
+         * @description Rename a key. Your own keys; an Admin also those of others.
          */
         patch: operations["api_keys_rename"];
         trace?: never;
@@ -1525,8 +1525,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * De audit-log als CSV (R3-10), oudste eerst
-         * @description Admin, of een API-key met scope `audit:read`. Hoogstens 100 000 regels (de nieuwste).
+         * The audit log as CSV, oldest first
+         * @description Admin, or an API key with the scope `audit:read`. At most 100,000 rows (the newest).
          */
         get: operations["audit_export"];
         put?: never;
@@ -1546,8 +1546,8 @@ export interface paths {
         };
         /**
          * Get System Info
-         * @description Versies, databasegrootte, Redis en vrije schijfruimte (R4-10). Alleen Admin (of een
-         *     API-key met `audit:read`).
+         * @description Versions, database size, Redis and free disk space. Admin only (or an
+         *     API key with `audit:read`).
          */
         get: operations["system_info"];
         put?: never;
@@ -1567,7 +1567,7 @@ export interface paths {
         };
         /**
          * List Audit
-         * @description Nieuwste eerst. Admin, of een API-key met scope `audit:read`.
+         * @description Newest first. Admin, or an API key with the scope `audit:read`.
          */
         get: operations["audit_list"];
         put?: never;
@@ -1587,15 +1587,15 @@ export interface paths {
         };
         /**
          * List Users
-         * @description Alle gebruikers, laatst aangemeld eerst.
+         * @description All users, most recently signed in first.
          */
         get: operations["users_list"];
         put?: never;
         /**
          * Create User
-         * @description Nieuw lokaal account, zoals `cssthema-account new`. Antwoordt één keer met een eenmalig
-         *     wachtwoord; bij de eerste aanmelding kiest de gebruiker een eigen wachtwoord en stelt hij
-         *     MFA in. Alleen vanuit het dashboard (geen API-key).
+         * @description New local account, like `cssthema-account new`. Responds once with a one-time
+         *     password; at the first sign-in the user chooses an own password and sets up
+         *     MFA. Only from the dashboard (no API key).
          */
         post: operations["users_create"];
         delete?: never;
@@ -1632,11 +1632,11 @@ export interface paths {
         put?: never;
         /**
          * Sso Unlink User
-         * @description Authentik ontkoppelen voor een ander lokaal account (R16-5).
+         * @description Unlink Authentik for another local account.
          *
-         *     Voor als iemand zijn Authentik-account kwijt is of het gelekt is. Het lokale wachtwoord en
-         *     MFA blijven; de sessies van het account worden ongeldig. Auditregel `account.sso_unlinked`
-         *     met de admin als actor.
+         *     For when someone lost their Authentik account or it leaked. The local password and
+         *     MFA stay; the sessions of the account become invalid. Audit entry `account.sso_unlinked`
+         *     with the admin as actor.
          */
         post: operations["users_sso_unlink"];
         delete?: never;
@@ -1656,8 +1656,8 @@ export interface paths {
         put?: never;
         /**
          * New Password
-         * @description Een eenmalig wachtwoord voor een ander lokaal account (wachtwoord vergeten). MFA blijft
-         *     zoals het was; alle sessies van het account worden afgemeld.
+         * @description A one-time password for another local account (forgotten password). MFA stays
+         *     as it was; all sessions of the account are signed out.
          */
         post: operations["users_new_password"];
         delete?: never;
@@ -1677,8 +1677,8 @@ export interface paths {
         put?: never;
         /**
          * Reset Mfa
-         * @description MFA wissen voor een ander lokaal account (toestel kwijt). Het wachtwoord blijft; bij de
-         *     volgende aanmelding stelt de gebruiker MFA opnieuw in. Alle sessies worden afgemeld.
+         * @description Clear MFA for another local account (device lost). The password stays; at the
+         *     next sign-in the user sets up MFA again. All sessions are signed out.
          */
         post: operations["users_reset_mfa"];
         delete?: never;
@@ -1696,7 +1696,7 @@ export interface paths {
         };
         /**
          * Recent Logins
-         * @description Recente aanmeldingen, geweigerde aanmeldingen, resets en wijzigingen (auditlog).
+         * @description Recent sign-ins, refused sign-ins, resets and changes (audit log).
          */
         get: operations["users_logins"];
         put?: never;
@@ -1716,12 +1716,12 @@ export interface paths {
         };
         /**
          * Get Sso Settings
-         * @description Hoe Authentik nu ingesteld is. Het client secret zelf komt nooit terug.
+         * @description How Authentik is set up now. The client secret itself is never returned.
          */
         get: operations["sso_settings_get"];
         /**
          * Put Sso Settings
-         * @description Bewaren. Staan OIDC_* in de env, dan wint die en kan het hier niet (409).
+         * @description Save. When OIDC_* is set in the environment, that wins and this is refused (409).
          */
         put: operations["sso_settings_put"];
         post?: never;
@@ -1742,7 +1742,7 @@ export interface paths {
         put?: never;
         /**
          * Test Sso Settings
-         * @description Is `<issuer>/.well-known/openid-configuration` bereikbaar vanaf deze server?
+         * @description Is `<issuer>/.well-known/openid-configuration` reachable from this server?
          */
         post: operations["sso_settings_test"];
         delete?: never;
@@ -1760,12 +1760,12 @@ export interface paths {
         };
         /**
          * Get Ntfy
-         * @description De instellingen van ntfy en de problemen die nog open staan (zonder het token).
+         * @description The ntfy settings and the problems that are still open (without the token).
          */
         get: operations["ntfy_settings_get"];
         /**
          * Update Ntfy
-         * @description Bewaren. Velden die uit de omgeving komen, gelden toch (de omgeving wint).
+         * @description Save. Fields that come from the environment still apply (the environment wins).
          */
         put: operations["ntfy_settings_update"];
         post?: never;
@@ -1786,9 +1786,9 @@ export interface paths {
         put?: never;
         /**
          * Test Ntfy
-         * @description Een testmelding sturen met de bewaarde instellingen (prioriteit 2 = info, geen ontdubbelen).
+         * @description Send a test notification with the saved settings (priority 2 = info, no deduplication).
          *
-         *     Is er nog geen adres voor de link bewaard, dan onthoudt dit het adres van het dashboard.
+         *     When no address for the link is saved yet, this remembers the address of the dashboard.
          */
         post: operations["ntfy_test"];
         delete?: never;
@@ -1806,12 +1806,12 @@ export interface paths {
         };
         /**
          * Get Snow
-         * @description De thema's met een sneeuw-instelling.
+         * @description The themes with a snow setting.
          */
         get: operations["snow_get"];
         /**
          * Update Snow
-         * @description De hele lijst bewaren. Hosts volgen binnen een minuut, zonder opnieuw te publiceren.
+         * @description Save the whole list. Hosts follow within a minute, without publishing again.
          */
         put: operations["snow_update"];
         post?: never;
@@ -1832,7 +1832,7 @@ export interface paths {
         get: operations["appearance_get"];
         /**
          * Update Appearance
-         * @description Accent en de schakelaar van de achtergrond. Leeg accent = terug naar het eigen accent.
+         * @description Accent and the background switch. Empty accent = back to the default accent.
          */
         put: operations["appearance_update"];
         post?: never;
@@ -1852,13 +1852,13 @@ export interface paths {
         get?: never;
         /**
          * Put Image
-         * @description Een logo (hoogstens 1 MB) of achtergrond (hoogstens 5 MB) bewaren; vervangt de vorige.
+         * @description Save a logo (at most 1 MB) or background (at most 5 MB); replaces the previous one.
          */
         put: operations["appearance_image_put"];
         post?: never;
         /**
          * Delete Image
-         * @description Het logo of de achtergrond weghalen (terug naar het eigen uiterlijk).
+         * @description Remove the logo or the background (back to the default look).
          */
         delete: operations["appearance_image_delete"];
         options?: never;
@@ -1875,7 +1875,7 @@ export interface paths {
         };
         /**
          * List Plugins
-         * @description Alle plugins en of ze aan staan.
+         * @description All plugins and whether they are on.
          */
         get: operations["plugins_list"];
         put?: never;
@@ -1895,7 +1895,7 @@ export interface paths {
         };
         /**
          * Disabled Plugins
-         * @description Welke plugins uit staan, voor elke aangemelde gebruiker (het dashboard verbergt ze).
+         * @description Which plugins are off, for every signed-in user (the dashboard hides them).
          */
         get: operations["plugins_disabled"];
         put?: never;
@@ -1916,7 +1916,7 @@ export interface paths {
         get?: never;
         /**
          * Update Plugin
-         * @description Een plugin aan- of uitzetten. Geldt op alle nodes binnen 5 seconden.
+         * @description Switch a plugin on or off. Applies on all nodes within 5 seconds.
          */
         put: operations["plugins_update"];
         post?: never;
@@ -1935,7 +1935,7 @@ export interface paths {
         };
         /**
          * Get Over
-         * @description Versie, commit en builddatum, wie de installatie beheert en de links.
+         * @description Version, commit and build date, who manages the installation, and the links.
          */
         get: operations["over_get"];
         put?: never;
@@ -1955,7 +1955,7 @@ export interface paths {
         };
         /**
          * Get Releases
-         * @description De releases op GitHub (één vraag per uur; `vernieuwen=true` vraagt opnieuw).
+         * @description The releases on GitHub (one request per hour; `vernieuwen=true` asks again).
          */
         get: operations["over_releases"];
         put?: never;
@@ -1976,7 +1976,7 @@ export interface paths {
         get?: never;
         /**
          * Update Settings
-         * @description Repo, API-basis, docs-, sponsor- en coffee-link bewaren. Wat in de omgeving staat, wint.
+         * @description Save the repository, API base, docs, sponsor and coffee link. What is in the environment wins.
          */
         put: operations["over_settings_update"];
         post?: never;
@@ -1995,16 +1995,16 @@ export interface paths {
         };
         /**
          * Get Update
-         * @description Voortgang van de laatste zelfupdate (of `geen`).
+         * @description Progress of the last self-update (or `geen`).
          */
         get: operations["over_update_status"];
         put?: never;
         /**
          * Start Update
-         * @description De zelfupdate starten (alleen installatie met install.sh, nooit onder ClusterForge).
+         * @description Start the self-update (only installations made with install.sh, never under ClusterForge).
          *
-         *     Vraagt je wachtwoord (en MFA-code) opnieuw. cssthema-update.service maakt eerst een
-         *     back-up, werkt dan bij, controleert de gezondheid en zet bij een fout alles terug.
+         *     Asks for your password (and MFA code) again. cssthema-update.service first makes a
+         *     backup, then updates, checks the health and puts everything back on an error.
          */
         post: operations["over_update_start"];
         delete?: never;
@@ -2022,18 +2022,18 @@ export interface paths {
         };
         /**
          * Get Crashlog
-         * @description De fouten die api en worker logden (geheimen gemaskeerd), nieuwste eerst.
+         * @description The errors that the api and the worker logged (secrets masked), newest first.
          */
         get: operations["over_crashlog"];
         /**
          * Update Crashlog
-         * @description Het crashlog aan of uit zetten (voor api en worker samen).
+         * @description Switch the crash log on or off (for the api and the worker together).
          */
         put: operations["over_crashlog_update"];
         post?: never;
         /**
          * Clear Crashlog
-         * @description Alle bewaarde fouten weggooien (bv. na een bugmelding).
+         * @description Discard all stored errors (for example after a bug report).
          */
         delete: operations["over_crashlog_clear"];
         options?: never;
@@ -2050,7 +2050,7 @@ export interface paths {
         };
         /**
          * Export Crashlog
-         * @description Het crashlog als bestand voor een bugmelding: versie, installatie en alle fouten.
+         * @description The crash log as a file for a bug report: version, installation and all errors.
          */
         get: operations["over_crashlog_export"];
         put?: never;
@@ -2071,7 +2071,7 @@ export interface paths {
         get?: never;
         /**
          * Update Own Language
-         * @description Je eigen taal voor het dashboard (geldt op elke browser waar je aanmeldt).
+         * @description Your own language for the dashboard (applies in every browser where you sign in).
          */
         put: operations["account_language_update"];
         post?: never;
@@ -2092,7 +2092,7 @@ export interface paths {
         get: operations["language_default_get"];
         /**
          * Update Default
-         * @description De standaardtaal van deze installatie, voor accounts zonder eigen keuze.
+         * @description The default language of this installation, for accounts without their own choice.
          */
         put: operations["language_default_update"];
         post?: never;
@@ -2111,7 +2111,7 @@ export interface paths {
         };
         /**
          * Get Themaset
-         * @description Thema's (ingebouwd + paletten), adapters, instellingen en de hosts.
+         * @description Themes (built-in + palettes), adapters, settings and the hosts.
          */
         get: operations["themaset_get"];
         put?: never;
@@ -2132,7 +2132,7 @@ export interface paths {
         get?: never;
         /**
          * Update Settings
-         * @description Cookie-domein en bronadres (alleen Admin).
+         * @description Cookie domain and source address (Admin only).
          */
         put: operations["themaset_settings_update"];
         post?: never;
@@ -2152,13 +2152,13 @@ export interface paths {
         get?: never;
         /**
          * Put Host
-         * @description Een host instellen (nieuw of wijzigen).
+         * @description Set up a host (new or change).
          */
         put: operations["themaset_host_put"];
         post?: never;
         /**
          * Delete Host
-         * @description Een host uit de themaset halen (het blok in NPM haal je zelf weg).
+         * @description Remove a host from the theme set (you remove the block in NPM yourself).
          */
         delete: operations["themaset_host_delete"];
         options?: never;
@@ -2175,7 +2175,7 @@ export interface paths {
         };
         /**
          * Host Npm
-         * @description Het blok voor NPM > Proxy Host > Advanced van deze host.
+         * @description The block for NPM > Proxy Host > Advanced of this host.
          */
         get: operations["themaset_host_npm"];
         put?: never;
@@ -2193,7 +2193,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Gedeelde themaset (ct-tokens, ct-thema's, ct-thema.js, adapters, extra's) */
+        /** Shared theme set (ct tokens, ct themes, ct-thema.js, adapters, extras) */
         get: operations["public_ct"];
         put?: never;
         post?: never;
@@ -2210,7 +2210,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Samengevoegde CSS voor een proxy host (koppeling van de host, anders `*`) */
+        /** Combined CSS for a proxy host (binding of the host, otherwise `*`) */
         get: operations["public_host_css"];
         put?: never;
         post?: never;
@@ -2227,7 +2227,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Samengevoegde thema-scripts voor een proxy host */
+        /** Combined theme scripts for a proxy host */
         get: operations["public_host_js"];
         put?: never;
         post?: never;
@@ -2244,7 +2244,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Stylus UserCSS van de live versie, op de hostnaam van de gekoppelde dienst */
+        /** Stylus UserCSS of the live version, on the host name of the linked service */
         get: operations["public_theme_userstyle"];
         put?: never;
         post?: never;
@@ -2261,7 +2261,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Gepubliceerde CSS van een thema */
+        /** Published CSS of a theme */
         get: operations["public_css"];
         put?: never;
         post?: never;
@@ -2278,7 +2278,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Gepubliceerde CSS (`{slug}`) of een vaste versie (`{slug}@{n}`) */
+        /** Published CSS (`{slug}`) or a fixed version (`{slug}@{n}`) */
         get: operations["public_theme_css"];
         put?: never;
         post?: never;
@@ -2296,24 +2296,24 @@ export interface components {
         AgentCleanupRequest: {
             /**
              * Days
-             * @description Niet meer gezien door ClusterForge sinds.
+             * @description No longer seen by ClusterForge since.
              * @default 30
              */
             days: number;
         };
         /**
          * AgentCleanupResult
-         * @description Wat het opruimen van oude agent-snapshots weghaalde.
+         * @description What the cleanup of old agent snapshots removed.
          */
         AgentCleanupResult: {
             /**
              * Snapshots
-             * @description Verwijderde snapshots (met hun vorige versies).
+             * @description Deleted snapshots (with their previous versions).
              */
             snapshots: number;
             /**
              * Services
-             * @description Diensten die daarna leeg waren en ook weg zijn.
+             * @description Services that were empty afterwards and are gone too.
              */
             services: number;
         };
@@ -2322,7 +2322,7 @@ export interface components {
             /**
              * Snapshot Id
              * Format: uuid
-             * @description De snapshot om in de editor tegen te previewen.
+             * @description The snapshot to preview against in the editor.
              */
             snapshot_id: string;
             /**
@@ -2334,97 +2334,97 @@ export interface components {
             hostname: string;
             /**
              * Page
-             * @description Naam van de pagina (uit het bestand, of opgegeven).
+             * @description Name of the page (from the file, or given).
              */
             page: string;
             /**
              * Service Created
-             * @description Er is een nieuwe dienst voor de host gemaakt.
+             * @description A new service was created for the host.
              */
             service_created: boolean;
             /**
              * Stylesheets
-             * @description Gelinkte stylesheets uit de upload.
+             * @description Linked stylesheets from the upload.
              */
             stylesheets: number;
             /**
              * Inlined Files
-             * @description Afbeeldingen en fonts die in de pagina zijn gezet.
+             * @description Images and fonts embedded in the page.
              */
             inlined_files: number;
             /**
              * Missing Stylesheets
-             * @description Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`.
+             * @description Linked CSS that was not in the upload (the preview loads nothing from the network); upload a zip with the folder `<name>_files` instead.
              */
             missing_stylesheets: string[];
             /**
              * Detected Url
-             * @description Adres van de pagina, als het erin staat.
+             * @description Address of the page, if it is included.
              */
             detected_url: string | null;
             /**
              * Unchanged
-             * @description HTML en CSS waren dezelfde als de vorige keer: alleen `checked_at` is bijgewerkt, de snapshot (en de editor-preview) bleef staan.
+             * @description HTML and CSS were the same as last time: only `checked_at` was updated, the snapshot (and the editor preview) stayed.
              */
             unchanged: boolean;
             /**
              * Host Check Started
-             * @description De pagina veranderde (bv. na een app-update): de thema-controle van alle hosts is meteen gestart, in plaats van pas bij de volgende ronde. False als er niets veranderde of er al een controle liep.
+             * @description The page changed (for example after an app update): the theme check of all hosts started at once, instead of at the next round. False when nothing changed or a check was already running.
              * @default false
              */
             host_check_started: boolean;
             /**
              * Version Changed
-             * @description V1: de agent meldde een andere app-versie dan de vorige keer.
+             * @description The agent reported a different app version than last time.
              * @default false
              */
             version_changed: boolean;
-            /** @description V4: bij een versiewissel schreef cssthema meteen het automatische blok in de draft van de thema's van deze dienst (niets gepubliceerd). Leeg als er geen vorige versie was om mee te vergelijken. */
+            /** @description On a version change, cssthema wrote the automatic block into the draft of the themes of this service right away (nothing published). Empty when there was no previous version to compare with. */
             version_proposal?: components["schemas"]["VersionProposal"] | null;
         };
         /**
          * AgentSource
-         * @description Waar een snapshot van een agent (ClusterForge) vandaan kwam.
+         * @description Where a snapshot from an agent (ClusterForge) came from.
          */
         AgentSource: {
             /**
              * System
-             * @description Het systeem van de agent, nu altijd `clusterforge`.
+             * @description The system of the agent, now always `clusterforge`.
              */
             system: string;
             /**
              * App
-             * @description App van de node (template), bv. `npm`.
+             * @description App of the node (template), for example `npm`.
              */
             app?: string | null;
             /**
              * App Version
-             * @description Versie van die app.
+             * @description Version of that app.
              */
             app_version?: string | null;
             /**
              * Node
-             * @description Node die de pagina ophaalde.
+             * @description Node that fetched the page.
              */
             node?: string | null;
             /**
              * Cluster
-             * @description Cluster van die node.
+             * @description Cluster of that node.
              */
             cluster?: string | null;
             /**
              * Path
-             * @description Pad dat de agent opvroeg, bv. `/login`.
+             * @description Path the agent requested, for example `/login`.
              */
             path?: string | null;
             /**
              * Checked At
-             * @description Laatste keer dat de agent de pagina aanleverde.
+             * @description Last time the agent delivered the page.
              */
             checked_at?: string | null;
             /**
              * Changed At
-             * @description Laatste keer dat de HTML of CSS echt anders was.
+             * @description Last time the HTML or CSS was really different.
              */
             changed_at?: string | null;
         };
@@ -2457,12 +2457,12 @@ export interface components {
         AnalysisComponent: {
             /**
              * Name
-             * @description Soort: navigatie, zijbalk, knop, kaart, login, …
+             * @description Kind: navigation, sidebar, button, card, login, …
              */
             name: string;
             /**
              * Selector
-             * @description Voorbeeld-selector uit de pagina.
+             * @description Example selector from the page.
              */
             selector: string;
             /** Count */
@@ -2515,7 +2515,7 @@ export interface components {
             created_at: string;
             /**
              * Secret
-             * @description Het volledige token `ct_<prefix>_<geheim>`; alleen in dit antwoord.
+             * @description The full token `ct_<prefix>_<secret>`; only in this response.
              */
             secret: string;
         };
@@ -2556,7 +2556,7 @@ export interface components {
         };
         /**
          * ApiKeyScope
-         * @description Scopes voor API-keys (docs/05 § 2); afgedwongen met een CHECK op api_keys.scopes.
+         * @description Scopes for API keys; enforced with a CHECK on api_keys.scopes.
          * @enum {string}
          */
         ApiKeyScope: "themes:read" | "themes:write" | "themes:publish" | "services:read" | "services:write" | "discovery:run" | "ai:generate" | "audit:read" | "snapshots:push";
@@ -2571,17 +2571,17 @@ export interface components {
             name: string;
             /**
              * Score
-             * @description Hoe zeker: punten van de herkenning (minstens 3).
+             * @description How certain: points of the recognition (at least 3).
              */
             score: number;
             /**
              * Pitfalls
-             * @description Bekende valkuilen bij een thema voor deze app.
+             * @description Known pitfalls of a theme for this app.
              */
             pitfalls: string[];
             /**
              * Root Selectors
-             * @description Goede startpunten voor selectors.
+             * @description Good starting points for selectors.
              */
             root_selectors: string[];
         };
@@ -2589,7 +2589,7 @@ export interface components {
         AppearanceUpdate: {
             /**
              * Accent
-             * @description `#rrggbb` of null.
+             * @description `#rrggbb` or null.
              */
             accent?: string | null;
             /**
@@ -2600,32 +2600,32 @@ export interface components {
         };
         /**
          * AppearanceView
-         * @description Wat het dashboard toepast; alles leeg of uit = zoals voorheen.
+         * @description What the dashboard applies; everything empty or off = as before.
          */
         AppearanceView: {
             /**
              * Accent
-             * @description `#rrggbb`, of null: het eigen accent.
+             * @description `#rrggbb`, or null: the default accent.
              */
             accent?: string | null;
             /**
              * Background On
-             * @description De achtergrondfoto staat aan (als er een is).
+             * @description The background photo is on (if there is one).
              */
             background_on: boolean;
             /**
              * Logo Url
-             * @description Het logo, of null.
+             * @description The logo, or null.
              */
             logo_url?: string | null;
             /**
              * Background Url
-             * @description De achtergrond, of null (geen foto, of uitgezet).
+             * @description The background, or null (no photo, or switched off).
              */
             background_url?: string | null;
             /**
              * Has Background
-             * @description Er is een achtergrondfoto bewaard (ook als hij uit staat).
+             * @description A background photo is saved (also when it is off).
              */
             has_background: boolean;
         };
@@ -2665,7 +2665,7 @@ export interface components {
             items: components["schemas"]["AuditEntry"][];
             /**
              * Next Before Id
-             * @description Geef mee als `before_id` voor de volgende (oudere) pagina.
+             * @description Pass as `before_id` for the next (older) page.
              */
             next_before_id?: number | null;
         };
@@ -2689,19 +2689,19 @@ export interface components {
             mfa_setup_required: boolean;
             /**
              * Sso Available
-             * @description Authentik staat aan als extra aanmeldweg (S4).
+             * @description Authentik is on as an extra way to sign in.
              * @default false
              */
             sso_available: boolean;
             /**
              * Sso Linked
-             * @description Dit account kan via Authentik binnen (gekoppeld, of via Authentik ontstaan).
+             * @description This account can sign in through Authentik (linked, or created through Authentik).
              * @default false
              */
             sso_linked: boolean;
             /**
              * Local Login
-             * @description Dit account heeft een lokaal wachtwoord (en MFA).
+             * @description This account has a local password (and MFA).
              * @default false
              */
             local_login: boolean;
@@ -2716,7 +2716,7 @@ export interface components {
             role: string;
             /**
              * Language
-             * @description Gekozen taal van het dashboard; null = standaardtaal.
+             * @description Chosen language of the dashboard; null = default language.
              */
             language?: string | null;
         };
@@ -2724,17 +2724,17 @@ export interface components {
         Body_agent_snapshots_push: {
             /**
              * File
-             * @description Zip met index.html en index_files/
+             * @description Zip with index.html and index_files/
              */
             file: string;
             /**
              * Hostname
-             * @description Publieke host van de app
+             * @description Public host of the app
              */
             hostname: string;
             /**
              * Page
-             * @description Naam van de pagina
+             * @description Name of the page
              * @default start
              */
             page: string;
@@ -2748,7 +2748,7 @@ export interface components {
             cluster?: string | null;
             /**
              * Path
-             * @description Opgevraagd pad
+             * @description Requested path
              */
             path?: string | null;
         };
@@ -2756,7 +2756,7 @@ export interface components {
         Body_appearance_image_put: {
             /**
              * File
-             * @description PNG, JPEG of WebP
+             * @description PNG, JPEG or WebP
              */
             file: string;
         };
@@ -2764,7 +2764,7 @@ export interface components {
         Body_captures_import: {
             /**
              * File
-             * @description Zip (of een deel) van vastleggen.py
+             * @description Zip (or a part) from vastleggen.py
              */
             file: string;
         };
@@ -2772,17 +2772,17 @@ export interface components {
         Body_pages_upload: {
             /**
              * File
-             * @description De pagina (.html), of een zip met de pagina en zijn map
+             * @description The page (.html), or a zip with the page and its folder
              */
             file: string;
             /**
              * Hostname
-             * @description Host van de app; anders uit de pagina
+             * @description Host of the app; otherwise from the page
              */
             hostname?: string | null;
             /**
              * Page
-             * @description Naam van de pagina; anders de bestandsnaam
+             * @description Name of the page; otherwise the file name
              */
             page?: string | null;
         };
@@ -2790,17 +2790,17 @@ export interface components {
         Body_scripts_upload: {
             /**
              * File
-             * @description `.js`, hoogstens 512 KB, UTF-8
+             * @description `.js`, at most 512 KB, UTF-8
              */
             file: string;
             /**
              * Name
-             * @description Naam (en URL `/<naam>.js`); standaard de bestandsnaam zonder `.js`. Wordt genormaliseerd zoals een slug: `Netwerk Achtergrond` → `netwerk-achtergrond`.
+             * @description Name (and URL `/<name>.js`); the file name without `.js` by default. Normalised like a slug: `Netwerk Achtergrond` → `netwerk-achtergrond`.
              */
             name?: string | null;
             /**
              * Replace
-             * @description Een bestaand script vervangen (200); de vorige versie gaat naar `.scripts-archief/`. Zonder: 409 `script_conflict`.
+             * @description Replace an existing script (200); the previous version goes to `.scripts-archief/`. Without it: 409 `script_conflict`.
              * @default false
              */
             replace: boolean;
@@ -2809,24 +2809,24 @@ export interface components {
         Body_themes_import: {
             /**
              * File
-             * @description `.css` of `.cssthema.zip`
+             * @description `.css` or `.cssthema.zip`
              */
             file: string;
             /**
              * On Conflict
-             * @description Slug bestaat al: `rename` (`-2`, `-3`, …), `new_version` (nieuwe draft en versie op het bestaande thema; niets als de CSS gelijk is aan de laatste versie) of `fail` (409).
+             * @description Slug already exists: `rename` (`-2`, `-3`, …), `new_version` (new draft and version on the existing theme; nothing when the CSS equals the last version) or `fail` (409).
              * @default rename
              * @enum {string}
              */
             on_conflict: "rename" | "new_version" | "fail";
             /**
              * Publish
-             * @description `.css`: v1 meteen live (standaard niet). Bundel: standaard de live versie uit het manifest; `false` publiceert niets, `true` desnoods de laatste versie.
+             * @description `.css`: v1 live right away (not by default). Bundle: the live version from the manifest by default; `false` publishes nothing, `true` the last version if need be.
              */
             publish?: boolean | null;
             /**
              * Name
-             * @description Naam (en slug).
+             * @description Name (and slug).
              */
             name?: string | null;
         };
@@ -2836,7 +2836,7 @@ export interface components {
             version: string;
             /**
              * Commit
-             * @description Volledige commit-SHA, of null.
+             * @description Full commit SHA, or null.
              */
             commit?: string | null;
             /** Commit Short */
@@ -2845,7 +2845,7 @@ export interface components {
             built_at?: string | null;
             /**
              * Built At Source
-             * @description build: BUILD_DATE van de image; commit: datum van de commit (zonder build).
+             * @description build: BUILD_DATE of the image; commit: date of the commit (without a build).
              */
             built_at_source?: ("build" | "commit") | null;
         };
@@ -2862,7 +2862,7 @@ export interface components {
             name: string;
             /**
              * Outcome
-             * @description `ready` (droge run: zou gebeuren), `published`, `discarded`, `skipped` (niets te doen of intussen gewijzigd) of `failed` (bv. lint-fouten).
+             * @description `ready` (dry run: would happen), `published`, `discarded`, `skipped` (nothing to do or changed in the meantime) or `failed` (for example lint errors).
              * @enum {string}
              */
             outcome: "ready" | "published" | "discarded" | "skipped" | "failed";
@@ -2870,12 +2870,12 @@ export interface components {
             reason?: string | null;
             /**
              * Lock Version
-             * @description Huidige lock_version (na de actie), voor een volgende stap.
+             * @description Current lock_version (after the action), for a next step.
              */
             lock_version?: number | null;
             /**
              * Version Number
-             * @description Nieuwe versie bij publiceren.
+             * @description New version when publishing.
              */
             version_number?: number | null;
         };
@@ -2883,24 +2883,24 @@ export interface components {
         BulkDraftRequest: {
             /**
              * Action
-             * @description `publish`: de draft wordt een nieuwe live versie. `discard`: de draft gaat terug naar de live versie (inclusief palet); er wordt niets gepubliceerd.
+             * @description `publish`: the draft becomes a new live version. `discard`: the draft goes back to the live version (including the palette); nothing is published.
              * @enum {string}
              */
             action: "publish" | "discard";
             /**
              * Themes
-             * @description Welke thema's. Leeg (null) = alle actieve thema's met een gewijzigde draft.
+             * @description Which themes. Empty (null) = all active themes with a changed draft.
              */
             themes?: components["schemas"]["BulkDraftTarget"][] | null;
             /**
              * Dry Run
-             * @description Alleen tonen wat er zou gebeuren (voor de bevestiging); standaard aan.
+             * @description Only show what would happen (for the confirmation); on by default.
              * @default true
              */
             dry_run: boolean;
             /**
              * Message
-             * @description Versiebericht bij publiceren.
+             * @description Version message when publishing.
              */
             message?: string | null;
         };
@@ -2935,7 +2935,7 @@ export interface components {
             id: string;
             /**
              * Lock Version
-             * @description lock_version die je in de bevestiging zag; wijkt het thema intussen af, dan wordt het overgeslagen. Leeg = de huidige draft, wat die ook is.
+             * @description lock_version you saw in the confirmation; if the theme differs in the meantime, it is skipped. Empty = the current draft, whatever it is.
              */
             lock_version?: number | null;
         };
@@ -2943,27 +2943,27 @@ export interface components {
         CaptureImportResult: {
             /**
              * Services Created
-             * @description Hostnamen van nieuwe diensten.
+             * @description Host names of new services.
              */
             services_created: string[];
             /**
              * Services Updated
-             * @description Hostnamen van bestaande diensten.
+             * @description Host names of existing services.
              */
             services_updated: string[];
             /**
              * Snapshots
-             * @description Aantal pagina's met een snapshot.
+             * @description Number of pages with a snapshot.
              */
             snapshots: number;
             /**
              * Without Snapshot
-             * @description Hostnamen zonder snapshot.html (bv. de app antwoordde niet): alleen status en screenshots.
+             * @description Host names without snapshot.html (for example the app did not respond): only status and screenshots.
              */
             without_snapshot: string[];
             /**
              * Kept Previous
-             * @description Pagina's (hostnaam, of `hostnaam/pagina`) waarvan de vorige snapshot bleef staan: de nieuwe opname mislukte (fout, geen html, Authentik-login of http-5xx) en gaf alleen haar status en tijd (zonder tijd in info.json die van de import).
+             * @description Pages (host name, or `host name/page`) whose previous snapshot stayed: the new capture failed (error, no html, Authentik sign-in or http 5xx) and only gave its status and time (without a time in info.json, that of the import).
              */
             kept_previous?: string[];
             /** Skipped */
@@ -2980,7 +2980,7 @@ export interface components {
         Confirmed: {
             /**
              * Expires In
-             * @description Zoveel seconden kan je scripts wijzigen.
+             * @description For this many seconds you can change scripts.
              */
             expires_in: number;
         };
@@ -2999,21 +2999,21 @@ export interface components {
             event: string;
             /**
              * Exception
-             * @description Traceback, geheimen gemaskeerd.
+             * @description Traceback, secrets masked.
              */
             exception?: string | null;
             /** Host */
             host?: string | null;
             /**
              * Rol
-             * @description api of worker.
+             * @description api or worker.
              */
             rol?: string | null;
             /** Request Id */
             request_id?: string | null;
             /**
              * Extra
-             * @description Overige logvelden.
+             * @description Other log fields.
              */
             extra?: {
                 [key: string]: unknown;
@@ -3023,17 +3023,17 @@ export interface components {
         CrashLog: {
             /**
              * Enabled
-             * @description Fouten van api en worker worden bijgehouden.
+             * @description Errors of the api and the worker are recorded.
              */
             enabled: boolean;
             /**
              * Total
-             * @description Aantal bewaarde fouten (hoogstens 500 per proces).
+             * @description Number of stored errors (at most 500 per process).
              */
             total: number;
             /**
              * Entries
-             * @description De nieuwste fouten (hoogstens 100).
+             * @description The newest errors (at most 100).
              */
             entries: components["schemas"]["CrashEntry"][];
         };
@@ -3055,12 +3055,12 @@ export interface components {
             name: string;
             /**
              * Matches
-             * @description Aantal regels in de draft met de zoekterm.
+             * @description Number of lines in the draft with the search term.
              */
             matches: number;
             /**
              * Lines
-             * @description De eerste regels met de zoekterm (max. 5).
+             * @description The first lines with the search term (at most 5).
              */
             lines: components["schemas"]["CssSearchLine"][];
         };
@@ -3068,12 +3068,12 @@ export interface components {
         CssSearchLine: {
             /**
              * Line
-             * @description Regelnummer in de draft (vanaf 1).
+             * @description Line number in the draft (from 1).
              */
             line: number;
             /**
              * Text
-             * @description De regel, ingekort tot 200 tekens.
+             * @description The line, shortened to 200 characters.
              */
             text: string;
         };
@@ -3085,7 +3085,7 @@ export interface components {
             items: components["schemas"]["CssSearchHit"][];
             /**
              * Truncated
-             * @description Er zijn meer thema's dan `limit` met de zoekterm.
+             * @description There are more themes than `limit` with the search term.
              */
             truncated: boolean;
         };
@@ -3095,13 +3095,13 @@ export interface components {
             hostname: string;
             /**
              * Standaard
-             * @description Leeg = standaard van de app.
+             * @description Empty = default of the app.
              * @default
              */
             standaard: string;
             /**
              * Vast
-             * @description Gebruiker kan niet wisselen (data-vast).
+             * @description The user cannot switch (data-vast).
              * @default false
              */
             vast: boolean;
@@ -3116,7 +3116,7 @@ export interface components {
             extra_js?: string[];
             /**
              * Alg
-             * @description Ook de alg-*-stapel van de pagina Hosts.
+             * @description Also the alg-* stack of the Hosts page.
              * @default false
              */
             alg: boolean;
@@ -3158,24 +3158,24 @@ export interface components {
             description: string;
             /**
              * Scheme
-             * @description dark of light
+             * @description dark or light
              */
             scheme: string;
             /**
              * Source
-             * @description ingebouwd of palet
+             * @description built-in or palette
              */
             source: string;
             /**
              * Tokens
-             * @description --ct-*-waarden zonder voorvoegsel
+             * @description --ct-* values without the prefix
              */
             tokens: {
                 [key: string]: string;
             };
             /**
              * Tokens Light
-             * @description Alleen auto: de waarden bij een licht systeem.
+             * @description Auto only: the values for a light system.
              */
             tokens_light?: {
                 [key: string]: string;
@@ -3185,21 +3185,21 @@ export interface components {
         Dashboard: {
             /**
              * Themes Total
-             * @description Niet-verwijderde thema's.
+             * @description Themes that are not deleted.
              */
             themes_total: number;
             /** Themes Published */
             themes_published: number;
             /**
              * Themes Draft Dirty
-             * @description Thema's met niet-gepubliceerde wijzigingen.
+             * @description Themes with unpublished changes.
              */
             themes_draft_dirty: number;
             /** Themes Deleted */
             themes_deleted: number;
             /**
              * Themes Draft Stale
-             * @description Waarvan de draft al 7 dagen of langer niet wijzigde en niet gepubliceerd is.
+             * @description Of which the draft has not changed for 7 days or longer and is not published.
              * @default 0
              */
             themes_draft_stale: number;
@@ -3207,7 +3207,7 @@ export interface components {
             palettes_total: number;
             /**
              * Recent
-             * @description De 5 laatst gewijzigde thema's.
+             * @description The 5 most recently changed themes.
              */
             recent: components["schemas"]["Theme"][];
             local_files: components["schemas"]["LocalFilesSummary"];
@@ -3218,7 +3218,7 @@ export interface components {
             language: string;
             /**
              * Source
-             * @description omgeving: DEFAULT_LANGUAGE (hier alleen-lezen); dashboard: hier bewaard.
+             * @description omgeving: DEFAULT_LANGUAGE (read-only here); dashboard: saved here.
              * @enum {string}
              */
             source: "omgeving" | "dashboard" | "standaard";
@@ -3239,7 +3239,7 @@ export interface components {
         DiskInfo: {
             /**
              * Name
-             * @description Waarvoor de map dient, bv. `css-files`.
+             * @description What the folder is for, for example `css-files`.
              */
             name: string;
             /** Path */
@@ -3284,23 +3284,23 @@ export interface components {
         };
         /**
          * EmailPreview
-         * @description Een e-mailtemplate van het themapakket, ingevuld met voorbeeldgegevens (R2-4).
+         * @description An email template of the theme package, filled in with example data.
          */
         EmailPreview: {
             /**
              * Name
-             * @description Bestandsnaam, bv. cssthema-wachtwoord-vergeten.html
+             * @description File name, for example cssthema-wachtwoord-vergeten.html
              */
             name: string;
             /**
              * Html
-             * @description De mail als HTML, met voorbeeldgegevens in plaats van {{ }}.
+             * @description The email as HTML, with example data instead of {{ }}.
              */
             html: string;
         };
         /**
          * EtagState
-         * @description Huidige toestand van een thema, meegestuurd bij 412 (docs/05 § 5.1).
+         * @description Current state of a theme, sent along with 412.
          */
         EtagState: {
             /**
@@ -3343,13 +3343,13 @@ export interface components {
         HostBinding: {
             /**
              * Hostname
-             * @description Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.
+             * @description Host name of the proxy host, or `*` for every host without its own binding.
              * @example proxmox100.example.com
              */
             hostname: string;
             /**
              * Styles
-             * @description Thema-slugs of namen van bestanden in css-files (zonder `.css`), in laadvolgorde. Een bestand in css-files gaat voor op een thema met dezelfde naam, zoals in nginx.
+             * @description Theme slugs or names of files in css-files (without `.css`), in load order. A file in css-files takes precedence over a theme with the same name, as in nginx.
              * @example [
              *       "algemeen",
              *       "alg-proxmox"
@@ -3358,7 +3358,7 @@ export interface components {
             styles?: string[];
             /**
              * Scripts
-             * @description Thema-scripts (zonder `.js`), bv. leeg voor een wachtwoordkluis.
+             * @description Theme scripts (without `.js`), for example empty for a password vault.
              * @example [
              *       "algemeen"
              *     ]
@@ -3366,7 +3366,7 @@ export interface components {
             scripts?: string[];
             /**
              * Enabled
-             * @description Uit: de host krijgt niets, ook niet `*`.
+             * @description Off: the host gets nothing, not even `*`.
              * @default true
              */
             enabled: boolean;
@@ -3379,7 +3379,7 @@ export interface components {
             id: string;
             /**
              * Css Url
-             * @description Publieke URL van de samengevoegde CSS van deze host.
+             * @description Public URL of the combined CSS of this host.
              * @example https://css.example.com/host/proxmox100.example.com.css
              */
             css_url: string;
@@ -3400,13 +3400,13 @@ export interface components {
         HostBindingInput: {
             /**
              * Hostname
-             * @description Hostnaam van de proxy host, of `*` voor elke host zonder eigen koppeling.
+             * @description Host name of the proxy host, or `*` for every host without its own binding.
              * @example proxmox100.example.com
              */
             hostname: string;
             /**
              * Styles
-             * @description Thema-slugs of namen van bestanden in css-files (zonder `.css`), in laadvolgorde. Een bestand in css-files gaat voor op een thema met dezelfde naam, zoals in nginx.
+             * @description Theme slugs or names of files in css-files (without `.css`), in load order. A file in css-files takes precedence over a theme with the same name, as in nginx.
              * @example [
              *       "algemeen",
              *       "alg-proxmox"
@@ -3415,7 +3415,7 @@ export interface components {
             styles?: string[];
             /**
              * Scripts
-             * @description Thema-scripts (zonder `.js`), bv. leeg voor een wachtwoordkluis.
+             * @description Theme scripts (without `.js`), for example empty for a password vault.
              * @example [
              *       "algemeen"
              *     ]
@@ -3423,7 +3423,7 @@ export interface components {
             scripts?: string[];
             /**
              * Enabled
-             * @description Uit: de host krijgt niets, ook niet `*`.
+             * @description Off: the host gets nothing, not even `*`.
              * @default true
              */
             enabled: boolean;
@@ -3432,12 +3432,12 @@ export interface components {
         };
         /**
          * HostBulkRequest
-         * @description Eén wijziging voor veel hosts tegelijk, bv. een kleurvariant overal toevoegen.
+         * @description One change for many hosts at once, for example adding a colour variant everywhere.
          */
         HostBulkRequest: {
             /**
              * Hostnames
-             * @description De koppelingen om aan te passen; null: alle (ook `*`).
+             * @description The bindings to change; null: all (also `*`).
              * @example [
              *       "proxmox100.example.com",
              *       "*"
@@ -3446,13 +3446,13 @@ export interface components {
             hostnames?: string[] | null;
             /**
              * Action
-             * @description `add` (achteraan), `remove`, `replace` (`name` door `replacement`), `enable` of `disable`.
+             * @description `add` (at the end), `remove`, `replace` (`name` by `replacement`), `enable` or `disable`.
              * @enum {string}
              */
             action: "add" | "remove" | "replace" | "enable" | "disable";
             /**
              * Kind
-             * @description Voor add/remove/replace: thema's of scripts.
+             * @description For add/remove/replace: themes or scripts.
              * @default styles
              * @enum {string}
              */
@@ -3472,17 +3472,17 @@ export interface components {
         HostBulkResult: {
             /**
              * Changed
-             * @description Aangepast; hun bundels zijn ververst.
+             * @description Changed; their bundles are refreshed.
              */
             changed: string[];
             /**
              * Unchanged
-             * @description Al zoals gevraagd (of de naam stond er niet in).
+             * @description Already as requested (or the name was not in it).
              */
             unchanged: string[];
             /**
              * Skipped
-             * @description Niet aangepast: geen koppeling, uitgesloten host of te veel namen.
+             * @description Not changed: no binding, excluded host or too many names.
              */
             skipped: components["schemas"]["HostBulkSkipped"][];
         };
@@ -3516,14 +3516,14 @@ export interface components {
             checked_at: string;
             /**
              * Content Encoding
-             * @description Alleen bij `no_rule` doordat de app haar HTML comprimeert (zonder compressie staat het thema er wel): de Content-Encoding van dat antwoord (bv. `gzip`); anders null.
+             * @description Only with `no_rule` because the app compresses its HTML (without compression the theme is there): the Content-Encoding of that response (for example `gzip`); otherwise null.
              */
             content_encoding?: string | null;
-            /** @description Alleen als de pagina zelf gelezen kon worden (geen login). */
+            /** @description Only if the page itself could be read (no sign-in). */
             drift?: components["schemas"]["HostDrift"] | null;
             /**
              * Per App
-             * @description Alleen bij `per_app_rule`: de vingerafdruk van het vaste blok in de pagina.
+             * @description Only with `per_app_rule`: the fingerprint of the fixed block in the page.
              */
             per_app?: string | null;
         };
@@ -3531,7 +3531,7 @@ export interface components {
         HostCheckRequest: {
             /**
              * Hostnames
-             * @description Alleen deze hosts opnieuw controleren (R3-2); null of geen body = alle.
+             * @description Only check these hosts again; null or no body = all.
              */
             hostnames?: string[] | null;
         };
@@ -3539,36 +3539,36 @@ export interface components {
         HostCheckStarted: {
             /**
              * Started
-             * @description False als er al een controle loopt.
+             * @description False when a check is already running.
              */
             started: boolean;
         };
         /**
          * HostDrift
-         * @description Breekt een app-update het thema? Vergelijking met de basis (de eerste goede controle,
-         *     of de pagina die je laatst aanvaardde).
+         * @description Does an app update break the theme? Comparison with the base (the first good check,
+         *     or the page you accepted last).
          */
         HostDrift: {
             /**
              * Status
-             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @description `new`: first check, now the base; `same`: app not changed; `updated`: app changed, the theme still finds everything (reported once); `broken`: classes/ids of the theme are no longer in the page (stays until you accept).
              * @enum {string}
              */
             status: "new" | "same" | "updated" | "broken";
             /**
              * Missing
-             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             * @description Classes/ids from the theme that were in the page in the base but are not now.
              */
             missing?: string[];
             /**
              * Checked Tokens
-             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @description How many classes/ids of the theme were in the base page.
              * @default 0
              */
             checked_tokens: number;
             /**
              * Fingerprint
-             * @description Hash van de scripts/stylesheets van de app.
+             * @description Hash of the scripts/stylesheets of the app.
              */
             fingerprint: string;
             /** Baseline Fingerprint */
@@ -3579,12 +3579,12 @@ export interface components {
             baseline_generator?: string | null;
             /**
              * Version
-             * @description Herkende app-versie (generator-meta of versienummer in de asset-URL's).
+             * @description Recognised app version (generator meta or version number in the asset URLs).
              */
             version?: string | null;
             /**
              * Baseline Version
-             * @description App-versie van de basispagina.
+             * @description App version of the base page.
              */
             baseline_version?: string | null;
         };
@@ -3592,7 +3592,7 @@ export interface components {
         HostDriftAccept: {
             /**
              * Hostnames
-             * @description null: alle hosts met een gebroken thema.
+             * @description null: all hosts with a broken theme.
              */
             hostnames?: string[] | null;
         };
@@ -3605,24 +3605,24 @@ export interface components {
         HostDriftEntry: {
             /**
              * Status
-             * @description `new`: eerste controle, nu de basis; `same`: app niet veranderd; `updated`: app veranderd, het thema vindt alles nog terug (één keer gemeld); `broken`: klassen/id's van het thema staan niet meer in de pagina (blijft tot je aanvaardt).
+             * @description `new`: first check, now the base; `same`: app not changed; `updated`: app changed, the theme still finds everything (reported once); `broken`: classes/ids of the theme are no longer in the page (stays until you accept).
              * @enum {string}
              */
             status: "new" | "same" | "updated" | "broken";
             /**
              * Missing
-             * @description Klassen/id's uit het thema die in de basis wel en nu niet in de pagina staan.
+             * @description Classes/ids from the theme that were in the page in the base but are not now.
              */
             missing?: string[];
             /**
              * Checked Tokens
-             * @description Hoeveel klassen/id's van het thema in de basispagina stonden.
+             * @description How many classes/ids of the theme were in the base page.
              * @default 0
              */
             checked_tokens: number;
             /**
              * Fingerprint
-             * @description Hash van de scripts/stylesheets van de app.
+             * @description Hash of the scripts/stylesheets of the app.
              */
             fingerprint: string;
             /** Baseline Fingerprint */
@@ -3633,12 +3633,12 @@ export interface components {
             baseline_generator?: string | null;
             /**
              * Version
-             * @description Herkende app-versie (generator-meta of versienummer in de asset-URL's).
+             * @description Recognised app version (generator meta or version number in the asset URLs).
              */
             version?: string | null;
             /**
              * Baseline Version
-             * @description App-versie van de basispagina.
+             * @description App version of the base page.
              */
             baseline_version?: string | null;
             /** Hostname */
@@ -3655,7 +3655,7 @@ export interface components {
             hostname: string;
             /**
              * Status
-             * @description `broken`/`updated`: nieuwe melding van de controle; `accepted`: nieuwe basis.
+             * @description `broken`/`updated`: new report from the check; `accepted`: new base.
              * @enum {string}
              */
             status: "broken" | "updated" | "accepted";
@@ -3675,7 +3675,7 @@ export interface components {
         };
         /**
          * HostDriftOverview
-         * @description Voor Zabbix, Uptime Kuma of een script: welke hosts een app-update meldt.
+         * @description For Zabbix, Uptime Kuma or a script: which hosts report an app update.
          */
         HostDriftOverview: {
             /** Broken */
@@ -3684,14 +3684,14 @@ export interface components {
             updated: components["schemas"]["HostDriftEntry"][];
             /**
              * Checked
-             * @description Hosts waarvan de pagina gelezen kon worden.
+             * @description Hosts whose page could be read.
              */
             checked: number;
             /** Check Finished At */
             check_finished_at: string | null;
             /**
              * History
-             * @description De laatste 50 meldingen, nieuwste eerst.
+             * @description The last 50 notifications, newest first.
              */
             history?: components["schemas"]["HostDriftEvent"][];
         };
@@ -3701,20 +3701,20 @@ export interface components {
             hostname: string;
             /**
              * Bound
-             * @description Heeft een eigen koppeling (anders volgt de host `*`).
+             * @description Has its own binding (otherwise the host follows `*`).
              */
             bound: boolean;
             /** Enabled */
             enabled: boolean;
             /**
              * Level
-             * @description Samenvatting van ontbrekende onderdelen en controle.
+             * @description Summary of missing parts and the check.
              * @enum {string}
              */
             level: "ok" | "warn" | "error" | "unknown";
             /**
              * Last Seen
-             * @description Wanneer een browser `/host/<host>.css` laatst ophaalde (± 1 minuut).
+             * @description When a browser last fetched `/host/<host>.css` (± 1 minute).
              */
             last_seen: string | null;
             /** Missing Styles */
@@ -3724,22 +3724,22 @@ export interface components {
             check: components["schemas"]["HostCheck"] | null;
             /**
              * Stale
-             * @description Eigen, ingeschakelde koppeling, maar nooit of al 14 dagen niet geladen (niveau minstens `warn`).
+             * @description Own, enabled binding, but never loaded or not for 14 days (level at least `warn`).
              */
             stale?: boolean;
             /**
              * Service
-             * @description Hostnaam van een geïmporteerde dienst: zonder eigen koppeling volgt hij `*` en wordt hij ook gecontroleerd.
+             * @description Host name of an imported service: without its own binding it follows `*` and is checked too.
              */
             service?: boolean;
             /**
              * Excluded
-             * @description Krijgt nooit iets (DASHBOARD_HOST, het CSS-domein of EXCLUDED_HOSTS).
+             * @description Never gets anything (DASHBOARD_HOST, the CSS domain or EXCLUDED_HOSTS).
              */
             excluded?: boolean;
             /**
              * Lint
-             * @description Z5: scanlijnen, overlays over de hele pagina of twee basisthema's in de stapel (niveau minstens `warn`).
+             * @description Scan lines, overlays over the whole page or two base themes in the stack (level at least `warn`).
              */
             lint?: components["schemas"]["HostLint"][];
         };
@@ -3747,7 +3747,7 @@ export interface components {
         HostHealthOverview: {
             /**
              * Hosts
-             * @description `*` eerst, dan eigen koppelingen, dan de rest.
+             * @description `*` first, then own bindings, then the rest.
              */
             hosts: components["schemas"]["HostHealth"][];
             /** Check Running */
@@ -3761,12 +3761,12 @@ export interface components {
         HostImportRequest: {
             /**
              * Text
-             * @description NPM-config met `# <hostnaam>` boven elke `sub_filter`-regel, bv. de inhoud van npm-sub_filter-per-dienst.conf.
+             * @description NPM config with `# <host name>` above each `sub_filter` line, for example the content of npm-sub_filter-per-dienst.conf.
              */
             text: string;
             /**
              * Replace
-             * @description Bestaande koppelingen overschrijven (thema's en scripts); anders overslaan.
+             * @description Overwrite existing bindings (themes and scripts); otherwise skip them.
              * @default true
              */
             replace: boolean;
@@ -3791,7 +3791,7 @@ export interface components {
         };
         /**
          * HostLint
-         * @description Z5: iets in de bundel van de host dat er niet thuishoort.
+         * @description Something in the bundle of the host that does not belong there.
          */
         HostLint: {
             /**
@@ -3801,7 +3801,7 @@ export interface components {
             code: "scanlijnen" | "overlay" | "dubbele_basis" | "script_syntax";
             /**
              * Style
-             * @description Naam in de stapel.
+             * @description Name in the stack.
              */
             style: string;
             /** Detail */
@@ -3809,21 +3809,21 @@ export interface components {
         };
         /**
          * HostNpmConfig
-         * @description Het vaste Advanced-blok voor één proxy host (knop "NPM-config kopiëren").
+         * @description The fixed Advanced block for one proxy host (button "Copy NPM config").
          */
         HostNpmConfig: {
             /** Hostname */
             hostname: string;
             /**
              * Matched
-             * @description De koppeling die geldt: de host zelf, `*`, of null (geen koppeling).
+             * @description The binding that applies: the host itself, `*`, or null (no binding).
              */
             matched: string | null;
             /** Enabled */
             enabled: boolean;
             /**
              * Excluded
-             * @description DASHBOARD_HOST, CSS-domein of EXCLUDED_HOSTS.
+             * @description DASHBOARD_HOST, CSS domain or EXCLUDED_HOSTS.
              */
             excluded: boolean;
             /**
@@ -3835,24 +3835,24 @@ export interface components {
             styles: string[];
             /**
              * Scripts
-             * @description Wat de koppeling heeft; zie `block` voor wat erin staat.
+             * @description What the binding has; see `block` for what is in it.
              */
             scripts: string[];
             /**
              * Integrity
-             * @description Per script de SRI-waarde (`sha384-…`) van de inhoud op de server.
+             * @description Per script the SRI value (`sha384-…`) of the content on the server.
              */
             integrity?: {
                 [key: string]: string;
             };
             /**
              * Fingerprint
-             * @description Staat in het blok; de hostcontrole vergelijkt hem.
+             * @description Is in the block; the host check compares it.
              */
             fingerprint: string;
             /**
              * Block
-             * @description Het blok voor Advanced (server-niveau), tussen `# cssthema…` en `# /cssthema`. Leeg als de host niets krijgt (zie `reason`).
+             * @description The block for Advanced (server level), between `# cssthema…` and `# /cssthema`. Empty when the host gets nothing (see `reason`).
              */
             block: string;
             /**
@@ -3862,22 +3862,22 @@ export interface components {
             reason: string;
             /**
              * Missing
-             * @description Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).
+             * @description Themes and scripts (`name.js`) that are not on the server (the link returns 404).
              */
             missing?: string[];
         };
         /**
          * HostNpmOverview
-         * @description Alle koppelingen zoals `regel.py --per-app` ze nodig heeft.
+         * @description All bindings as `regel.py --per-app` needs them.
          */
         HostNpmOverview: {
             /** Public Base Url */
             public_base_url: string;
-            /** @description De koppeling `*`, of null. */
+            /** @description The binding `*`, or null. */
             default: components["schemas"]["HostResolved"] | null;
             /**
              * Hosts
-             * @description Elke eigen koppeling (zonder `*`).
+             * @description Every own binding (without `*`).
              */
             hosts: components["schemas"]["HostResolved"][];
             /** Excluded Hosts */
@@ -3887,32 +3887,32 @@ export interface components {
         HostOptions: {
             /**
              * Styles
-             * @description Gepubliceerde thema's en CSS-bestanden in css-files (zonder `.css`).
+             * @description Published themes and CSS files in css-files (without `.css`).
              */
             styles: string[];
             /**
              * Scripts
-             * @description Scripts in css-files (zonder `.js`).
+             * @description Scripts in css-files (without `.js`).
              */
             scripts: string[];
             /**
              * Snippet
-             * @description Het blok voor Advanced (server-niveau) van elke proxy host in NPM, tussen `# cssthema…` en `# /cssthema`.
+             * @description The block for Advanced (server level) of every proxy host in NPM, between `# cssthema…` and `# /cssthema`.
              */
             snippet: string;
             /**
              * Snippet Own Domain
-             * @description Variant via `/alg-thema/` op het eigen domein, alleen CSS, voor apps waarvan de CSP het CSS-domein weigert (met de `location ^~ /alg-thema/` erin).
+             * @description Variant through `/alg-thema/` on the own domain, CSS only, for apps whose CSP refuses the CSS domain (with the `location ^~ /alg-thema/` in it).
              */
             snippet_own_domain: string;
             /**
              * Snippet Own Domain Script
-             * @description Dezelfde variant met het script erbij, voor apps die alleen scripts van een ander domein weigeren. Nooit voor een wachtwoordkluis: het script draait daar same-origin.
+             * @description The same variant with the script added, for apps that only refuse scripts from another domain. Never for a password vault: the script runs same-origin there.
              */
             snippet_own_domain_script?: string;
             /**
              * Excluded Hosts
-             * @description Hosts die nooit iets krijgen (DASHBOARD_HOST, de host van PUBLIC_BASE_URL en EXCLUDED_HOSTS): de regel hoort daar niet.
+             * @description Hosts that never get anything (DASHBOARD_HOST, the host of PUBLIC_BASE_URL and EXCLUDED_HOSTS): the rule does not belong there.
              */
             excluded_hosts?: string[];
         };
@@ -3928,7 +3928,7 @@ export interface components {
             scripts: string[];
             /**
              * Integrity
-             * @description Per script de SRI-waarde (`sha384-…`) van de inhoud op de server.
+             * @description Per script the SRI value (`sha384-…`) of the content on the server.
              */
             integrity?: {
                 [key: string]: string;
@@ -3937,7 +3937,7 @@ export interface components {
             fingerprint: string;
             /**
              * Missing
-             * @description Thema's en scripts (`naam.js`) die niet op de server staan (link geeft 404).
+             * @description Themes and scripts (`name.js`) that are not on the server (the link returns 404).
              */
             missing?: string[];
         };
@@ -3947,18 +3947,18 @@ export interface components {
             hostname: string;
             /**
              * Action
-             * @description `create` (nieuwe koppeling), `update`, `unchanged` of `skip` (met reden).
+             * @description `create` (new binding), `update`, `unchanged` or `skip` (with a reason).
              * @enum {string}
              */
             action: "create" | "update" | "unchanged" | "skip";
             /**
              * App
-             * @description Herkende app (bv. Proxmox VE), anders null.
+             * @description Recognised app (for example Proxmox VE), otherwise null.
              */
             app: string | null;
-            /** @description Nu; null zonder eigen koppeling. */
+            /** @description Now; null without an own binding. */
             before: components["schemas"]["HuisstijlStack"] | null;
-            /** @description Met de huisstijl; null bij `skip`. */
+            /** @description With the house style; null with `skip`. */
             after: components["schemas"]["HuisstijlStack"] | null;
             /** Reason */
             reason?: string | null;
@@ -3967,55 +3967,55 @@ export interface components {
         HuisstijlPlan: {
             /**
              * Applied
-             * @description True als de wijzigingen zijn doorgevoerd.
+             * @description True when the changes were applied.
              */
             applied: boolean;
             /**
              * Hosts
-             * @description `*` eerst, dan op naam.
+             * @description `*` first, then by name.
              */
             hosts: components["schemas"]["HuisstijlHost"][];
             /**
              * Publish
-             * @description Thema's en scripts die nog niet op de server staan en uit de repo (themes/) gepubliceerd worden bij toepassen (bij `applied`: die zijn gepubliceerd).
+             * @description Themes and scripts that are not on the server yet and are published from the repository (themes/) when applying (with `applied`: those were published).
              */
             publish: string[];
             /**
              * Missing
-             * @description Namen die niet op de server en niet in de repo staan: die hosts tonen een melding in hun bundel tot je ze uploadt.
+             * @description Names that are neither on the server nor in the repository: those hosts show a notice in their bundle until you upload them.
              */
             missing: string[];
         };
         /**
          * HuisstijlRequest
-         * @description Huisstijl op alle hosts: eerst zonder `apply` (droge run), dan met de getoonde hosts.
+         * @description House style on all hosts: first without `apply` (dry run), then with the hosts shown.
          */
         HuisstijlRequest: {
             /**
              * Apply
-             * @description False: alleen tonen wat er zou veranderen (droge run). True: toepassen.
+             * @description False: only show what would change (dry run). True: apply.
              * @default false
              */
             apply: boolean;
             /**
              * Remove
-             * @description True: de huisstijl weer weghalen (`huisstijl` en `hs-*` uit elke koppeling).
+             * @description True: remove the house style again (`huisstijl` and `hs-*` from every binding).
              * @default false
              */
             remove: boolean;
             /**
              * Hostnames
-             * @description Bij `apply`: alleen deze hosts (zoals de droge run ze toonde); null: alle.
+             * @description With `apply`: only these hosts (as the dry run showed them); null: all.
              */
             hostnames?: string[] | null;
             /**
              * Extra Hostnames
-             * @description Extra hosts om mee te nemen, bv. de proxy hosts uit NPM (Hosts > Uit NPM).
+             * @description Extra hosts to include, for example the proxy hosts from NPM (Hosts > From NPM).
              */
             extra_hostnames?: string[] | null;
             /**
              * Light
-             * @description Licht/donker: `auto` volgt de systeeminstelling van het toestel (alg-var-auto), `licht` is altijd licht (alg-var-licht), `uit` haalt de lichte variant weg; null laat hem zoals hij is.
+             * @description Light/dark: `auto` follows the system setting of the device (alg-var-auto), `licht` is always light (alg-var-licht), `uit` removes the light variant; null leaves it as it is.
              */
             light?: ("auto" | "licht" | "uit") | null;
         };
@@ -4028,7 +4028,7 @@ export interface components {
         };
         /**
          * IdentityConfirm
-         * @description Wachtwoord en MFA-code opnieuw, vóór een gevoelige stap (S4, scripts).
+         * @description Password and MFA code again, before a sensitive step (scripts).
          */
         IdentityConfirm: {
             /** Password */
@@ -4061,19 +4061,19 @@ export interface components {
             latest_version_number: number;
             /**
              * Lock Version
-             * @description Voor `If-Match: "lv-<n>"` bij de volgende wijziging.
+             * @description For `If-Match: "lv-<n>"` with the next change.
              */
             lock_version: number;
             /**
              * Draft Dirty
-             * @description De draft (of het gekoppelde palet) verschilt van de live versie; zonder live versie: de draft is niet leeg.
+             * @description The draft (or the linked palette) differs from the live version; without a live version: the draft is not empty.
              */
             draft_dirty: boolean;
             /** Draft Size Bytes */
             draft_size_bytes: number;
             /**
              * Untested
-             * @description De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.
+             * @description The header of the draft says "NOT tested" (for example only the sign-in page of the app was captured). Shown as a warning on the dashboard.
              * @default false
              */
             untested: boolean;
@@ -4087,7 +4087,7 @@ export interface components {
             public_url: string;
             /**
              * Shadowed By File
-             * @description Er staat een handgemaakt bestand `<slug>.css` in de css-files-map; nginx serveert dat in plaats van dit thema.
+             * @description There is a hand-made file `<slug>.css` in the css-files folder; nginx serves it instead of this theme.
              */
             shadowed_by_file: boolean;
             /** Deleted At */
@@ -4107,13 +4107,13 @@ export interface components {
             source_file: string;
             /**
              * Archive Error
-             * @description Het bestand is niet gearchiveerd (mislukt, of het thema is niet live); het blijft voorgaan op het thema.
+             * @description The file was not archived (failed, or the theme is not live); it still takes precedence over the theme.
              */
             archive_error?: string | null;
         };
         /**
          * InstallInfo
-         * @description Wie deze installatie beheert. Teksten maakt het dashboard (vertaald) uit deze velden.
+         * @description Who manages this installation. The dashboard makes the (translated) texts from these fields.
          */
         InstallInfo: {
             /**
@@ -4123,39 +4123,39 @@ export interface components {
             mode: "clusterforge" | "debian" | "docker" | "handmatig";
             /**
              * Source
-             * @description omgeving: INSTALL_BEHEER; detectie: afgeleid uit bestanden op de server.
+             * @description omgeving: INSTALL_BEHEER; detectie: derived from files on the server.
              * @enum {string}
              */
             source: "omgeving" | "detectie";
             /**
              * Marker
-             * @description Het bestand waaraan het herkend werd.
+             * @description The file by which it was recognised.
              */
             marker?: string | null;
             /**
              * Self Update
-             * @description De knop Bijwerken werkt hier.
+             * @description The Update button works here.
              */
             self_update: boolean;
             /**
              * Missing
-             * @description Debian: bestanden van de zelfupdate die nog ontbreken (install.sh opnieuw).
+             * @description Debian: files of the self-update that are still missing (run install.sh again).
              */
             missing?: string[];
             /**
              * App Dir
-             * @description Map van de code op de server.
+             * @description Folder of the code on the server.
              */
             app_dir: string;
             /**
              * Update Command
-             * @description Commando om met de hand bij te werken (Docker, Debian).
+             * @description Command to update by hand (Docker, Debian).
              */
             update_command?: string | null;
         };
         /**
          * LintFailedProblem
-         * @description 422 `theme_lint_failed`: `errors[]` bevat de lint-fouten (docs/05 § 2).
+         * @description 422 `theme_lint_failed`: `errors[]` holds the lint errors.
          */
         LintFailedProblem: {
             /** Type */
@@ -4202,7 +4202,7 @@ export interface components {
         LintRequest: {
             /**
              * Css
-             * @description Standaard: de opgeslagen draft.
+             * @description By default: the saved draft.
              */
             css?: string | null;
         };
@@ -4218,7 +4218,7 @@ export interface components {
             size_bytes: number;
             /**
              * Unmatched Selectors
-             * @description Selectors zonder match in de snapshot (fase 2).
+             * @description Selectors without a match in the snapshot.
              */
             unmatched_selectors?: string[];
         };
@@ -4231,7 +4231,7 @@ export interface components {
             name: string;
             /**
              * Slug
-             * @description De slug die het thema zou krijgen (als geldig).
+             * @description The slug the theme would get (if valid).
              */
             slug: string | null;
             /** Size Bytes */
@@ -4245,12 +4245,12 @@ export interface components {
             importable: boolean;
             /**
              * Reason
-             * @description Waarom niet importeerbaar.
+             * @description Why it cannot be imported.
              */
             reason?: string | null;
             /**
              * Theme Id
-             * @description Bestaand thema met dezelfde slug.
+             * @description Existing theme with the same slug.
              */
             theme_id?: string | null;
         };
@@ -4268,12 +4268,12 @@ export interface components {
             dir: string;
             /**
              * Total
-             * @description Aantal handgemaakte .css-bestanden in de map.
+             * @description Number of hand-made .css files in the folder.
              */
             total: number;
             /**
              * Importable
-             * @description Waarvan direct als thema te importeren.
+             * @description Of which can be imported directly as a theme.
              */
             importable: number;
         };
@@ -4288,7 +4288,7 @@ export interface components {
             publish: boolean;
             /**
              * Archive
-             * @description Verplaats het bestand na de import naar `.geimporteerd/`, zodat nginx naar het thema doorvalt. Alleen als het thema live is (`publish`); anders blijft het bestand staan en staat de reden in `archive_error`.
+             * @description Move the file to `.geimporteerd/` after the import, so nginx falls through to the theme. Only when the theme is live (`publish`); otherwise the file stays and the reason is in `archive_error`.
              * @default true
              */
             archive: boolean;
@@ -4335,7 +4335,7 @@ export interface components {
         LogoutResult: {
             /**
              * Redirect To
-             * @description Stuur de browser hierheen om ook bij Authentik af te melden (R3-6), of null.
+             * @description Send the browser here to sign out of Authentik as well, or null.
              */
             redirect_to?: string | null;
         };
@@ -4345,7 +4345,7 @@ export interface components {
             name: string;
             /**
              * Version
-             * @description Alleen voor wie aangemeld is: een versie helpt een aanvaller.
+             * @description Only for signed-in users: a version helps an attacker.
              */
             version?: string | null;
             /** Environment */
@@ -4361,11 +4361,11 @@ export interface components {
             ai_enabled: boolean;
             /**
              * Default Language
-             * @description Standaardtaal van het dashboard voor wie zelf niets koos.
+             * @description Default language of the dashboard for those who chose nothing themselves.
              * @default en
              */
             default_language: string;
-            /** @description Uiterlijk van LookForge (accent, achtergrond, logo); null = het eigen. */
+            /** @description LookForge appearance (accent, background, logo); null = the default. */
             appearance?: components["schemas"]["AppearanceView"] | null;
         };
         /** MfaConfirm */
@@ -4393,35 +4393,35 @@ export interface components {
         };
         /**
          * NpmFetchRequest
-         * @description Inloggen bij NPM en de proxy hosts lezen. Niets hiervan wordt bewaard.
+         * @description Sign in to NPM and read the proxy hosts. Nothing of this is stored.
          */
         NpmFetchRequest: {
             /**
              * Base Url
-             * @description Adres van de beheerpagina van NPM.
+             * @description Address of the NPM admin page.
              * @example http://192.0.2.10:81
              */
             base_url: string;
             /**
              * Identity
-             * @description E-mailadres in NPM.
+             * @description Email address in NPM.
              * @default
              */
             identity: string;
             /**
              * Secret
-             * @description Wachtwoord (niet bewaard).
+             * @description Password (not stored).
              * @default
              */
             secret: string;
             /**
              * Challenge Token
-             * @description Uit het eerste antwoord als NPM 2FA vraagt.
+             * @description From the first response when NPM asks for 2FA.
              */
             challenge_token?: string | null;
             /**
              * Code
-             * @description Code uit de authenticator-app (bij 2FA).
+             * @description Code from the authenticator app (with 2FA).
              */
             code?: string | null;
         };
@@ -4429,7 +4429,7 @@ export interface components {
         NpmFetchResult: {
             /**
              * Requires 2Fa
-             * @description True: stuur hetzelfde verzoek met `code` en dit token.
+             * @description True: send the same request with `code` and this token.
              */
             requires_2fa: boolean;
             /** Challenge Token */
@@ -4459,13 +4459,13 @@ export interface components {
             forward: string;
             /**
              * Rule
-             * @description `active`: de regel van cssthema staat erin; `outdated`: de regel met `$host` van vóór de hostnaamcontrole, opnieuw kopiëren; `old`: een eigen sub_filter naar .css/.js (oude manier); `none`: geen regel.
+             * @description `active`: the cssthema rule is in it; `outdated`: the rule with `$host` from before the host name check, copy it again; `old`: an own sub_filter to .css/.js (old way); `none`: no rule.
              * @enum {string}
              */
             rule: "active" | "outdated" | "old" | "none";
             /**
              * Excluded
-             * @description Krijgt nooit iets (EXCLUDED_HOSTS, dashboard, CSS-domein).
+             * @description Never gets anything (EXCLUDED_HOSTS, dashboard, CSS domain).
              */
             excluded: boolean;
         };
@@ -4473,7 +4473,7 @@ export interface components {
         NtfySettings: {
             /**
              * Active
-             * @description Gaan er meldingen weg (URL, topic en token ingevuld)?
+             * @description Are notifications sent (URL, topic and token filled in)?
              */
             active: boolean;
             /** Url */
@@ -4492,18 +4492,18 @@ export interface components {
             topic_source: "omgeving" | "dashboard" | "standaard" | "geen";
             /**
              * Token Set
-             * @description Er is een token (nooit zelf getoond).
+             * @description There is a token (never shown itself).
              */
             token_set: boolean;
             /**
              * Token Source
-             * @description omgeving: NTFY_TOKEN van ClusterForge; dashboard: hier bewaard; geen.
+             * @description omgeving: NTFY_TOKEN from ClusterForge; dashboard: saved here; geen.
              * @enum {string}
              */
             token_source: "omgeving" | "dashboard" | "standaard" | "geen";
             /**
              * Token Ok
-             * @description Het bewaarde token is leesbaar met de huidige sleutel.
+             * @description The saved token is readable with the current key.
              */
             token_ok: boolean;
             /**
@@ -4513,17 +4513,17 @@ export interface components {
             min_priority: "min" | "low" | "default" | "high" | "urgent";
             /**
              * Click Base
-             * @description Adres van het dashboard voor de link in een melding.
+             * @description Address of the dashboard for the link in a notification.
              */
             click_base: string;
             /**
              * Click Base Default
-             * @description Het adres waarop je het dashboard nu opent.
+             * @description The address at which you open the dashboard now.
              */
             click_base_default: string;
             /**
              * Open Problems
-             * @description Gemeld en nog niet opgelost.
+             * @description Reported and not resolved yet.
              */
             open_problems: components["schemas"]["OpenProblem"][];
         };
@@ -4547,12 +4547,12 @@ export interface components {
             min_priority: "min" | "low" | "default" | "high" | "urgent";
             /**
              * Token
-             * @description Leeg of weggelaten: het token blijft staan.
+             * @description Empty or left out: the token stays.
              */
             token?: string | null;
             /**
              * Clear Token
-             * @description Het bewaarde token wissen.
+             * @description Clear the saved token.
              * @default false
              */
             clear_token: boolean;
@@ -4571,7 +4571,7 @@ export interface components {
         };
         /**
          * OneTimePassword
-         * @description Eenmalig wachtwoord: alleen in dit antwoord, nergens anders te zien.
+         * @description One-time password: only in this response, not shown anywhere else.
          */
         OneTimePassword: {
             user: components["schemas"]["UserOut"];
@@ -4616,7 +4616,7 @@ export interface components {
             docs_url_source: "omgeving" | "dashboard" | "git" | "standaard";
             /**
              * Coffee Url
-             * @description Buy me a coffee-link.
+             * @description Buy me a coffee link.
              */
             coffee_url: string;
             /**
@@ -4626,7 +4626,7 @@ export interface components {
             coffee_url_source: "omgeving" | "dashboard" | "git" | "standaard";
             /**
              * Sponsor Url
-             * @description GitHub Sponsors-link.
+             * @description GitHub Sponsors link.
              * @default
              */
             sponsor_url: string;
@@ -4638,7 +4638,7 @@ export interface components {
             sponsor_url_source: "omgeving" | "dashboard" | "git" | "standaard";
             /**
              * Prerelease
-             * @description Ook prereleases tonen.
+             * @description Also show prereleases.
              */
             prerelease: boolean;
             /** Updated At */
@@ -4648,7 +4648,7 @@ export interface components {
         OverSettingsUpdate: {
             /**
              * Repo
-             * @description owner/naam; leeg = standaard.
+             * @description owner/name; empty = default.
              * @default
              */
             repo: string;
@@ -4664,13 +4664,13 @@ export interface components {
             docs_url: string;
             /**
              * Coffee Url
-             * @description Leeg = standaardlink.
+             * @description Empty = default link.
              * @default
              */
             coffee_url: string;
             /**
              * Sponsor Url
-             * @description Leeg = standaardlink.
+             * @description Empty = default link.
              * @default
              */
             sponsor_url: string;
@@ -4684,7 +4684,7 @@ export interface components {
         OwnLanguage: {
             /**
              * Language
-             * @description Taalcode zoals en of nl; null = standaardtaal.
+             * @description Language code such as en or nl; null = default language.
              */
             language?: string | null;
         };
@@ -4697,7 +4697,7 @@ export interface components {
             at: string;
             /**
              * Action
-             * @description `account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied`, `account.logout_everywhere`, `account.sso_linked`, `account.sso_unlinked` of `account.sso_denied`.
+             * @description `account.login`, `account.oidc_login`, `account.login_denied`, `account.oidc_denied`, `account.logout_everywhere`, `account.sso_linked`, `account.sso_unlinked` or `account.sso_denied`.
              */
             action: string;
             /** Ip */
@@ -4708,7 +4708,7 @@ export interface components {
             /**
              * Snapshot Id
              * Format: uuid
-             * @description De snapshot om in de editor tegen te previewen.
+             * @description The snapshot to preview against in the editor.
              */
             snapshot_id: string;
             /**
@@ -4720,32 +4720,32 @@ export interface components {
             hostname: string;
             /**
              * Page
-             * @description Naam van de pagina (uit het bestand, of opgegeven).
+             * @description Name of the page (from the file, or given).
              */
             page: string;
             /**
              * Service Created
-             * @description Er is een nieuwe dienst voor de host gemaakt.
+             * @description A new service was created for the host.
              */
             service_created: boolean;
             /**
              * Stylesheets
-             * @description Gelinkte stylesheets uit de upload.
+             * @description Linked stylesheets from the upload.
              */
             stylesheets: number;
             /**
              * Inlined Files
-             * @description Afbeeldingen en fonts die in de pagina zijn gezet.
+             * @description Images and fonts embedded in the page.
              */
             inlined_files: number;
             /**
              * Missing Stylesheets
-             * @description Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`.
+             * @description Linked CSS that was not in the upload (the preview loads nothing from the network); upload a zip with the folder `<name>_files` instead.
              */
             missing_stylesheets: string[];
             /**
              * Detected Url
-             * @description Adres van de pagina, als het erin staat.
+             * @description Address of the page, if it is included.
              */
             detected_url: string | null;
         };
@@ -4762,7 +4762,7 @@ export interface components {
             name: string;
             /**
              * Tokens
-             * @description Design tokens; in gecompileerde CSS als `--ct-<naam>`.
+             * @description Design tokens; in compiled CSS as `--ct-<name>`.
              * @example {
              *       "bg": "#2e3440",
              *       "fg": "#eceff4",
@@ -4776,17 +4776,17 @@ export interface components {
             is_builtin: boolean;
             /**
              * Theme Count
-             * @description Aantal (niet-verwijderde) thema's met dit palet.
+             * @description Number of (not deleted) themes with this palette.
              */
             theme_count: number;
             /**
              * Published
-             * @description Staat (een versie van) dit palet in de themaset?
+             * @description Is (a version of) this palette in the theme set?
              */
             published: boolean;
             /**
              * Publish Pending
-             * @description Naam of tokens verschillen van wat in de themaset staat.
+             * @description Name or tokens differ from what is in the theme set.
              */
             publish_pending: boolean;
             /**
@@ -4801,19 +4801,19 @@ export interface components {
             name: string;
             /**
              * Slug
-             * @description Leeg: uit de naam.
+             * @description Empty: from the name.
              */
             slug?: string | null;
             /**
              * Tokens
-             * @description Leeg met `from_palette_id`: de tokens van dat palet.
+             * @description Empty with `from_palette_id`: the tokens of that palette.
              */
             tokens?: {
                 [key: string]: string;
             } | null;
             /**
              * From Palette Id
-             * @description Dupliceren.
+             * @description Duplicate.
              */
             from_palette_id?: string | null;
         };
@@ -4845,13 +4845,13 @@ export interface components {
             enabled: boolean;
             /**
              * Experimental
-             * @description Nog niet stabiel (label).
+             * @description Not stable yet (label).
              * @default false
              */
             experimental: boolean;
             /**
              * Source
-             * @description omgeving: vast uit via PLUGINS_UIT (hier niet te wijzigen); dashboard: door een admin uitgezet; standaard: aan.
+             * @description omgeving: off for good through PLUGINS_UIT (cannot be changed here); dashboard: switched off by an admin; standaard: on.
              * @enum {string}
              */
             source: "standaard" | "dashboard" | "omgeving";
@@ -4891,33 +4891,33 @@ export interface components {
             hostname: string;
             /**
              * Binding
-             * @description De koppeling die voor de host geldt: de host zelf, `*`, of null (geen).
+             * @description The binding that applies to the host: the host itself, `*`, or null (none).
              */
             binding: string | null;
             /**
              * Enabled
-             * @description false: de koppeling staat uit, de host krijgt niets.
+             * @description false: the binding is off, the host gets nothing.
              */
             enabled: boolean;
             /**
              * Excluded
-             * @description De host krijgt nooit iets: het dashboard, de host van PUBLIC_BASE_URL of EXCLUDED_HOSTS (dan ook `enabled` false).
+             * @description The host never gets anything: the dashboard, the host of PUBLIC_BASE_URL or EXCLUDED_HOSTS (then `enabled` is false too).
              * @default false
              */
             excluded: boolean;
             /**
              * Contains Theme
-             * @description Het bewerkte thema staat in de stapel. Zo niet, dan hoort de draft na `before` (`after` is dan leeg).
+             * @description The edited theme is in the stack. If not, the draft belongs after `before` (`after` is then empty).
              */
             contains_theme: boolean;
             /**
              * Before
-             * @description Onderdelen vóór het bewerkte thema.
+             * @description Parts before the edited theme.
              */
             before: components["schemas"]["StackPart"][];
             /**
              * After
-             * @description Onderdelen na het bewerkte thema (bv. framework-modules, een variant).
+             * @description Parts after the edited theme (for example framework modules, a variant).
              */
             after: components["schemas"]["StackPart"][];
         };
@@ -4950,7 +4950,7 @@ export interface components {
             message?: string | null;
             /**
              * Expected Lock Version
-             * @description lock_version van de draft die je publiceert.
+             * @description lock_version of the draft you publish.
              */
             expected_lock_version: number;
         };
@@ -4958,7 +4958,7 @@ export interface components {
         ReauthRequest: {
             /**
              * Purpose
-             * @description Waarvoor: een eigen wachtwoord kiezen, of scripts wijzigen.
+             * @description What for: choosing an own password, or changing scripts.
              * @default lokaal
              * @enum {string}
              */
@@ -4972,7 +4972,7 @@ export interface components {
             name: string;
             /**
              * Version
-             * @description Versie uit de tag (zonder v), of null.
+             * @description Version from the tag (without v), or null.
              */
             version: string | null;
             /** Published At */
@@ -4981,24 +4981,24 @@ export interface components {
             url: string;
             /**
              * Notes
-             * @description Release-notes (Markdown, als tekst getoond).
+             * @description Release notes (Markdown, shown as text).
              */
             notes: string;
             /** Prerelease */
             prerelease: boolean;
             /**
              * Branch
-             * @description De branch waarop de release gemaakt is (target_commitish).
+             * @description The branch the release was made on (target_commitish).
              */
             branch?: string | null;
             /**
              * Newer
-             * @description Nieuwer dan wat hier draait.
+             * @description Newer than what runs here.
              */
             newer: boolean;
             /**
              * Installable
-             * @description Een tag die de zelfupdate kan installeren.
+             * @description A tag that the self-update can install.
              */
             installable: boolean;
         };
@@ -5013,7 +5013,7 @@ export interface components {
             latest?: components["schemas"]["Release"] | null;
             /**
              * Latest Commit
-             * @description Exacte commit van de nieuwste release (voor ClusterForge > Versie).
+             * @description Exact commit of the newest release (for ClusterForge > Version).
              */
             latest_commit?: string | null;
             /** Update Available */
@@ -5022,7 +5022,7 @@ export interface components {
             releases: components["schemas"]["Release"][];
             /**
              * Error
-             * @description niet_gevonden: repo onbekend of privé; limiet: GitHub weigert even; onbereikbaar: geen verbinding; antwoord: onverwacht antwoord.
+             * @description niet_gevonden: repository unknown or private; limiet: GitHub refuses for a while; onbereikbaar: no connection; antwoord: unexpected response.
              */
             error?: ("niet_gevonden" | "limiet" | "onbereikbaar" | "antwoord") | null;
             /** Error Detail */
@@ -5030,7 +5030,7 @@ export interface components {
         };
         /**
          * RepoThemeUpdate
-         * @description Z4: een thema uit de repo (`themes/`) dat anders is dan zijn live versie.
+         * @description A theme from the repository (`themes/`) that differs from its live version.
          */
         RepoThemeUpdate: {
             /** Slug */
@@ -5042,17 +5042,17 @@ export interface components {
             theme_id: string;
             /**
              * Live Version
-             * @description Nummer van de live versie op de server.
+             * @description Number of the live version on the server.
              */
             live_version: number;
             /**
              * Source
-             * @description Bestand in de repo, bv. `apps/alg-zabbix.css`.
+             * @description File in the repository, for example `apps/alg-zabbix.css`.
              */
             source: string;
             /**
              * Draft Dirty
-             * @description De draft wijkt af van live: bijwerken zet de repo-versie ook in de draft.
+             * @description The draft differs from live: updating also puts the repository version in the draft.
              */
             draft_dirty: boolean;
         };
@@ -5072,7 +5072,7 @@ export interface components {
         ScriptFile: {
             /**
              * Name
-             * @description Naam zonder `.js`; ook het pad van de publieke URL (`/<name>.js`).
+             * @description Name without `.js`; also the path of the public URL (`/<name>.js`).
              * @example algemeen
              */
             name: string;
@@ -5090,18 +5090,18 @@ export interface components {
             modified_at: string;
             /**
              * Url
-             * @description Publieke URL (`PUBLIC_BASE_URL` + `/<name>.js`) voor de `<script>`-tag.
+             * @description Public URL (`PUBLIC_BASE_URL` + `/<name>.js`) for the `<script>` tag.
              * @example https://css.example.com/algemeen.js
              */
             url: string;
             /**
              * Sha256
-             * @description SHA-256 van de inhoud (hex); null als de api het bestand niet kan lezen.
+             * @description SHA-256 of the content (hex); null when the api cannot read the file.
              */
             sha256: string | null;
             /**
              * World Readable
-             * @description Leesbaar voor iedereen (modus o+r), dus ook voor nginx. Zo niet, dan geeft de publieke URL 403 (bv. een bestand dat met de hand met modus 0600 is gezet).
+             * @description Readable for everyone (mode o+r), so also for nginx. If not, the public URL returns 403 (for example a file set by hand with mode 0600).
              */
             world_readable: boolean;
         };
@@ -5122,18 +5122,18 @@ export interface components {
             base_url: string;
             /**
              * Snapshots
-             * @description Nieuwste eerst.
+             * @description Newest first.
              */
             snapshots: components["schemas"]["SnapshotSummary"][];
             /**
              * Themes
-             * @description Thema's voor deze dienst, op naam (R16-1).
+             * @description Themes for this service, by name.
              */
             themes: components["schemas"]["ServiceTheme"][];
         };
         /**
          * ServiceTheme
-         * @description Een (niet verwijderd) thema dat aan de dienst gekoppeld is (R16-1).
+         * @description A (not deleted) theme linked to the service.
          */
         ServiceTheme: {
             /**
@@ -5147,7 +5147,7 @@ export interface components {
             name: string;
             /**
              * By Name
-             * @description Niet gekoppeld maar herkend aan de slug (`alg-npm` → `npm.<domein>`, R17-1).
+             * @description Not linked but recognised by the slug (`alg-npm` → `npm.<domain>`).
              */
             by_name: boolean;
         };
@@ -5167,7 +5167,7 @@ export interface components {
             id: string;
             /** Hostname */
             hostname: string;
-            /** @description Herkende app (fase 2.8), of null. */
+            /** @description Recognised app, or null. */
             app: components["schemas"]["AppDetection"] | null;
             /** Frameworks */
             frameworks: string[];
@@ -5179,30 +5179,30 @@ export interface components {
             variable_count: number;
             /**
              * Classes
-             * @description Meest gebruikte classes (top 60).
+             * @description Most used classes (top 60).
              */
             classes: components["schemas"]["AnalysisItem"][];
             /**
              * Ids
-             * @description Id's (top 30).
+             * @description Ids (top 30).
              */
             ids: components["schemas"]["AnalysisItem"][];
             /**
              * Variables
-             * @description CSS-variabelen van de app (top 60; `count` is altijd 1).
+             * @description CSS variables of the app (top 60; `count` is always 1).
              */
             variables: components["schemas"]["AnalysisItem"][];
             /** Components */
             components: components["schemas"]["AnalysisComponent"][];
             /**
              * Structure
-             * @description Bovenste lagen van de body als `tag#id.class`, ingesprongen per niveau.
+             * @description Top layers of the body as `tag#id.class`, indented per level.
              */
             structure: string[];
         };
         /**
          * SnapshotChanges
-         * @description Wat veranderde aan de CSS tussen de vorige versie van een pagina en deze.
+         * @description What changed in the CSS between the previous version of a page and this one.
          */
         SnapshotChanges: {
             /**
@@ -5217,17 +5217,17 @@ export interface components {
             previous_id: string;
             /**
              * Previous Version
-             * @description App-versie van de vorige (ClusterForge).
+             * @description App version of the previous one (ClusterForge).
              */
             previous_version: string | null;
             /**
              * Version
-             * @description App-versie van deze snapshot (ClusterForge).
+             * @description App version of this snapshot (ClusterForge).
              */
             version: string | null;
             /**
              * Unified
-             * @description Unified diff van de stylesheets, één regel per CSS-regel.
+             * @description Unified diff of the stylesheets, one line per CSS rule.
              */
             unified: string;
             /** Added */
@@ -5236,32 +5236,32 @@ export interface components {
             removed: number;
             /**
              * Truncated
-             * @description Het verschil was te groot en is afgekapt.
+             * @description The difference was too large and was cut off.
              */
             truncated: boolean;
             /**
              * Classes Added
-             * @description Klassen die in de HTML bijkwamen (hoogstens 200, alfabetisch).
+             * @description Classes that were added to the HTML (at most 200, alphabetical).
              */
             classes_added?: string[];
             /**
              * Classes Removed
-             * @description Klassen die uit de HTML verdwenen (hoogstens 200, alfabetisch).
+             * @description Classes that disappeared from the HTML (at most 200, alphabetical).
              */
             classes_removed?: string[];
             /**
              * Themes
-             * @description Slugs van de thema's van deze dienst waartegen geanalyseerd is (V2).
+             * @description Slugs of the themes of this service that were analysed against.
              */
             themes?: string[];
             /**
              * Theme Missing
-             * @description Klassen/id's uit die thema's die in deze versie van de app weg zijn (V2).
+             * @description Classes/ids from those themes that are gone in this version of the app.
              */
             theme_missing?: string[];
             /**
              * Uncovered
-             * @description Nieuwe lichte regels van de app die de thema's niet dekken (V2, max. 100).
+             * @description New light rules of the app that the themes do not cover (at most 100).
              */
             uncovered?: components["schemas"]["UncoveredRule"][];
         };
@@ -5285,12 +5285,12 @@ export interface components {
             url: string;
             /**
              * Html
-             * @description snapshot.html zoals vastgelegd (zonder scripts).
+             * @description snapshot.html as captured (without scripts).
              */
             html: string;
             /**
              * Stylesheets
-             * @description De CSS van de app, in de volgorde van de pagina.
+             * @description The CSS of the app, in the order of the page.
              */
             stylesheets: string[];
         };
@@ -5303,7 +5303,7 @@ export interface components {
             id: string;
             /**
              * Page
-             * @description Map in de zip: `start`, of de naam van een handmatige opname.
+             * @description Folder in the zip: `start`, or the name of a manual capture.
              */
             page: string;
             /** Page Kind */
@@ -5314,19 +5314,19 @@ export interface components {
             url: string;
             /**
              * Status
-             * @description Uit vastleggen.py: ok, inlogpagina, http-502, …
+             * @description From vastleggen.py: ok, sign-in page, http-502, …
              */
             status: string | null;
             /**
              * Has Document
-             * @description Er is een snapshot.html om tegen te previewen.
+             * @description There is a snapshot.html to preview against.
              */
             has_document: boolean;
             /** Frameworks */
             frameworks: string[];
             /**
              * App
-             * @description Herkende app (sleutel), of null.
+             * @description Recognised app (key), or null.
              */
             app?: string | null;
             /** Class Count */
@@ -5335,26 +5335,26 @@ export interface components {
             has_shadow_dom: boolean;
             /**
              * Theme Links
-             * @description Thema-bestanden die de app toen laadde.
+             * @description Theme files that the app loaded then.
              */
             theme_links: string[];
             /** Csp Errors */
             csp_errors: number;
             /**
              * Screenshots
-             * @description `origineel`, `met_thema`, `mobiel` → URL van de afbeelding.
+             * @description `origineel`, `met_thema`, `mobiel` → URL of the image.
              */
             screenshots: {
                 [key: string]: string;
             };
             /**
              * Captured At
-             * @description Tijd van de laatste opname.
+             * @description Time of the last capture.
              */
             captured_at: string | null;
             /**
              * Document Captured At
-             * @description Alleen als een mislukte opname de vorige snapshot behield: wanneer het document en de screenshots vastgelegd zijn.
+             * @description Only when a failed capture kept the previous snapshot: when the document and the screenshots were captured.
              */
             document_captured_at?: string | null;
             /**
@@ -5364,13 +5364,13 @@ export interface components {
             imported_at: string;
             /**
              * Refetchable
-             * @description Via URL geïmporteerd: opnieuw op te halen met één klik.
+             * @description Imported by URL: can be fetched again with one click.
              * @default false
              */
             refetchable: boolean;
-            /** @description Gezet als een agent (ClusterForge) de pagina aanlevert. */
+            /** @description Set when an agent (ClusterForge) delivers the page. */
             agent?: components["schemas"]["AgentSource"] | null;
-            /** @description De app kreeg bij deze snapshot een nieuwe versie (V1); null als niet. */
+            /** @description The app got a new version with this snapshot; null if not. */
             version_change?: components["schemas"]["VersionChange"] | null;
         };
         /** SnowSettings */
@@ -5387,30 +5387,30 @@ export interface components {
         SnowTheme: {
             /**
              * Slug
-             * @description De slug van het thema.
+             * @description The slug of the theme.
              */
             slug: string;
             /**
              * Enabled
-             * @description Sneeuw aan voor hosts met dit thema.
+             * @description Snow on for hosts with this theme.
              * @default false
              */
             enabled: boolean;
             /**
              * Start
-             * @description Eerste dag, maand-dag (12-01).
+             * @description First day, month-day (12-01).
              * @default 12-01
              */
             start: string;
             /**
              * End
-             * @description Laatste dag, maand-dag (02-29).
+             * @description Last day, month-day (02-29).
              * @default 02-29
              */
             end: string;
             /**
              * Density
-             * @description Hoeveelheid: 1 is gewoon, 0.1 heel weinig, 3 veel.
+             * @description Amount: 1 is normal, 0.1 very little, 3 a lot.
              * @default 1
              */
             density: number;
@@ -5419,7 +5419,7 @@ export interface components {
         SsoLinkStart: {
             /**
              * Redirect To
-             * @description Stuur de browser hierheen (Authentik).
+             * @description Send the browser here (Authentik).
              */
             redirect_to: string;
         };
@@ -5427,13 +5427,13 @@ export interface components {
         SsoSettings: {
             /**
              * Source
-             * @description omgeving: OIDC_* in de env (alleen-lezen hier); dashboard: wat hier bewaard is staat aan; uit: Authentik staat niet aan.
+             * @description omgeving: OIDC_* in the env (read-only here); dashboard: what is saved here is on; uit: Authentik is not on.
              * @enum {string}
              */
             source: "omgeving" | "dashboard" | "uit";
             /**
              * Active
-             * @description Staat Authentik nu aan als extra aanmeldweg?
+             * @description Is Authentik now on as an extra way to sign in?
              */
             active: boolean;
             /** Auth Mode */
@@ -5446,32 +5446,32 @@ export interface components {
             client_id: string;
             /**
              * Secret Set
-             * @description Er is een client secret bewaard (nooit zelf getoond).
+             * @description A client secret is saved (never shown itself).
              */
             secret_set: boolean;
             /**
              * Secret Ok
-             * @description Het bewaarde secret is leesbaar met de huidige sleutel.
+             * @description The saved secret is readable with the current key.
              */
             secret_ok: boolean;
             /**
              * Redirect Uri
-             * @description Vaste redirect-URI; leeg = afgeleid van het adres.
+             * @description Fixed redirect URI; empty = derived from the address.
              */
             redirect_uri: string;
             /**
              * Redirect Uri Default
-             * @description De redirect-URI voor dit adres.
+             * @description The redirect URI for this address.
              */
             redirect_uri_default: string;
             /**
              * Launch Url
-             * @description Startadres voor de tegel in Authentik: meldt meteen aan via Authentik.
+             * @description Start address for the tile in Authentik: signs in through Authentik right away.
              */
             launch_url: string;
             /**
              * Linked Accounts
-             * @description Aantal actieve accounts dat via Authentik kan aanmelden (gekoppeld).
+             * @description Number of active accounts that can sign in through Authentik (linked).
              */
             linked_accounts: number;
             /** Admin Groups */
@@ -5503,7 +5503,7 @@ export interface components {
             client_id: string;
             /**
              * Client Secret
-             * @description Leeg of weggelaten: het bewaarde secret blijft staan.
+             * @description Empty or left out: the saved secret stays.
              */
             client_secret?: string | null;
             /**
@@ -5548,12 +5548,12 @@ export interface components {
             name: string;
             /**
              * Source
-             * @description `bestand`, `thema v<n>`, of leeg als het onderdeel niet gevonden is.
+             * @description `bestand`, `thema v<n>`, or empty when the part was not found.
              */
             source: string;
             /**
              * Css
-             * @description De CSS zoals de bundel `/host/<host>.css` hem levert; null = niet gevonden.
+             * @description The CSS as the bundle `/host/<host>.css` delivers it; null = not found.
              */
             css: string | null;
         };
@@ -5563,12 +5563,12 @@ export interface components {
             version: string;
             /**
              * Commit
-             * @description Commit van de draaiende code (BUILD_COMMIT of de checkout).
+             * @description Commit of the running code (BUILD_COMMIT or the checkout).
              */
             commit?: string | null;
             /**
              * Commit Short
-             * @description De eerste 7 tekens van commit.
+             * @description The first 7 characters of the commit.
              */
             commit_short?: string | null;
             /** Environment */
@@ -5583,7 +5583,7 @@ export interface components {
             database_bytes?: number | null;
             /**
              * Migration
-             * @description Huidige Alembic-revisie.
+             * @description Current Alembic revision.
              */
             migration?: string | null;
             /** Redis Version */
@@ -5598,45 +5598,45 @@ export interface components {
             disks: components["schemas"]["DiskInfo"][];
             /**
              * Backup Expected
-             * @description cssthema-backup hoort te draaien (installatie zonder Docker).
+             * @description cssthema-backup should run (installation without Docker).
              * @default false
              */
             backup_expected: boolean;
             /**
              * Backup At
-             * @description Laatste geslaagde back-up.
+             * @description Last successful backup.
              */
             backup_at?: string | null;
             /**
              * Installed At
-             * @description Wanneer de installatie begon (oudste gebruiker). Zonder back-up waarschuwt het dashboard pas als de eerste nachtelijke back-up had moeten lopen.
+             * @description When the installation started (oldest user). Without a backup, the dashboard only warns once the first nightly backup should have run.
              */
             installed_at?: string | null;
             /**
              * Backup Check At
-             * @description Laatste geslaagde proefterugzetting (cssthema-backup controleren).
+             * @description Last successful test restore (cssthema-backup verify).
              */
             backup_check_at?: string | null;
             /**
              * Backup Clusterforge
-             * @description ClusterForge maakt de back-up (cssthema-ctl.sh backup): die controleert de dump, maar doet geen proefterugzetting.
+             * @description ClusterForge makes the backup (cssthema-ctl.sh backup): it checks the dump, but does no test restore.
              * @default false
              */
             backup_clusterforge: boolean;
             /**
              * Sso Enabled
-             * @description Authentik staat aan als aanmeldweg.
+             * @description Authentik is on as a way to sign in.
              * @default false
              */
             sso_enabled: boolean;
             /**
              * Sso Reachable
-             * @description Authentik-discovery bereikbaar (null als Authentik uit staat).
+             * @description Authentik discovery reachable (null when Authentik is off).
              */
             sso_reachable?: boolean | null;
             /**
              * Sso Ms
-             * @description Duur van die controle in ms.
+             * @description Duration of that check in ms.
              */
             sso_ms?: number | null;
             /** Sso Error */
@@ -5646,17 +5646,17 @@ export interface components {
         Themaset: {
             /**
              * Domein
-             * @description Cookie-domein voor ct_thema (bv. .example.org); leeg = host.
+             * @description Cookie domain for ct_thema (for example .example.org); empty = host.
              */
             domein: string;
             /**
              * Bron
-             * @description Adres waar NPM /ct/ ophaalt; leeg = PUBLIC_BASE_URL.
+             * @description Address from which NPM fetches /ct/; empty = PUBLIC_BASE_URL.
              */
             bron: string;
             /**
              * Bron Standaard
-             * @description PUBLIC_BASE_URL van deze installatie.
+             * @description PUBLIC_BASE_URL of this installation.
              */
             bron_standaard: string;
             /** Themes */
@@ -5704,19 +5704,19 @@ export interface components {
             latest_version_number: number;
             /**
              * Lock Version
-             * @description Voor `If-Match: "lv-<n>"` bij de volgende wijziging.
+             * @description For `If-Match: "lv-<n>"` with the next change.
              */
             lock_version: number;
             /**
              * Draft Dirty
-             * @description De draft (of het gekoppelde palet) verschilt van de live versie; zonder live versie: de draft is niet leeg.
+             * @description The draft (or the linked palette) differs from the live version; without a live version: the draft is not empty.
              */
             draft_dirty: boolean;
             /** Draft Size Bytes */
             draft_size_bytes: number;
             /**
              * Untested
-             * @description De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.
+             * @description The header of the draft says "NOT tested" (for example only the sign-in page of the app was captured). Shown as a warning on the dashboard.
              * @default false
              */
             untested: boolean;
@@ -5730,7 +5730,7 @@ export interface components {
             public_url: string;
             /**
              * Shadowed By File
-             * @description Er staat een handgemaakt bestand `<slug>.css` in de css-files-map; nginx serveert dat in plaats van dit thema.
+             * @description There is a hand-made file `<slug>.css` in the css-files folder; nginx serves it instead of this theme.
              */
             shadowed_by_file: boolean;
             /** Deleted At */
@@ -5753,7 +5753,7 @@ export interface components {
             name: string;
             /**
              * Slug
-             * @description Standaard afgeleid van de naam.
+             * @description Derived from the name by default.
              */
             slug?: string | null;
             /** Description */
@@ -5766,14 +5766,14 @@ export interface components {
             tags?: string[];
             /**
              * Css
-             * @description Startinhoud van de draft.
+             * @description Initial content of the draft.
              */
             css?: string | null;
             template?: components["schemas"]["ThemeTemplate"] | null;
         };
         /**
          * ThemeIndexEntry
-         * @description Eén thema in de lichte lijst (`GET /themes/index`): genoeg voor keuzelijsten en tellingen.
+         * @description One theme in the light list (`GET /themes/index`): enough for drop-down lists and counts.
          */
         ThemeIndexEntry: {
             /**
@@ -5792,12 +5792,12 @@ export interface components {
             tags: string[];
             /**
              * Untested
-             * @description De kop van de draft meldt "NIET getest".
+             * @description The header of the draft says "NOT tested".
              */
             untested: boolean;
             /**
              * Published At
-             * @description Wanneer de live versie gepubliceerd is.
+             * @description When the live version was published.
              */
             published_at: string | null;
         };
@@ -5815,7 +5815,7 @@ export interface components {
         ThemeStatus: "draft" | "published" | "archived";
         /**
          * ThemeTemplate
-         * @description Startinhoud: leeg, de draft van een ander thema, of een versie van een thema.
+         * @description Initial content: empty, the draft of another theme, or a version of a theme.
          */
         ThemeTemplate: {
             /**
@@ -5826,7 +5826,7 @@ export interface components {
             kind: "empty" | "theme" | "version";
             /**
              * Id
-             * @description Thema-ID (bij `theme`/`version`).
+             * @description Theme ID (with `theme`/`version`).
              */
             id?: string | null;
             /** Version Number */
@@ -5834,7 +5834,7 @@ export interface components {
         };
         /**
          * ThemeUpdate
-         * @description Alleen de meegestuurde velden veranderen; `null` maakt een optioneel veld leeg.
+         * @description Only the fields sent change; `null` empties an optional field.
          */
         ThemeUpdate: {
             /** Name */
@@ -5856,23 +5856,23 @@ export interface components {
             theme: string;
             /**
              * Hostnames
-             * @description Hosts met een eigen koppeling (aan) die het thema bevat, op naam.
+             * @description Hosts with an own binding (on) that contains the theme, by name.
              */
             hostnames: string[];
             /**
              * Default
-             * @description De koppeling `*` (aan) bevat het thema: elke host zonder eigen koppeling.
+             * @description The binding `*` (on) contains the theme: every host without its own binding.
              */
             default: boolean;
             /**
              * Bound
-             * @description Alle hosts met een eigen koppeling, en de hosts die nooit iets krijgen (dashboard, CSS-domein, EXCLUDED_HOSTS); die vallen nooit terug op `*`.
+             * @description All hosts with their own binding, and the hosts that never get anything (dashboard, CSS domain, EXCLUDED_HOSTS); those never fall back to `*`.
              */
             bound: string[];
         };
         /**
          * UncoveredRule
-         * @description Nieuwe regel van de app die licht kleurt en die het thema niet kent (V2).
+         * @description New rule of the app that colours light and that the theme does not know.
          */
         UncoveredRule: {
             /** Selector */
@@ -5891,23 +5891,23 @@ export interface components {
         UpdateStart: {
             /**
              * Tag
-             * @description De release-tag, bv. v1.2.0.
+             * @description The release tag, for example v1.2.0.
              */
             tag: string;
             /**
              * Dry Run
-             * @description Alleen controleren wat er zou gebeuren; verandert niets.
+             * @description Only check what would happen; changes nothing.
              * @default false
              */
             dry_run: boolean;
             /**
              * Password
-             * @description Je wachtwoord, ter bevestiging.
+             * @description Your password, as confirmation.
              */
             password: string;
             /**
              * Code
-             * @description MFA-code, als ingesteld.
+             * @description MFA code, if set up.
              */
             code?: string | null;
         };
@@ -5929,7 +5929,7 @@ export interface components {
             dry_run: boolean;
             /**
              * Step
-             * @description De stap die nu loopt of het laatst liep.
+             * @description The step that is running now or ran last.
              */
             step?: string | null;
             /** Message */
@@ -5948,7 +5948,7 @@ export interface components {
             to_commit?: string | null;
             /**
              * Backup
-             * @description Map van de back-up vóór de update.
+             * @description Folder of the backup before the update.
              */
             backup?: string | null;
             /** Log */
@@ -5979,19 +5979,19 @@ export interface components {
             latest_version_number: number;
             /**
              * Lock Version
-             * @description Voor `If-Match: "lv-<n>"` bij de volgende wijziging.
+             * @description For `If-Match: "lv-<n>"` with the next change.
              */
             lock_version: number;
             /**
              * Draft Dirty
-             * @description De draft (of het gekoppelde palet) verschilt van de live versie; zonder live versie: de draft is niet leeg.
+             * @description The draft (or the linked palette) differs from the live version; without a live version: the draft is not empty.
              */
             draft_dirty: boolean;
             /** Draft Size Bytes */
             draft_size_bytes: number;
             /**
              * Untested
-             * @description De kop van de draft meldt "NIET getest" (bv. alleen de loginpagina van de app was vastgelegd). Op het dashboard als waarschuwing.
+             * @description The header of the draft says "NOT tested" (for example only the sign-in page of the app was captured). Shown as a warning on the dashboard.
              * @default false
              */
             untested: boolean;
@@ -6005,7 +6005,7 @@ export interface components {
             public_url: string;
             /**
              * Shadowed By File
-             * @description Er staat een handgemaakt bestand `<slug>.css` in de css-files-map; nginx serveert dat in plaats van dit thema.
+             * @description There is a hand-made file `<slug>.css` in the css-files folder; nginx serves it instead of this theme.
              */
             shadowed_by_file: boolean;
             /** Deleted At */
@@ -6023,7 +6023,7 @@ export interface components {
             updated_at: string;
             /**
              * Outcome
-             * @description `created`: nieuw thema (201). `new_version`: nieuwe draft en versie op het bestaande thema (200). `unchanged`: gelijk aan de laatste versie, er is niets veranderd (200).
+             * @description `created`: new theme (201). `new_version`: new draft and version on the existing theme (200). `unchanged`: equal to the last version, nothing changed (200).
              * @enum {string}
              */
             outcome: "created" | "new_version" | "unchanged";
@@ -6032,22 +6032,22 @@ export interface components {
         UrlImportRequest: {
             /**
              * Url
-             * @description Adres van de pagina, bv. https://proxmox.example.com/ of het LAN-adres van de app (http://192.0.2.20:8006/).
+             * @description Address of the page, for example https://proxmox.example.com/ or the LAN address of the app (http://192.0.2.20:8006/).
              */
             url: string;
             /**
              * Hostname
-             * @description Host van de app waar de snapshot bij hoort; anders de host uit de URL. Handig als je de app via haar LAN-adres ophaalt (langs Authentik heen).
+             * @description Host of the app the snapshot belongs to; otherwise the host from the URL. Useful when you fetch the app through its LAN address (bypassing Authentik).
              */
             hostname?: string | null;
             /**
              * Page
-             * @description Naam van de pagina.
+             * @description Name of the page.
              */
             page?: string | null;
             /**
              * Verify Tls
-             * @description Certificaat controleren (uit voor een zelfondertekend cert).
+             * @description Verify the certificate (off for a self-signed certificate).
              * @default true
              */
             verify_tls: boolean;
@@ -6057,7 +6057,7 @@ export interface components {
             /**
              * Snapshot Id
              * Format: uuid
-             * @description De snapshot om in de editor tegen te previewen.
+             * @description The snapshot to preview against in the editor.
              */
             snapshot_id: string;
             /**
@@ -6069,52 +6069,52 @@ export interface components {
             hostname: string;
             /**
              * Page
-             * @description Naam van de pagina (uit het bestand, of opgegeven).
+             * @description Name of the page (from the file, or given).
              */
             page: string;
             /**
              * Service Created
-             * @description Er is een nieuwe dienst voor de host gemaakt.
+             * @description A new service was created for the host.
              */
             service_created: boolean;
             /**
              * Stylesheets
-             * @description Gelinkte stylesheets uit de upload.
+             * @description Linked stylesheets from the upload.
              */
             stylesheets: number;
             /**
              * Inlined Files
-             * @description Afbeeldingen en fonts die in de pagina zijn gezet.
+             * @description Images and fonts embedded in the page.
              */
             inlined_files: number;
             /**
              * Missing Stylesheets
-             * @description Gelinkte CSS die niet in de upload zat (de preview laadt niets van het netwerk); upload dan een zip met de map `<naam>_files`.
+             * @description Linked CSS that was not in the upload (the preview loads nothing from the network); upload a zip with the folder `<name>_files` instead.
              */
             missing_stylesheets: string[];
             /**
              * Detected Url
-             * @description Adres van de pagina, als het erin staat.
+             * @description Address of the page, if it is included.
              */
             detected_url: string | null;
             /**
              * Final Url
-             * @description Waar de server na redirects uitkwam.
+             * @description Where the server ended up after redirects.
              */
             final_url: string;
             /**
              * Redirected
-             * @description De pagina stuurde door naar een andere host.
+             * @description The page redirected to another host.
              */
             redirected: boolean;
             /**
              * Login Page
-             * @description Doorgestuurd naar wat op een loginpagina lijkt (bv. Authentik): de snapshot toont dan die login, niet de app.
+             * @description Redirected to what looks like a sign-in page (for example Authentik): the snapshot then shows that sign-in page, not the app.
              */
             login_page: boolean;
             /**
              * Failed Stylesheets
-             * @description Stylesheets die niet op te halen waren.
+             * @description Stylesheets that could not be fetched.
              */
             failed_stylesheets: string[];
         };
@@ -6137,19 +6137,19 @@ export interface components {
             source: "lokaal" | "oidc" | "systeem";
             /**
              * Follows Groups
-             * @description Rol komt bij elke aanmelding uit Authentik.
+             * @description The role comes from Authentik at every sign-in.
              */
             follows_groups: boolean;
             /** Is Active */
             is_active: boolean;
             /**
              * Mfa
-             * @description Lokaal account: MFA ingesteld. Anders null.
+             * @description Local account: MFA set up. Otherwise null.
              */
             mfa: boolean | null;
             /**
              * Sso Linked
-             * @description Lokaal account dat ook via Authentik binnenkomt (gekoppeld, R15-1).
+             * @description Local account that also signs in through Authentik (linked).
              * @default false
              */
             sso_linked: boolean;
@@ -6208,12 +6208,12 @@ export interface components {
             message: string | null;
             /**
              * Sha256
-             * @description SHA-256 (hex) van de gecompileerde CSS; basis van de ETag.
+             * @description SHA-256 (hex) of the compiled CSS; basis of the ETag.
              */
             sha256: string;
             /**
              * Size Bytes
-             * @description Grootte van de gecompileerde CSS in bytes.
+             * @description Size of the compiled CSS in bytes.
              */
             size_bytes: number;
             created_by: components["schemas"]["UserRef"] | null;
@@ -6226,7 +6226,7 @@ export interface components {
             is_live: boolean;
             /**
              * Source Version Number
-             * @description Bij een rollback: de versie waarvan gekopieerd is.
+             * @description With a rollback: the version it was copied from.
              */
             source_version_number?: number | null;
             /** Css Source */
@@ -6238,22 +6238,22 @@ export interface components {
         };
         /**
          * VersionChange
-         * @description De app van deze pagina kreeg een nieuwe versie (V1, gemeld door de agent).
+         * @description The app of this page got a new version (reported by the agent).
          */
         VersionChange: {
             /**
              * From Version
-             * @description Versie van de vorige snapshot, bv. `7.4.2`.
+             * @description Version of the previous snapshot, for example `7.4.2`.
              */
             from_version: string;
             /**
              * To Version
-             * @description Versie van deze snapshot, bv. `8.0.0`.
+             * @description Version of this snapshot, for example `8.0.0`.
              */
             to_version: string;
             /**
              * Changed At
-             * @description Wanneer cssthema de wissel zag.
+             * @description When cssthema saw the change.
              */
             changed_at: string | null;
         };
@@ -6276,7 +6276,7 @@ export interface components {
         };
         /**
          * VersionProposal
-         * @description Automatisch voorstel na een app-update (V3): een blok in de draft van elk thema.
+         * @description Automatic proposal after an app update: a block in the draft of each theme.
          */
         VersionProposal: {
             /**
@@ -6300,12 +6300,12 @@ export interface components {
             slug: string;
             /**
              * Rules
-             * @description Aantal regels in het automatische blok.
+             * @description Number of lines in the automatic block.
              */
             rules: number;
             /**
              * Changed
-             * @description De draft veranderde (anders stond hetzelfde er al).
+             * @description The draft changed (otherwise the same was already there).
              */
             changed: boolean;
         };
@@ -6328,12 +6328,12 @@ export interface components {
             message: string | null;
             /**
              * Sha256
-             * @description SHA-256 (hex) van de gecompileerde CSS; basis van de ETag.
+             * @description SHA-256 (hex) of the compiled CSS; basis of the ETag.
              */
             sha256: string;
             /**
              * Size Bytes
-             * @description Grootte van de gecompileerde CSS in bytes.
+             * @description Size of the compiled CSS in bytes.
              */
             size_bytes: number;
             created_by: components["schemas"]["UserRef"] | null;
@@ -6346,7 +6346,7 @@ export interface components {
             is_live: boolean;
             /**
              * Source Version Number
-             * @description Bij een rollback: de versie waarvan gekopieerd is.
+             * @description With a rollback: the version it was copied from.
              */
             source_version_number?: number | null;
         };
@@ -6377,7 +6377,7 @@ export interface operations {
                     "application/json": components["schemas"]["HealthStatus"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6406,7 +6406,7 @@ export interface operations {
                     "application/json": components["schemas"]["HealthStatus"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6444,7 +6444,7 @@ export interface operations {
                     "text/plain": unknown;
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6473,7 +6473,7 @@ export interface operations {
                     "application/json": components["schemas"]["AuthState"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6502,7 +6502,7 @@ export interface operations {
                     "application/json": components["schemas"]["OwnLogin"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6544,7 +6544,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6573,7 +6573,7 @@ export interface operations {
                     "application/json": components["schemas"]["LogoutResult"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6602,7 +6602,7 @@ export interface operations {
                     "application/json": components["schemas"]["LogoutResult"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6644,7 +6644,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6686,7 +6686,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6715,7 +6715,7 @@ export interface operations {
                     "application/json": components["schemas"]["MfaStart"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6757,7 +6757,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6784,7 +6784,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6824,7 +6824,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6866,7 +6866,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6908,7 +6908,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6950,7 +6950,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -6992,7 +6992,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7021,7 +7021,7 @@ export interface operations {
                     "application/json": components["schemas"]["MetaInfo"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7037,7 +7037,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description `logo` of `achtergrond` */
+                /** @description `logo` or `achtergrond` */
                 kind: "logo" | "achtergrond";
             };
             cookie?: never;
@@ -7055,7 +7055,7 @@ export interface operations {
                     "image/webp": unknown;
                 };
             };
-            /** @description Geen afbeelding, of de plugin staat uit */
+            /** @description No image, or the plugin is off */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7071,7 +7071,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7100,7 +7100,7 @@ export interface operations {
                     "application/json": components["schemas"]["Dashboard"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7114,13 +7114,13 @@ export interface operations {
     themes_list: {
         parameters: {
             query?: {
-                /** @description Zoekt in naam, slug en beschrijving. */
+                /** @description Searches in name, slug and description. */
                 q?: string | null;
                 status?: components["schemas"]["ThemeStatus"] | null;
                 palette_id?: string | null;
                 service_id?: string | null;
                 tag?: string | null;
-                /** @description Alleen thema's waarvan jij de draft het laatst wijzigde. */
+                /** @description Only themes whose draft you changed last. */
                 mine?: boolean;
                 include_deleted?: boolean;
                 sort?: "-updated_at" | "name" | "-created_at" | "-size";
@@ -7151,7 +7151,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7184,7 +7184,7 @@ export interface operations {
                     "application/json": components["schemas"]["Theme"];
                 };
             };
-            /** @description Conflict (slug of status) */
+            /** @description Conflict (slug or status) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7193,7 +7193,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description CSS groter dan CSS_MAX_BYTES */
+            /** @description CSS larger than CSS_MAX_BYTES */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -7202,7 +7202,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldig */
+            /** @description Invalid */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7211,7 +7211,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7240,7 +7240,7 @@ export interface operations {
                     "application/json": components["schemas"]["ThemeIndexEntry"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7264,7 +7264,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Nieuwe versie op een bestaand thema, of ongewijzigd (`outcome`) */
+            /** @description New version of an existing theme, or unchanged (`outcome`) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7282,7 +7282,7 @@ export interface operations {
                     "application/json": components["schemas"]["UploadedTheme"];
                 };
             };
-            /** @description Conflict (slug of status) */
+            /** @description Conflict (slug or status) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7291,7 +7291,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description CSS groter dan CSS_MAX_BYTES */
+            /** @description CSS larger than CSS_MAX_BYTES */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -7300,7 +7300,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Geen .css of .cssthema.zip */
+            /** @description Not a .css or .cssthema.zip */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -7309,7 +7309,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Lint-fouten of ongeldige invoer */
+            /** @description Lint errors or invalid input */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7318,7 +7318,7 @@ export interface operations {
                     "application/json": components["schemas"]["LintFailedProblem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7332,7 +7332,7 @@ export interface operations {
     themes_search_css: {
         parameters: {
             query: {
-                /** @description Tekst om te zoeken. */
+                /** @description Text to search for. */
                 q: string;
                 limit?: number;
             };
@@ -7360,7 +7360,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7389,7 +7389,7 @@ export interface operations {
                     "application/json": components["schemas"]["LocalCssFile"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7431,7 +7431,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7464,7 +7464,7 @@ export interface operations {
                     "application/json": components["schemas"]["BulkDraftResult"];
                 };
             };
-            /** @description Ongeldige invoer */
+            /** @description Invalid input */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7473,7 +7473,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7502,7 +7502,7 @@ export interface operations {
                     "application/zip": string;
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7533,7 +7533,7 @@ export interface operations {
                     "application/json": components["schemas"]["Theme"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7551,7 +7551,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7565,11 +7565,11 @@ export interface operations {
     themes_delete: {
         parameters: {
             query?: {
-                /** @description Definitief verwijderen, inclusief alle versies. */
+                /** @description Delete permanently, including all versions. */
                 hard?: boolean;
             };
             header?: {
-                /** @description ETag van de laatst gelezen toestand, bv. `"lv-12"` (docs/05 § 5.1). Optioneel. */
+                /** @description ETag of the last state read, for example `"lv-12"`. Optional. */
                 "If-Match"?: string | null;
             };
             path: {
@@ -7586,7 +7586,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7595,7 +7595,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description If-Match komt niet overeen */
+            /** @description If-Match does not match */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -7613,7 +7613,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7628,7 +7628,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description ETag van de laatst gelezen toestand, bv. `"lv-12"` (docs/05 § 5.1). Verplicht; zonder: 428. */
+                /** @description ETag of the last state read, for example `"lv-12"`. Required; without it: 428. */
                 "If-Match"?: string | null;
             };
             path: {
@@ -7651,7 +7651,7 @@ export interface operations {
                     "application/json": components["schemas"]["Theme"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7660,7 +7660,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Conflict (slug of status) */
+            /** @description Conflict (slug or status) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7669,7 +7669,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description If-Match komt niet overeen */
+            /** @description If-Match does not match */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -7687,7 +7687,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description If-Match ontbreekt */
+            /** @description If-Match is missing */
             428: {
                 headers: {
                     [name: string]: unknown;
@@ -7696,7 +7696,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7727,7 +7727,7 @@ export interface operations {
                     "application/json": components["schemas"]["Theme"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7736,7 +7736,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Slug intussen bezet */
+            /** @description Slug taken in the meantime */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7754,7 +7754,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7789,7 +7789,7 @@ export interface operations {
                     "application/json": components["schemas"]["Theme"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7798,7 +7798,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Conflict (slug of status) */
+            /** @description Conflict (slug or status) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7816,7 +7816,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7847,7 +7847,7 @@ export interface operations {
                     "application/json": components["schemas"]["Draft"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7865,7 +7865,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7880,7 +7880,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description ETag van de laatst gelezen toestand, bv. `"lv-12"` (docs/05 § 5.1). Verplicht; zonder: 428. */
+                /** @description ETag of the last state read, for example `"lv-12"`. Required; without it: 428. */
                 "If-Match"?: string | null;
             };
             path: {
@@ -7903,7 +7903,7 @@ export interface operations {
                     "application/json": components["schemas"]["Draft"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7912,7 +7912,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Conflict (slug of status) */
+            /** @description Conflict (slug or status) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7921,7 +7921,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description If-Match komt niet overeen */
+            /** @description If-Match does not match */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -7930,7 +7930,7 @@ export interface operations {
                     "application/json": components["schemas"]["PreconditionFailedProblem"];
                 };
             };
-            /** @description CSS groter dan CSS_MAX_BYTES */
+            /** @description CSS larger than CSS_MAX_BYTES */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -7948,7 +7948,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description If-Match ontbreekt */
+            /** @description If-Match is missing */
             428: {
                 headers: {
                     [name: string]: unknown;
@@ -7957,7 +7957,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -7972,7 +7972,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description ETag van de laatst gelezen toestand, bv. `"lv-12"` (docs/05 § 5.1). Verplicht; zonder: 428. */
+                /** @description ETag of the last state read, for example `"lv-12"`. Required; without it: 428. */
                 "If-Match"?: string | null;
             };
             path: {
@@ -7995,7 +7995,7 @@ export interface operations {
                     "application/json": components["schemas"]["Draft"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8004,7 +8004,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Conflict (slug of status) */
+            /** @description Conflict (slug or status) */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8013,7 +8013,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description If-Match komt niet overeen */
+            /** @description If-Match does not match */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -8031,7 +8031,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description If-Match ontbreekt */
+            /** @description If-Match is missing */
             428: {
                 headers: {
                     [name: string]: unknown;
@@ -8040,7 +8040,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8075,7 +8075,7 @@ export interface operations {
                     "application/json": components["schemas"]["AiProposal"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8093,7 +8093,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8137,7 +8137,7 @@ export interface operations {
                     "application/json": components["schemas"]["LintResult"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8155,7 +8155,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8190,7 +8190,7 @@ export interface operations {
                     "application/json": components["schemas"]["Version"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8199,7 +8199,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Geen wijzigingen of thema verwijderd */
+            /** @description No changes, or the theme is deleted */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8208,7 +8208,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description If-Match komt niet overeen */
+            /** @description If-Match does not match */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -8217,7 +8217,7 @@ export interface operations {
                     "application/json": components["schemas"]["PreconditionFailedProblem"];
                 };
             };
-            /** @description Lint-fouten of ongeldige invoer */
+            /** @description Lint errors or invalid input */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8226,7 +8226,7 @@ export interface operations {
                     "application/json": components["schemas"]["LintFailedProblem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8241,7 +8241,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description ETag van de laatst gelezen toestand, bv. `"lv-12"` (docs/05 § 5.1). Verplicht; zonder: 428. */
+                /** @description ETag of the last state read, for example `"lv-12"`. Required; without it: 428. */
                 "If-Match"?: string | null;
             };
             path: {
@@ -8264,7 +8264,7 @@ export interface operations {
                     "application/json": components["schemas"]["Version"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8273,7 +8273,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Die versie is al live */
+            /** @description That version is already live */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8282,7 +8282,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description If-Match komt niet overeen */
+            /** @description If-Match does not match */
             412: {
                 headers: {
                     [name: string]: unknown;
@@ -8291,7 +8291,7 @@ export interface operations {
                     "application/json": components["schemas"]["PreconditionFailedProblem"];
                 };
             };
-            /** @description Lint-fouten of ongeldige invoer */
+            /** @description Lint errors or invalid input */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8300,7 +8300,7 @@ export interface operations {
                     "application/json": components["schemas"]["LintFailedProblem"];
                 };
             };
-            /** @description If-Match ontbreekt */
+            /** @description If-Match is missing */
             428: {
                 headers: {
                     [name: string]: unknown;
@@ -8309,7 +8309,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8343,7 +8343,7 @@ export interface operations {
                     "application/json": components["schemas"]["VersionPage"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8361,7 +8361,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8393,7 +8393,7 @@ export interface operations {
                     "application/json": components["schemas"]["Version"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8411,7 +8411,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8425,9 +8425,9 @@ export interface operations {
     themes_diff: {
         parameters: {
             query: {
-                /** @description Versienummer of `draft`. */
+                /** @description Version number or `draft`. */
                 from: string;
-                /** @description Versienummer of `draft`. */
+                /** @description Version number or `draft`. */
                 to?: string;
             };
             header?: never;
@@ -8447,7 +8447,7 @@ export interface operations {
                     "application/json": components["schemas"]["VersionDiff"];
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8465,7 +8465,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8480,9 +8480,9 @@ export interface operations {
         parameters: {
             query?: {
                 format?: "css" | "bundle" | "userstyle";
-                /** @description Alleen bij `format=css`; standaard de live versie. */
+                /** @description Only with `format=css`; the live version by default. */
                 version?: number | null;
-                /** @description Alleen bij `format=userstyle`; standaard de gekoppelde dienst. */
+                /** @description Only with `format=userstyle`; the linked service by default. */
                 domain?: string | null;
             };
             header?: never;
@@ -8503,7 +8503,7 @@ export interface operations {
                     "application/zip": string;
                 };
             };
-            /** @description Thema niet gevonden */
+            /** @description Theme not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8512,7 +8512,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Nog niet gepubliceerd, of (userstyle) geen domein */
+            /** @description Not published yet, or (userstyle) no domain */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8521,7 +8521,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldig domein (format=userstyle) */
+            /** @description Invalid domain (format=userstyle) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8530,7 +8530,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8559,7 +8559,7 @@ export interface operations {
                     "application/json": components["schemas"]["Palette"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8592,7 +8592,7 @@ export interface operations {
                     "application/json": components["schemas"]["Palette"];
                 };
             };
-            /** @description Palet niet gevonden */
+            /** @description Palette not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8601,7 +8601,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            /** @description Built-in, in use or slug already exists */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8610,7 +8610,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldige naam, slug of tokens */
+            /** @description Invalid name, slug or tokens */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8619,7 +8619,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8650,7 +8650,7 @@ export interface operations {
                     "application/json": components["schemas"]["Palette"];
                 };
             };
-            /** @description Palet niet gevonden */
+            /** @description Palette not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8668,7 +8668,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8697,7 +8697,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Palet niet gevonden */
+            /** @description Palette not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8706,7 +8706,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            /** @description Built-in, in use or slug already exists */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8715,7 +8715,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldige naam, slug of tokens */
+            /** @description Invalid name, slug or tokens */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8724,7 +8724,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8759,7 +8759,7 @@ export interface operations {
                     "application/json": components["schemas"]["Palette"];
                 };
             };
-            /** @description Palet niet gevonden */
+            /** @description Palette not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8768,7 +8768,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            /** @description Built-in, in use or slug already exists */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8777,7 +8777,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldige naam, slug of tokens */
+            /** @description Invalid name, slug or tokens */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8786,7 +8786,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8817,7 +8817,7 @@ export interface operations {
                     "application/json": components["schemas"]["Palette"];
                 };
             };
-            /** @description Palet niet gevonden */
+            /** @description Palette not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8826,7 +8826,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ingebouwd, in gebruik of slug bestaat al */
+            /** @description Built-in, in use or slug already exists */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8835,7 +8835,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldige naam, slug of tokens */
+            /** @description Invalid name, slug or tokens */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8844,7 +8844,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8873,7 +8873,7 @@ export interface operations {
                     "application/json": components["schemas"]["ScriptFile"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8882,7 +8882,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `storage_unavailable`: CSS_FILES_DIR ontbreekt of is niet schrijfbaar */
+            /** @description `storage_unavailable`: CSS_FILES_DIR is missing or not writable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8906,7 +8906,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Bestaand script vervangen (`replace`) */
+            /** @description Replace an existing script (`replace`) */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8924,7 +8924,7 @@ export interface operations {
                     "application/json": components["schemas"]["ScriptFile"];
                 };
             };
-            /** @description `script_conflict`: de naam bestaat al en `replace` staat niet aan; `state_conflict`: op die naam staat een map of symbolische link */
+            /** @description `script_conflict`: the name already exists and `replace` is not on; `state_conflict`: there is a folder or symbolic link at that name */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8933,7 +8933,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Groter dan 512 KB */
+            /** @description Larger than 512 KB */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -8942,7 +8942,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Geen `.js`-bestand */
+            /** @description Not a `.js` file */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -8951,7 +8951,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `invalid_script_name` (naam) of `validation_error` (leeg, geen UTF-8, NUL) */
+            /** @description `invalid_script_name` (name) or `validation_error` (empty, not UTF-8, NUL) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8960,7 +8960,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `storage_error`: onverwachte fout bij het schrijven */
+            /** @description `storage_error`: unexpected error while writing */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -8969,7 +8969,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `storage_unavailable`: CSS_FILES_DIR ontbreekt of is niet schrijfbaar */
+            /** @description `storage_unavailable`: CSS_FILES_DIR is missing or not writable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8983,19 +8983,19 @@ export interface operations {
     scripts_get: {
         parameters: {
             query?: {
-                /** @description Als download (`Content-Disposition: attachment`) */
+                /** @description As a download (`Content-Disposition: attachment`) */
                 download?: boolean;
             };
             header?: never;
             path: {
-                /** @description Naam zonder `.js` */
+                /** @description Name without `.js` */
                 name: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description De inhoud; met `download` als bijlage */
+            /** @description The content; with `download` as an attachment */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9004,7 +9004,7 @@ export interface operations {
                     "text/javascript": string;
                 };
             };
-            /** @description Script niet gevonden */
+            /** @description Script not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9022,7 +9022,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9031,7 +9031,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Bestand niet leesbaar voor de api */
+            /** @description File not readable for the api */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9047,7 +9047,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Naam zonder `.js` */
+                /** @description Name without `.js` */
                 name: string;
             };
             cookie?: never;
@@ -9061,7 +9061,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Script niet gevonden */
+            /** @description Script not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9079,7 +9079,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description `storage_error`: onverwachte fout bij het schrijven */
+            /** @description `storage_error`: unexpected error while writing */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9088,7 +9088,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `storage_unavailable`: CSS_FILES_DIR ontbreekt of is niet schrijfbaar */
+            /** @description `storage_unavailable`: CSS_FILES_DIR is missing or not writable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -9117,7 +9117,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostBinding"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9150,7 +9150,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostBinding"];
                 };
             };
-            /** @description `host_conflict`: die hostnaam heeft al een koppeling */
+            /** @description `host_conflict`: that host name already has a binding */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9168,7 +9168,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9197,7 +9197,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostOptions"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9238,7 +9238,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9267,7 +9267,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostNpmOverview"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9296,7 +9296,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostHealthOverview"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9338,7 +9338,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9367,7 +9367,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostDriftOverview"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9409,7 +9409,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9447,7 +9447,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9474,7 +9474,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9516,7 +9516,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9549,7 +9549,7 @@ export interface operations {
                     "application/json": components["schemas"]["NpmFetchResult"];
                 };
             };
-            /** @description `npm_login_failed` of `validation_error` */
+            /** @description `npm_login_failed` or `validation_error` */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9558,7 +9558,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9609,7 +9609,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9638,7 +9638,7 @@ export interface operations {
                     "application/json": components["schemas"]["RepoThemeUpdate"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9680,7 +9680,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9709,7 +9709,7 @@ export interface operations {
                     "application/json": components["schemas"]["EmailPreview"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9738,7 +9738,7 @@ export interface operations {
                     "application/zip": string;
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9758,7 +9758,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Alle koppelingen */
+            /** @description All bindings */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9767,7 +9767,7 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9809,7 +9809,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9844,7 +9844,7 @@ export interface operations {
                     "application/json": components["schemas"]["HostBinding"];
                 };
             };
-            /** @description Koppeling niet gevonden */
+            /** @description Binding not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9853,7 +9853,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description `host_conflict`: die hostnaam heeft al een koppeling */
+            /** @description `host_conflict`: that host name already has a binding */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9871,7 +9871,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9900,7 +9900,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Koppeling niet gevonden */
+            /** @description Binding not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9918,7 +9918,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9951,7 +9951,7 @@ export interface operations {
                     "application/json": components["schemas"]["CaptureImportResult"];
                 };
             };
-            /** @description Geen geldige capture-zip */
+            /** @description Not a valid capture zip */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9960,7 +9960,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -9993,7 +9993,7 @@ export interface operations {
                     "application/json": components["schemas"]["PageUploadResult"];
                 };
             };
-            /** @description Geen bruikbare webpagina */
+            /** @description No usable web page */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10002,7 +10002,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10035,7 +10035,7 @@ export interface operations {
                     "application/json": components["schemas"]["AgentSnapshotResult"];
                 };
             };
-            /** @description Key zonder snapshots:push of services:write */
+            /** @description Key without snapshots:push or services:write */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10044,7 +10044,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Al 20 agent-pagina's voor deze host */
+            /** @description Already 20 agent pages for this host */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -10053,7 +10053,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Zip groter dan 4 MB */
+            /** @description Zip larger than 4 MB */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -10062,7 +10062,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Geen bruikbare webpagina */
+            /** @description No usable web page */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10071,7 +10071,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Te veel pagina's van deze key; zie Retry-After */
+            /** @description Too many pages from this key; see Retry-After */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -10080,7 +10080,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10113,7 +10113,7 @@ export interface operations {
                     "application/json": components["schemas"]["UrlImportResult"];
                 };
             };
-            /** @description URL niet op te halen of geweigerd */
+            /** @description URL cannot be fetched or was refused */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10122,7 +10122,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10153,7 +10153,7 @@ export interface operations {
                     "application/json": components["schemas"]["UrlImportResult"];
                 };
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10162,7 +10162,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Geen URL-import, of niet op te halen */
+            /** @description No URL import, or it cannot be fetched */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10171,7 +10171,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10185,11 +10185,11 @@ export interface operations {
     services_list: {
         parameters: {
             query?: {
-                /** @description Alleen pagina's van deze bron */
+                /** @description Only pages from this source */
                 source?: "clusterforge" | null;
-                /** @description ISO-tijd, bv. 2026-12-01T00:00:00Z */
+                /** @description ISO time, for example 2026-12-01T00:00:00Z */
                 changed_since?: string | null;
-                /** @description Alleen pagina's van de agent op deze node */
+                /** @description Only pages from the agent on this node */
                 node?: string | null;
             };
             header?: never;
@@ -10216,7 +10216,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10258,7 +10258,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10287,7 +10287,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10305,7 +10305,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10336,14 +10336,14 @@ export interface operations {
                     "application/json": components["schemas"]["SnapshotDocument"];
                 };
             };
-            /** @description Niet gewijzigd (If-None-Match) */
+            /** @description Not modified (If-None-Match) */
             304: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10361,7 +10361,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10392,14 +10392,14 @@ export interface operations {
                     "application/json": components["schemas"]["SnapshotChanges"];
                 };
             };
-            /** @description Niet gewijzigd (If-None-Match) */
+            /** @description Not modified (If-None-Match) */
             304: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10417,7 +10417,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10448,7 +10448,7 @@ export interface operations {
                     "application/json": components["schemas"]["VersionProposal"];
                 };
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10466,7 +10466,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10497,7 +10497,7 @@ export interface operations {
                     "application/json": components["schemas"]["SnapshotAnalysis"];
                 };
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10515,7 +10515,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10537,7 +10537,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De afbeelding */
+            /** @description The image */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10546,7 +10546,7 @@ export interface operations {
                     "image/jpeg": unknown;
                 };
             };
-            /** @description Niet gevonden */
+            /** @description Not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10564,7 +10564,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10578,9 +10578,9 @@ export interface operations {
     preview_stack: {
         parameters: {
             query: {
-                /** @description Hostnaam van de snapshot. */
+                /** @description Host name of the snapshot. */
                 hostname: string;
-                /** @description Slug van het bewerkte thema. */
+                /** @description Slug of the edited theme. */
                 theme: string;
             };
             header?: never;
@@ -10607,7 +10607,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10621,7 +10621,7 @@ export interface operations {
     preview_usage: {
         parameters: {
             query: {
-                /** @description Slug van het bewerkte thema. */
+                /** @description Slug of the edited theme. */
                 theme: string;
             };
             header?: never;
@@ -10648,7 +10648,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10677,7 +10677,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyOut"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10710,7 +10710,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyCreated"];
                 };
             };
-            /** @description Ongeldige naam, scopes of vervaldatum */
+            /** @description Invalid name, scopes or expiry date */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10719,7 +10719,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10748,7 +10748,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Key niet gevonden */
+            /** @description Key not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10766,7 +10766,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10801,7 +10801,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyOut"];
                 };
             };
-            /** @description Key niet gevonden */
+            /** @description Key not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -10819,7 +10819,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10834,11 +10834,11 @@ export interface operations {
         parameters: {
             query?: {
                 action?: string | null;
-                /** @description Vanaf deze dag (UTC), inclusief */
+                /** @description From this day (UTC), inclusive */
                 since?: string | null;
-                /** @description Tot en met deze dag (UTC) */
+                /** @description Up to and including this day (UTC) */
                 until?: string | null;
-                /** @description Alleen wat deze gebruiker of API-key deed (R9-7) */
+                /** @description Only what this user or API key did */
                 actor?: string | null;
             };
             header?: never;
@@ -10847,7 +10847,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De audit-log als CSV */
+            /** @description The audit log as CSV */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -10865,7 +10865,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10894,7 +10894,7 @@ export interface operations {
                     "application/json": components["schemas"]["SystemInfo"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10912,11 +10912,11 @@ export interface operations {
                 before_id?: number | null;
                 action?: string | null;
                 entity_type?: string | null;
-                /** @description Vanaf deze dag (UTC), inclusief */
+                /** @description From this day (UTC), inclusive */
                 since?: string | null;
-                /** @description Tot en met deze dag (UTC) */
+                /** @description Up to and including this day (UTC) */
                 until?: string | null;
-                /** @description Alleen wat deze gebruiker of API-key deed (R9-7) */
+                /** @description Only what this user or API key did */
                 actor?: string | null;
             };
             header?: never;
@@ -10943,7 +10943,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -10972,7 +10972,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11005,7 +11005,7 @@ export interface operations {
                     "application/json": components["schemas"]["OneTimePassword"];
                 };
             };
-            /** @description Geen admin, of met een API-key */
+            /** @description Not an admin, or with an API key */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11014,7 +11014,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Er is al een account met dit e-mailadres */
+            /** @description There is already an account with this email address */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11023,7 +11023,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldig e-mailadres */
+            /** @description Invalid email address */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11032,7 +11032,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11067,7 +11067,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"];
                 };
             };
-            /** @description Gebruiker niet gevonden */
+            /** @description User not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11076,7 +11076,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Je eigen account of een ongeldige combinatie */
+            /** @description Your own account or an invalid combination */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11094,7 +11094,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11125,7 +11125,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"];
                 };
             };
-            /** @description Gebruiker niet gevonden */
+            /** @description User not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11134,7 +11134,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Je eigen account, of niet gekoppeld */
+            /** @description Your own account, or not linked */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11152,7 +11152,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11183,7 +11183,7 @@ export interface operations {
                     "application/json": components["schemas"]["OneTimePassword"];
                 };
             };
-            /** @description Geen admin, of met een API-key */
+            /** @description Not an admin, or with an API key */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11192,7 +11192,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Gebruiker niet gevonden */
+            /** @description User not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11201,7 +11201,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Je eigen account, of geen lokaal account */
+            /** @description Your own account, or not a local account */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11219,7 +11219,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11250,7 +11250,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"];
                 };
             };
-            /** @description Geen admin, of met een API-key */
+            /** @description Not an admin, or with an API key */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -11259,7 +11259,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Gebruiker niet gevonden */
+            /** @description User not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11268,7 +11268,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Je eigen account, of geen lokaal account */
+            /** @description Your own account, or not a local account */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11286,7 +11286,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11326,7 +11326,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11355,7 +11355,7 @@ export interface operations {
                     "application/json": components["schemas"]["SsoSettings"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11397,7 +11397,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Instellingen kloppen niet */
+            /** @description Settings are not valid */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11406,7 +11406,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11439,7 +11439,7 @@ export interface operations {
                     "application/json": components["schemas"]["SsoTestResult"];
                 };
             };
-            /** @description Ongeldige issuer */
+            /** @description Invalid issuer */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11448,7 +11448,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11477,7 +11477,7 @@ export interface operations {
                     "application/json": components["schemas"]["NtfySettings"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11510,7 +11510,7 @@ export interface operations {
                     "application/json": components["schemas"]["NtfySettings"];
                 };
             };
-            /** @description Ongeldig adres of topic */
+            /** @description Invalid address or topic */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11519,7 +11519,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11548,7 +11548,7 @@ export interface operations {
                     "application/json": components["schemas"]["NtfyTestResult"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11577,7 +11577,7 @@ export interface operations {
                     "application/json": components["schemas"]["SnowSettings"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11610,7 +11610,7 @@ export interface operations {
                     "application/json": components["schemas"]["SnowSettings"];
                 };
             };
-            /** @description Ongeldige slug of datum */
+            /** @description Invalid slug or date */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11619,7 +11619,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11648,7 +11648,7 @@ export interface operations {
                     "application/json": components["schemas"]["AppearanceView"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11681,7 +11681,7 @@ export interface operations {
                     "application/json": components["schemas"]["AppearanceView"];
                 };
             };
-            /** @description Geen kleur in de vorm #rrggbb */
+            /** @description Not a colour in the form #rrggbb */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11690,7 +11690,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11706,7 +11706,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description `logo` of `achtergrond` */
+                /** @description `logo` or `achtergrond` */
                 kind: "logo" | "achtergrond";
             };
             cookie?: never;
@@ -11726,7 +11726,7 @@ export interface operations {
                     "application/json": components["schemas"]["AppearanceView"];
                 };
             };
-            /** @description Te groot (logo 1 MB, achtergrond 5 MB) */
+            /** @description Too large (logo 1 MB, background 5 MB) */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -11735,7 +11735,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Geen PNG, JPEG of WebP */
+            /** @description Not a PNG, JPEG or WebP */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -11744,7 +11744,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Leeg bestand */
+            /** @description Empty file */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11753,7 +11753,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11769,7 +11769,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description `logo` of `achtergrond` */
+                /** @description `logo` or `achtergrond` */
                 kind: "logo" | "achtergrond";
             };
             cookie?: never;
@@ -11794,7 +11794,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11823,7 +11823,7 @@ export interface operations {
                     "application/json": components["schemas"]["PluginState"][];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11852,7 +11852,7 @@ export interface operations {
                     "application/json": string[];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11887,7 +11887,7 @@ export interface operations {
                     "application/json": components["schemas"]["PluginState"][];
                 };
             };
-            /** @description Onbekende plugin */
+            /** @description Unknown plugin */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -11896,7 +11896,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Vast uit via PLUGINS_UIT */
+            /** @description Off for good through PLUGINS_UIT */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11914,7 +11914,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11943,7 +11943,7 @@ export interface operations {
                     "application/json": components["schemas"]["OverInfo"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -11983,7 +11983,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12016,7 +12016,7 @@ export interface operations {
                     "application/json": components["schemas"]["OverInfo"];
                 };
             };
-            /** @description Ongeldige repo of ongeldig adres */
+            /** @description Invalid repository or invalid address */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12025,7 +12025,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12054,7 +12054,7 @@ export interface operations {
                     "application/json": components["schemas"]["UpdateStatus"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12087,7 +12087,7 @@ export interface operations {
                     "application/json": components["schemas"]["UpdateStatus"];
                 };
             };
-            /** @description Hier geen zelfupdate, of er loopt er al een */
+            /** @description No self-update here, or one is already running */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12096,7 +12096,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldige tag, wachtwoord of code */
+            /** @description Invalid tag, password or code */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12105,7 +12105,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12134,7 +12134,7 @@ export interface operations {
                     "application/json": components["schemas"]["CrashLog"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12176,7 +12176,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12205,7 +12205,7 @@ export interface operations {
                     "application/json": components["schemas"]["CrashLog"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12225,7 +12225,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Het crashlog */
+            /** @description The crash log */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12234,7 +12234,7 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12267,7 +12267,7 @@ export interface operations {
                     "application/json": components["schemas"]["OwnLanguage"];
                 };
             };
-            /** @description Ongeldige taalcode */
+            /** @description Invalid language code */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12276,7 +12276,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12305,7 +12305,7 @@ export interface operations {
                     "application/json": components["schemas"]["DefaultLanguage"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12338,7 +12338,7 @@ export interface operations {
                     "application/json": components["schemas"]["DefaultLanguage"];
                 };
             };
-            /** @description Vast via DEFAULT_LANGUAGE */
+            /** @description Fixed through DEFAULT_LANGUAGE */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12347,7 +12347,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Ongeldige taalcode */
+            /** @description Invalid language code */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12356,7 +12356,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12385,7 +12385,7 @@ export interface operations {
                     "application/json": components["schemas"]["Themaset"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12418,7 +12418,7 @@ export interface operations {
                     "application/json": components["schemas"]["Themaset"];
                 };
             };
-            /** @description Ongeldig domein of adres */
+            /** @description Invalid domain or address */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12427,7 +12427,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12462,7 +12462,7 @@ export interface operations {
                     "application/json": components["schemas"]["Themaset"];
                 };
             };
-            /** @description Onbekend thema, adapter of naam */
+            /** @description Unknown theme, adapter or name */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -12471,7 +12471,7 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12511,7 +12511,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12542,7 +12542,7 @@ export interface operations {
                     "application/json": components["schemas"]["NpmFragment"];
                 };
             };
-            /** @description Host staat niet in de themaset */
+            /** @description The host is not in the theme set */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -12560,7 +12560,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12598,7 +12598,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12620,7 +12620,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De CSS */
+            /** @description The CSS */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12629,7 +12629,7 @@ export interface operations {
                     "text/css": string;
                 };
             };
-            /** @description Niet gewijzigd (If-None-Match / If-Modified-Since) */
+            /** @description Not modified (If-None-Match / If-Modified-Since) */
             304: {
                 headers: {
                     [name: string]: unknown;
@@ -12645,7 +12645,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12676,7 +12676,7 @@ export interface operations {
                     "text/javascript": string;
                 };
             };
-            /** @description Niet gewijzigd (If-None-Match / If-Modified-Since) */
+            /** @description Not modified (If-None-Match / If-Modified-Since) */
             304: {
                 headers: {
                     [name: string]: unknown;
@@ -12692,7 +12692,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12714,7 +12714,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De CSS */
+            /** @description The CSS */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12723,14 +12723,14 @@ export interface operations {
                     "text/css": string;
                 };
             };
-            /** @description Niet gewijzigd (If-None-Match / If-Modified-Since) */
+            /** @description Not modified (If-None-Match / If-Modified-Since) */
             304: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Onbekend */
+            /** @description Unknown */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -12748,7 +12748,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12770,7 +12770,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De CSS */
+            /** @description The CSS */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12779,21 +12779,21 @@ export interface operations {
                     "text/css": string;
                 };
             };
-            /** @description Oude slug (na hernoemen, < 90 dagen): naar de nieuwe slug */
+            /** @description Old slug (after a rename, < 90 days): to the new slug */
             301: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Niet gewijzigd (If-None-Match / If-Modified-Since) */
+            /** @description Not modified (If-None-Match / If-Modified-Since) */
             304: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Onbekend */
+            /** @description Unknown */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -12811,7 +12811,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -12833,7 +12833,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description De CSS */
+            /** @description The CSS */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -12842,21 +12842,21 @@ export interface operations {
                     "text/css": string;
                 };
             };
-            /** @description Oude slug (na hernoemen, < 90 dagen): naar de nieuwe slug */
+            /** @description Old slug (after a rename, < 90 days): to the new slug */
             301: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Niet gewijzigd (If-None-Match / If-Modified-Since) */
+            /** @description Not modified (If-None-Match / If-Modified-Since) */
             304: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Onbekend */
+            /** @description Unknown */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -12874,7 +12874,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Interne fout */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
