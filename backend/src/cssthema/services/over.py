@@ -34,6 +34,7 @@ import asyncio
 import json
 import os
 import re
+import shlex
 import subprocess
 import time
 import uuid
@@ -72,6 +73,9 @@ NOTES_MAX = 20_000
 # Hangt de update langer dan dit, dan mag een nieuwe aanvraag (de service is dan weg). Iets
 # langer dan TimeoutStartSec=2h van cssthema-update.service: een trage update telt niet als vrij.
 STALE_SECONDS = 2 * 3600 + 10 * 60
+# Een aanvraag pikt cssthema-update.path binnen seconden op. Ligt ze er na dit nog, dan draait
+# de service niet (bv. nooit geïnstalleerd) en mag een nieuwe aanvraag meteen.
+REQUEST_STALE_SECONDS = 10 * 60
 
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 TAG_RE = re.compile(r"^v?\d{1,4}\.\d{1,4}\.\d{1,4}(?:-[0-9A-Za-z.-]{1,40})?$")
@@ -202,6 +206,16 @@ HELPER_FILES = ("usr/local/sbin/cssthema-update", "etc/systemd/system/cssthema-u
 COMPOSE = "docker/compose/docker-compose.yml"
 
 
+INSTALL_SCRIPT = "https://docs.jbogaert.be/cssthema/install"
+
+
+def _installer_command(compose_dir: str) -> str:
+    if re.match(r"^[A-Za-z]:[\\/]", compose_dir):  # Windows (install.ps1)
+        folder = compose_dir.replace("'", "''")
+        return f"$env:CSSTHEMA_DIR = '{folder}'; irm {INSTALL_SCRIPT}.ps1 | iex"
+    return f"curl -fsSL {INSTALL_SCRIPT}.sh | CSSTHEMA_DIR={shlex.quote(compose_dir)} bash"
+
+
 def detect_install(settings: Settings, root: Path = Path("/")) -> InstallInfo:
     mode: Mode
     marker: str | None = None
@@ -226,7 +240,9 @@ def detect_install(settings: Settings, root: Path = Path("/")) -> InstallInfo:
         missing = [f"/{name}" for name in HELPER_FILES if not (root / name).exists()]
         command = f"bash {app_dir}/deploy/debian/install.sh"
     elif mode == "docker" and settings.compose_dir:
-        command = f"cd {settings.compose_dir} && docker compose pull && docker compose up -d"
+        # Installed with the install script: running it again also takes compose.yaml from the
+        # new release; `docker compose pull` alone would miss changes in compose.yaml.
+        command = _installer_command(settings.compose_dir)
     elif mode == "docker":
         compose = f"docker compose -f {COMPOSE} --env-file .env"
         command = f"{compose} pull && {compose} up -d"
@@ -602,15 +618,17 @@ def update_status(settings: Settings) -> UpdateStatus:
 
 
 def _busy(status: UpdateStatus) -> bool:
+    """Loopt er een update? De lange grens geldt voor een update die bezig is, de korte voor
+    een aanvraag die nog niet opgepikt is."""
     if status.state == "aangevraagd":
-        moment = status.requested_at
+        moment, limit = status.requested_at, REQUEST_STALE_SECONDS
     elif status.state == "bezig":
-        moment = status.started_at
+        moment, limit = status.started_at, STALE_SECONDS
     else:
         return False
     if moment is None:
         return True
-    return (datetime.now(UTC) - moment).total_seconds() < STALE_SECONDS
+    return (datetime.now(UTC) - moment).total_seconds() < limit
 
 
 def request_update(settings: Settings, *, tag: str, dry_run: bool, by: str) -> UpdateStatus:

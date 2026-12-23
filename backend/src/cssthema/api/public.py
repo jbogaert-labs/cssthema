@@ -1,12 +1,12 @@
-"""Publieke CSS zonder `/api/v1` (docs/05 § 4.11, F-CD-01…05/07/10).
+"""Public CSS outside `/api/v1`.
 
-`/{slug}.css` en `/themes/{slug}.css` geven de gepubliceerde versie, `/themes/{slug}@{n}.css`
-een vaste versie. nginx cachet deze responses (spike S3) en serveert handgemaakte
-bestanden uit css-files vóór deze routes.
+`/{slug}.css` and `/themes/{slug}.css` serve the published version, `/themes/{slug}@{n}.css`
+a fixed version. nginx caches these responses and serves hand-made files from css-files
+before these routes.
 
-`/host/{hostname}.css` en `.js` voegen samen wat de koppeling van die host (of `*`) noemt;
-zo is de `sub_filter`-regel in NPM voor elke proxy host dezelfde (`$host`). Het dashboard,
-het CSS-domein en EXCLUDED_HOSTS krijgen nooit iets (`Settings.never_inject_hosts`).
+`/host/{hostname}.css` and `.js` combine what the binding of that host (or `*`) names, so the
+`sub_filter` rule in NPM is the same for every proxy host (`$host`). The dashboard, the CSS
+domain and EXCLUDED_HOSTS never get anything (`Settings.never_inject_hosts`).
 """
 
 import hashlib
@@ -33,7 +33,7 @@ JS_MEDIA_TYPE = "text/javascript; charset=utf-8"
 LATEST_CACHE_CONTROL = "public, max-age=60, stale-while-revalidate=600, stale-if-error=86400"
 FIXED_CACHE_CONTROL = "public, max-age=31536000, immutable"
 NOT_FOUND_CACHE_CONTROL = "public, max-age=10"
-# Een oude slug kan later weer een eigen thema worden: browsers niet eeuwig laten onthouden.
+# An old slug can become a theme of its own again later: browsers must not remember it forever.
 REDIRECT_CACHE_CONTROL = "public, max-age=60"
 
 _SLUG_RE = re.compile(SLUG_PATTERN)
@@ -100,7 +100,7 @@ async def theme_userstyle(slug: str, request: Request) -> Response:
     item = await delivery.latest(slug)
     info = await delivery.userstyle_info(slug) if item is not None else None
     if item is None or info is None or info[1] is None or not userstyle.valid_domain(info[1]):
-        # Niet gepubliceerd, of niet aan een dienst gekoppeld: geen domein om op te zetten.
+        # Not published, or not linked to a service: no domain to apply it to.
         return _not_found(request, slug)
     settings: Settings = request.app.state.settings
     text = userstyle.build_userstyle(
@@ -149,14 +149,14 @@ async def _serve_host(request: Request, hostname: str, *, kind: str) -> Response
     media_type = CSS_MEDIA_TYPE if kind == "css" else JS_MEDIA_TYPE
     name = hostname.lower()
     if name != DEFAULT_HOST and not HOSTNAME_RE.fullmatch(name):
-        body = b"/* cssthema: ongeldige hostnaam */\n"
+        body = b"/* cssthema: invalid host name */\n"
         headers = {**_COMMON_HEADERS, "Cache-Control": NOT_FOUND_CACHE_CONTROL}
         return Response(body, status_code=404, media_type=media_type, headers=headers)
     settings: Settings = request.app.state.settings
     delivery = _delivery(request)
     if name in settings.never_inject_hosts:
-        # Het dashboard, het CSS-domein en EXCLUDED_HOSTS: nooit een thema of script, ook niet
-        # met een koppeling of via `*` (de regel hoort daar niet, maar staat er soms toch).
+        # The dashboard, the CSS domain and EXCLUDED_HOSTS: never a theme or script, not even with
+        # a binding or through `*` (the rule does not belong there, but sometimes it is there).
         return _host_response(request, domain.build_excluded(name), media_type)
     binding = await delivery.host_binding(name)
     if (
@@ -167,8 +167,8 @@ async def _serve_host(request: Request, hostname: str, *, kind: str) -> Response
         known = binding is not None and binding.hostname == name
         await host_health.record_seen(delivery.redis, name, known=known)
     if name != DEFAULT_HOST and (binding is None or binding.hostname == DEFAULT_HOST):
-        # Hosts zonder eigen koppeling delen één (gecachte) bundel: `*`. Relatief, zodat de
-        # variant via /alg-thema/ op het eigen domein van de app blijft.
+        # Hosts without a binding of their own share one (cached) bundle: `*`. Relative, so the
+        # variant through /alg-thema/ stays on the app's own domain.
         headers = {**_COMMON_HEADERS, "Cache-Control": LATEST_CACHE_CONTROL}
         return Response(status_code=302, headers={**headers, "Location": f"*.{kind}"})
     text = await host_service.render(delivery, settings, name, kind=kind, binding=binding)
@@ -224,7 +224,7 @@ async def _serve(request: Request, slug: str, number: int | None, *, prefix: str
 
 
 def _not_found(request: Request, slug: str | None) -> Response:
-    # De slug is al gecontroleerd ([a-z0-9-]): kan de comment niet breken.
+    # The slug is already checked ([a-z0-9-]): it cannot break out of the comment.
     text = f'/* cssthema: theme "{slug}" not found */\n' if slug else "/* cssthema: not found */\n"
     body = text.encode("utf-8")
     headers = {**_COMMON_HEADERS, "Cache-Control": NOT_FOUND_CACHE_CONTROL}
@@ -250,7 +250,7 @@ def _http_date(moment: datetime) -> str:
 
 
 def _not_modified(request: Request, item: CachedCss) -> bool:
-    """If-None-Match (ook lijsten en `W/`) gaat voor; anders If-Modified-Since (RFC 9110)."""
+    """If-None-Match (lists and `W/` too) comes first; otherwise If-Modified-Since (RFC 9110)."""
     if_none_match = request.headers.get("if-none-match")
     if if_none_match is not None:
         if if_none_match.strip() == "*":

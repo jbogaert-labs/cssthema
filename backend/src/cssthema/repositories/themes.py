@@ -114,7 +114,8 @@ def palette_changed_expression() -> ColumnElement[bool]:
     """The linked palette's tokens differ from the snapshot in the live version.
 
     Versions published before snapshots existed (no snapshot) count as unchanged, so an upgrade
-    does not mark every theme with a palette as changed.
+    does not mark every theme with a palette as changed. A JSON `null` (how older versions stored
+    the snapshot of a palette without tokens) also counts as no snapshot, as in `palette_changed`.
     """
     current = (
         select(Palette.tokens)
@@ -123,7 +124,7 @@ def palette_changed_expression() -> ColumnElement[bool]:
     )
     return and_(
         Theme.palette_id.is_not(None),
-        _published.palette_snapshot.is_not(None),
+        func.jsonb_typeof(_published.palette_snapshot) == "object",
         func.coalesce(current, literal({}, type_=postgresql.JSONB)) != _published.palette_snapshot,
     )
 

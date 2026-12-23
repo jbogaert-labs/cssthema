@@ -22,6 +22,9 @@ a new major version. Release notes of each version are the section below with it
   `SECRET_KEY`) everywhere.
 - Docker: new installs get a `REDIS_PASSWORD`, and the installer adds one to an existing `.env`
   that has none. Without it Redis keeps working as before.
+- Without a language in the request (no `Accept-Language`, no user setting), the API now
+  answers in the installation's default language (`DEFAULT_LANGUAGE`, English when unset)
+  instead of Dutch. Regional codes such as `nl-BE` count as their language (`nl`).
 
 ### Added
 
@@ -102,6 +105,26 @@ a new major version. Release notes of each version are the section below with it
 - The API description (OpenAPI) is in English.
 - Background jobs are exchanged as JSON instead of pickle.
 - Base images are pinned by digest, and Dependabot keeps them up to date.
+- Theme scripts for `/host/<host>.js` are checked with a real JavaScript parser
+  (tree-sitter), so valid scripts with regular expressions or template literals are no longer
+  refused.
+- Huisstijl asks you to publish your own draft theme first instead of reporting it as missing.
+- Docker installs show the installer command to update instead of a bare `docker compose`
+  command, so `compose.yaml` is updated as well. A stale update request is freed after ten
+  minutes.
+- Host checks give up after fifteen minutes, keep the results of the hosts they finished, and
+  only release their own lock.
+- Errors from the proxy in front of the API (such as 413 Request Entity Too Large) are shown
+  as a translated message.
+
+### Fixed
+
+- Huisstijl always plans the `*` binding first, also when no host has one yet.
+- A palette without colors no longer keeps its theme marked as changed after publishing.
+- A one-time ntfy report that could not be sent is closed after a day.
+- Viewers no longer see buttons they cannot use on Theme set, Import, Versions, the page preview
+  and API keys.
+- An invalid `DEFAULT_LANGUAGE` is logged and falls back to English.
 
 ### Security
 
@@ -111,6 +134,7 @@ a new major version. Release notes of each version are the section below with it
 - The app can no longer change or delete audit entries; pruning keeps at least seven days.
 - Redis can require a password (Docker installs).
 - The Debian services run in a systemd sandbox.
+- Redis in Docker drops root privileges, as its image intends.
 
 ## [0.14.0] - 2026-12-23
 

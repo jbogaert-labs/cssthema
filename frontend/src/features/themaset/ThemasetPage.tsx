@@ -10,6 +10,7 @@ import {
   useSaveThemasetSettings,
   useThemaset,
 } from "@/api/queries/themaset";
+import { useRole } from "@/features/auth/queries";
 import { useShellCommand } from "@/app/shell-command";
 import {
   Button,
@@ -192,6 +193,7 @@ function SettingsSection({ data }: { data: Themaset }) {
   const [domein, setDomein] = useState(data.domein);
   const [bron, setBron] = useState(data.bron);
   const save = useSaveThemasetSettings();
+  const { canWrite } = useRole();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     save.mutate(
@@ -211,6 +213,7 @@ function SettingsSection({ data }: { data: Themaset }) {
         <Field label={t("themaset.domain")} hint={t("themaset.domainHint")}>
           <Input
             value={domein}
+            readOnly={!canWrite}
             maxLength={253}
             placeholder=".example.org"
             onChange={(event) => setDomein(event.target.value)}
@@ -222,17 +225,20 @@ function SettingsSection({ data }: { data: Themaset }) {
         >
           <Input
             value={bron}
+            readOnly={!canWrite}
             maxLength={300}
             placeholder={data.bron_standaard}
             onChange={(event) => setBron(event.target.value)}
           />
         </Field>
         {save.isError && <Callout tone="err">{errorText(save.error, i18n)}</Callout>}
-        <div>
-          <Button type="submit" disabled={save.isPending} aria-busy={save.isPending || undefined}>
-            {t("themaset.save")}
-          </Button>
-        </div>
+        {canWrite && (
+          <div>
+            <Button type="submit" disabled={save.isPending} aria-busy={save.isPending || undefined}>
+              {t("themaset.save")}
+            </Button>
+          </div>
+        )}
       </form>
     </Category>
   );
@@ -244,6 +250,7 @@ function HostsSection({ data }: { data: Themaset }) {
   const [editing, setEditing] = useState<CtHost | "new" | null>(null);
   const [npmHost, setNpmHost] = useState<string | null>(null);
   const remove = useDeleteCtHost();
+  const { canWrite } = useRole();
   const text = useThemeText();
   const labels = Object.fromEntries(data.themes.map((theme) => [theme.slug, text(theme)[0]]));
   return (
@@ -253,9 +260,11 @@ function HostsSection({ data }: { data: Themaset }) {
       storageKey="cssthema.themaset.hosts"
       className="mb-4"
       meta={
-        <Button size="sm" variant="alt" onClick={() => setEditing("new")}>
-          + {t("themaset.addHost")}
-        </Button>
+        canWrite && (
+          <Button size="sm" variant="alt" onClick={() => setEditing("new")}>
+            + {t("themaset.addHost")}
+          </Button>
+        )
       }
     >
       <p className="m-0 mb-3 px-1 text-[12.5px] text-muted">{t("themaset.hostsHint")}</p>
@@ -288,22 +297,26 @@ function HostsSection({ data }: { data: Themaset }) {
                 <Button size="sm" variant="alt" onClick={() => setNpmHost(host.hostname)}>
                   {t("themaset.npm")}
                 </Button>
-                <Button size="sm" variant="alt" onClick={() => setEditing(host)}>
-                  ✎<span className="sr-only">{t("themaset.editHost")}</span>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="alt"
-                  disabled={remove.isPending}
-                  onClick={() =>
-                    remove.mutate(host.hostname, {
-                      onSuccess: () => toast.ok(t("themaset.deleted", { host: host.hostname })),
-                      onError: (error) => toast.err(errorText(error, i18n)),
-                    })
-                  }
-                >
-                  ✕<span className="sr-only">{t("themaset.delete")}</span>
-                </Button>
+                {canWrite && (
+                  <>
+                    <Button size="sm" variant="alt" onClick={() => setEditing(host)}>
+                      ✎<span className="sr-only">{t("themaset.editHost")}</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="alt"
+                      disabled={remove.isPending}
+                      onClick={() =>
+                        remove.mutate(host.hostname, {
+                          onSuccess: () => toast.ok(t("themaset.deleted", { host: host.hostname })),
+                          onError: (error) => toast.err(errorText(error, i18n)),
+                        })
+                      }
+                    >
+                      ✕<span className="sr-only">{t("themaset.delete")}</span>
+                    </Button>
+                  </>
+                )}
               </span>
             </li>
           ))}

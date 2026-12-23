@@ -172,5 +172,6 @@
   "zipErrorMethod": "unknown compression",
   "zipErrorTooLarge": "too large when unpacked",
   "zipErrorUnsupported": "this browser cannot unpack zips; unpack it yourself",
-  "zipErrorNestedBundle": "the bundle is inside a folder; zip that folder's contents, not the folder itself"
+  "zipErrorNestedBundle": "the bundle is inside a folder; zip that folder's contents, not the folder itself",
+  "viewerReadOnly": "Your role is Viewer: you can look at the theme scripts here, but importing is for Editors and Admins."
 }

@@ -17,6 +17,7 @@ import { type ScriptUploadOutcome, useScriptUpload } from "../hooks/use-script-u
 import { copyScriptUrl } from "../lib/copy-url";
 import { checkScriptSyntax } from "../lib/script-syntax";
 import { SCRIPT_ARCHIVE_DIR, SCRIPT_ERROR_KEYS, shortHash } from "../lib/scripts";
+import { useRole } from "@/features/auth/queries";
 import { uploadKind, uploadProblem, type UploadProblem } from "../lib/upload";
 import { HostsRuleHint } from "./HostsRuleHint";
 import { ScriptViewDialog } from "./ScriptViewDialog";
@@ -49,6 +50,7 @@ export function ScriptsPanel() {
   const { upload, dialog: conflictDialog } = useScriptUpload();
   const { mutateAsync: downloadAsync } = useDownloadScript();
   const { mutateAsync: deleteAsync } = useDeleteScript();
+  const { isAdmin } = useRole();
 
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const uploadButtonRef = useRef<HTMLButtonElement>(null);
@@ -226,16 +228,18 @@ export function ScriptsPanel() {
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
-      <Button
-        ref={uploadButtonRef}
-        size="sm"
-        onClick={() => uploadInputRef.current?.click()}
-        disabled={uploading}
-        aria-busy={uploading || undefined}
-      >
-        <span aria-hidden>⬆️</span>
-        {uploading ? t("import.uploading") : t("import.scriptsUpload")}
-      </Button>
+      {isAdmin && (
+        <Button
+          ref={uploadButtonRef}
+          size="sm"
+          onClick={() => uploadInputRef.current?.click()}
+          disabled={uploading}
+          aria-busy={uploading || undefined}
+        >
+          <span aria-hidden>⬆️</span>
+          {uploading ? t("import.uploading") : t("import.scriptsUpload")}
+        </Button>
+      )}
       {refreshButton}
     </div>
   );
@@ -313,8 +317,8 @@ export function ScriptsPanel() {
                   }}
                   onView={() => setViewing(script)}
                   onDownload={() => void download(script)}
-                  onReplace={() => chooseReplacement(script)}
-                  onDelete={() => setPendingDelete(script)}
+                  onReplace={isAdmin ? () => chooseReplacement(script) : undefined}
+                  onDelete={isAdmin ? () => setPendingDelete(script) : undefined}
                 />
               </li>
             ))}
@@ -365,8 +369,9 @@ interface ScriptRowProps {
   rowRef: (el: HTMLDivElement | null) => void;
   onView: () => void;
   onDownload: () => void;
-  onReplace: () => void;
-  onDelete: () => void;
+  /** Alleen voor een Admin: scripts wijzigen vraagt die rol. */
+  onReplace?: () => void;
+  onDelete?: () => void;
 }
 
 function ScriptRow({
@@ -422,24 +427,28 @@ function ScriptRow({
           >
             ⤓ {t("import.actionDownload")}
           </Button>
-          <Button
-            variant="mini"
-            data-action="replace"
-            onClick={onReplace}
-            disabled={busy}
-            aria-label={t("import.replaceNamed", { name: script.filename })}
-          >
-            ⟳ {t("import.actionReplace")}
-          </Button>
-          <Button
-            variant="mini"
-            tone="danger"
-            onClick={onDelete}
-            disabled={busy}
-            aria-label={t("import.deleteNamed", { name: script.filename })}
-          >
-            ⚡ {t("import.actionDelete")}
-          </Button>
+          {onReplace && (
+            <Button
+              variant="mini"
+              data-action="replace"
+              onClick={onReplace}
+              disabled={busy}
+              aria-label={t("import.replaceNamed", { name: script.filename })}
+            >
+              ⟳ {t("import.actionReplace")}
+            </Button>
+          )}
+          {onDelete && (
+            <Button
+              variant="mini"
+              tone="danger"
+              onClick={onDelete}
+              disabled={busy}
+              aria-label={t("import.deleteNamed", { name: script.filename })}
+            >
+              ⚡ {t("import.actionDelete")}
+            </Button>
+          )}
         </>
       }
     >

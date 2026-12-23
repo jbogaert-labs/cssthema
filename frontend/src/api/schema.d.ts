@@ -3995,6 +3995,11 @@ export interface components {
              * @description Names that are neither on the server nor in the repository: those hosts show a notice in their bundle until you upload them.
              */
             missing: string[];
+            /**
+             * Unpublished
+             * @description Own themes with this name that are not published yet: publish them first; until then applying is refused (409).
+             */
+            unpublished?: string[];
         };
         /**
          * HuisstijlRequest

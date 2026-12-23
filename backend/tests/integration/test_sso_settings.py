@@ -45,7 +45,11 @@ async def _app_client(
     app.state.oidc_transport = httpx.MockTransport(authentik)
     async with (
         app.router.lifespan_context(app),
-        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+        AsyncClient(
+            transport=ASGITransport(app=app),
+            base_url="http://test",
+            headers={"Accept-Language": "nl"},  # the tests read the Dutch texts
+        ) as client,
     ):
         yield client
 

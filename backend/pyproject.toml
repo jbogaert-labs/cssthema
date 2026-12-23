@@ -23,6 +23,8 @@ dependencies = [
     "segno>=1.6.6",
     "anthropic>=2.14.0",
     "cryptography>=44",
+    "tree-sitter>=0.25",
+    "tree-sitter-javascript>=0.25",  # syntaxcontrole van de hostscripts (L13)
 ]
 
 [project.optional-dependencies]

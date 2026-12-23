@@ -314,10 +314,20 @@ export function apiErrorFrom(response: Response, body: unknown): ApiError {
   return new ApiError({
     status: response.status,
     code: `http_${response.status}`,
-    title: response.statusText || `HTTP ${response.status}`,
+    title: proxyErrorTitle(response.status),
     detail: plainTextDetail(response, body),
     requestId,
   });
+}
+
+/**
+ * Titel van een fout zonder Problem-body (nginx of een andere proxy, bv. "413 Request Entity Too
+ * Large"): in de taal van de gebruiker, want de statustekst van de proxy is altijd Engels.
+ */
+function proxyErrorTitle(status: number): string {
+  if (status === 413) return t("themes.errorTooLarge");
+  if (status >= 500) return t("themes.errorServer");
+  return t("themes.errorHttp", { status });
 }
 
 /**

@@ -41,6 +41,7 @@ import type { SessionSnapshot } from "@/features/editor/autosave/draft-session";
 import { peekSession, useSessionValue } from "@/features/editor/autosave/sessions";
 import { DiffView } from "@/features/editor/components/DiffView";
 import { ErrorBoundary } from "@/features/editor/components/ErrorBoundary";
+import { useRole } from "@/features/auth/queries";
 import { formatBytes, formatDateTime, formatRelative } from "@/features/editor/lib/format";
 import { useFillHeight, useMediaQuery } from "@/features/editor/lib/layout-hooks";
 import { themeStatusTags } from "@/features/editor/lib/theme-status";
@@ -142,6 +143,7 @@ export function VersionsPage() {
   const navigate = useNavigate();
   const i18n = useI18n();
   const { t, tc, locale } = i18n;
+  const { canWrite } = useRole();
   const narrow = useMediaQuery("(max-width: 899px)");
   const [attachFill, fillHeight] = useFillHeight({ bottom: 64, min: narrow ? 900 : 520 });
   const rollbackButtonRef = useRef<HTMLButtonElement>(null);
@@ -588,23 +590,29 @@ export function VersionsPage() {
                 >
                   ⧉ {t("versions.copyCss", { n: comparison.to })}
                 </Button>
-                <Button
-                  variant="alt"
-                  size="sm"
-                  disabled={busy || Boolean(theme.deleted_at)}
-                  onClick={() => openInEditor(comparison.to as number)}
-                >
-                  {t("versions.openInEditor")}
-                </Button>
-                <Button
-                  ref={rollbackButtonRef}
-                  size="sm"
-                  disabled={busy || Boolean(theme.deleted_at) || Boolean(selectedVersion?.is_live)}
-                  onClick={() => setConfirm("rollback")}
-                  title={selectedVersion?.is_live ? t("versions.alreadyLive") : undefined}
-                >
-                  ↺ {t("versions.rollback", { n: comparison.to })}
-                </Button>
+                {canWrite && (
+                  <>
+                    <Button
+                      variant="alt"
+                      size="sm"
+                      disabled={busy || Boolean(theme.deleted_at)}
+                      onClick={() => openInEditor(comparison.to as number)}
+                    >
+                      {t("versions.openInEditor")}
+                    </Button>
+                    <Button
+                      ref={rollbackButtonRef}
+                      size="sm"
+                      disabled={
+                        busy || Boolean(theme.deleted_at) || Boolean(selectedVersion?.is_live)
+                      }
+                      onClick={() => setConfirm("rollback")}
+                      title={selectedVersion?.is_live ? t("versions.alreadyLive") : undefined}
+                    >
+                      ↺ {t("versions.rollback", { n: comparison.to })}
+                    </Button>
+                  </>
+                )}
                 {selectedVersion?.is_live && (
                   <span className="text-[12px] text-dim">{t("versions.alreadyLive")}</span>
                 )}

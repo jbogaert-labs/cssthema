@@ -238,5 +238,6 @@
   "appearanceLogoTooLarge": "Een logo is hoogstens 1 MB.",
   "appearanceBgTooLarge": "Een achtergrond is hoogstens 5 MB.",
   "appearanceImageSaved": "Afbeelding bewaard",
-  "appearanceImageRemoved": "Afbeelding weggehaald"
+  "appearanceImageRemoved": "Afbeelding weggehaald",
+  "viewerNoKeys": "Je rol is Viewer: API-keys maken, hernoemen en intrekken is voor Editors en Admins."
 }

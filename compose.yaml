@@ -158,7 +158,7 @@ services:
     command:
       - sh
       - -c
-      - exec redis-server --save "" --appendonly yes $${REDIS_PASSWORD:+--requirepass "$$REDIS_PASSWORD"}
+      - exec docker-entrypoint.sh redis-server --save "" --appendonly yes $${REDIS_PASSWORD:+--requirepass "$$REDIS_PASSWORD"}
     volumes:
       - redis:/data
     healthcheck:

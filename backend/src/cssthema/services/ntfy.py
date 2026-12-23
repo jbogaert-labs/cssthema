@@ -516,8 +516,9 @@ async def _plan(
         state[key] = {**entry, "open": False, "resolved_at": now.isoformat()}
     for key in list(state):
         entry = state[key]
-        # Heeft geen "opgelost"; na een dag gaat het stil dicht.
-        sent_at = _ts(entry.get("last_sent"))
+        # Heeft geen "opgelost"; na een dag gaat het stil dicht. Raakte de melding niet weg
+        # (`last_sent` leeg), dan telt de dag vanaf het ontstaan.
+        sent_at = _ts(entry.get("last_sent")) or _ts(entry.get("since"))
         stale = sent_at is not None and now - sent_at > REMIND_AFTER
         if key.startswith(_NO_RESOLVE) and entry.get("open") and stale:
             entry = state[key] = {**entry, "open": False, "resolved_at": now.isoformat()}

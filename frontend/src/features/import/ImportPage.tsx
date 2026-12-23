@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router";
 import { usePluginOn } from "@/api/queries/plugins";
 import { useShellCommand } from "@/app/shell-command";
-import { PageHeader, TabPanel, Tabs } from "@/components/ui";
+import { Callout, PageHeader, TabPanel, Tabs } from "@/components/ui";
+import { useRole } from "@/features/auth/queries";
 import { useI18n } from "@/lib/i18n";
 import { LocalFilesPanel } from "./components/LocalFilesPanel";
 import { ScriptsPanel } from "./components/ScriptsPanel";
@@ -11,7 +12,8 @@ type ImportTab = "server" | "upload" | "scripts";
 
 const TABS_ID = "import";
 
-function tabOf(value: string | null, localFiles: boolean): ImportTab {
+function tabOf(value: string | null, localFiles: boolean, canWrite: boolean): ImportTab {
+  if (!canWrite) return "scripts";
   if (value === "upload" || value === "scripts") return value;
   return localFiles ? "server" : "upload";
 }
@@ -25,8 +27,10 @@ export function ImportPage() {
   const { t } = useI18n();
   const [params, setParams] = useSearchParams();
   // Plugin "Lokale CSS-bestanden" uit: geen tab voor de bestanden op de server.
-  const localFiles = usePluginOn("lokale-bestanden");
-  const tab = tabOf(params.get("tab"), localFiles);
+  // A Viewer imports nothing: only the scripts, to look at.
+  const { canWrite } = useRole();
+  const localFiles = usePluginOn("lokale-bestanden") && canWrite;
+  const tab = tabOf(params.get("tab"), localFiles, canWrite);
 
   // De tab Uploaden zet zijn eigen commando (`cssthema scripts upload …` als er alleen
   // scripts gekozen zijn).
@@ -48,6 +52,11 @@ export function ImportPage() {
   return (
     <section>
       <PageHeader title={t("import.title")} hint={t("import.hint")} />
+      {!canWrite && (
+        <Callout tone="mid" className="mb-3.5">
+          {t("import.viewerReadOnly")}
+        </Callout>
+      )}
       <Tabs<ImportTab>
         id={TABS_ID}
         label={t("import.tabsLabel")}
@@ -57,7 +66,7 @@ export function ImportPage() {
           ...(localFiles
             ? [{ value: "server" as const, label: `🗄️ ${t("import.tabServer")}` }]
             : []),
-          { value: "upload", label: `⬆️ ${t("import.tabUpload")}` },
+          ...(canWrite ? [{ value: "upload" as const, label: `⬆️ ${t("import.tabUpload")}` }] : []),
           { value: "scripts", label: `📜 ${t("import.tabScripts")}` },
         ]}
         className="mb-3.5"
@@ -67,9 +76,11 @@ export function ImportPage() {
           <LocalFilesPanel />
         </TabPanel>
       )}
-      <TabPanel id={TABS_ID} value="upload" selected={tab} className="p-0.5">
-        <UploadPanel />
-      </TabPanel>
+      {canWrite && (
+        <TabPanel id={TABS_ID} value="upload" selected={tab} className="p-0.5">
+          <UploadPanel />
+        </TabPanel>
+      )}
       <TabPanel id={TABS_ID} value="scripts" selected={tab} className="p-0.5">
         <ScriptsPanel />
       </TabPanel>

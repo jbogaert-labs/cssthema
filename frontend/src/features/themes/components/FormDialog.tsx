@@ -11,6 +11,8 @@ export interface FormDialogProps {
   submitLabel: ReactNode;
   /** Bezig: knoppen uit en niet sluitbaar (Esc/overlay/✕). */
   busy?: boolean;
+  /** Verstuurknop uit (bv. omdat er eerst iets anders moet gebeuren). */
+  submitDisabled?: boolean;
   initialFocus?: RefObject<HTMLElement | null>;
   command?: string;
   size?: DialogProps["size"];
@@ -25,6 +27,7 @@ export function FormDialog({
   formId,
   submitLabel,
   busy = false,
+  submitDisabled = false,
   initialFocus,
   command,
   size = "md",
@@ -43,7 +46,12 @@ export function FormDialog({
       initialFocus={initialFocus}
       footer={
         <>
-          <Button type="submit" form={formId} disabled={busy} aria-busy={busy || undefined}>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={busy || submitDisabled}
+            aria-busy={busy || undefined}
+          >
             {submitLabel}
           </Button>
           <Button variant="alt" onClick={onClose} disabled={busy}>

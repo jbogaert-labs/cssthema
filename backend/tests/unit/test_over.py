@@ -246,6 +246,14 @@ def test_docker_update_command_uses_compose_dir(settings: Settings, tmp_path: Pa
     standalone = over.detect_install(
         settings.model_copy(update={"compose_dir": "/opt/cssthema"}), tmp_path
     )
+    # The install script again: it also brings compose.yaml of the new release.
     assert standalone.update_command == (
-        "cd /opt/cssthema && docker compose pull && docker compose up -d"
+        "curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | CSSTHEMA_DIR=/opt/cssthema bash"
+    )
+    windows = over.detect_install(
+        settings.model_copy(update={"compose_dir": r"C:\Users\jo\cssthema"}), tmp_path
+    )
+    assert windows.update_command == (
+        "$env:CSSTHEMA_DIR = 'C:\\Users\\jo\\cssthema'; "
+        "irm https://docs.jbogaert.be/cssthema/install.ps1 | iex"
     )

@@ -209,8 +209,9 @@ class Settings(BaseSettings):
     @field_validator("default_language")
     @classmethod
     def _language_lower_case(cls, value: str) -> str:
-        """DEFAULT_LANGUAGE=NL means nl; an invalid code is ignored (services/taal.py)."""
-        return value.strip().lower()
+        """DEFAULT_LANGUAGE=NL or nl-BE means nl (the dashboard has one file per language); an
+        invalid code is ignored with a warning at start (services/taal.py, main.py)."""
+        return value.strip().replace("_", "-").split("-", 1)[0].lower()
 
     @field_validator("css_url_allowlist", mode="before")
     @classmethod

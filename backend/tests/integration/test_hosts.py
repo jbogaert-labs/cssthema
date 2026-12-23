@@ -1,5 +1,6 @@
 """Host-koppelingen (/api/v1/hosts) en de publieke bundels /host/<hostname>.css|.js."""
 
+import asyncio
 import json
 import time
 import uuid
@@ -341,6 +342,48 @@ async def test_check_only_some_hosts_keeps_the_others(api: Api) -> None:
     assert entry(overview, second["hostname"])["check"] is not None
 
 
+async def test_a_round_that_runs_too_long_keeps_what_it_checked(api: Api) -> None:
+    """L12: a hanging round stops, keeps the hosts it finished and frees the lock."""
+    quick = await create(api, styles=["a"])
+    slow = await create(api, styles=["a"])
+
+    async def fetch(name: str) -> dict[str, Any]:
+        if name == slow["hostname"]:
+            await asyncio.sleep(30)
+        verdict = host_health_domain.classify(
+            name, "https://css.example.be", status=200, content_type="text/html", csp=None, html=""
+        )
+        return host_health._result(verdict, 200)
+
+    state = api.app.state
+    kept = await host_health.run_check(
+        state.sessionmaker,
+        state.redis,
+        state.settings,
+        fetch=fetch,
+        only={quick["hostname"], slow["hostname"]},
+        timeout_s=3,
+    )
+    assert kept == 1
+    results, meta = await host_health.check_results(state.redis)
+    assert results[quick["hostname"]]["code"] == "no_rule"
+    assert slow["hostname"] not in results
+    assert meta["timed_out"] is True and meta["running"] is False
+
+
+async def test_a_round_only_frees_its_own_lock(api: Api) -> None:
+    redis = api.app.state.redis
+    token = await host_health.take_check_lock(redis)
+    assert token is not None
+    assert await host_health.take_check_lock(redis) is None
+    # Another round took over after the TTL: releasing the old token leaves its lock alone.
+    await redis.set(host_health.CHECK_LOCK_KEY, "someone-else")
+    await host_health.release_check_lock(redis, token)
+    assert await redis.get(host_health.CHECK_LOCK_KEY) is not None
+    await host_health.release_check_lock(redis, "someone-else")
+    assert await redis.get(host_health.CHECK_LOCK_KEY) is None
+
+
 async def test_check_endpoint_takes_hostnames(api: Api) -> None:
     await api.app.state.redis.set(host_health.CHECK_LOCK_KEY, "1")
     response = await api.client.post(f"{HOSTS}/check", json={"hostnames": ["Een.Example.be"]})
@@ -642,6 +685,8 @@ async def test_huisstijl_dry_run_then_apply(api: Api) -> None:
     assert dry.status_code == 200, dry.text
     plan = dry.json()
     assert plan["applied"] is False
+    # `*` always comes first, also on an installation without any binding yet.
+    assert plan["hosts"][0]["hostname"] == "*"
     mine = next(h for h in plan["hosts"] if h["hostname"] == name)
     assert mine["action"] == "update"
     assert mine["after"]["styles"] == [
@@ -1009,3 +1054,28 @@ async def test_repo_themes_that_differ_from_live_can_be_published(
     live = await api.client.get(f"https://css.example.be/{slug}.css")
     assert "green" in live.text
     assert (await api.client.get(f"{HOSTS}/huisstijl/updates")).json() == []
+
+
+async def test_huisstijl_waits_for_an_unpublished_own_theme(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cssthema.services import huisstijl_service
+
+    name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
+    await create(api, hostname=name, styles=["alg-kern", "alg-proxmox"], scripts=[])
+    real_exists = huisstijl_service._style_exists
+
+    async def not_on_server(delivery: Any, css_dir: Any, style: str) -> bool:
+        return False if style == "huisstijl" else await real_exists(delivery, css_dir, style)
+
+    async def own_draft(session: Any, slug: str) -> uuid.UUID | None:
+        return uuid.uuid4() if slug == "huisstijl" else None
+
+    monkeypatch.setattr(huisstijl_service, "_style_exists", not_on_server)
+    monkeypatch.setattr(huisstijl_service.theme_repo, "active_theme_id_by_slug", own_draft)
+
+    plan = (await api.client.post(f"{HOSTS}/huisstijl", json={})).json()
+    assert plan["unpublished"] == ["huisstijl"]
+    assert "huisstijl" not in plan["missing"] and "huisstijl" not in plan["publish"]
+    done = await api.client.post(f"{HOSTS}/huisstijl", json={"apply": True, "hostnames": [name]})
+    assert done.status_code == 409

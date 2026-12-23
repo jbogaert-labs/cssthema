@@ -464,5 +464,7 @@
   "Te groot": "Too large",
   "Een logo is hoogstens 1 MB, een achtergrond hoogstens 5 MB.": "A logo is at most 1 MB, a background at most 5 MB.",
   "Geen PNG, JPEG of WebP": "Not PNG, JPEG or WebP",
-  "Alleen PNG, JPEG of WebP; SVG en andere bestanden worden geweigerd.": "Only PNG, JPEG or WebP; SVG and other files are refused."
+  "Alleen PNG, JPEG of WebP; SVG en andere bestanden worden geweigerd.": "Only PNG, JPEG or WebP; SVG and other files are refused.",
+  "Publiceer eerst je eigen thema's": "Publish your own themes first",
+  "Nog niet gepubliceerd: {', '.join(unpublished)}.": "Not published yet: {', '.join(unpublished)}."
 }

@@ -17,6 +17,7 @@ import hashlib
 import inspect
 import json
 import time
+import uuid
 from collections.abc import Awaitable, Callable, Collection, Iterable, Mapping
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -66,6 +67,14 @@ MAX_BUNDLE_BYTES = 4 * 1024 * 1024
 # Longer than the worker's job_timeout (900 s): the lock may not expire while a slow round
 # still runs, or a second round would start next to it.
 CHECK_LOCK_TTL_S = 960
+# A round started from the dashboard or by an agent gets the same limit as the worker's job:
+# a hanging round never keeps the lock (and so every next round) to itself.
+CHECK_ROUND_TIMEOUT_S = 900
+# Releases the lock only for the round that holds it: a round that ran past the TTL must not
+# remove the lock of the round that started after it.
+_RELEASE_LOCK = (
+    "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end return 0"
+)
 CHECK_CONCURRENCY = 8
 CHECK_TIMEOUT_S = 8.0
 MAX_REDIRECTS = 4
@@ -269,6 +278,19 @@ def check_client(*, transport: httpx.AsyncBaseTransport | None = None) -> httpx.
     )
 
 
+async def take_check_lock(redis: Redis) -> str | None:
+    """The lock for one round, with its own token; None when another round holds it."""
+    token = uuid.uuid4().hex
+    return token if await redis.set(CHECK_LOCK_KEY, token, nx=True, ex=CHECK_LOCK_TTL_S) else None
+
+
+async def release_check_lock(redis: Redis, token: str) -> None:
+    try:
+        await redis.eval(_RELEASE_LOCK, 1, CHECK_LOCK_KEY, token)  # type: ignore[misc]
+    except Exception as exc:  # the TTL frees it anyway
+        log.warning("host_check_unlock_failed", error=repr(exc))
+
+
 async def run_check(
     sessionmaker: async_sessionmaker[AsyncSession],
     redis: Redis,
@@ -278,83 +300,143 @@ async def run_check(
     theme_css: Callable[[str], Awaitable[str]] | None = None,
     webhook_client: httpx.AsyncClient | None = None,
     bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None = None,
-    lock_held: bool = False,
+    lock_token: str | None = None,
     only: Collection[str] | None = None,
+    timeout_s: float = CHECK_ROUND_TIMEOUT_S,
 ) -> int:
     """Controleert de hosts van `check_hostnames`; geeft het aantal terug.
 
     `only` (R3-2): alleen deze hosts (voor zover ze gecontroleerd worden); de resultaten van de
-    andere hosts blijven dan staan.
+    andere hosts blijven dan staan. `lock_token`: het slot is al genomen (`start_check`).
+
+    Duurt de ronde langer dan `timeout_s`, dan stopt ze: de hosts die al klaar waren, worden
+    bewaard (de rest houdt zijn vorige resultaat) en het slot gaat vrij.
 
     `fetch` (hostnaam → resultaat) en `theme_css` (hostnaam → CSS) zijn voor tests; standaard
     een echte HTTP-controle en de bundel die `/host/<host>.css` ook geeft.
     """
-    if not lock_held and not await redis.set(CHECK_LOCK_KEY, "1", nx=True, ex=CHECK_LOCK_TTL_S):
+    token = lock_token or await take_check_lock(redis)
+    if token is None:
         return 0
     started = datetime.now(UTC)
+    done: dict[str, dict[str, Any]] = {}
     try:
-        async with sessionmaker() as session:
-            bindings = await host_repo.list_bindings(session)
-            services = await host_repo.service_hostnames(session)
-            versions = await host_repo.agent_versions(session)
-        hostnames = check_hostnames(
-            [(b.hostname, b.enabled) for b in bindings], services, settings.never_inject_hosts
-        )
-        if only is not None:
-            wanted = set(only)
-            hostnames = [name for name in hostnames if name in wanted]
-        await redis.set(
-            CHECK_META_KEY, json.dumps({"started_at": started.isoformat(), "finished_at": None})
-        )
-        async with check_client() as http:
-            check = fetch or (lambda name: check_host(http, name, settings.public_base_url))
-            semaphore = asyncio.Semaphore(CHECK_CONCURRENCY)
-
-            async def one(name: str) -> tuple[str, dict[str, Any]]:
-                async with semaphore:
-                    try:
-                        return name, await check(name)
-                    except Exception as exc:  # nooit de hele controle laten vallen
-                        log.warning("host_check_failed", hostname=name, error=repr(exc))
-                        verdict = domain.Verdict(
-                            domain.Level.ERROR, domain.Code.UNREACHABLE, "Controle mislukt."
-                        )
-                        return name, _result(verdict, None)
-
-            results = await asyncio.gather(*(one(name) for name in hostnames))
-            integrity = await asyncio.to_thread(
-                script_files.integrity,
-                settings.css_files_dir,
-                [str(name) for b in bindings for name in b.scripts],
+        async with asyncio.timeout(timeout_s):
+            return await _round(
+                sessionmaker,
+                redis,
+                settings,
+                started=started,
+                done=done,
+                fetch=fetch,
+                theme_css=theme_css,
+                webhook_client=webhook_client,
+                bundle_texts=bundle_texts,
+                only=only,
             )
-            results = per_app_check(
-                results, {b.hostname: (b.styles, b.scripts) for b in bindings}, integrity
-            )
-            previous, _ = await check_results(redis)
-            themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
-            bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
-            results = await apply_drift(redis, results, themes, bundles, versions)
-            results = keep_previous_drift(previous, results)
-            language = await _installation_language(sessionmaker, settings)
-            await notify(settings, previous, results, http=webhook_client, language=language)
-            await notify_ntfy(sessionmaker, settings, results, partial=only is not None)
-            await record_history(redis, drift_changes(previous, results))
+    except TimeoutError:
+        log.warning("host_check_timed_out", hosts_done=len(done), seconds=timeout_s)
+        previous, _ = await check_results(redis)
+        kept = keep_previous_drift(previous, list(done.items()))
         pipe = redis.pipeline(transaction=True)
-        if only is None:
-            pipe.delete(CHECK_KEY)
-        if results:
-            pipe.hset(CHECK_KEY, mapping={name: json.dumps(r) for name, r in results})
+        if kept:
+            pipe.hset(CHECK_KEY, mapping={name: json.dumps(r) for name, r in kept})
         pipe.set(
             CHECK_META_KEY,
             json.dumps(
-                {"started_at": started.isoformat(), "finished_at": datetime.now(UTC).isoformat()}
+                {
+                    "started_at": started.isoformat(),
+                    "finished_at": datetime.now(UTC).isoformat(),
+                    "timed_out": True,
+                }
             ),
         )
         await pipe.execute()
-        log.info("host_check_done", hosts=len(results))
-        return len(results)
+        return len(kept)
     finally:
-        await redis.delete(CHECK_LOCK_KEY)
+        await release_check_lock(redis, token)
+
+
+async def _round(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    redis: Redis,
+    settings: Settings,
+    *,
+    started: datetime,
+    done: dict[str, dict[str, Any]],
+    fetch: Callable[[str], Awaitable[dict[str, Any]]] | None,
+    theme_css: Callable[[str], Awaitable[str]] | None,
+    webhook_client: httpx.AsyncClient | None,
+    bundle_texts: Callable[[str, theme_drift.Page], Awaitable[list[str]]] | None,
+    only: Collection[str] | None,
+) -> int:
+    async with sessionmaker() as session:
+        bindings = await host_repo.list_bindings(session)
+        services = await host_repo.service_hostnames(session)
+        versions = await host_repo.agent_versions(session)
+    hostnames = check_hostnames(
+        [(b.hostname, b.enabled) for b in bindings], services, settings.never_inject_hosts
+    )
+    if only is not None:
+        wanted = set(only)
+        hostnames = [name for name in hostnames if name in wanted]
+    await redis.set(
+        CHECK_META_KEY, json.dumps({"started_at": started.isoformat(), "finished_at": None})
+    )
+    async with check_client() as http:
+        check = fetch or (lambda name: check_host(http, name, settings.public_base_url))
+        semaphore = asyncio.Semaphore(CHECK_CONCURRENCY)
+
+        async def one(name: str) -> tuple[str, dict[str, Any]]:
+            async with semaphore:
+                try:
+                    result = await check(name)
+                except Exception as exc:  # nooit de hele controle laten vallen
+                    log.warning("host_check_failed", hostname=name, error=repr(exc))
+                    verdict = domain.Verdict(
+                        domain.Level.ERROR, domain.Code.UNREACHABLE, "Controle mislukt."
+                    )
+                    result = _result(verdict, None)
+                done[name] = _without_page(result)
+                return name, result
+
+        results = await asyncio.gather(*(one(name) for name in hostnames))
+        integrity = await asyncio.to_thread(
+            script_files.integrity,
+            settings.css_files_dir,
+            [str(name) for b in bindings for name in b.scripts],
+        )
+        results = per_app_check(
+            results, {b.hostname: (b.styles, b.scripts) for b in bindings}, integrity
+        )
+        previous, _ = await check_results(redis)
+        themes = theme_css or (lambda name: _host_css(sessionmaker, redis, settings, name))
+        bundles = bundle_texts or (lambda name, page: fetch_bundles(http, name, page))
+        results = await apply_drift(redis, results, themes, bundles, versions)
+        results = keep_previous_drift(previous, results)
+        language = await _installation_language(sessionmaker, settings)
+        await notify(settings, previous, results, http=webhook_client, language=language)
+        await notify_ntfy(sessionmaker, settings, results, partial=only is not None)
+        await record_history(redis, drift_changes(previous, results))
+    pipe = redis.pipeline(transaction=True)
+    if only is None:
+        pipe.delete(CHECK_KEY)
+    if results:
+        pipe.hset(CHECK_KEY, mapping={name: json.dumps(r) for name, r in results})
+    pipe.set(
+        CHECK_META_KEY,
+        json.dumps(
+            {"started_at": started.isoformat(), "finished_at": datetime.now(UTC).isoformat()}
+        ),
+    )
+    await pipe.execute()
+    log.info("host_check_done", hosts=len(results))
+    return len(results)
+
+
+def _without_page(result: dict[str, Any]) -> dict[str, Any]:
+    """A result as it is stored: without the page that only the drift check reads."""
+    return {key: value for key, value in result.items() if key != PAGE_FIELD}
 
 
 async def start_check(
@@ -366,9 +448,12 @@ async def start_check(
 ) -> bool:
     """Start de controle op de achtergrond (alle hosts, of alleen `only`); False als er al een
     loopt."""
-    if not await redis.set(CHECK_LOCK_KEY, "1", nx=True, ex=CHECK_LOCK_TTL_S):
+    token = await take_check_lock(redis)
+    if token is None:
         return False
-    task = asyncio.create_task(run_check(sessionmaker, redis, settings, lock_held=True, only=only))
+    task = asyncio.create_task(
+        run_check(sessionmaker, redis, settings, lock_token=token, only=only)
+    )
     tasks.add(task)
     task.add_done_callback(tasks.discard)
     return True

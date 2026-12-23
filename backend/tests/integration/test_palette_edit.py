@@ -173,3 +173,20 @@ async def test_changed_palette_makes_the_theme_publishable(api: Api) -> None:
     assert "#123456" in css
     detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
     assert detail["draft_dirty"] is False
+
+
+async def test_palette_without_tokens_does_not_keep_the_theme_changed(api: Api) -> None:
+    """An empty palette is stored as an empty snapshot: the theme is clean after publishing."""
+    created = await api.client.post("/api/v1/palettes", json={"name": name(), "tokens": {}})
+    assert created.status_code == 201, created.text
+    palette = created.json()
+    theme = await api.published_theme(css="body { color: red; }", palette_id=palette["id"])
+    detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
+    assert detail["draft_dirty"] is False
+
+    edited = await api.client.patch(
+        f"/api/v1/palettes/{palette['id']}", json={"tokens": {"bg": "#123456"}}
+    )
+    assert edited.status_code == 200, edited.text
+    detail = (await api.client.get(f"/api/v1/themes/{theme['id']}")).json()
+    assert detail["draft_dirty"] is True

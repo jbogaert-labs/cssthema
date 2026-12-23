@@ -210,10 +210,11 @@ describe("Problem Details", () => {
       new Response("<html>Bad gateway</html>", { status: 502, statusText: "Bad Gateway" }),
     );
     expect(error.code).toBe("http_502");
-    expect(error.title).toBe("Bad Gateway");
+    // De statustekst van de proxy is Engels: de titel komt in de taal van de gebruiker.
+    expect(error.title).toBe("De server gaf een fout. Probeer het later opnieuw.");
     // Een nginx-foutpagina is geen tekst voor een melding.
     expect(error.detail).toBeNull();
-    expect(error.message).toBe("Bad Gateway");
+    expect(error.message).toBe("De server gaf een fout. Probeer het later opnieuw.");
     expect(error.current).toBeNull();
 
     const plain = await readApiError(

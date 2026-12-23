@@ -22,7 +22,7 @@ from cssthema import plugins
 from cssthema.config import Settings
 from cssthema.db.models import HostBinding, Theme
 from cssthema.domain import hosts as domain
-from cssthema.domain import js_balance
+from cssthema.domain import js_syntax
 from cssthema.domain.css.slugs import SLUG_PATTERN
 from cssthema.domain.host_lint import lint_stack
 from cssthema.logging import get_logger
@@ -713,12 +713,12 @@ async def health(ctx: ServiceContext) -> schemas.HostHealthOverview:
                 part = await _style_part(ctx.delivery, directory, str(name))
                 contents[str(name)] = part.content
     # Scripts met een syntaxfout blijven uit de bundel (domain.build_js): hier ook melden.
-    script_problems: dict[str, js_balance.Problem | None] = {}
+    script_problems: dict[str, js_syntax.Problem | None] = {}
     for binding in bindings if lint_on else []:
         for name in binding.scripts:
             if str(name) not in script_problems:
                 source = await run_in_threadpool(_read_file, directory / f"{name}.js")
-                script_problems[str(name)] = js_balance.check(source) if source else None
+                script_problems[str(name)] = js_syntax.check(source) if source else None
     styles, scripts = await _existing(ctx, bindings)
     for binding in bindings:
         lint = (

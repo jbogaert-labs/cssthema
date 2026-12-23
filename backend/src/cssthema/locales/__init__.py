@@ -132,6 +132,8 @@ def request_language(accept_language: str | None, default: str | None = None) ->
 
     Without the header: `default`, the default language an admin chose for the installation
     (DEFAULT_LANGUAGE or the dashboard), and otherwise the source language."""
+    if default:
+        default = default.replace("_", "-").split("-", 1)[0].lower()  # nl-BE → nl
     if not accept_language:
         return default if default in languages() or default == SOURCE_LANGUAGE else SOURCE_LANGUAGE
     available = set(languages())

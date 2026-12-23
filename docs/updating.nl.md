@@ -23,10 +23,17 @@ Vink *Proefdraaien* aan om alleen te controleren of een update zou lukken. Met d
 ## Docker
 
 Draai het installatiescript opnieuw: het zet `CSSTHEMA_VERSION` in `.env` op de nieuwste release,
-neemt `compose.yaml` uit diezelfde release en start alles. Je andere instellingen blijven. Met de
-hand: pas `CSSTHEMA_VERSION` aan en draai in de map met `compose.yaml` (`/opt/cssthema`):
+neemt `compose.yaml` uit diezelfde release en start alles. Je andere instellingen blijven.
+*Beheer › Over & updates* toont het juiste commando voor jouw installatie.
+
+Met de hand: pas `CSSTHEMA_VERSION` aan, haal `compose.yaml` van die release in de map met `.env`
+(`/opt/cssthema`) en start alles. Zonder de nieuwe `compose.yaml` mis je wijzigingen aan de
+diensten, zoals nieuwe instellingen of een strenger afgeschermde container:
 
 ```bash
+cd /opt/cssthema
+# Vervang v1.2.3 door de release die je in CSSTHEMA_VERSION zette.
+curl -fsSL -o compose.yaml https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/compose.yaml
 docker compose pull && docker compose up -d
 ```
 

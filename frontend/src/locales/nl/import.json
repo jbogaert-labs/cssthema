@@ -172,5 +172,6 @@
   "zipErrorMethod": "onbekende compressie",
   "zipErrorTooLarge": "uitgepakt te groot",
   "zipErrorUnsupported": "deze browser kan geen zip uitpakken; pak hem zelf uit",
-  "zipErrorNestedBundle": "de bundel zit in een map; zip de inhoud van die map, niet de map zelf"
+  "zipErrorNestedBundle": "de bundel zit in een map; zip de inhoud van die map, niet de map zelf",
+  "viewerReadOnly": "Je rol is Viewer: je kunt hier de themascripts bekijken, maar importeren is voor Editors en Admins."
 }

@@ -186,6 +186,7 @@
   "Eerst opnieuw aanmelden bij Authentik, dan mag een Authentik-account een eigen wachtwoord\nkiezen (S5) of 10 minuten scripts wijzigen. Na de terugkeer: `/settings?sso=bevestigd` of\n`/settings?sso=scripts`.": "First sign in to Authentik again; then an Authentik account may choose its own password\nor change scripts for 10 minutes. After the return: `/settings?sso=bevestigd` or\n`/settings?sso=scripts`.",
   "Eerste dag, maand-dag (12-01).": "First day, month-day (12-01).",
   "Eigen palet verwijderen (niet als een thema het gebruikt)": "Delete an own palette (not when a theme uses it)",
+  "Eigen thema's met deze naam die nog niet gepubliceerd zijn: publiceer ze eerst, toepassen wordt tot dan geweigerd (409).": "Own themes with this name that are not published yet: publish them first; until then applying is refused (409).",
   "Eigen, ingeschakelde koppeling, maar nooit of al 14 dagen niet geladen (niveau minstens `warn`).": "Own, enabled binding, but never loaded or not for 14 days (level at least `warn`).",
   "Elke eigen koppeling (zonder `*`).": "Every own binding (without `*`).",
   "Elke host met een eigen koppeling controleren (op de achtergrond)": "Check every host with its own binding (in the background)",

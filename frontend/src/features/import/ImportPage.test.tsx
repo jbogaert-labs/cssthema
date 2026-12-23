@@ -75,6 +75,26 @@ function row(name: string) {
 }
 
 describe("Import: CSS-bestanden op de server", () => {
+  it("een Viewer ziet alleen de scripts, zonder knoppen om te wijzigen", async () => {
+    const api = localServer()
+      .on("GET", "/api/v1/auth/me", () =>
+        json({
+          mode: "lokaal",
+          user: { id: testId(77), email: "kim@example.be", display_name: "Kim", role: "viewer" },
+          must_change_password: false,
+          mfa_setup_required: false,
+        }),
+      )
+      .on("GET", "/api/v1/scripts", () => json([makeScript({ name: "netwerk" })]));
+    renderPage(<ImportPage />, { path: "/import", server: api });
+    expect(await screen.findByText(/Je rol is Viewer/)).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Uploaden/ })).toBeNull();
+    expect(screen.queryByRole("tab", { name: /op de server/ })).toBeNull();
+    expect((await screen.findAllByRole("button", { name: /netwerk/ })).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /Script uploaden|Uploaden/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Verwijder/ })).toBeNull();
+  });
+
   it("plugin Lokale CSS-bestanden uit: geen tab voor de server, meteen Uploaden", async () => {
     const api = localServer().on("GET", "/api/v1/plugins/uit", () => json(["lokale-bestanden"]));
     renderPage(<ImportPage />, { path: "/import", server: api });
