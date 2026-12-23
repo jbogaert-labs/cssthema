@@ -187,9 +187,15 @@ export function EditorPage() {
   const narrow = useMediaQuery("(max-width: 899px)");
   const previewPosition = narrow ? "bottom" : layout.previewPosition;
   const workRef = useRef<HTMLDivElement>(null);
-  // Op een telefoon lopen kop en knoppen over meerdere regels; met minstens 1000 px blijft er
-  // voor editor en preview elk ~300 px over (de pagina scrolt dan, zoals de versiepagina).
-  const [attachFill, fillHeight] = useFillHeight({ bottom: 64, min: narrow ? 1000 : 480 });
+  // Op een smal scherm lopen kop en knoppen over meerdere regels; met minstens 1000 px blijft er
+  // voor editor en preview elk ~300 px over (de pagina scrolt dan, zoals de versiepagina). Op een
+  // telefoon nemen de knoppen van de preview alleen al die 300 px in: dan 700 px meer, anders
+  // is de pagina zelf niet te zien.
+  const phone = useMediaQuery("(max-width: 519px)");
+  const [attachFill, fillHeight] = useFillHeight({
+    bottom: 64,
+    min: phone ? 1700 : narrow ? 1000 : 480,
+  });
   const editorHandle = useRef<CodeEditorHandle | null>(null);
   // `?regel=12` (R5-2, bv. vanuit "Ook in de CSS"): eenmalig naar die regel zodra de editor er is.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -731,7 +737,7 @@ export function EditorPage() {
           <Button
             variant="mini"
             aria-pressed={explorerVisible}
-            aria-controls={explorerId}
+            aria-controls={explorerVisible ? explorerId : undefined}
             onClick={() => setExplorerVisible(!explorerVisible)}
             title={t("editor.toggleExplorer")}
           >
@@ -740,7 +746,7 @@ export function EditorPage() {
           <Button
             variant="mini"
             aria-pressed={previewVisible}
-            aria-controls={previewId}
+            aria-controls={previewVisible ? previewId : undefined}
             onClick={togglePreview}
             title={`${t("editor.togglePreview")} (Ctrl+\\)`}
           >
