@@ -3798,7 +3798,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "scanlijnen" | "overlay" | "dubbele_basis";
+            code: "scanlijnen" | "overlay" | "dubbele_basis" | "script_syntax";
             /**
              * Style
              * @description Naam in de stapel.

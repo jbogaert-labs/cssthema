@@ -33,6 +33,7 @@
   "urlCopied": "Live URL copied.",
   "urlCopyFailed": "Could not copy the URL.",
   "deletedReadOnly": "This theme is in the bin: the editor is read-only. Restore it on the themes page to edit it.",
+  "viewerReadOnly": "You have the Viewer role: you can read this theme, but not change or publish it. An Admin can give you the Editor role.",
   "shadowedText": "A hand-made file {slug}.css on the server takes precedence: nginx serves that file instead of this theme. Move or remove {slug}.css from the hand-made CSS folder on the server; after that the same URL serves this theme.",
   "notFoundTitle": "Theme not found",
   "notFoundText": "This theme does not exist (any more). It may have been removed permanently.",

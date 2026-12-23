@@ -86,3 +86,15 @@ export async function logout(
     local_login: false,
   });
 }
+
+export type Role = "admin" | "editor" | "viewer";
+
+/**
+ * Wat de aangemelde gebruiker mag. Zonder login (`AUTH_MODE=geen`) is elke request de beheerder.
+ * Zolang `/auth/me` laadt: niets verbergen (de api weigert toch wat niet mag).
+ */
+export function useRole(): { role: Role; canWrite: boolean; isAdmin: boolean } {
+  const { data } = useAuthState();
+  const role: Role = !data || data.mode === "geen" ? "admin" : (data.user?.role ?? "viewer");
+  return { role, canWrite: role !== "viewer", isAdmin: role === "admin" };
+}

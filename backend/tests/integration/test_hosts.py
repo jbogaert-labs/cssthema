@@ -258,6 +258,17 @@ async def test_health_lints_the_stack_of_a_host(api: Api) -> None:
     assert entry(overview, clean["hostname"])["lint"] == []
 
 
+async def test_health_reports_a_script_with_a_syntax_error(api: Api) -> None:
+    """A script that would stop the whole bundle is left out of it and reported on Hosts."""
+    (api.css_dir / "kapot.js").write_text("function a() {\n  return 1;\n")
+    (api.css_dir / "heel.js").write_text("window.ok = 1;\n")
+    host = await create(api, scripts=["kapot", "heel"])
+    item = entry(await health(api), host["hostname"])
+    assert [(f["code"], f["style"]) for f in item["lint"]] == [("script_syntax", "kapot")]
+    bundle = (await api.client.get(f"/host/{host['hostname']}.js")).text
+    assert "window.ok = 1;" in bundle and "function a()" not in bundle
+
+
 async def test_health_lint_is_off_with_its_plugin(api: Api) -> None:
     """Plugin stapelcontrole uit: geen `lint` en geen waarschuwing daardoor."""
     from tests.integration.api_helpers import plugin_off

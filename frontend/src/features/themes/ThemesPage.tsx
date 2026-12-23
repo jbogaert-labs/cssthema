@@ -19,6 +19,7 @@ import { parseTags } from "@/features/editor/lib/theme-settings";
 import { lastPageChange, serviceOfTheme } from "@/features/services/lib/services";
 import type { Theme } from "@/api/types";
 import { useShellCommand } from "@/app/shell-command";
+import { useRole } from "@/features/auth/queries";
 import {
   Button,
   ButtonLink,
@@ -342,6 +343,7 @@ export function ThemesPage() {
     setBulkScope([...selection].map(([id, lockVersion]) => ({ id, lock_version: lockVersion })));
 
   const filtered = hasActiveFilters(filters);
+  const { canWrite } = useRole();
   const countText = themes.isPending
     ? ""
     : `${tc("themes.count", visible.length)}${hasMore ? ` · ${t("themes.countMore")}` : ""}`;
@@ -353,15 +355,19 @@ export function ThemesPage() {
         hint={t("themes.hint")}
         actions={
           <>
-            <Button onClick={() => setNewOpen(true)}>+ {t("themes.new")}</Button>
-            <ButtonLink to="/import">
-              <span aria-hidden>📥</span>
-              {t("themes.importLink")}
-            </ButtonLink>
-            <Button variant="alt" onClick={() => setBulkScope(null)}>
-              <span aria-hidden>🧹</span>
-              {t("themes.bulkOpen")}
-            </Button>
+            {canWrite && (
+              <>
+                <Button onClick={() => setNewOpen(true)}>+ {t("themes.new")}</Button>
+                <ButtonLink to="/import">
+                  <span aria-hidden>📥</span>
+                  {t("themes.importLink")}
+                </ButtonLink>
+                <Button variant="alt" onClick={() => setBulkScope(null)}>
+                  <span aria-hidden>🧹</span>
+                  {t("themes.bulkOpen")}
+                </Button>
+              </>
+            )}
             <Button
               variant="alt"
               title={t("themes.exportAllHint")}
@@ -499,13 +505,15 @@ export function ThemesPage() {
                 ⬇ {t("themes.csv", { count: matching.length })}
               </Button>
             )}
-            <Button
-              variant="mini"
-              aria-pressed={selecting}
-              onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
-            >
-              {selecting ? t("themes.selectModeOff") : `☑ ${t("themes.selectMode")}`}
-            </Button>
+            {canWrite && (
+              <Button
+                variant="mini"
+                aria-pressed={selecting}
+                onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+              >
+                {selecting ? t("themes.selectModeOff") : `☑ ${t("themes.selectMode")}`}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -584,15 +592,17 @@ export function ThemesPage() {
             <Callout
               title={t("themes.emptyTitle")}
               actions={
-                <>
-                  <Button size="sm" onClick={() => setNewOpen(true)}>
-                    + {t("themes.new")}
-                  </Button>
-                  <ButtonLink size="sm" to="/import">
-                    <span aria-hidden>📥</span>
-                    {t("themes.emptyImport")}
-                  </ButtonLink>
-                </>
+                canWrite && (
+                  <>
+                    <Button size="sm" onClick={() => setNewOpen(true)}>
+                      + {t("themes.new")}
+                    </Button>
+                    <ButtonLink size="sm" to="/import">
+                      <span aria-hidden>📥</span>
+                      {t("themes.emptyImport")}
+                    </ButtonLink>
+                  </>
+                )
               }
             >
               {t("themes.emptyText")}

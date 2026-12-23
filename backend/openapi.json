@@ -11898,7 +11898,8 @@
             "enum": [
               "scanlijnen",
               "overlay",
-              "dubbele_basis"
+              "dubbele_basis",
+              "script_syntax"
             ],
             "title": "Code"
           },

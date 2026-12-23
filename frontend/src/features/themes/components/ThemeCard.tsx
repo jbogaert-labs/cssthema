@@ -12,6 +12,9 @@ import { isLargeTheme } from "../lib/size";
 import { isDeleted, themeSeverity } from "../lib/status";
 import { useFavorites } from "../favorites";
 import { ActionMenu, type ActionMenuItem } from "./ActionMenu";
+import { useRole } from "@/features/auth/queries";
+
+const WRITE_ACTIONS = new Set(["duplicate", "delete", "restore", "purge"]);
 import { ThemeStatusTags } from "./ThemeStatusTags";
 
 export interface ThemeCardProps {
@@ -139,7 +142,8 @@ export function ThemeCard({
   const deleted = isDeleted(theme);
   const run = (action: ThemeAction) => () => onAction(action, theme, card);
 
-  const items: ActionMenuItem[] = deleted
+  const { canWrite } = useRole();
+  const allItems: ActionMenuItem[] = deleted
     ? [
         { id: "restore", label: `↺ ${t("themes.actionRestore")}`, onSelect: run("restore") },
         {
@@ -182,6 +186,8 @@ export function ThemeCard({
           tone: "danger",
         },
       ];
+  // Een Viewer mag kijken en exporteren, niets wijzigen (de api weigert het ook).
+  const items = canWrite ? allItems : allItems.filter((item) => !WRITE_ACTIONS.has(item.id));
 
   const updated = theme.draft_updated_at ?? theme.updated_at;
 

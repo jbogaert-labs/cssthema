@@ -1,3 +1,4 @@
+import { useRole } from "@/features/auth/queries";
 import { copyText } from "@/features/themes/lib/clipboard";
 import { useId, useState } from "react";
 import { usePluginOn } from "@/api/queries/plugins";
@@ -74,6 +75,8 @@ import {
  */
 export function HostsPage() {
   const i18n = useI18n();
+  // Een Viewer ziet de hosts en hun regels, maar kan niets koppelen of wijzigen.
+  const { canWrite } = useRole();
   const { t, tc } = i18n;
   const hosts = useHosts();
   const health = useHostHealth();
@@ -389,7 +392,7 @@ export function HostsPage() {
               next: lightLabel(nextLightMode(mode)),
             })}
             title={t("hosts.lightTitle")}
-            disabled={toggling.has(host.id)}
+            disabled={toggling.has(host.id) || !canWrite}
             aria-busy={toggling.has(host.id) || undefined}
             onClick={() => cycleLight(host)}
           >
@@ -406,7 +409,7 @@ export function HostsPage() {
         <Select
           aria-label={t("hosts.colorNamed", { host: nameOf(host) })}
           value={colorVariantOf(host.styles) ?? ""}
-          disabled={toggling.has(host.id)}
+          disabled={toggling.has(host.id) || !canWrite}
           onChange={(event) => setColor(host, (event.target.value || null) as ColorVariant | null)}
           className="w-auto py-[3px] text-[12px]"
         >
@@ -430,7 +433,7 @@ export function HostsPage() {
           role="switch"
           aria-checked={host.enabled}
           aria-label={t("hosts.toggleNamed", { host: nameOf(host) })}
-          disabled={toggling.has(host.id)}
+          disabled={toggling.has(host.id) || !canWrite}
           aria-busy={toggling.has(host.id) || undefined}
           onClick={() => toggle(host)}
           className={cn(host.enabled ? "text-ok" : "text-dim")}
@@ -476,21 +479,25 @@ export function HostsPage() {
               ⧉ {t("hosts.npmConfig")}
             </Button>
           )}
-          <Button
-            variant="mini"
-            aria-label={t("hosts.editNamed", { host: nameOf(host) })}
-            onClick={() => setDialog({ mode: "edit", host })}
-          >
-            ✎ {t("hosts.edit")}
-          </Button>
-          <Button
-            variant="mini"
-            tone="danger"
-            aria-label={t("hosts.deleteNamed", { host: nameOf(host) })}
-            onClick={() => setPendingDelete(host)}
-          >
-            ✕
-          </Button>
+          {canWrite && (
+            <>
+              <Button
+                variant="mini"
+                aria-label={t("hosts.editNamed", { host: nameOf(host) })}
+                onClick={() => setDialog({ mode: "edit", host })}
+              >
+                ✎ {t("hosts.edit")}
+              </Button>
+              <Button
+                variant="mini"
+                tone="danger"
+                aria-label={t("hosts.deleteNamed", { host: nameOf(host) })}
+                onClick={() => setPendingDelete(host)}
+              >
+                ✕
+              </Button>
+            </>
+          )}
         </span>
       ),
     },
@@ -498,7 +505,7 @@ export function HostsPage() {
 
   const actions = (
     <>
-      <Button onClick={() => setDialog({ mode: "new" })}>+ {t("hosts.new")}</Button>
+      {canWrite && <Button onClick={() => setDialog({ mode: "new" })}>+ {t("hosts.new")}</Button>}
       {hasHosts && (
         <Button
           variant="alt"
@@ -510,17 +517,19 @@ export function HostsPage() {
           {t("hosts.snippetTitle")}
         </Button>
       )}
-      <Button variant="alt" onClick={() => setImportOpen(true)}>
-        <span aria-hidden>📥</span>
-        {t("hosts.import")}
-      </Button>
-      {npmOn && (
+      {canWrite && (
+        <Button variant="alt" onClick={() => setImportOpen(true)}>
+          <span aria-hidden>📥</span>
+          {t("hosts.import")}
+        </Button>
+      )}
+      {npmOn && canWrite && (
         <Button variant="alt" onClick={() => setNpmOpen(true)}>
           <span aria-hidden>🔌</span>
           {t("hosts.npm")}
         </Button>
       )}
-      {huisstijlOn && (
+      {huisstijlOn && canWrite && (
         <Button
           variant="alt"
           onClick={() => {

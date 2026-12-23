@@ -7,6 +7,8 @@
   "apiKeysHint": "Gebruik als `Authorization: Bearer ct_…`. Elke scope opent alleen zijn eigen endpoints; gebruikers, instellingen, scripts en hosts wijzig je alleen in het dashboard. Voor een agent die alleen pagina's aanlevert: alleen `snapshots:push`.",
   "name": "Naam",
   "scopes": "Scopes",
+  "readOnly": "Alleen lezen",
+  "readOnlyHint": "Alleen themes:read en services:read: de key kan thema's, paletten, hosts en diensten lezen en niets wijzigen.",
   "expires": "Vervalt op (optioneel)",
   "expiresPresets": "Snelkeuze vervaldatum",
   "expiresInDays": "{days} dagen",

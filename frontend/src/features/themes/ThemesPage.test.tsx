@@ -64,7 +64,42 @@ function server() {
     .on("GET", "/api/v1/themes/index", () => json(themeIndexOf(themes())));
 }
 
+function signedIn(role: "admin" | "editor" | "viewer") {
+  return {
+    mode: "lokaal",
+    user: {
+      id: testId(77),
+      email: "kim@example.be",
+      display_name: "Kim",
+      role,
+    },
+    must_change_password: false,
+    mfa_setup_required: false,
+  };
+}
+
 describe("ThemesPage", () => {
+  it("toont een Viewer geen knoppen die iets wijzigen", async () => {
+    const api = server().on("GET", "/api/v1/auth/me", () => json(signedIn("viewer")));
+    renderPage(<ThemesPage />, { path: "/themes", server: api });
+    await waitFor(() => expect(cards()).toContain("proxmox"));
+    await waitFor(() => expect(api.callsTo("GET", "/api/v1/auth/me").length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^\+ Nieuw/ })).toBeNull());
+    expect(screen.queryByRole("link", { name: /Importeren/ })).toBeNull();
+    fireEvent.click(within(card("proxmox")).getByRole("button", { name: /Acties voor/ }));
+    expect(screen.queryByRole("menuitem", { name: /Verwijderen/ })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: /Dupliceren/ })).toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: /CSS-link kopiëren|Link kopiëren|URL/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("toont een Editor de knoppen om te wijzigen", async () => {
+    const api = server().on("GET", "/api/v1/auth/me", () => json(signedIn("editor")));
+    renderPage(<ThemesPage />, { path: "/themes", server: api });
+    expect(await screen.findByRole("button", { name: /^\+ Nieuw/ })).toBeInTheDocument();
+  });
+
   it("filtert op een tag via de kaart en de adresbalk (R8-2)", async () => {
     const items = themes().map((theme, index) =>
       index === 0 ? { ...theme, tags: ["media"] } : theme,

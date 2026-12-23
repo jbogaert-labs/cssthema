@@ -7,6 +7,8 @@
   "apiKeysHint": "Use as `Authorization: Bearer ct_…`. Each scope opens only its own endpoints; users, settings, scripts and hosts can only be changed from the dashboard. For an agent that only delivers pages: only `snapshots:push`.",
   "name": "Name",
   "scopes": "Scopes",
+  "readOnly": "Read only",
+  "readOnlyHint": "Only themes:read and services:read: the key can read themes, palettes, hosts and services, and change nothing.",
   "expires": "Expires (optional)",
   "expiresPresets": "Expiry shortcuts",
   "expiresInDays": "{days} days",

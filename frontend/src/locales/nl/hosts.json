@@ -380,6 +380,7 @@
   "lintScanlines": "{name} tekent scanlijnen (repeating-linear-gradient)",
   "lintOverlay": "{name} legt een laag over de hele pagina (body::after/::before)",
   "lintDoubleBase": "Twee basisthema's in de stapel (algemeen en alg-kern): haal er één weg",
+  "lintScriptSyntax": "Script {name} heeft een syntaxfout en blijft weg; de andere scripts draaien gewoon",
   "repoUpdatesTitle_one": "{count} thema uit de repo is nieuwer dan live",
   "repoUpdatesTitle_other": "{count} thema's uit de repo zijn nieuwer dan live",
   "repoUpdatesText": "De nieuwe versie van LookForge bracht andere app-thema's mee, maar een bestaand thema blijft staan. Bijwerken publiceert de repo-versie als nieuwe versie (terug te zetten via Versies).",
