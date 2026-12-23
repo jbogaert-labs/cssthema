@@ -16,6 +16,8 @@ a new major version. Release notes of each version are the section below with it
 
 ### Added
 
+- A database cluster without a virtual address: list the nodes in `POSTGRES_HOST` (or
+  `DATABASE_URL`) and LookForge connects to the one that accepts writes.
 - **Read-only API keys**: *Admin › API keys* offers a *Read only* preset and only shows the
   scopes your role may grant. Existing keys keep their scopes.
 - Debian backups can encrypt the configuration file to an [age](https://age-encryption.org/)
@@ -27,6 +29,13 @@ a new major version. Release notes of each version are the section below with it
 
 ### Changed
 
+- Page imports by URL, AI proposals and other slow outgoing requests no longer keep a database
+  connection while they wait. The public CSS and `/readyz` have a connection pool of their own.
+- `/readyz` answers 503 when the database is read-only (a standby), and connections move to the
+  new primary after a failover.
+- The database stops statements, lock waits and idle transactions that take too long, and dead
+  connections are noticed within seconds
+  ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
   publish, host and palette changes); the editor opens read-only for them.
 - `/host/<host>.js` leaves out a script with a syntax error and logs which one in the browser

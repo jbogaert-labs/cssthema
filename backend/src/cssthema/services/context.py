@@ -42,6 +42,12 @@ class ServiceContext:
     actor: Actor
     delivery: "CssDelivery"
 
+    async def release_connection(self) -> None:
+        """Vóór traag werk zonder database (een pagina ophalen, de AI): bewaart wat er openstaat
+        en geeft de verbinding terug aan de pool. De sessie neemt zelf een nieuwe zodra ze er
+        weer een nodig heeft; objecten die al geladen zijn, blijven bruikbaar."""
+        await self.session.commit()
+
 
 def utcnow() -> datetime:
     return datetime.now(UTC)

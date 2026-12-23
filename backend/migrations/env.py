@@ -4,17 +4,26 @@ zodat meerdere api-replica's die tegelijk starten niet tegelijk migreren."""
 import asyncio
 
 from alembic import context
-from sqlalchemy import Connection, text
+from sqlalchemy import URL, Connection, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from cssthema.config import get_settings
 from cssthema.db import models  # noqa: F401  (registreert alle tabellen)
 from cssthema.db.base import Base
 from cssthema.db.roles import grant_app_role
+from cssthema.db.session import connection_url
 
 MIGRATION_LOCK_ID = 727_001  # willekeurig maar vast
 
 target_metadata = Base.metadata
+
+
+def _url() -> URL:
+    settings = get_settings()
+    dsn = settings.migration_database_url or settings.database_url
+    if dsn is None:  # filled in by Settings itself
+        raise RuntimeError("DATABASE_URL is not set")
+    return connection_url(dsn)
 
 
 def _run(connection: Connection) -> None:
@@ -40,8 +49,7 @@ def _run(connection: Connection) -> None:
 
 
 async def run_migrations_online() -> None:
-    settings = get_settings()
-    engine = create_async_engine(str(settings.migration_database_url or settings.database_url))
+    engine = create_async_engine(_url())
     async with engine.connect() as connection:
         await connection.run_sync(_run)
         await connection.commit()
@@ -50,7 +58,7 @@ async def run_migrations_online() -> None:
 
 if context.is_offline_mode():
     context.configure(
-        url=str(get_settings().migration_database_url or get_settings().database_url),
+        url=_url(),
         target_metadata=target_metadata,
         literal_binds=True,
     )

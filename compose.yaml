@@ -19,6 +19,9 @@ x-backend-env: &backend-env
   POSTGRES_USER: ${POSTGRES_USER:-cssthema}
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
   POSTGRES_DB: ${POSTGRES_DB:-cssthema}
+  DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+  DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-10}
+  DATABASE_STATEMENT_TIMEOUT: ${DATABASE_STATEMENT_TIMEOUT:-60}
   # Empty REDIS_PASSWORD (installs from before 0.14): Redis without a password, as before.
   REDIS_URL: redis://:${REDIS_PASSWORD:-}@redis:6379/0
   STORAGE_DIR: /data/storage

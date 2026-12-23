@@ -381,6 +381,7 @@ async def lint_theme(
     skip_if: Callable[[], Awaitable[bool]] | None = None,
 ) -> schemas.LintResult:
     theme = await load_theme(ctx, theme_id)
+    await ctx.release_connection()  # lints run one at a time: do not wait with a connection
     result = await run_lint(ctx, theme.draft_css if css is None else css, skip_if=skip_if)
     return lint_result_view(result)
 

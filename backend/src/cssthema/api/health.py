@@ -13,8 +13,10 @@ router = APIRouter(tags=["health"])
 
 # Een afhankelijkheid die de verbinding aanneemt maar niet antwoordt, telt als "error".
 PROBE_TIMEOUT_S = 2.0
-ENCODING_QUERY = (
-    "SELECT pg_encoding_to_char(encoding) FROM pg_database WHERE datname = current_database()"
+DATABASE_QUERY = (
+    "SELECT pg_encoding_to_char(encoding), "
+    "pg_is_in_recovery() OR current_setting('default_transaction_read_only')::boolean "
+    "FROM pg_database WHERE datname = current_database()"
 )
 
 
@@ -46,9 +48,15 @@ async def readyz(request: Request, response: Response) -> HealthStatus:
     checks: dict[str, Literal["ok", "error"]] = {}
     try:
         async with asyncio.timeout(PROBE_TIMEOUT_S):
-            async with request.app.state.engine.connect() as conn:
-                encoding = await conn.scalar(text(ENCODING_QUERY))
+            async with request.app.state.public_engine.connect() as conn:
+                encoding, read_only = (await conn.execute(text(DATABASE_QUERY))).one()
         checks["database"] = "ok"
+        # A standby answers but cannot save anything. Connections to it are closed, so the next
+        # ones go to the new primary (through a virtual address, a proxy or a list of hosts).
+        checks["database_writable"] = "error" if read_only else "ok"
+        if read_only:
+            await request.app.state.public_engine.dispose()
+            await request.app.state.engine.dispose()
         # Een database in SQL_ASCII geeft een fout 500 bij elke é of ë (deploy/debian).
         checks["database_encoding"] = "ok" if encoding == "UTF8" else "error"
     except Exception:  # inclusief TimeoutError

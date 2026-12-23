@@ -44,6 +44,10 @@ MAX_RESOURCES = 250
 MAX_REDIRECTS = 5
 REQUEST_TIMEOUT = 15.0
 TOTAL_TIMEOUT = 90.0
+# Pages fetched at the same time in this process (each keeps its files in memory);
+# the others wait their turn, without a database connection.
+MAX_PARALLEL_IMPORTS = 4
+_import_slots = asyncio.Semaphore(MAX_PARALLEL_IMPORTS)
 CONCURRENCY = 8
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) cssthema-url-import"
 
@@ -410,9 +414,11 @@ async def import_url(
     host = page_upload.normalise_hostname(hostname) if hostname and hostname.strip() else None
     if hostname and hostname.strip() and host is None:
         raise _invalid(f"'{hostname[:100]}' is geen geldige hostnaam (bv. proxmox.example.com).")
+    await ctx.release_connection()
     await check_url(url)
     try:
-        fetched = await asyncio.wait_for(fetch(url, verify_tls=verify_tls), TOTAL_TIMEOUT)
+        async with _import_slots:
+            fetched = await asyncio.wait_for(fetch(url, verify_tls=verify_tls), TOTAL_TIMEOUT)
     except TimeoutError as exc:
         raise _invalid(f"Ophalen duurde langer dan {TOTAL_TIMEOUT:.0f} s.") from exc
     html = _text(page_upload._decode(fetched.html))
