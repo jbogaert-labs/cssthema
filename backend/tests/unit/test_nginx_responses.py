@@ -131,14 +131,16 @@ def test_every_public_location_to_the_api_has_a_limit_and_a_short_connect_timeou
         assert name.startswith("@") or "limit_req zone=public_css" in body, name
 
 
-def test_a_host_that_gets_its_own_binding_is_not_held_by_the_browser() -> None:
+def test_a_host_that_gets_its_own_binding_shows_it_within_a_minute() -> None:
     block = re.search(
         r'map "\$status \$upstream_http_cache_control" \$ct_browser_cache_control \{(.*?)\n\}',
         TEXT,
         re.S,
     )
     assert block is not None
-    assert '"~^(?:200|302|304) .*stale-while-revalidate" "public, no-cache' in block.group(1)
+    values = dict(re.findall(r'"~\^(\S+) \.\*stale-while-revalidate"\s+"([^"]+)"', block.group(1)))
+    assert values["(?:200|304)"].startswith("public, no-cache")
+    assert values["302"] == "public, max-age=60, stale-if-error=86400"
 
 
 def test_idle_connections_close_before_the_api_does() -> None:

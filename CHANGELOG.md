@@ -83,7 +83,7 @@ a new major version. Release notes of each version are the section below with it
   message in Dutch or English and `Retry-After` instead of an HTML page.
 - The editor and other large dashboard files are compressed once, during the build. A file that
   is briefly missing during an update is no longer remembered by browsers and proxies.
-- A host that gets its first own binding shows it on the next page load.
+- A host that gets its first own binding shows it within a minute.
 - The shared theme set (`/ct/`) keeps working when the dashboard uses all its database
   connections.
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
