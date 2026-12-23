@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useHealth } from "@/api/queries/health";
 import { logout, useAuthState } from "@/features/auth/queries";
-import { Button } from "@/components/ui";
+import { Button, toast } from "@/components/ui";
+import { errorText } from "@/features/themes/lib/errors";
 import { useState } from "react";
 import { CT_THEMES, type CtTheme, currentCtTheme, isCtTheme, setCtTheme } from "@/lib/ct-thema";
 import { LOCALES, type MessageKey, translateIn, useI18n } from "@/lib/i18n";
@@ -138,7 +139,9 @@ export function LanguageToggle() {
 
 /** Afmelden, alleen als er aangemeld wordt (AUTH_MODE lokaal of oidc). */
 export function LogoutButton() {
-  const { t } = useI18n();
+  const i18n = useI18n();
+  const { t } = i18n;
+  const [busy, setBusy] = useState(false);
   const client = useQueryClient();
   const { data } = useAuthState();
   if (!data || data.mode === "geen" || !data.user) return null;
@@ -147,7 +150,17 @@ export function LogoutButton() {
     <Button
       variant="mini"
       title={t("auth.loggedInAs", { name: data.user.email ?? data.user.display_name })}
-      onClick={() => void logout(client, mode)}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await logout(client, mode);
+        } catch (error) {
+          toast.err(t("auth.logoutFailed", { reason: errorText(error, i18n) }));
+        } finally {
+          setBusy(false);
+        }
+      }}
     >
       {t("auth.logout")}
     </Button>

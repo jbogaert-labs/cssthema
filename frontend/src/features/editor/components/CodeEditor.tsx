@@ -88,7 +88,12 @@ export function CodeEditor(props: CodeEditorProps) {
   const onMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     // Alt+Z: regelterugloop aan/uit (R8-3), zoals in VS Code; de keuze blijft bewaard.
-    editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyZ, () => {
+    // Geen `addCommand`: dat houdt Monaco voor altijd bij, en daarmee elke gesloten editor.
+    editor.onKeyDown((event) => {
+      if (event.keyCode !== monaco.KeyCode.KeyZ || !event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      event.stopPropagation();
       const { layout, setLayout } = useEditorStore.getState();
       setLayout({ wordWrap: !layout.wordWrap });
     });

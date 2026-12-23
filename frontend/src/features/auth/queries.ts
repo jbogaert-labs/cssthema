@@ -1,6 +1,6 @@
 import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { api, send, shouldRetry, subscribeAuthChanged } from "@/api/client";
+import { api, isApiError, send, shouldRetry, subscribeAuthChanged } from "@/api/client";
 import type { components } from "@/api/schema";
 
 export type AuthState = components["schemas"]["AuthState"];
@@ -57,19 +57,48 @@ export function resetCommand(email: string): string | null {
   return `cssthema-account reset ${safe}`;
 }
 
+interface LogoutHook {
+  /** Vóór het afmelden, zolang de sessie nog geldt (bv. opslaan wat openstaat). */
+  before: () => Promise<void>;
+  /** Als het afmelden gelukt is. */
+  after: () => void;
+}
+const logoutHooks = new Set<LogoutHook>();
+
+/** Zo lang mag `before` het afmelden hoogstens ophouden. */
+const BEFORE_LOGOUT_MS = 5_000;
+
+/** Voor onderdelen die buiten de querycache iets van de gebruiker bijhouden (de editor). */
+export function onLogout(hook: LogoutHook): () => void {
+  logoutHooks.add(hook);
+  return () => logoutHooks.delete(hook);
+}
+
 /**
  * Afmelden (`everywhere`: alle sessies van dit account, R4-7). Een Authentik-gebruiker gaat
  * daarna naar het afmeldscherm van Authentik (R3-6); anders wist de cache en toont de app de login.
+ * Gooit als de server niet afmeldde: dan geldt de sessie nog, en mag de app niet doen alsof.
  */
 export async function logout(
   client: QueryClient,
   mode: AuthState["mode"],
   { everywhere = false }: { everywhere?: boolean } = {},
 ): Promise<void> {
-  const result = everywhere
-    ? (await send(api.POST("/api/v1/auth/logout-everywhere"))).data
-    : (await api.POST("/api/v1/auth/logout").catch(() => undefined))?.data;
-  const redirect = result?.redirect_to;
+  await Promise.race([
+    Promise.allSettled([...logoutHooks].map((hook) => hook.before())),
+    new Promise((resolve) => setTimeout(resolve, BEFORE_LOGOUT_MS)),
+  ]);
+  let redirect: string | null | undefined;
+  try {
+    const { data } = await send(
+      everywhere ? api.POST("/api/v1/auth/logout-everywhere") : api.POST("/api/v1/auth/logout"),
+    );
+    redirect = data.redirect_to;
+  } catch (error) {
+    // Een 401: de sessie gold al niet meer.
+    if (!isApiError(error) || error.status !== 401 || everywhere) throw error;
+  }
+  for (const hook of logoutHooks) hook.after();
   if (redirect) {
     window.location.assign(redirect);
     return;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { fetchDraft } from "@/api/queries/editor";
+import { onLogout } from "@/features/auth/queries";
 import { type DraftBuffer, draftBuffer } from "./buffer";
 import {
   DraftSession,
@@ -86,7 +87,7 @@ export function retryOfflineSessions(): void {
   for (const session of sessions.values()) session.retryNow();
 }
 
-/** Alleen voor tests: alle sessies weg. */
+/** Alle sessies weg (na het afmelden, en in tests). */
 export function resetSessions(): void {
   for (const session of sessions.values()) session.dispose();
   sessions.clear();
@@ -95,6 +96,14 @@ export function resetSessions(): void {
 function installGlobals(): void {
   if (globalsInstalled || typeof window === "undefined") return;
   globalsInstalled = true;
+  // Afmelden: eerst opslaan wat nog openstaat. Daarna niets bewaren voor wie zich na jou in dit
+  // tabblad aanmeldt; tekst die niet op de server raakte, blijft in de offline-buffer.
+  onLogout({
+    before: async () => {
+      await Promise.allSettled([...sessions.values()].map((session) => session.flush()));
+    },
+    after: resetSessions,
+  });
   window.addEventListener("online", retryOfflineSessions);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") retryOfflineSessions();
@@ -126,6 +135,8 @@ export function useDraftSession(
       restored.add(session);
       void session.restoreFromBuffer();
     }
+    // De editor opent opnieuw, bv. na het aanmelden: wat toen niet opgeslagen raakte, nu wel.
+    session.retryNow();
   }, [session, save]);
 
   useEffect(() => {
