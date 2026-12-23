@@ -27,9 +27,9 @@ def _convert(encrypt: bool) -> None:
     bind = op.get_bind()
     for column in COLUMNS:
         purpose = f"cssthema:users.{column}".encode()
-        rows = bind.execute(
-            sa.text(f"SELECT id, {column} FROM users WHERE {column} IS NOT NULL")  # noqa: S608
-        ).all()
+        users = sa.table("users", sa.column("id"), sa.column(column))
+        field = users.c[column]
+        rows = bind.execute(sa.select(users.c.id, field).where(field.is_not(None))).all()
         for user_id, value in rows:
             if encrypt == value.startswith(PREFIX):
                 continue
@@ -41,10 +41,7 @@ def _convert(encrypt: bool) -> None:
                 except SecretUnreadableError:
                     # Another key: no code matched it anyway. Never NULL (that would be "no MFA").
                     new = UNREADABLE
-            bind.execute(
-                sa.text(f"UPDATE users SET {column} = :value WHERE id = :id"),  # noqa: S608
-                {"value": new, "id": user_id},
-            )
+            bind.execute(sa.update(users).where(users.c.id == user_id).values({column: new}))
 
 
 def upgrade() -> None:

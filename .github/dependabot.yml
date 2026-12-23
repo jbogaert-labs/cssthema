@@ -6,6 +6,7 @@ updates:
   - package-ecosystem: uv
     directory: /backend
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       backend:
         update-types: [minor, patch]
@@ -16,6 +17,7 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       frontend:
         update-types: [minor, patch]
@@ -30,12 +32,14 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       actions:
         update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /docker
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       docker:
         update-types: [minor, patch]
@@ -51,6 +55,7 @@ updates:
   - package-ecosystem: docker-compose
     directories: [/, /docker/compose]
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       compose:
         update-types: [minor, patch]
