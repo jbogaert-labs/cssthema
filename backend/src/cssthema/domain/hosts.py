@@ -1,11 +1,11 @@
-"""Hosts: welke thema's en scripts een proxy host krijgt via `/host/<hostname>.css|.js`.
+"""Hosts: which themes and scripts a proxy host gets through `/host/<hostname>.css|.js`.
 
-Elke proxy host in NPM krijgt dezelfde `sub_filter`-regel met `$host` (de hostnaam van het
-verzoek). cssthema zoekt daarbij de koppeling op en voegt de gekoppelde thema's (of
-CSS-bestanden) samen tot één stylesheet, en de scripts tot één script. De koppeling `*` geldt
-voor elke host zonder eigen koppeling.
+Every proxy host in NPM gets the same `sub_filter` rule with `$host` (the host name of the
+request). cssthema looks up the binding and combines the bound themes (or CSS files) into one
+stylesheet, and the scripts into one script. The binding `*` applies to every host without a
+binding of its own.
 
-Puur: geen I/O. Namen zijn zo beperkt dat ze veilig in een CSS-/JS-commentaar passen.
+Pure: no I/O. Names are limited so that they fit safely in a CSS or JS comment.
 """
 
 import base64
@@ -30,21 +30,21 @@ MAX_IMPORT_CHARS = 1024 * 1024
 
 _LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 HOSTNAME_RE = re.compile(rf"^(?=.{{1,253}}$){_LABEL}(?:\.{_LABEL})*$")
-# Een thema-slug of de naam van een bestand in css-files (zonder `.css`), zoals nginx ze
-# serveert; geen `/`, geen `..` en geen `*/`, dus veilig in een commentaar.
+# A theme slug or the name of a file in css-files (without `.css`), as nginx serves them; no
+# `/`, no `..` and no `*/`, so safe in a comment.
 STYLE_NAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9_-]|\.(?!\.)){0,126}$")
 SCRIPT_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}[a-z0-9]$")
 
 _URL_ATTR_RE = re.compile(r"""(?:href|src)\s*=\s*["']([^"'\s>]+)["']""", re.IGNORECASE)
 _HOST_LIST_SPLIT = re.compile(r"[\s,;]+")
-# Een echte domeinnaam eindigt op letters (`.be`, `.local`), niet op `1.5` of `v2.0`.
+# A real domain name ends in letters (`.be`, `.local`), not in `1.5` or `v2.0`.
 _TLD_RE = re.compile(r"[a-z][a-z-]*[a-z]")
 
 
 def normalize_hostname(raw: str) -> str:
-    """`https://Proxmox100.example.com/` → `proxmox100.example.com`; `*` blijft `*`.
+    """`https://Proxmox100.example.com/` → `proxmox100.example.com`; `*` stays `*`.
 
-    Raises ValueError bij een ongeldige naam.
+    Raises ValueError for an invalid name.
     """
     value = raw.strip().lower()
     if value == DEFAULT_HOST:
@@ -79,7 +79,7 @@ def normalize_script_name(raw: str) -> str:
 
 
 def normalize_names(raw: Iterable[str], *, kind: str) -> list[str]:
-    """Normaliseert en ontdubbelt, in de opgegeven volgorde."""
+    """Normalises and removes duplicates, keeping the given order."""
     normalize = normalize_style_name if kind == "styles" else normalize_script_name
     limit = MAX_STYLES if kind == "styles" else MAX_SCRIPTS
     names = list(dict.fromkeys(normalize(item) for item in raw if item.strip()))
@@ -89,8 +89,8 @@ def normalize_names(raw: Iterable[str], *, kind: str) -> list[str]:
 
 
 def edit_names(names: Sequence[str], action: str, name: str, replacement: str | None) -> list[str]:
-    """Bulkactie op een lijst: `add` (achteraan, zoals een kleurvariant), `remove`, of
-    `replace` (op de plaats van de oude; stond de nieuwe er al, dan blijft hij één keer staan)."""
+    """Bulk action on a list: `add` (at the end, like a colour variant), `remove`, or
+    `replace` (in the place of the old one; if the new one was there already, it stays once)."""
     if action == "add":
         return list(names) if name in names else [*names, name]
     if action == "remove":
@@ -100,26 +100,25 @@ def edit_names(names: Sequence[str], action: str, name: str, replacement: str | 
     raise ValueError(f"Onbekende actie: {action}")
 
 
-# --- samenvoegen ------------------------------------------------------------------------------
+# --- combining --------------------------------------------------------------------------------
 
 
 @dataclass(frozen=True, slots=True)
 class Part:
-    """Eén thema of script in de bundel; `content` is None als het niet gevonden is."""
+    """One theme or script in the bundle; `content` is None when it was not found."""
 
     name: str
     content: str | None
-    source: str = ""  # "bestand", "thema" of "" (niet gevonden)
+    source: str = ""  # "bestand" (file), "thema" (theme) or "" (not found)
 
 
 def build_css(hostname: str, matched: str | None, parts: Sequence[Part], *, enabled: bool) -> str:
-    """Eén stylesheet uit de delen, in volgorde.
+    """One stylesheet from the parts, in order.
 
-    Vroeger had elk deel een eigen `<link>`; nu staan ze achter elkaar, dus houden we ze los
-    van elkaar: een BOM vooraan valt weg (anders hoort hij bij de eerste selector), een niet
-    afgesloten commentaar of blok sluiten we af (anders slokt het het volgende deel op, zoals
-    de kleurvariant), en `@import` vooraan een deel gaat naar het begin van de bundel (daarna
-    negeert de browser het).
+    Each part used to have its own `<link>`; now they follow each other, so they are kept apart:
+    a leading BOM is dropped (it would belong to the first selector), an unclosed comment or
+    block is closed (it would swallow the next part, such as the colour variant), and `@import`
+    at the top of a part moves to the start of the bundle (the browser ignores it later on).
     """
     imports: list[str] = []
     lines: list[str] = []
@@ -138,7 +137,7 @@ def build_css(hostname: str, matched: str | None, parts: Sequence[Part], *, enab
 
 
 def _leading_imports(css: str) -> tuple[str, str]:
-    """(`@import`-regels vooraan, rest): de rest houdt `@charset`/`@layer`/`@namespace`."""
+    """(`@import` rules at the top, rest): the rest keeps `@charset`/`@layer`/`@namespace`."""
     if "@import" not in css.lower():
         return "", css
     head, rest = split_leading_statements(css)
@@ -152,8 +151,8 @@ def _leading_imports(css: str) -> tuple[str, str]:
     return "".join(imports), "".join(kept) + rest
 
 
-# Commentaar, strings en escapes overslaan; alleen { en } tellen. Een string stopt (zoals in
-# CSS) bij het einde van de regel.
+# Skip comments, strings and escapes; only count { and }. A string stops (as in CSS) at the
+# end of the line.
 _CSS_BLOCK_RE = re.compile(
     r"""(?P<comment>/\*.*?(?P<end>\*/|\Z))|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\\.|[{}]""",
     re.DOTALL,
@@ -161,9 +160,9 @@ _CSS_BLOCK_RE = re.compile(
 
 
 def _seal(name: str, css: str) -> str:
-    """Wat er na een deel moet zodat het het volgende niet raakt: `*/` en `}` die ontbreken, of
-    een lege regel die een `}` te veel opvangt (anders valt de eerste regel van het volgende
-    deel weg). Leeg als het deel in orde is."""
+    """What has to follow a part so it does not touch the next one: a missing `*/` and `}`, or an
+    empty rule that catches one `}` too many (otherwise the first rule of the next part would be
+    lost). Empty when the part is fine."""
     depth = 0
     stray = False
     open_comment = False
@@ -173,7 +172,7 @@ def _seal(name: str, css: str) -> str:
             open_comment = not match.group("end")
         elif piece == "{":
             if depth == 0:
-                stray = False  # deze regel ving de } te veel al op
+                stray = False  # this rule already caught the extra }
             depth += 1
         elif piece == "}":
             if depth:
@@ -202,8 +201,8 @@ def build_js(hostname: str, matched: str | None, parts: Sequence[Part], *, enabl
         if part.content is None:
             lines.append(f'/* cssthema: script "{part.name}" niet gevonden */\n')
             continue
-        # Een syntaxfout zou de hele bundel stilleggen: zo'n script blijft eruit, met een
-        # melding in de console, en de andere scripts draaien gewoon.
+        # A syntax error would stop the whole bundle: such a script stays out, with a message in
+        # the console, and the other scripts run as usual.
         problem = js_syntax.check(part.content)
         if problem is not None:
             reason = json.dumps(f"script {part.name} left out: line {problem.line}, {problem.text}")
@@ -212,9 +211,9 @@ def build_js(hostname: str, matched: str | None, parts: Sequence[Part], *, enabl
                 f'console.error("cssthema:", {reason});\n'
             )
             continue
-        # Elk script in een eigen try: een fout in het ene houdt de volgende niet tegen (zoals
-        # bij losse <script>-tags). Gevolg: `let`/`const`/`class` bovenaan zijn niet meer
-        # globaal voor de andere scripts; `var` en functies wel.
+        # Every script in its own try: an error in one does not stop the next (as with separate
+        # <script> tags). As a result, top-level `let`/`const`/`class` are no longer global for
+        # the other scripts; `var` and functions still are.
         lines.append(f"/* --- {part.name} --- */\ntry {{\n")
         lines.append(part.content if part.content.endswith("\n") else part.content + "\n")
         lines.append(f'}} catch (e) {{ console.error("cssthema: script {part.name}", e); }}\n')
@@ -222,7 +221,7 @@ def build_js(hostname: str, matched: str | None, parts: Sequence[Part], *, enabl
 
 
 def build_excluded(hostname: str) -> str:
-    """Bundel (CSS of JS) voor een host die nooit iets krijgt: zoals een koppeling die uit staat."""
+    """Bundle (CSS or JS) for a host that never gets anything: like a binding that is off."""
     return (
         f"/* cssthema: {hostname} staat uit (nooit injecteren: dashboard, CSS-domein of "
         "EXCLUDED_HOSTS) */\n"
@@ -237,7 +236,7 @@ def _header(hostname: str, matched: str | None, *, enabled: bool) -> str:
     return f"/* cssthema: {hostname} (koppeling {matched}) */\n"
 
 
-# --- importeren uit een NPM-config ------------------------------------------------------------
+# --- importing from an NPM config -------------------------------------------------------------
 
 
 @dataclass(slots=True)
@@ -245,7 +244,7 @@ class ImportedHost:
     hostname: str
     styles: list[str] = field(default_factory=list)
     scripts: list[str] = field(default_factory=list)
-    # Alleen uit een JSON-export (R4-3); None = laten zoals het is.
+    # Only from a JSON export; None = leave it as it is.
     enabled: bool | None = None
     note: str | None = None
 
@@ -257,12 +256,12 @@ class SkippedLine:
 
 
 def parse_npm_config(text: str) -> tuple[list[ImportedHost], list[SkippedLine]]:
-    """Leest `# <hostnaam>`-commentaar en de `sub_filter`-regels eronder.
+    """Reads `# <host name>` comments and the `sub_filter` rules below them.
 
-    Zo werkt het met `npm-sub_filter-per-dienst.conf` en met geplakte Advanced-blokken
-    waarboven je de hostnaam als commentaar zet. Een commentaar met meerdere hostnamen
-    (`# a.be, b.be`) geldt voor allemaal. Uit elke `href`/`src` in een `sub_filter` telt
-    alleen de bestandsnaam: `https://css.x.be/alg-proxmox.css`, `/alg-thema/algemeen.js`.
+    This works with `npm-sub_filter-per-dienst.conf` and with pasted Advanced blocks with the
+    host name as a comment above them. A comment with several host names (`# a.be, b.be`)
+    applies to all of them. Of every `href`/`src` in a `sub_filter` only the file name counts:
+    `https://css.x.be/alg-proxmox.css`, `/alg-thema/algemeen.js`.
     """
     hosts: dict[str, ImportedHost] = {}
     skipped: list[SkippedLine] = []
@@ -290,13 +289,13 @@ def parse_npm_config(text: str) -> tuple[list[ImportedHost], list[SkippedLine]]:
 
 
 def _hostnames_in_comment(comment: str) -> list[str]:
-    """Hostnamen vooraan in een commentaar (`# a.be, b.be  (CSP: ...)`, of `# *`); anders leeg."""
+    """Host names at the start of a comment (`# a.be, b.be  (CSP: ...)`, or `# *`); else empty."""
     names: list[str] = []
     for token in _HOST_LIST_SPLIT.split(comment.strip()):
         if not token:
             continue
         if token == DEFAULT_HOST and not names:
-            names.append(DEFAULT_HOST)  # `# *`: de koppeling voor hosts zonder eigen regel
+            names.append(DEFAULT_HOST)  # `# *`: the binding for hosts without a rule of their own
             continue
         try:
             name = normalize_hostname(token)
@@ -319,7 +318,7 @@ def _names_in_sub_filter(line: str) -> tuple[list[str], list[str]]:
     for url in _URL_ATTR_RE.findall(line):
         basename = urlsplit(url).path.rsplit("/", 1)[-1]
         if "$" in basename:
-            continue  # al de regel met $host
+            continue  # already the rule with $host
         try:
             if basename.endswith(".css"):
                 styles.append(normalize_style_name(basename))
@@ -330,12 +329,12 @@ def _names_in_sub_filter(line: str) -> tuple[list[str], list[str]]:
     return styles, scripts
 
 
-# --- de regel voor NPM ------------------------------------------------------------------------
+# --- the rule for NPM -------------------------------------------------------------------------
 
 
 def _t(text: str) -> str:
-    """Commentaar in het NPM-blok in de taal van het request (Nederlands blijft woord voor woord
-    gelijk aan scripts/npm/regel.py)."""
+    """Comment in the NPM block in the language of the request (the Dutch text stays word for word
+    the same as in scripts/npm/regel.py)."""
     return locales.translate_current(text)
 
 
@@ -343,11 +342,11 @@ SNIPPET_START = "# cssthema"
 SNIPPET_END = "# /cssthema"
 OWN_DOMAIN_PREFIX = "/alg-thema"
 
-# Accept-Encoding leeg, alleen voor HTML-navigaties: anders comprimeert de app en vindt
-# sub_filter geen </head>. `proxy_set_header` op server-niveau werkt in NPM niet: zijn eigen
-# `location /` (include proxy.conf) zet eigen proxy_set_header-regels en erft dus niets.
-# `more_set_input_headers` (headers-more, zit in OpenResty) erft die location wel. JS, CSS en
-# JSON van de app blijven zo gecomprimeerd.
+# Empty Accept-Encoding, only for HTML navigations: otherwise the app compresses and sub_filter
+# finds no </head>. `proxy_set_header` at server level does not work in NPM: its own
+# `location /` (include proxy.conf) sets its own proxy_set_header lines and so inherits nothing.
+# `more_set_input_headers` (headers-more, part of OpenResty) is inherited by that location. The
+# app's JS, CSS and JSON stay compressed.
 _ACCEPT_ENCODING_LINES = (
     "set $ct_ae $http_accept_encoding;\n"
     'if ($http_accept ~* "text/html") { set $ct_ae ""; }\n'
@@ -355,9 +354,9 @@ _ACCEPT_ENCODING_LINES = (
 )
 
 
-# $host komt uit de Host-header van de bezoeker: nginx maakt hem klein, maar laat aanhalingstekens
-# en < > door. Alleen een gewone hostnaam komt in de pagina; iets anders krijgt geen thema.
-# INVALID_HOST staat altijd in Settings.never_inject_hosts: geen koppeling, nooit een bundel.
+# $host comes from the visitor's Host header: nginx lowercases it but lets quotes and < >
+# through. Only a plain host name goes into the page; anything else gets no theme.
+# INVALID_HOST is always in Settings.never_inject_hosts: no binding, never a bundle.
 INVALID_HOST = "invalid.invalid"
 HOST_CHECK_LINES = (
     "set $ct_host $host;\n"
@@ -373,10 +372,10 @@ def _tags(base: str, *, script: bool) -> str:
 
 
 def snippet(public_base_url: str) -> str:
-    """Het blok voor Advanced (server-niveau) van elke proxy host; overal hetzelfde.
+    """The block for Advanced (server level) of every proxy host; the same everywhere.
 
-    Nooit binnen een `location /`: dan vervangt NPM zijn eigen location (en de Access List).
-    De markeringen `# cssthema…` en `# /cssthema` laten scripts het blok terugvinden.
+    Never inside a `location /`: NPM would then replace its own location (and the Access List).
+    The markers `# cssthema…` and `# /cssthema` let scripts find the block again.
     """
     base = public_base_url.rstrip("/")
     return (
@@ -390,10 +389,10 @@ def snippet(public_base_url: str) -> str:
 
 
 def snippet_own_domain(public_base_url: str, *, script: bool = False) -> str:
-    """Variant via `/alg-thema/` op het eigen domein, voor apps waarvan de CSP het CSS-domein
-    weigert. Standaard alleen CSS: een script draait daar *same-origin* en zou de CSP van een
-    wachtwoordkluis (Vaultwarden) omzeilen. De location stuurt alleen GET/HEAD door, zonder
-    cookies of Authorization van de app.
+    """Variant through `/alg-thema/` on the app's own domain, for apps whose CSP refuses the CSS
+    domain. CSS only by default: a script runs *same-origin* there and would get around the CSP
+    of a password vault (Vaultwarden). The location only passes GET/HEAD, without the app's
+    cookies or Authorization.
     """
     base = public_base_url.rstrip("/")
     label = "CSS en script" if script else "alleen CSS"
@@ -409,10 +408,10 @@ def snippet_own_domain(public_base_url: str, *, script: bool = False) -> str:
     )
 
 
-# --- vaste regel per app (NPM-config per host) ------------------------------------------------
+# --- fixed rule per app (NPM config per host) -------------------------------------------------
 
-# Staat op de eerste tag van het blok: de hostcontrole herkent er de vaste regel aan, en ziet
-# aan de vingerafdruk of het blok nog klopt met de Hosts-pagina.
+# On the first tag of the block: the host check recognises the fixed rule by it, and sees from
+# the fingerprint whether the block still matches the Hosts page.
 PER_APP_ATTR = "data-cssthema"
 PER_APP_PREFIX = "vast-"
 PER_APP_RE = re.compile(r'data-cssthema\s*=\s*\\?["\']vast-([0-9a-f]{8})\\?["\']', re.IGNORECASE)
@@ -421,13 +420,13 @@ VARIANTS = ("main", "own_domain", "own_domain_script")
 
 
 def script_integrity(data: bytes) -> str:
-    """De SRI-waarde (`integrity="…"`) van een script: de browser voert alleen deze inhoud uit."""
+    """The SRI value (`integrity="…"`) of a script: the browser runs only this content."""
     return "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode()
 
 
 def script_url(base: str, name: str, integrity: str | None) -> str:
-    """`<basis>/<naam>.js`, met een versie die mee verandert met de inhoud: zo haalt de browser
-    na een wijziging nooit het oude bestand uit zijn cache."""
+    """`<base>/<name>.js`, with a version that changes with the content: after a change the
+    browser never takes the old file from its cache."""
     url = f"{base}/{name}.js"
     if not integrity:
         return url
@@ -437,8 +436,8 @@ def script_url(base: str, name: str, integrity: str | None) -> str:
 def per_app_fingerprint(
     styles: Sequence[str], scripts: Sequence[str], integrity: Mapping[str, str] | None = None
 ) -> str:
-    """8 hextekens over de thema's en scripts, in volgorde, en over de inhoud van de scripts:
-    verandert er een, dan ook dit."""
+    """8 hex characters over the themes and scripts, in order, and over the content of the scripts:
+    when one changes, so does this."""
     raw = "\n".join(styles) + "\x00" + "\n".join(scripts)
     known = [f"{name}={integrity[name]}" for name in scripts if integrity and name in integrity]
     if known:
@@ -455,16 +454,16 @@ def snippet_per_app(
     variant: str = "main",
     integrity: Mapping[str, str] | None = None,
 ) -> str:
-    """Het Advanced-blok voor één proxy host, met een vaste link per thema en script.
+    """The Advanced block for one proxy host, with a fixed link per theme and script.
 
-    Zelfde vorm als `snippet()` (markeringen, `sub_filter_once`, Accept-Encoding), maar de
-    links wijzen naar de losse bestanden (`<basis>/proxmox.css`, `<basis>/huisstijl.css`) in de
-    volgorde van de koppeling, zoals vroeger met de hand. Via het eigen domein (`/alg-thema/`)
-    komen de scripts er alleen bij met `own_domain_script`: een wachtwoordkluis krijgt zo nooit
-    cssthema-JavaScript. Leeg als er niets te laden is.
+    Same form as `snippet()` (markers, `sub_filter_once`, Accept-Encoding), but the links point
+    to the separate files (`<base>/proxmox.css`, `<base>/huisstijl.css`) in the order of the
+    binding, as was once done by hand. Through the app's own domain (`/alg-thema/`) the scripts
+    are only added with `own_domain_script`, so a password vault never gets cssthema JavaScript.
+    Empty when there is nothing to load.
 
-    `integrity` (scriptnaam → SRI) legt de inhoud van elk script vast: verandert het bestand,
-    dan voert de browser het pas weer uit nadat het blok opnieuw gekopieerd is.
+    `integrity` (script name → SRI) pins the content of every script: when the file changes,
+    the browser only runs it again after the block has been copied again.
     """
     if variant not in VARIANTS:
         raise ValueError(f"Onbekende variant: {variant}")
@@ -505,8 +504,8 @@ def _own_domain_location(base: str) -> str:
     return (
         f"location ^~ {OWN_DOMAIN_PREFIX}/ {{\n"
         "    limit_except GET HEAD { deny all; }\n"
-        # Alleen de publieke bestanden (CSS, scripts, fonts, afbeeldingen); nooit de api, de
-        # health-checks of het dashboard van cssthema via het domein van de app.
+        # Only the public files (CSS, scripts, fonts, images); never the api, the health checks
+        # or the cssthema dashboard through the app's domain.
         '    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") '
         "{ return 404; }\n"
         '    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }\n'
@@ -522,7 +521,7 @@ def _own_domain_location(base: str) -> str:
 
 
 def per_app_marker(html: str) -> str | None:
-    """De vingerafdruk van een vaste regel in de pagina, of None."""
+    """The fingerprint of a fixed rule in the page, or None."""
     match = PER_APP_RE.search(html)
     return match.group(1).lower() if match else None
 
@@ -532,15 +531,15 @@ EXPORT_VERSION = 1
 
 
 def looks_like_export(text: str) -> bool:
-    """Is dit een JSON-export van de Hosts-pagina (in plaats van NPM-config)?"""
+    """Is this a JSON export of the Hosts page (instead of an NPM config)?"""
     return text.lstrip().startswith("{") and f'"{EXPORT_FORMAT}"' in text[:2000]
 
 
 def parse_export(text: str) -> tuple[list[ImportedHost], list[SkippedLine]]:
-    """Leest een JSON-export van `GET /hosts/export` (R4-3).
+    """Reads a JSON export of `GET /hosts/export`.
 
     `{"format": "cssthema-hosts", "version": 1, "hosts": [{"hostname", "styles", "scripts",
-    "enabled", "note"}]}`. Een ongeldige host komt in `skipped`, met zijn plaats (1 = eerste).
+    "enabled", "note"}]}`. An invalid host goes to `skipped`, with its position (1 = first).
     """
     import json
 
