@@ -61,6 +61,8 @@ a new major version. Release notes of each version are the section below with it
   belong to the same moment.
 - A restore replaces the database in one step, so a restore that fails leaves everything as it
   was. The nightly test restore compares every table and the stored files.
+- After restoring a backup of another version, the hint for updating again leads to the newest
+  release instead of the development branch.
 - `BACKUP_KEEP` counts nightly backups and other backups apart, so a day with many updates no
   longer removes the nightly ones. This can take up to twice the space; lower the number if needed.
 - A palette can no longer be deleted while a theme starts using it, and the limit on API keys
