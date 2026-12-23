@@ -41,7 +41,7 @@ def read(secret: str, token: str | None, now: float | None = None) -> SessionCla
     if not token or len(token) > 512:
         return None
     payload, _, signature = token.rpartition(".")
-    if not hmac.compare_digest(_sign(secret, payload), signature):
+    if not hmac.compare_digest(_sign(secret, payload).encode(), signature.encode()):
         return None
     try:
         tag, user_hex, version, expires, *rest = payload.split(".")

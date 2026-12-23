@@ -97,7 +97,7 @@ def test_api_writes_need_a_trusted_peer() -> None:
     location = api_location()
     guard = location.index("if ($ct_api_write_denied) {")
     assert guard < location.index("proxy_pass")
-    assert '"code":"proxy_required"' in location
+    assert "$ct_text_write_denied," in location
     assert "default_type application/problem+json;" in location
 
 

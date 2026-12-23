@@ -537,7 +537,7 @@ chown -R root:root "$NODE_DIR"
 step "nginx"
 site_src=$APP_DIR/docker/nginx/conf.d/cssthema.conf
 for pattern in 'server api:8000 resolve;' 'root /usr/share/nginx/html;' \
-    'include /etc/nginx/snippets/' 'listen 8081;'; do
+    'include /etc/nginx/snippets/' 'listen 80 default_server;' 'listen 8081;'; do
     grep -qF "$pattern" "$site_src" || die "nginx config changed: '$pattern' not found in $site_src"
 done
 install -d /etc/nginx/snippets/cssthema
@@ -546,6 +546,7 @@ sed -e 's|server api:8000 resolve;|server 127.0.0.1:8000;|' \
     -e "s|root /usr/share/nginx/html;|root $APP_DIR/frontend/dist;|" \
     -e 's|include /etc/nginx/snippets/|include /etc/nginx/snippets/cssthema/|' \
     -e 's|listen 8081;|listen 127.0.0.1:8081;|' \
+    -e 's|listen 80 default_server;|&\n    access_log /var/log/nginx/access.log cssthema;|' \
     "$site_src" >/etc/nginx/sites-available/cssthema
 ln -sf /etc/nginx/sites-available/cssthema /etc/nginx/sites-enabled/cssthema
 rm -f /etc/nginx/sites-enabled/default

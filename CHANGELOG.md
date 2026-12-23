@@ -79,6 +79,13 @@ a new major version. Release notes of each version are the section below with it
   connections are noticed within seconds. A request that waited too long gets 503 with
   `Retry-After` instead of an internal error
   ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
+- While the api restarts, or when a limit is reached, nginx answers `/api/` with a readable
+  message in Dutch or English and `Retry-After` instead of an HTML page.
+- The editor and other large dashboard files are compressed once, during the build. A file that
+  is briefly missing during an update is no longer remembered by browsers and proxies.
+- A host that gets its first own binding shows it within a minute.
+- The shared theme set (`/ct/`) keeps working when the dashboard uses all its database
+  connections.
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
   publish, host and palette changes); the editor opens read-only for them.
 - Without a connection the dashboard says so at once: pages no longer load forever, an action

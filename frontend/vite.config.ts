@@ -1,5 +1,8 @@
 /// <reference types="vitest/config" />
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { gzipSync } from "node:zlib";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -102,8 +105,33 @@ const backendProxy = Object.fromEntries(
   ]),
 );
 
+/** Smaller files are not worth a second file; nginx compresses those itself. */
+const GZIP_FROM_BYTES = 10_000;
+
+/**
+ * Writes `<file>.gz` next to the large build files, for `gzip_static` in nginx: the editor
+ * (Monaco, 4 MB) no longer has to be compressed again for every visitor, and the best level
+ * costs nothing at that point.
+ */
+function gzipAssets(): Plugin {
+  return {
+    name: "cssthema:gzip-assets",
+    apply: "build",
+    writeBundle(options, bundle) {
+      for (const name of Object.keys(bundle)) {
+        if (!/^assets\/.+\.(?:js|css|ttf|svg)$/.test(name)) continue;
+        const path = join(options.dir ?? "dist", name);
+        const content = readFileSync(path);
+        if (content.length >= GZIP_FROM_BYTES) {
+          writeFileSync(`${path}.gz`, gzipSync(content, { level: 9 }));
+        }
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), checkBuiltCss(), monacoLocalOnly()],
+  plugins: [react(), tailwindcss(), checkBuiltCss(), monacoLocalOnly(), gzipAssets()],
   html: {
     // CSP zonder 'unsafe-inline' (src/lib/csp.ts): nginx vervangt deze plaatshouder per request
     // door de nonce uit zijn CSP-header (snippets/dashboard-csp.conf).
