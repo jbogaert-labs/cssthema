@@ -243,6 +243,8 @@ async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.Age
     Een `<pagina>-vorige` gaat mee met zijn pagina, nooit los. Een dienst waar daarna niets
     meer in zit, verdwijnt ook (zoals `delete_service`).
     """
+    # First the lock, then choose: a page that an agent refreshes meanwhile has to stay.
+    await storage.lock(ctx.session)
     cutoff = utcnow() - timedelta(days=days)
     rows = (
         await ctx.session.execute(
@@ -265,8 +267,8 @@ async def cleanup_agent_snapshots(ctx: ServiceContext, days: int) -> schemas.Age
         and (_agent(info or {}) is not None)
     ]
     if not doomed:
+        await ctx.release_connection()  # and the lock with it
         return schemas.AgentCleanupResult(snapshots=0, services=0)
-    await storage.lock(ctx.session)
     touched = {service_id for service_id, _ in stale}
     await ctx.session.execute(delete(DomSnapshot).where(DomSnapshot.id.in_(doomed)))
     left = set(
@@ -360,7 +362,7 @@ async def snapshot_analysis(
     """DOM-analyse van een snapshot (classes, id's, variabelen, componenten, structuur).
 
     Altijd uit het document zelf berekend, zodat ook snapshots van vóór de analyse er een
-    hebben; dezelfde analyse staat bij de import in `snapshot_selectors`.
+    hebben.
     """
     document = await snapshot_document(ctx, snapshot_id)
     analysis = await run_in_threadpool(dom_analysis.analyse, document.html, document.stylesheets)

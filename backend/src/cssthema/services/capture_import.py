@@ -29,6 +29,7 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import delete, select
+from starlette.concurrency import run_in_threadpool
 
 from cssthema.db.models import Asset, DomSnapshot, Service
 from cssthema.db.models.enums import PageKind, ServiceSource, SnapshotOrigin
@@ -471,9 +472,10 @@ async def _import_pages(
         snapshot.created_at = imported_at
         if document is not None:
             result.snapshots += 1
-            await snapshot_analysis.analyse_and_store(
-                ctx.session, snapshot, html, [], keep_frameworks=True, service=service
+            prepared = await run_in_threadpool(
+                snapshot_analysis.prepare, html, [], snapshot.final_url or snapshot.url
             )
+            snapshot_analysis.store(snapshot, prepared, keep_frameworks=True, service=service)
         service.last_crawled_at = imported_at
 
     audit.record(

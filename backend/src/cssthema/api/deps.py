@@ -26,6 +26,9 @@ MAX_USER_AGENT = 512
 
 async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
     async with request.app.state.sessionmaker() as session:
+        # For checks outside the dependency tree (cssthema.plugins): a request never takes a
+        # second connection while it holds one, or a busy pool ends up waiting for itself.
+        request.state.db_session = session
         yield session
 
 

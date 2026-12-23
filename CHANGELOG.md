@@ -8,8 +8,9 @@ a new major version. Release notes of each version are the section below with it
 
 **Upgrade notes**
 
-- Two new database migrations. `0011` stores existing two-factor secrets encrypted; `0012`
-  changes how old audit entries are pruned. Both run automatically when the api starts; make a
+- Three new database migrations. `0011` stores existing two-factor secrets encrypted; `0012`
+  changes how old audit entries are pruned; `0013` adds and removes indexes and empties a table
+  nothing used. They run automatically when the api starts; make a
   backup before updating, as always.
 - Docker: new installs get a `REDIS_PASSWORD`, and the installer adds one to an existing `.env`
   that has none. Without it Redis keeps working as before.
@@ -31,6 +32,10 @@ a new major version. Release notes of each version are the section below with it
 
 - Page imports by URL, AI proposals and other slow outgoing requests no longer keep a database
   connection while they wait. The public CSS and `/readyz` have a connection pool of their own.
+- Many pages pushed at once no longer slow down the dashboard: they are analysed two at a time,
+  outside the storage lock. When more than 100 wait, the answer is 429 with `Retry-After`.
+- Page selectors are no longer stored in the database (nothing used them), which makes it and
+  its backups smaller.
 - `/readyz` answers 503 when the database is read-only (a standby), and connections move to the
   new primary after a failover.
 - The database stops statements, lock waits and idle transactions that take too long, and dead

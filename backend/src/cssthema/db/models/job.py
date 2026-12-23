@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ForeignKey, Index, Integer, SmallInteger, Text
+from sqlalchemy import ForeignKey, Integer, SmallInteger, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -12,13 +12,9 @@ from cssthema.db.models.enums import JobStatus, JobType
 
 
 class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
-    """Asynchrone taak die de UI kan volgen (status, voortgang, resultaat)."""
+    """Asynchrone taak die de UI kan volgen (status, voortgang, resultaat). Nog niet in gebruik."""
 
     __tablename__ = "jobs"
-    __table_args__ = (
-        Index("ix_jobs_status_created", "status", "created_at"),
-        Index("ix_jobs_created_by", "created_by", "created_at"),
-    )
 
     type: Mapped[JobType] = mapped_column(pg_enum(JobType, "job_type"))
     status: Mapped[JobStatus] = mapped_column(

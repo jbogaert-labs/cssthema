@@ -30,7 +30,11 @@ class Service(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
             unique=True,
             postgresql_where=text("deleted_at IS NULL"),
         ),
-        Index("ix_services_tags", "tags", postgresql_using="gin"),
+        Index(
+            "ix_services_favicon_asset_id",
+            "favicon_asset_id",
+            postgresql_where=text("favicon_asset_id IS NOT NULL"),
+        ),
     )
 
     slug: Mapped[str] = mapped_column(String(64))

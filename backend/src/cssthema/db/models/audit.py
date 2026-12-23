@@ -17,6 +17,11 @@ class AuditLog(Base):
         Index("ix_audit_logs_at", text("at DESC")),
         Index("ix_audit_logs_entity", "entity_type", "entity_id", text("at DESC")),
         Index("ix_audit_logs_actor", "actor_user_id", text("at DESC")),
+        Index(
+            "ix_audit_logs_actor_api_key_id",
+            "actor_api_key_id",
+            postgresql_where=text("actor_api_key_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)

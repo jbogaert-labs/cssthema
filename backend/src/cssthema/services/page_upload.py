@@ -20,7 +20,9 @@ Het resultaat is een gewone snapshot van een dienst (hostnaam), met als pagina d
 het bestand; dezelfde pagina opnieuw uploaden werkt die snapshot bij (zelfde id).
 """
 
+import asyncio
 import base64
+import contextlib
 import hashlib
 import io
 import json
@@ -28,17 +30,18 @@ import mimetypes
 import posixpath
 import re
 import zipfile
-from collections.abc import Awaitable
+from collections.abc import AsyncIterator, Awaitable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 from urllib.parse import unquote, urlsplit
 
-from sqlalchemy import delete, func, insert, literal, select
+from sqlalchemy import func, select
+from starlette.concurrency import run_in_threadpool
 
 from cssthema import plugins
-from cssthema.db.models import Asset, DomSnapshot, Service, SnapshotSelector
+from cssthema.db.models import Asset, DomSnapshot, Service
 from cssthema.db.models.enums import PageKind, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.logging import get_logger
@@ -59,6 +62,38 @@ from cssthema.services.context import ServiceContext
 from cssthema.services.errors import InvalidInputError, RateLimitedError, StateConflictError
 
 log = get_logger(__name__)
+
+# Pages this process handles at the same time: reading and analysing one takes a lot of CPU, and
+# saving happens one at a time anyway (storage.lock). The others wait here, without a database
+# connection; when too many wait, the sender has to come back later.
+MAX_PARALLEL_PAGES = 2
+MAX_WAITING_PAGES = 100
+BUSY_RETRY_S = 30
+_page_slots = asyncio.Semaphore(MAX_PARALLEL_PAGES)
+_waiting = 0
+
+
+@contextlib.asynccontextmanager
+async def _page_slot(ctx: ServiceContext) -> AsyncIterator[None]:
+    global _waiting
+    await ctx.release_connection()
+    if _waiting >= MAX_WAITING_PAGES:
+        raise RateLimitedError(
+            "Te veel pagina's tegelijk",
+            detail=f"De server verwerkt nog andere pagina's; probeer over {BUSY_RETRY_S} s "
+            "opnieuw.",
+            headers={"Retry-After": str(BUSY_RETRY_S)},
+        )
+    _waiting += 1
+    try:
+        await _page_slots.acquire()
+    finally:
+        _waiting -= 1
+    try:
+        yield
+    finally:
+        _page_slots.release()
+
 
 # Samen onder de 16 MB van het preview-document (service_catalog.MAX_DOCUMENT_BYTES).
 MAX_INLINE_FILE_BYTES = 3 * 1024 * 1024
@@ -289,18 +324,6 @@ async def _keep_previous(
         "vorige_van": name,
     }
     await ctx.session.flush()
-    await ctx.session.execute(
-        delete(SnapshotSelector).where(SnapshotSelector.snapshot_id == previous.id)
-    )
-    table = SnapshotSelector.__table__
-    columns = [c for c in table.columns if c.key != "snapshot_id"]
-    snapshot_id = literal(previous.id, table.c.snapshot_id.type)
-    await ctx.session.execute(
-        insert(SnapshotSelector).from_select(
-            ["snapshot_id", *(c.key for c in columns)],
-            select(snapshot_id, *columns).where(SnapshotSelector.snapshot_id == current.id),
-        )
-    )
 
 
 def page_name(value: str) -> str:
@@ -698,14 +721,29 @@ async def import_page(
     if len(data) > ctx.settings.capture_max_bytes:
         raise _invalid("Het bestand is groter dan 25 MB.")
     filename = _text(filename)[:200] or "pagina.html"
+    async with _page_slot(ctx):
+        source = await run_in_threadpool(_read_page, filename, data, agent is not None)
+        return await _import_source(ctx, filename, source, hostname, page, agent)
+
+
+@dataclass(frozen=True, slots=True)
+class _Source:
+    html_path: str
+    html: str
+    files: dict[str, bytes]
+    browser: "BrowserCapture | None"
+
+
+def _read_page(filename: str, data: bytes, from_agent: bool) -> _Source:
+    """De pagina uit het geüploade bestand; in een thread, want uitpakken kost rekentijd."""
     # Een agent levert altijd een zip; het bestand van de bladwijzer komt van een mens.
-    browser = read_browser_capture(data) if agent is None else None
+    browser = read_browser_capture(data) if not from_agent else None
     if browser is not None:
         # De tekst is al Unicode: een `<meta charset>` van de app mag hem niet anders lezen.
         html_path, files, html = "index.html", browser.files, _text(browser.html)
     else:
         if data[:4] == b"PK\x03\x04":
-            limit = MAX_TOTAL_BYTES if agent is None else MAX_AGENT_UNPACKED_BYTES
+            limit = MAX_AGENT_UNPACKED_BYTES if from_agent else MAX_TOTAL_BYTES
             html_path, raw, files = _read_zip(data, limit)
         elif filename.lower().endswith(HTML_SUFFIXES) or b"<" in data[:2048]:
             html_path, raw, files = PurePosixPath(filename).name, data, {}
@@ -717,6 +755,18 @@ async def import_page(
         html = _text(_decode(raw))
     if "<" not in html:
         raise _invalid("Het bestand bevat geen HTML.")
+    return _Source(html_path, html, files, browser)
+
+
+async def _import_source(
+    ctx: ServiceContext,
+    filename: str,
+    source: _Source,
+    hostname: str | None,
+    page: str | None,
+    agent: dict[str, str] | None,
+) -> schemas.AgentSnapshotResult:
+    browser, html = source.browser, source.html
 
     source_url = (browser.url if browser is not None else None) or _page_url(html)
     host = normalise_hostname(hostname or "") if hostname else None
@@ -733,12 +783,12 @@ async def import_page(
     elif browser is not None:
         name = page_name(browser.page) if browser.page else url_page_name(browser.url)
     else:
-        name = page_name(html_path)
-    return await store_page(
+        name = page_name(source.html_path)
+    return await _store_page(
         ctx,
         html=html,
-        base_dir=posixpath.dirname(html_path),
-        found=_Files(files),
+        base_dir=posixpath.dirname(source.html_path),
+        found=_Files(source.files),
         host=host,
         name=name,
         filename=filename,
@@ -750,7 +800,77 @@ async def import_page(
     )
 
 
-async def store_page(
+@dataclass(frozen=True, slots=True)
+class _Rewritten:
+    """De pagina zoals ze bewaard wordt, met wat er zonder database uit volgt."""
+
+    html: str
+    encoded: bytes
+    sheets: list[tuple[str, str]]
+    missing: list[str]
+    title: str | None
+    variables: dict[str, str]
+    class_count: int
+    id_count: int
+    empty: bool
+
+
+def _rewrite(html: str, base_dir: str, found: _Files) -> _Rewritten:
+    html, sheets, missing = _rewrite_html(html, base_dir, found)
+    html = _text(html)
+    encoded = html.encode("utf-8")
+    title_match = _TITLE_RE.search(html)
+    title = _text(re.sub(r"\s+", " ", title_match.group(1))).strip()[:500] if title_match else None
+
+    variables: dict[str, str] = {}
+    for css in [css for _, css in sheets] + [m.group(2) for m in _STYLE_BLOCK_RE.finditer(html)]:
+        for var, value in _CSS_VAR_RE.findall(css):
+            if len(variables) >= 2000:
+                break
+            if not value.lstrip().startswith('url("data:'):
+                variables.setdefault(var, _text(value.strip())[:500])
+    return _Rewritten(
+        html=html,
+        encoded=encoded,
+        sheets=sheets,
+        missing=missing,
+        title=title,
+        variables=variables,
+        class_count=len({c for m in _CLASS_ATTR_RE.findall(html) for c in m.split()}),
+        id_count=len(set(_ID_ATTR_RE.findall(html))),
+        empty=_empty_document(encoded),
+    )
+
+
+async def store_page(ctx: ServiceContext, **page: Any) -> schemas.AgentSnapshotResult:
+    """Zoals `_store_page`, voor een pagina die niet door `import_page` komt (URL-import)."""
+    async with _page_slot(ctx):
+        return await _store_page(ctx, **page)
+
+
+async def _looks_unchanged(ctx: ServiceContext, host: str, name: str, page: _Rewritten) -> bool:
+    """Waarschijnlijk dezelfde pagina als de vorige keer (dan is de analyse niet nodig); onder
+    het slot wordt dat nog eens echt nagekeken."""
+    row = (
+        await ctx.session.execute(
+            select(DomSnapshot.html_sha256, DomSnapshot.stylesheets)
+            .join(Service, Service.id == DomSnapshot.service_id)
+            .where(
+                Service.base_url == f"https://{host}/",
+                Service.deleted_at.is_(None),
+                DomSnapshot.capture_info["pagina"].astext == name,
+            )
+            .limit(1)
+        )
+    ).first()
+    return (
+        row is not None
+        and row.html_sha256 == hashlib.sha256(page.encoded).digest()
+        and [sheet.get("name") for sheet in row.stylesheets] == [name for name, _ in page.sheets]
+    )
+
+
+async def _store_page(
     ctx: ServiceContext,
     *,
     html: str,
@@ -771,23 +891,28 @@ async def store_page(
     `browser`: de pagina komt uit de browser zelf; die mat ook de frameworks, de waarden van de
     CSS-variabelen en de meest gebruikte kleuren.
     """
-    html, sheets, missing = _rewrite_html(html, base_dir, found)
-    html = _text(html)
-    encoded = html.encode("utf-8")
-    title_match = _TITLE_RE.search(html)
-    title = _text(re.sub(r"\s+", " ", title_match.group(1))).strip()[:500] if title_match else None
-
-    variables: dict[str, str] = {}
-    for css in [css for _, css in sheets] + [m.group(2) for m in _STYLE_BLOCK_RE.finditer(html)]:
-        for var, value in _CSS_VAR_RE.findall(css):
-            if len(variables) >= 2000:
-                break
-            if not value.lstrip().startswith('url("data:'):
-                variables.setdefault(var, _text(value.strip())[:500])
+    page = await run_in_threadpool(_rewrite, html, base_dir, found)
+    html, encoded, sheets, missing = page.html, page.encoded, page.sheets, page.missing
+    title, variables = page.title, page.variables
     if browser is not None and browser.variables:
         # De browser kent de berekende waarde op :root; de CSS alleen wat er geschreven staat.
         variables = dict(browser.variables)
     inlined = len(found.inlined) + (browser.inlined if browser is not None else 0)
+
+    # Alles wat rekentijd vraagt gebeurt vóór het slot, in een thread: onder het slot wacht elke
+    # andere import.
+    url = source_url if source_url and _hostname_from(source_url) == host else None
+    stylesheet_texts = [css for _, css in sheets]
+    prepared: snapshot_analysis.Prepared | None = None
+
+    async def analyse() -> snapshot_analysis.Prepared:
+        return await run_in_threadpool(
+            snapshot_analysis.prepare, html, stylesheet_texts, (url or f"https://{host}/")[:2048]
+        )
+
+    if agent is None or not await _looks_unchanged(ctx, host, name, page):
+        await ctx.release_connection()
+        prepared = await analyse()
 
     await storage.lock(ctx.session)
     created: list[Path] = []
@@ -834,10 +959,8 @@ async def store_page(
                 "gecontroleerd": imported_at.isoformat(timespec="seconds"),
             }
             snapshot.capture_info = info
-            await ctx.session.flush()
-            removed = await storage.delete_unreferenced(ctx.session)
+            # Niets nieuws bewaard en niets vervangen: er valt ook niets op te ruimen.
             await ctx.session.commit()
-            await storage.remove_files(ctx.session, storage_dir, removed)
             return schemas.AgentSnapshotResult(
                 snapshot_id=snapshot.id,
                 service_id=service.id,
@@ -864,7 +987,6 @@ async def store_page(
         if snapshot is None:
             snapshot = DomSnapshot(service_id=service.id)
             ctx.session.add(snapshot)
-        url = source_url if source_url and _hostname_from(source_url) == host else None
         snapshot.page_kind = (
             PageKind.LOGIN
             if browser is not None and browser.login_page
@@ -884,8 +1006,8 @@ async def store_page(
         snapshot.framework_hints = list(browser.frameworks) if browser is not None else []
         snapshot.stylesheets = stylesheets
         snapshot.colors = dict(browser.colors) if browser is not None else {}
-        snapshot.class_count = len({c for m in _CLASS_ATTR_RE.findall(html) for c in m.split()})
-        snapshot.id_count = len(set(_ID_ATTR_RE.findall(html)))
+        snapshot.class_count = page.class_count
+        snapshot.id_count = page.id_count
         snapshot.has_shadow_dom = "shadowrootmode" in html
         snapshot.capture_info = {
             "pagina": name,
@@ -899,7 +1021,7 @@ async def store_page(
             "bron": bron,
             **(extra_info or {}),
         }
-        if browser is None and snapshot.capture_info["status"] == "ok" and _empty_document(encoded):
+        if browser is None and snapshot.capture_info["status"] == "ok" and page.empty:
             # Zonder browser opgehaald en niets te zien: een app die haar pagina met JavaScript
             # opbouwt. De status zegt dat, en Services wijst naar "Kloon met je browser".
             snapshot.capture_info = {**snapshot.capture_info, "status": "leeg"}
@@ -927,14 +1049,13 @@ async def store_page(
             snapshot.origin = SnapshotOrigin.CRAWLER
         snapshot.created_at = imported_at
         service.last_crawled_at = imported_at
-        await snapshot_analysis.analyse_and_store(
-            ctx.session,
+        snapshot_analysis.store(
             snapshot,
-            html,
-            [css for _, css in sheets],
+            prepared or await analyse(),
             keep_frameworks=browser is not None,
             service=service,
         )
+        await ctx.session.flush()
         audit.record(
             ctx,
             "page.agent"

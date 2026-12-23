@@ -16,6 +16,11 @@ class DomSnapshot(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "dom_snapshots"
     __table_args__ = (
         Index("ix_dom_snapshots_latest", "service_id", "page_kind", text("created_at DESC")),
+        Index(
+            "ix_dom_snapshots_document_asset_id",
+            "document_asset_id",
+            postgresql_where=text("document_asset_id IS NOT NULL"),
+        ),
     )
 
     service_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("services.id", ondelete="CASCADE"))
@@ -45,17 +50,10 @@ class DomSnapshot(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
 
 
 class SnapshotSelector(Base):
-    """Genormaliseerde classes/IDs/variabelen voor autocomplete en health checks."""
+    """Not used any more: nothing read it. Migration 0013 empties it. The table itself stays for
+    one release, because nodes that still run 0.14 write to it during a rolling update."""
 
     __tablename__ = "snapshot_selectors"
-    __table_args__ = (
-        Index(
-            "ix_snapshot_selectors_name_trgm",
-            "name",
-            postgresql_using="gin",
-            postgresql_ops={"name": "gin_trgm_ops"},
-        ),
-    )
 
     snapshot_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("dom_snapshots.id", ondelete="CASCADE"), primary_key=True

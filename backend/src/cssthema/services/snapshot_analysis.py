@@ -1,16 +1,15 @@
-"""DOM-analyse van een snapshot opslaan: componenten en hints op de rij, selectors in hun tabel."""
+"""DOM-analyse van een snapshot opslaan: componenten, hints en de herkende app op de rij."""
 
-from sqlalchemy import delete, insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from dataclasses import dataclass
 
-from cssthema.db.models import DomSnapshot, Service, SnapshotSelector
-from cssthema.db.models.enums import SelectorKind, ServiceType
+from cssthema.db.models import DomSnapshot, Service
+from cssthema.db.models.enums import ServiceType
 from cssthema.domain import dom_analysis, fingerprints
 from cssthema.domain.dom_analysis import DomAnalysis
 
 
 def apply(snapshot: DomSnapshot, analysis: DomAnalysis, *, keep_frameworks: bool = False) -> None:
-    """Zet de velden van de analyse op de snapshot (zonder de selectors)."""
+    """Zet de velden van de analyse op de snapshot."""
     snapshot.components = [*analysis.components, {"structure": analysis.structure}]
     if not keep_frameworks or not snapshot.framework_hints:
         snapshot.framework_hints = analysis.frameworks[:20]
@@ -21,59 +20,29 @@ def apply(snapshot: DomSnapshot, analysis: DomAnalysis, *, keep_frameworks: bool
         snapshot.css_variables = analysis.variables
 
 
-async def store_selectors(
-    session: AsyncSession, snapshot: DomSnapshot, analysis: DomAnalysis
-) -> None:
-    """Vervangt de selectors van de snapshot (de snapshot moet al een id hebben)."""
-    await session.flush()
-    await session.execute(
-        delete(SnapshotSelector).where(SnapshotSelector.snapshot_id == snapshot.id)
-    )
-    rows = [
-        {"snapshot_id": snapshot.id, "kind": SelectorKind.CLASS, "name": name, "occurrences": n}
-        for name, n in analysis.classes.most_common(dom_analysis.MAX_CLASSES)
-    ]
-    rows += [
-        {"snapshot_id": snapshot.id, "kind": SelectorKind.ID, "name": name, "occurrences": n}
-        for name, n in analysis.ids.most_common(dom_analysis.MAX_IDS)
-    ]
-    rows += [
-        {
-            "snapshot_id": snapshot.id,
-            "kind": SelectorKind.CSS_VARIABLE,
-            "name": name[:512],
-            "occurrences": 1,
-        }
-        for name in list(analysis.variables)[: dom_analysis.MAX_VARIABLES]
-    ]
-    rows += [
-        {
-            "snapshot_id": snapshot.id,
-            "kind": SelectorKind.ELEMENT,
-            "name": tag[:512],
-            "occurrences": n,
-        }
-        for tag, n in analysis.elements.most_common(200)
-    ]
-    for row in rows:
-        row["in_shadow_dom"] = False
-    for start in range(0, len(rows), 1000):
-        await session.execute(insert(SnapshotSelector), rows[start : start + 1000])
+@dataclass(frozen=True, slots=True)
+class Prepared:
+    """Alles wat uit de HTML en de CSS volgt; vraagt rekentijd, geen database."""
+
+    analysis: DomAnalysis
+    app: fingerprints.Detection | None
 
 
-async def analyse_and_store(
-    session: AsyncSession,
+def prepare(html: str, stylesheets: list[str], url: str) -> Prepared:
+    analysis = dom_analysis.analyse(html, stylesheets)
+    return Prepared(analysis, fingerprints.detect(html, url, analysis))
+
+
+def store(
     snapshot: DomSnapshot,
-    html: str,
-    stylesheets: list[str],
+    prepared: Prepared,
     *,
     keep_frameworks: bool = False,
     service: Service | None = None,
-) -> DomAnalysis:
-    analysis = dom_analysis.analyse(html, stylesheets)
-    apply(snapshot, analysis, keep_frameworks=keep_frameworks)
+) -> None:
+    apply(snapshot, prepared.analysis, keep_frameworks=keep_frameworks)
     # Welke app (2.8): op de snapshot, en als type van de dienst als die nog generiek is.
-    found = fingerprints.detect(html, snapshot.final_url or snapshot.url or "", analysis)
+    found = prepared.app
     info = dict(snapshot.capture_info or {})
     if found:
         info["app"] = found.key
@@ -82,5 +51,3 @@ async def analyse_and_store(
     snapshot.capture_info = info
     if found and service is not None and service.type == ServiceType.GENERIC:
         service.type = ServiceType(fingerprints.service_type(found.key))
-    await store_selectors(session, snapshot, analysis)
-    return analysis
