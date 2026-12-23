@@ -54,7 +54,8 @@ While nodes run different releases, both use the database that the first node mi
 works between a release and the one right after it, so do not skip releases with a node-by-node
 update, and finish the update on all nodes the same day. Every node needs the same
 `ENCRYPTION_KEY` and `SECRET_KEY`. A node that restarts before its own update logs
-`database_newer_than_code` and starts normally.
+`database_newer_than_code` and starts normally. Release 0.14 and older cannot do that yet: such a
+node keeps running, but after a restart it only starts again once it is updated.
 
 
 ## Crash log and reporting a bug

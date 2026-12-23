@@ -23,7 +23,8 @@ LOCK_WAIT_SECONDS = 600.0
 LOCK_TIMEOUT_MS = 5_000
 ATTEMPTS = 10
 PAUSE_SECONDS = 3.0
-_LOCK_NOT_AVAILABLE = "55P03"
+# Lock not available, and deadlock: a request held one table and wanted the other.
+_TABLE_BUSY = ("55P03", "40P01")
 
 
 @contextlib.contextmanager
@@ -79,7 +80,7 @@ def with_lock_timeout(
             break
         except DBAPIError as exc:
             connection.rollback()
-            if getattr(exc.orig, "sqlstate", None) != _LOCK_NOT_AVAILABLE or attempt == attempts:
+            if getattr(exc.orig, "sqlstate", None) not in _TABLE_BUSY or attempt == attempts:
                 raise
             log.warning("migration_table_busy", attempt=attempt, attempts=attempts)
             time.sleep(pause)
