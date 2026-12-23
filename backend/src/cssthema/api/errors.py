@@ -7,10 +7,12 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from cssthema import locales
 from cssthema.api.middleware import REQUEST_ID_HEADER
+from cssthema.db.sqlstate import BUSY, sqlstate
 from cssthema.logging import get_logger
 from cssthema.services.errors import ServiceError
 
@@ -18,6 +20,8 @@ PROBLEM_BASE = "https://cssthema.dev/problems/"
 PROBLEM_MEDIA_TYPE = "application/problem+json"
 
 log = get_logger(__name__)
+
+DATABASE_BUSY_RETRY_S = 30
 
 
 class Problem(BaseModel):
@@ -179,6 +183,23 @@ def install_error_handlers(app: FastAPI) -> None:
             code="validation_error",
             title="Ongeldige invoer",
             errors=errors,
+        )
+
+    @app.exception_handler(DBAPIError)
+    async def _database(request: Request, exc: DBAPIError) -> JSONResponse:
+        # Te lang gewacht (bv. op het opslagslot tijdens een back-up): geen crash, wel later nog
+        # eens proberen. Elke andere databasefout blijft een 500 (`_unhandled`).
+        state = sqlstate(exc)
+        if state not in BUSY:
+            raise exc
+        log.warning("database_busy", path=request.url.path, sqlstate=state)
+        return problem_response(
+            request,
+            status=503,
+            code="database_busy",
+            title="De database is bezig",
+            detail="Een andere taak duurt te lang. Probeer het zo dadelijk opnieuw.",
+            headers={"Retry-After": str(DATABASE_BUSY_RETRY_S)},
         )
 
     @app.exception_handler(Exception)
