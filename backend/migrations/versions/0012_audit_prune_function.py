@@ -66,12 +66,37 @@ END;
 $$
 """
 
+# Rechten voor een aparte app-rol (MIGRATION_DATABASE_URL), door de eigenaar aangeroepen na de
+# migraties (`cssthema.db.roles`). De rolnaam komt als parameter binnen en wordt met %I gequote.
+GRANT_APP_ROLE = """
+CREATE OR REPLACE FUNCTION cssthema_grant_app_role(app_role text) RETURNS void
+LANGUAGE plpgsql SET search_path = pg_catalog, public AS $$
+BEGIN
+    IF app_role IS NULL OR app_role = current_user THEN
+        RETURN;
+    END IF;
+    EXECUTE format('GRANT USAGE ON SCHEMA public TO %I', app_role);
+    EXECUTE format(
+        'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO %I', app_role);
+    EXECUTE format(
+        'GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO %I', app_role);
+    EXECUTE format('REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM %I', app_role);
+    EXECUTE format(
+        'GRANT EXECUTE ON FUNCTION cssthema_prune_audit(timestamptz) TO %I', app_role);
+    EXECUTE format(
+        'REVOKE EXECUTE ON FUNCTION cssthema_grant_app_role(text) FROM PUBLIC, %I', app_role);
+END;
+$$
+"""
+
 
 def upgrade() -> None:
     op.execute(FORBID_OWNER_ONLY)
     op.execute(PRUNE)
+    op.execute(GRANT_APP_ROLE)
 
 
 def downgrade() -> None:
+    op.execute("DROP FUNCTION IF EXISTS cssthema_grant_app_role(text)")
     op.execute("DROP FUNCTION IF EXISTS cssthema_prune_audit(timestamptz)")
     op.execute(FORBID_ORIGINAL)
