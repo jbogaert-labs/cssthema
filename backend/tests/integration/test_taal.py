@@ -131,3 +131,13 @@ async def test_viewer_may_change_own_language_only(
     assert shared.status_code == 403
     theme = await client.post("/api/v1/themes", json={"name": "x", "slug": "x"})
     assert theme.status_code == 403
+
+
+async def test_without_a_chosen_language_the_api_answers_in_english(client: AsyncClient) -> None:
+    """Like the dashboard of someone who chose nothing: English, not the Dutch source texts."""
+    missing = await client.get("/api/v1/themes/00000000-0000-0000-0000-000000000000")
+    assert missing.headers["Content-Language"] == "en"
+    dutch = await client.get(
+        "/api/v1/themes/00000000-0000-0000-0000-000000000000", headers={"Accept-Language": "nl-BE"}
+    )
+    assert dutch.headers["Content-Language"] == "nl"

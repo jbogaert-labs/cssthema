@@ -28,13 +28,17 @@ log = get_logger(__name__)
 async def _chosen_language(
     sessionmaker: async_sessionmaker[AsyncSession], settings: Settings
 ) -> str | None:
-    """DEFAULT_LANGUAGE or the language an admin chose in the dashboard; None when neither."""
+    """DEFAULT_LANGUAGE, the language an admin chose in the dashboard, or else the dashboard's
+    own default (English): an answer without Accept-Language follows the same language as the
+    dashboard of someone who chose none."""
+    if settings.default_language and not taal.valid(settings.default_language):
+        log.warning("default_language_invalid", value=settings.default_language[:20])
     try:
         async with sessionmaker() as session:
-            code, source = await taal.default_language(session, settings)
+            code, _source = await taal.default_language(session, settings)
     except Exception:  # the language may never stop the start
-        return None
-    return None if source == "standaard" else code
+        return taal.FALLBACK
+    return code
 
 
 def create_app(

@@ -105,7 +105,13 @@ async def api(settings: Settings, engine: AsyncEngine, tmp_path: Path) -> AsyncI
     try:
         async with (
             app.router.lifespan_context(app),
-            AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+            # The tests read the Dutch source texts; without the header the api answers in the
+            # installation's default language (English unless one is chosen).
+            AsyncClient(
+                transport=ASGITransport(app=app),
+                base_url="http://test",
+                headers={"Accept-Language": "nl"},
+            ) as client,
         ):
             state.client = client
             state.app = app

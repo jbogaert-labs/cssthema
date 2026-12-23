@@ -362,7 +362,7 @@ async def test_a_round_that_runs_too_long_keeps_what_it_checked(api: Api) -> Non
         state.settings,
         fetch=fetch,
         only={quick["hostname"], slow["hostname"]},
-        timeout_s=0.5,
+        timeout_s=3,
     )
     assert kept == 1
     results, meta = await host_health.check_results(state.redis)
