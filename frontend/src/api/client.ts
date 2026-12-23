@@ -410,7 +410,7 @@ export async function sendLocked<R extends ApiResult>(
   throw new ApiError({
     status: response.status,
     code: MISSING_ETAG,
-    title: "Antwoord zonder ETag",
+    title: t("themes.errorServer"),
     requestId: response.headers.get("X-Request-ID"),
   });
 }
