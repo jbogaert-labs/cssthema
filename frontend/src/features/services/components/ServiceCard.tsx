@@ -35,7 +35,8 @@ const THUMB_KINDS: readonly ScreenshotKind[] = ["origineel", "met_thema"];
 export interface ServiceCardProps {
   service: ServiceSummary;
   onZoom: (target: ScreenshotTarget) => void;
-  onDelete: (service: ServiceSummary) => void;
+  /** Leeg voor een Viewer: dan geen verwijderknop. */
+  onDelete?: (service: ServiceSummary) => void;
   /** "Wat veranderde" (alleen als er een `<pagina>-vorige` is). */
   onChanges?: (target: ChangesTarget) => void;
   /** R17-7: de host staat op de pagina Hosts; de kaart linkt er dan naar. */
@@ -285,14 +286,16 @@ export function ServiceCard({
             ± {t("services.changes")}
           </Button>
         )}
-        <Button
-          variant="mini"
-          tone="danger"
-          aria-label={t("services.deleteNamed", { name: service.name })}
-          onClick={() => onDelete(service)}
-        >
-          ✕ {t("services.delete")}
-        </Button>
+        {onDelete && (
+          <Button
+            variant="mini"
+            tone="danger"
+            aria-label={t("services.deleteNamed", { name: service.name })}
+            onClick={() => onDelete(service)}
+          >
+            ✕ {t("services.delete")}
+          </Button>
+        )}
       </div>
     </article>
   );

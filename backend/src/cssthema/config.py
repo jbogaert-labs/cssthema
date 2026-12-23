@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     # compose ze doorgeeft). Uit de delen bouwen we de URL zelf, met het wachtwoord
     # URL-gecodeerd, zodat tekens als / # ? % in POSTGRES_PASSWORD geen probleem zijn.
     database_url: PostgresDsn | None = None
+    # Optional: migrations run with this (owner) role, the app with DATABASE_URL / POSTGRES_*.
+    # The app role then gets only the rights it needs, and cannot change the audit log.
+    migration_database_url: PostgresDsn | None = None
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_user: str = "cssthema"

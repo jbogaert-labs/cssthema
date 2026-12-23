@@ -1,3 +1,4 @@
+import { useRole } from "@/features/auth/queries";
 import { useId, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -135,6 +136,7 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
   const remove = useDeletePalette();
   const publish = usePublishPalette();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { canWrite } = useRole();
 
   const duplicate = () =>
     create.mutate(
@@ -160,7 +162,7 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
           <Tag>{palette.published ? t("palettes.pending") : t("palettes.unpublished")}</Tag>
         )}
         <span className="ml-auto flex flex-wrap gap-1.5">
-          {palette.publish_pending && !editing && (
+          {canWrite && palette.publish_pending && !editing && (
             <Button
               variant="mini"
               title={t("palettes.publishHint")}
@@ -176,14 +178,16 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
               ⬆ {t("palettes.publish")}
             </Button>
           )}
-          <Button
-            variant="mini"
-            onClick={duplicate}
-            disabled={create.isPending}
-            data-testid="palette-duplicate"
-          >
-            ⧉ {t("palettes.duplicate")}
-          </Button>
+          {canWrite && (
+            <Button
+              variant="mini"
+              onClick={duplicate}
+              disabled={create.isPending}
+              data-testid="palette-duplicate"
+            >
+              ⧉ {t("palettes.duplicate")}
+            </Button>
+          )}
           <Button
             variant="mini"
             title={t("palettes.exportJsonHint")}
@@ -197,12 +201,12 @@ function PaletteDetail({ palette, onSelect, editing, onEditing }: PaletteDetailP
           >
             ⬇ {t("palettes.exportJson")}
           </Button>
-          {!palette.is_builtin && !editing && (
+          {canWrite && !palette.is_builtin && !editing && (
             <Button variant="mini" onClick={() => onEditing(true)} data-testid="palette-edit">
               ✎ {t("palettes.edit")}
             </Button>
           )}
-          {!palette.is_builtin && (
+          {canWrite && !palette.is_builtin && (
             <Button
               variant="mini"
               onClick={() => setConfirmDelete(true)}
@@ -354,6 +358,7 @@ function ImportPaletteButton({ onImported }: { onImported: (slug: string) => voi
 }
 
 export function PalettesPage() {
+  const { canWrite } = useRole();
   const i18n = useI18n();
   const { t, tc } = i18n;
   const [params, setParams] = useSearchParams();
@@ -385,7 +390,11 @@ export function PalettesPage() {
       <PageHeader
         title={t("palettes.title")}
         hint={t("palettes.hint")}
-        actions={<ImportPaletteButton onImported={(slug) => setParams({ palette: slug })} />}
+        actions={
+          canWrite ? (
+            <ImportPaletteButton onImported={(slug) => setParams({ palette: slug })} />
+          ) : undefined
+        }
       />
       {palettes.isPending ? (
         <Loading />

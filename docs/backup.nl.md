@@ -15,6 +15,28 @@ laatste 14 blijven in `/var/backups/cssthema/` (aan te passen met `BACKUP_DIR` e
 | Terugzetten | `cssthema-backup terugzetten <map>` |
 | Proefterugzetten in een aparte database | `cssthema-backup controleren` |
 
+### De configuratie in back-ups versleutelen
+
+De configuratie in een back-up bevat `SECRET_KEY` en `ENCRYPTION_KEY`. Met een
+[age](https://age-encryption.org/)-sleutelpaar bewaart elke back-up die versleuteld, zodat een
+kopie van de back-upmap alleen niet volstaat om aan te melden. Maak het sleutelpaar op een andere
+machine en bewaar de privésleutel daar:
+
+```bash
+age-keygen -o lookforge-backup.key   # toont de publieke sleutel: age1...
+```
+
+Installeer age op de server en zet de publieke sleutel in `/etc/cssthema/cssthema.env`:
+
+```bash
+sudo apt install age
+echo 'BACKUP_AGE_RECIPIENT=age1...' | sudo tee -a /etc/cssthema/cssthema.env
+```
+
+Vervang `age1...` door de publieke sleutel van `age-keygen`. Back-ups en terugzetten werken
+zonder de privésleutel; die heb je alleen nodig om de configuratie van een back-up te lezen,
+bijvoorbeeld bij een terugzetting op een nieuwe server: `age -d -i lookforge-backup.key cssthema.env.age`.
+
 ## Docker
 
 In de map met `compose.yaml` (`/opt/cssthema`):
@@ -74,7 +96,8 @@ Om er een terug te zetten, volg je de stappen hierboven met die map (bijvoorbeel
 `storage` bevat de paginasnapshots, vastgelegde bestanden en schermafbeeldingen waar de
 databank naar verwijst.
 
-Een back-up bevat `.env` met `SECRET_KEY`, die sessies ondertekent. Wie een back-up kan lezen,
+Een back-up bevat `.env` met `SECRET_KEY`, die sessies ondertekent, en `ENCRYPTION_KEY`, die de
+opgeslagen MFA-geheimen beschermt. Wie een back-up kan lezen,
 kan de installatie overnemen: bewaar back-ups op opslag die alleen jij kunt lezen, en versleutel
 ze voor ze de machine verlaten (bijvoorbeeld met `age` of `gpg`).
 

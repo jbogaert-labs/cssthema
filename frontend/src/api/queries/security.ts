@@ -29,6 +29,16 @@ export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   "snapshots:push",
 ];
 
+/** Scopes die alleen lezen (backend `domain/auth/api_keys.py`, READ_SCOPES). */
+export const READ_ONLY_SCOPES: readonly ApiKeyScope[] = ["themes:read", "services:read"];
+
+/** Wat een key van iemand met deze rol mag krijgen (backend `allowed_scopes`). */
+export function scopesForRole(role: "admin" | "editor" | "viewer"): readonly ApiKeyScope[] {
+  if (role === "admin") return API_KEY_SCOPES;
+  if (role === "editor") return API_KEY_SCOPES.filter((scope) => scope !== "audit:read");
+  return READ_ONLY_SCOPES;
+}
+
 export const securityKeys = {
   meta: ["meta"] as const,
   apiKeys: ["api-keys"] as const,

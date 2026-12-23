@@ -19,7 +19,10 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts with password + MFA (Authentik can be added on top). `geen` = no login, for testing only: every request acts as the administrator. |
 | `DEFAULT_LANGUAGE` | `en` | Language for new users and the login screen (`en`, `nl`). |
 | `SECRET_KEY` | generated | Signs sessions. Keep it secret; changing it logs everyone out. The API refuses to start with an empty or example value; use at least 32 random characters (`openssl rand -hex 32`). |
-| `ENCRYPTION_KEY` | empty | Encrypts secrets stored in the database. Empty = derived from `SECRET_KEY`. |
+| `ENCRYPTION_KEY` | empty | Encrypts secrets stored in the database (MFA secrets, Authentik client secret, notification token). Empty = derived from `SECRET_KEY`. Keep it with your backups: with another key, accounts need a new MFA setup. |
+| `REDIS_PASSWORD` | generated | Docker only: password of the Redis container. The installers add one on update. Empty = Redis without a password. |
+| `MIGRATION_DATABASE_URL` | empty | Database URL of the owner role for migrations; the app then uses its own role from `DATABASE_URL` and cannot change the audit log. See [Security](security.md#separate-database-role-for-the-app-optional). |
+| `BACKUP_AGE_RECIPIENT` | empty | Debian only: age public key (`age1…`); each backup then stores the configuration only encrypted. See [Backup](backup.md#encrypt-the-configuration-in-backups). |
 | `HTTP_PORT` | `8080` | Docker only: port on the host. |
 | `UPDATE_REPO` | this repository | `owner/name` on GitHub for the release check. |
 | `DOCS_URL`, `SPONSOR_URL`, `COFFEE_URL` | empty | Links on **About & updates**. Empty: the project defaults (GitHub Sponsors and Buy me a coffee). Switch the *About & updates* plugin off to hide them. |

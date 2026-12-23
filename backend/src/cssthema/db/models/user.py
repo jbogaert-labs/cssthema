@@ -4,6 +4,7 @@ from sqlalchemy import Integer, String, false, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from cssthema.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+from cssthema.db.models._secret import EncryptedString
 from cssthema.db.models._types import pg_enum
 from cssthema.db.models.enums import UserRole
 
@@ -28,9 +29,13 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     must_change_password: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Alleen bij een tijdelijk wachtwoord (cssthema-account reset/nieuw).
     password_expires_at: Mapped[datetime | None]
-    totp_secret: Mapped[str | None] = mapped_column(String(64))
+    # Versleuteld opgeslagen (ENCRYPTION_KEY, anders SECRET_KEY): een databasedump of back-up
+    # levert zo geen werkende tweede factor op.
+    totp_secret: Mapped[str | None] = mapped_column(EncryptedString("cssthema:users.totp_secret"))
     # Geheim dat tijdens het instellen van MFA wacht op de eerste geldige code.
-    totp_pending_secret: Mapped[str | None] = mapped_column(String(64))
+    totp_pending_secret: Mapped[str | None] = mapped_column(
+        EncryptedString("cssthema:users.totp_pending_secret")
+    )
     # Laatst gebruikte tijdstap: dezelfde code werkt geen tweede keer.
     totp_last_step: Mapped[int | None] = mapped_column(Integer)
     # Hoger zetten maakt elke bestaande sessiecookie ongeldig (reset, nieuw wachtwoord).

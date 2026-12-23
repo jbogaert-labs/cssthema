@@ -8,11 +8,14 @@ import uuid
 from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import delete, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.db.models import AuditLog
 from cssthema.services.context import ServiceContext, utcnow
+
+# The database function never removes rows of the last 7 days (migration 0012).
+MIN_RETENTION_DAYS = 7
 
 
 def record(
@@ -40,14 +43,17 @@ def record(
 
 
 async def prune(session: AsyncSession, retention_days: int) -> int:
-    """Verwijdert audit-rijen ouder dan `retention_days` (0 = niets). Geeft het aantal terug."""
+    """Verwijdert audit-rijen ouder dan `retention_days` (0 = niets). Geeft het aantal terug.
+
+    audit_logs is append-only (trigger); alleen de functie `cssthema_prune_audit` van de
+    eigenaar mag wissen (migratie 0012), en nooit rijen van de laatste 7 dagen.
+    """
     if retention_days <= 0:
         return 0
+    retention_days = max(retention_days, MIN_RETENTION_DAYS)
     cutoff = utcnow() - timedelta(days=retention_days)
-    # audit_logs is append-only (trigger, migratie 0001); alleen deze transactie mag wissen.
-    await session.execute(text("SELECT set_config('cssthema.allow_mutation', 'on', true)"))
-    result = await session.execute(delete(AuditLog).where(AuditLog.at < cutoff))
-    removed = int(result.rowcount or 0)  # type: ignore[attr-defined]
+    result = await session.execute(text("SELECT cssthema_prune_audit(:cutoff)"), {"cutoff": cutoff})
+    removed = int(result.scalar_one() or 0)
     if removed:
         # Het wissen zelf blijft zichtbaar in het logboek.
         session.add(

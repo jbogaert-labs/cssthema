@@ -15,6 +15,28 @@ its secrets. Store backups outside the host.
 | Restore | `cssthema-backup restore <folder>` |
 | Test-restore into a separate database | `cssthema-backup verify` |
 
+### Encrypt the configuration in backups
+
+The configuration in a backup holds `SECRET_KEY` and `ENCRYPTION_KEY`. With an
+[age](https://age-encryption.org/) key pair, each backup stores it encrypted, so a copy of the
+backup folder alone cannot be used to sign in. Make the key pair on another machine and keep the
+private key there:
+
+```bash
+age-keygen -o lookforge-backup.key   # prints the public key: age1...
+```
+
+On the server, install age and add the public key to `/etc/cssthema/cssthema.env`:
+
+```bash
+sudo apt install age
+echo 'BACKUP_AGE_RECIPIENT=age1...' | sudo tee -a /etc/cssthema/cssthema.env
+```
+
+Replace `age1...` with the public key from `age-keygen`. Backups and restores keep working
+without the private key; you only need it to read the configuration of a backup, for example
+for a restore on a new server: `age -d -i lookforge-backup.key cssthema.env.age`.
+
 ## Docker
 
 In the folder with `compose.yaml` (`/opt/cssthema`):
@@ -73,7 +95,8 @@ To restore one of them, use the restore steps above with that folder (for exampl
 
 `storage` holds the page snapshots, captured assets and screenshots that the database refers to.
 
-A backup contains `.env` with `SECRET_KEY`, which signs sessions. Anyone who can read a backup
+A backup contains `.env` with `SECRET_KEY`, which signs sessions, and `ENCRYPTION_KEY`, which
+protects the stored MFA secrets. Anyone who can read a backup
 can take over the installation: keep backups on storage only you can read, and encrypt them
 before they leave the machine (for example with `age` or `gpg`).
 

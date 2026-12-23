@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
 from cssthema.config import Settings
@@ -172,3 +172,17 @@ async def test_not_for_your_own_or_an_unknown_account(
         assert missing.status_code == 404
     mine = await _user(engine, admin)
     assert mine.totp_secret == secret and not mine.must_change_password
+
+
+async def test_totp_secrets_are_stored_encrypted(client: AsyncClient, engine: AsyncEngine) -> None:
+    """A database dump or backup holds no usable second factor; sign-in still works."""
+    email, secret = await _ready(engine, UserRole.EDITOR)
+    async with engine.connect() as conn:
+        stored = (
+            await conn.execute(
+                text("SELECT totp_secret FROM users WHERE email = :email"), {"email": email}
+            )
+        ).scalar_one()
+    assert stored.startswith("enc1:") and secret not in stored
+    assert (await _user(engine, email)).totp_secret == secret
+    await _login(client, email, secret)

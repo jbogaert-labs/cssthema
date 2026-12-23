@@ -10,6 +10,7 @@ const LINT_KEYS = {
   scanlijnen: "hosts.lintScanlines",
   overlay: "hosts.lintOverlay",
   dubbele_basis: "hosts.lintDoubleBase",
+  script_syntax: "hosts.lintScriptSyntax",
 } as const;
 
 export interface HostStatusProps {

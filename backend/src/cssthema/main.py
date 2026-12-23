@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 import httpx
 from fastapi import FastAPI
@@ -16,6 +17,7 @@ from cssthema.api.errors import Problem, install_error_handlers
 from cssthema.api.middleware import RequestContextMiddleware
 from cssthema.config import MIN_SECRET_LENGTH, Settings, get_settings
 from cssthema.db.session import create_engine, create_sessionmaker
+from cssthema.locales.openapi_text import translate_spec
 from cssthema.logging import configure_logging, get_logger
 from cssthema.services import bundled_themes, crashlog, taal, url_import
 from cssthema.services.css_delivery import REFRESH_TIMEOUT_S, CssDelivery
@@ -133,7 +135,20 @@ def create_app(
     app.include_router(ct_public.router)
     # Als laatste: `/{slug}.css` mag geen andere route overschaduwen.
     app.include_router(public.router)
+    _english_openapi(app)
     return app
+
+
+def _english_openapi(app: FastAPI) -> None:
+    """Het OpenAPI-document met Engelse beschrijvingen (de code beschrijft in het Nederlands)."""
+    build = app.openapi
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is None:
+            translate_spec(build())
+        return app.openapi_schema or build()
+
+    app.openapi = openapi  # type: ignore[method-assign]
 
 
 app = create_app()

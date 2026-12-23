@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-LintCode = Literal["scanlijnen", "overlay", "dubbele_basis"]
+LintCode = Literal["scanlijnen", "overlay", "dubbele_basis", "script_syntax"]
 
 # Twee basisthema's die elk de hele app opmaken: samen geven ze dubbele regels.
 BASE_THEMES = ("algemeen", "alg-kern")

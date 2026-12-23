@@ -43,7 +43,7 @@ from cssthema.db.models.enums import PageKind, SnapshotOrigin
 from cssthema.domain.hosts import HOSTNAME_RE
 from cssthema.logging import get_logger
 from cssthema.schemas import captures as schemas
-from cssthema.services import audit, snapshot_analysis, storage
+from cssthema.services import audit, html_clean, snapshot_analysis, storage
 from cssthema.services.capture_import import (
     MAX_ENTRIES,
     MAX_FILE_BYTES,
@@ -86,22 +86,7 @@ HTML_SUFFIXES = (".html", ".htm", ".xhtml")
 # Een eindtag mag attributen of rommel bevatten (`</script foo>` sluit voor de browser ook);
 # een `<script>` zonder eindtag gaat er daarna los uit.
 _SCRIPT_RE = re.compile(r"<script\b[^>]*>.*?</script\b[^>]*>", re.I | re.S)
-_SCRIPT_TAG_RE = re.compile(r"</?script\b[^>]*>", re.I)
 _LINK_TAG_RE = re.compile(r"<link\b[^>]*>", re.I)
-# Wat de preview naar een andere pagina of het netwerk kan sturen: doorsturen, een andere basis
-# voor relatieve links, en ingebedde pagina's of plugins.
-_REFRESH_RE = re.compile(r"""<meta\b[^>]*http-equiv\s*=\s*["']?\s*refresh[^>]*>""", re.I)
-_BASE_TAG_RE = re.compile(r"<base\b[^>]*>", re.I)
-_EMBED_BLOCK_RE = re.compile(r"<(iframe|object|frameset)\b.*?</\1\s*>", re.I | re.S)
-_EMBED_TAG_RE = re.compile(r"</?(?:iframe|object|embed|frame|frameset)\b[^>]*>", re.I)
-# Een starttag; `on*`-handlers en `javascript:`-links gaan eruit, zodat de bewaarde HTML ook
-# buiten de preview (met zijn CSP) geen code meer draagt.
-_OPEN_TAG_RE = re.compile(r"<[A-Za-z][^<>]*>")
-_HANDLER_ATTR_RE = re.compile(r"""\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+)""", re.I)
-_JS_URL_ATTR_RE = re.compile(
-    r"""(\s(?:href|src|action|formaction|xlink:href)\s*=\s*)(["']?)\s*javascript:[^"'>]*\2""",
-    re.I,
-)
 _STYLE_BLOCK_RE = re.compile(r"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
 # Een link (`<a>`, `<area>`) naar een `data:`-URL opent dat bestand als eigen document: een SVG
 # met script zou dan draaien. Afbeeldingen (ook SVG) staan alleen als beeld in de pagina (`src`,
@@ -574,16 +559,8 @@ def _srcset(value: str, base_dir: str, files: _Files) -> str:
 
 def _strip_code(html: str) -> str:
     """Scripts, `on*`-handlers, `javascript:`-links, doorsturen, `<base>` en ingebedde pagina's
-    eruit; de opmaak blijft."""
-
-    def clean(match: re.Match[str]) -> str:
-        tag = _HANDLER_ATTR_RE.sub("", match.group(0))
-        return _JS_URL_ATTR_RE.sub(lambda m: f'{m.group(1)}"#"', tag)
-
-    html = _SCRIPT_TAG_RE.sub("", _SCRIPT_RE.sub("", html))
-    html = _EMBED_TAG_RE.sub("", _EMBED_BLOCK_RE.sub("", html))
-    html = _BASE_TAG_RE.sub("", _REFRESH_RE.sub("", html))
-    return _OPEN_TAG_RE.sub(clean, html)
+    eruit; de opmaak blijft. Met een HTML-parser (`html_clean`), niet met reguliere expressies."""
+    return html_clean.clean_html(html)
 
 
 def _rewrite_html(

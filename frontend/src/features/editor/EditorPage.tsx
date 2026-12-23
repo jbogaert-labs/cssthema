@@ -45,6 +45,7 @@ import { Explorer } from "./components/Explorer";
 import { MenuButton } from "./components/MenuButton";
 import { ProblemsPanel } from "./components/ProblemsPanel";
 import { PublishDialog } from "./components/PublishDialog";
+import { useRole } from "@/features/auth/queries";
 import { Splitter } from "./components/Splitter";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { DuplicateSelectorsDialog } from "./components/DuplicateSelectorsDialog";
@@ -119,6 +120,8 @@ export function EditorPage() {
     ? { name: paletteQuery.data.name, tokens: paletteQuery.data.tokens }
     : null;
   const { mutateAsync: save } = useSaveDraft();
+  // Een Viewer ziet de editor alleen-lezen (de api weigert opslaan en publiceren toch).
+  const { canWrite } = useRole();
   const session = useDraftSession(themeId, draftQuery.data, save);
   const lintCss = useDebouncedSessionCss(session, LINT_DEBOUNCE_MS);
   const lint = useLint(themeId, session ? lintCss : undefined);
@@ -274,10 +277,10 @@ export function EditorPage() {
   }, [session]);
 
   const openPublish = useCallback(() => {
-    if (!session || !theme || theme.deleted_at) return;
+    if (!session || !theme || theme.deleted_at || !canWrite) return;
     setPublishOpen(true);
     void session.flush();
-  }, [session, theme]);
+  }, [session, theme, canWrite]);
 
   const togglePreview = useCallback(
     () => setLayout({ previewOpen: !useEditorStore.getState().layout.previewOpen }),
@@ -399,7 +402,7 @@ export function EditorPage() {
   useLayoutEffect(() => {
     editorCommands.current = () => {
       if (!theme) return [];
-      const editable = Boolean(session) && !theme.deleted_at;
+      const editable = Boolean(session) && !theme.deleted_at && canWrite;
       const { layout: current } = useEditorStore.getState();
       return [
         {
@@ -685,7 +688,7 @@ export function EditorPage() {
 
   if (!theme) return <Loading />;
 
-  const readOnly = Boolean(theme.deleted_at);
+  const readOnly = Boolean(theme.deleted_at) || !canWrite;
   const tags = themeStatusTags(theme);
   // Smal scherm: de verkenner is een overlay, standaard dicht en per thema (sluit bij navigeren).
   const explorerVisible = narrow ? overlayExplorerFor === themeId : layout.explorerOpen;
@@ -845,10 +848,16 @@ export function EditorPage() {
         </div>
       </div>
 
-      {readOnly && (
+      {theme.deleted_at ? (
         <Callout tone="err" className="mb-2">
           {t("editor.deletedReadOnly")}
         </Callout>
+      ) : (
+        !canWrite && (
+          <Callout tone="mid" className="mb-2">
+            {t("editor.viewerReadOnly")}
+          </Callout>
+        )
       )}
       {theme.shadowed_by_file && (
         <Callout tone="mid" className="mb-2">

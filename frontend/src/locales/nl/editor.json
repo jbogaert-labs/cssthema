@@ -33,6 +33,7 @@
   "urlCopied": "Live-URL gekopieerd.",
   "urlCopyFailed": "Kopiëren van de URL is mislukt.",
   "deletedReadOnly": "Dit thema staat in de prullenbak: de editor is alleen-lezen. Zet het terug op de pagina Thema's om het te bewerken.",
+  "viewerReadOnly": "Je hebt de rol Viewer: je kunt dit thema lezen, maar niet wijzigen of publiceren. Een Admin kan je de rol Editor geven.",
   "shadowedText": "Een handgemaakt bestand {slug}.css op de server gaat voor: nginx serveert dat bestand in plaats van dit thema. Verplaats of verwijder {slug}.css uit de map met handgemaakte CSS-bestanden op de server; daarna serveert dezelfde URL dit thema.",
   "notFoundTitle": "Thema niet gevonden",
   "notFoundText": "Dit thema bestaat niet (meer). Misschien is het definitief verwijderd.",

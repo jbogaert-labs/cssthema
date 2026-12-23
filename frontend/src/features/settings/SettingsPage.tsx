@@ -3,8 +3,10 @@ import { type FormEvent, Fragment, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { api, isApiError, send } from "@/api/client";
 import { useUrlText } from "@/lib/use-url-text";
+import { useRole } from "@/features/auth/queries";
 import {
-  API_KEY_SCOPES,
+  READ_ONLY_SCOPES,
+  scopesForRole,
   type ApiKey,
   type ApiKeyCreated,
   type ApiKeyScope,
@@ -116,6 +118,8 @@ function ApiKeysSection() {
   const revoke = useRevokeApiKey();
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<ApiKeyScope[]>(["themes:read"]);
+  // Alleen de scopes die de rol toelaat (de api weigert de rest toch).
+  const allowedScopes = scopesForRole(useRole().role);
   const [expires, setExpires] = useState("");
   const [created, setCreated] = useState<ApiKeyCreated | null>(null);
   const [toRevoke, setToRevoke] = useState<ApiKey | null>(null);
@@ -263,9 +267,21 @@ function ApiKeysSection() {
               </Button>
             ))}
           </div>
-          <fieldset className="m-0 flex flex-wrap gap-3 border-0 p-0">
+          <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
             <legend className="sr-only">{t("beheer.scopes")}</legend>
-            {API_KEY_SCOPES.map((scope) => (
+            <Button
+              type="button"
+              variant="mini"
+              aria-pressed={
+                scopes.length === READ_ONLY_SCOPES.length &&
+                READ_ONLY_SCOPES.every((scope) => scopes.includes(scope))
+              }
+              title={t("beheer.readOnlyHint")}
+              onClick={() => setScopes([...READ_ONLY_SCOPES])}
+            >
+              👁 {t("beheer.readOnly")}
+            </Button>
+            {allowedScopes.map((scope) => (
               <Checkbox
                 key={scope}
                 label={scope}

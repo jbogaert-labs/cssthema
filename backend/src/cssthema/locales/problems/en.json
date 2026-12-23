@@ -1,4 +1,5 @@
 {
+  "regel {p.line}": "line {p.line}",
   "Dit kan niet met een API-key; meld je aan op het dashboard.": "This cannot be done with an API key; sign in to the dashboard.",
   "Deze key mist een scope voor dit endpoint: {wanted}.": "This key lacks a scope for this endpoint: {wanted}.",
   "Bevestig eerst dat jij het bent": "First confirm that it is you",

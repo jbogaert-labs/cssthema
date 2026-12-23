@@ -4,6 +4,7 @@ Start met: `arq cssthema.worker.WorkerSettings`
 """
 
 import functools
+import json
 from collections.abc import Awaitable, Callable
 from typing import Any, ClassVar, cast
 
@@ -92,6 +93,16 @@ async def shutdown(ctx: dict[str, Any]) -> None:
     log.info("worker_shutdown")
 
 
+def _serialize(data: dict[str, Any]) -> bytes:
+    # JSON instead of arq's default pickle: a job read from Redis is never code. Jobs only carry
+    # plain values; anything else (such as an error in a result) is stored as its text.
+    return json.dumps(data, default=repr).encode()
+
+
+def _deserialize(raw: bytes) -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(raw))
+
+
 class WorkerSettings:
     functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit]
     cron_jobs: ClassVar[list[Any]] = [
@@ -101,6 +112,8 @@ class WorkerSettings:
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(str(get_settings().redis_url))
+    job_serializer = staticmethod(_serialize)
+    job_deserializer = staticmethod(_deserialize)
     max_jobs = 10
     job_timeout = 900
     health_check_interval = 30

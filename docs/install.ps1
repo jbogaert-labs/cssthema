@@ -204,6 +204,7 @@
                 "POSTGRES_PASSWORD=$(New-Secret)"
                 "SECRET_KEY=$(New-Secret)"
                 "ENCRYPTION_KEY=$(New-Secret)"
+                "REDIS_PASSWORD=$(New-Secret)"
                 'AUTH_MODE=lokaal'
                 "DEFAULT_LANGUAGE=$Language"
                 "CSSTHEMA_VERSION=$Version"
@@ -225,6 +226,13 @@
                 Say "Version: $(if ($envVersion) { $envVersion } else { 'not set' }) -> $Version"
                 $kept = @(Get-Content -LiteralPath $envFile | Where-Object { $_ -notmatch '^CSSTHEMA_VERSION=' })
                 $text = ((@($kept) + "CSSTHEMA_VERSION=$Version") -join "`n") + "`n"
+                [System.IO.File]::WriteAllText($envFile, $text, (New-Object System.Text.UTF8Encoding($false)))
+            }
+            # Installs from before 0.14 run Redis without a password; give it one.
+            if (-not (Select-String -LiteralPath $envFile -Pattern '^REDIS_PASSWORD=.' -Quiet)) {
+                Say "Adding a Redis password to $envFile"
+                $kept = @(Get-Content -LiteralPath $envFile | Where-Object { $_ -notmatch '^REDIS_PASSWORD=' })
+                $text = ((@($kept) + "REDIS_PASSWORD=$(New-Secret)") -join "`n") + "`n"
                 [System.IO.File]::WriteAllText($envFile, $text, (New-Object System.Text.UTF8Encoding($false)))
             }
         }

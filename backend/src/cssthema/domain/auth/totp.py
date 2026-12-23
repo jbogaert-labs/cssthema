@@ -40,7 +40,7 @@ def verify(
 ) -> int | None:
     """De tijdstap van een geldige code, of `None`. Een stap die al gebruikt is telt niet."""
     code = "".join(code.split())
-    if len(code) != DIGITS or not code.isdigit():
+    if len(code) != DIGITS or not code.isdigit() or secret.startswith("!"):
         return None
     step = current_step(now)
     for candidate in range(step - WINDOW, step + WINDOW + 1):

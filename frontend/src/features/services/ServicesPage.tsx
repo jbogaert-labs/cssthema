@@ -1,3 +1,4 @@
+import { useRole } from "@/features/auth/queries";
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router";
 import { usePluginOn } from "@/api/queries/plugins";
@@ -150,7 +151,9 @@ export function ServicesPage() {
 
   // Zodra er diensten zijn, staat de lijst bovenaan; uitleg en toevoegen staan eronder.
   const hasServices = services.isSuccess && list.length > 0;
-  const addTools = (
+  const { canWrite } = useRole();
+  // Een Viewer kan geen pagina's toevoegen (de api weigert het): dan geen hulpmiddelen.
+  const addTools = canWrite && (
     <>
       {importerOn && (
         <Category title={t("services.cloneTitle")} storageKey="services.clone" className="mb-4">
@@ -263,7 +266,7 @@ export function ServicesPage() {
               ⬇ {t("services.csv", { count: visible.length })}
             </Button>
           )}
-          {oldAgents.length > 0 && (
+          {canWrite && oldAgents.length > 0 && (
             <Button
               variant="mini"
               data-testid="agent-cleanup"
@@ -312,7 +315,7 @@ export function ServicesPage() {
                 <ServiceCard
                   service={service}
                   onZoom={setZoom}
-                  onDelete={setPendingDelete}
+                  onDelete={canWrite ? setPendingDelete : undefined}
                   onChanges={setChanges}
                   onHosts={hostNames.has(service.hostname.toLowerCase())}
                 />

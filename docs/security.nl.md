@@ -53,9 +53,14 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
 - **Bekende wachtwoorden worden geweigerd**: een nieuw wachtwoord mag niet een van zo'n 10.000
   gelekte wachtwoorden zijn, ook niet met cijfers of leestekens eromheen.
 - **Content-Security-Policy zonder `'unsafe-inline'`** voor scripts en stijlblokken: nginx zet
-  per verzoek een nieuwe nonce. Alleen `style`-attributen blijven toegestaan, omdat de
-  code-editor (Monaco) zijn regels daarmee tekent. Andere sites mogen het dashboard niet in een
-  frame tonen.
+  per verzoek een nieuwe nonce, en alleen scripts met die nonce (en wat zij laden) draaien, niet
+  elk script op het eigen adres van het dashboard. Alleen `style`-attributen blijven toegestaan,
+  omdat de code-editor (Monaco) zijn regels daarmee tekent. Andere sites mogen het dashboard
+  niet in een frame tonen. De end-to-endtests draaien het dashboard onder deze policy.
+- **Geïmporteerde pagina's worden zonder code bewaard**: HTML van een pagina-upload, een kloon
+  met je browser, de agent of een vastleggingsarchief wordt met een parser opnieuw opgebouwd,
+  zonder scripts, event handlers, scriptlinks of ingebedde documenten. SVG-bestanden uit die
+  pagina's verschijnen alleen als afbeelding.
 - **Geen api-docspagina's in productie**: Swagger UI en ReDoc laden scripts van een publiek CDN,
   dus `/api/docs`, `/api/redoc` en `/api/v1/openapi.json` zijn er alleen met `API_DOCS=true`, of
   als `API_DOCS` leeg is en `ENVIRONMENT` niet `production`. De api logt dan bij de start een
@@ -64,9 +69,39 @@ contact met `SECURITY_CONTACT` (`mailto:`- of `https:`-adressen, met komma's) en
   tenzij ze er zelf een zetten, `Cache-Control: no-store`.
 - **Andere headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` en `Cross-Origin-Opener-Policy`.
-- **Geheimen** (client secret van Authentik, token voor meldingen) staan versleuteld bewaard.
+- **Geheimen** (MFA-geheimen, client secret van Authentik, token voor meldingen) staan
+  versleuteld bewaard met `ENCRYPTION_KEY` (of `SECRET_KEY` als die leeg is). Bewaar die sleutel
+  bij je back-ups: na een terugzetting met een andere sleutel moeten accounts MFA opnieuw
+  instellen (`cssthema-account reset`).
+- **Het auditlogboek kan alleen groeien**: er kunnen alleen rijen bij. Oude rijen wist een
+  databasefunctie die de laatste 7 dagen nooit raakt. Voor de sterkste garantie gebruikt de app
+  een eigen databaserol (zie hieronder), zodat zelfs wie het databasewachtwoord van de app heeft
+  het logboek niet kan aanpassen.
 - **Geen telemetrie.** LookForge neemt alleen contact op met GitHub om nieuwe releases te
   zoeken, en dat kan je uitzetten.
+
+## Een eigen databaserol voor de app (optioneel)
+
+Standaard gebruiken de app en de migraties één databaserol, die eigenaar is van de tabellen.
+Met een tweede rol kan de app auditrijen alleen nog toevoegen en lezen, terwijl de migraties de
+eigenaar houden. Maak de rol één keer aan als PostgreSQL-superuser (op Debian:
+`sudo -u postgres psql`):
+
+```sql
+CREATE ROLE lookforge_app LOGIN PASSWORD 'een-lang-willekeurig-wachtwoord';
+GRANT CONNECT ON DATABASE cssthema TO lookforge_app;
+```
+
+Geef de app daarna die rol en de migraties de eigenaar, in het env-bestand
+(`/etc/cssthema/cssthema.env` op Debian):
+
+```bash
+DATABASE_URL=postgresql+asyncpg://lookforge_app:een-lang-willekeurig-wachtwoord@localhost:5432/cssthema
+MIGRATION_DATABASE_URL=postgresql+asyncpg://cssthema:het-wachtwoord-van-de-eigenaar@localhost:5432/cssthema
+```
+
+Vervang beide wachtwoorden door je eigen; de eigenaar is de rol die nu in gebruik is. Na elke
+migratie geeft LookForge de app-rol precies de rechten die hij nodig heeft.
 
 ## Wat bij je reverse proxy hoort
 

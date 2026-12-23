@@ -6,6 +6,7 @@ updates:
   - package-ecosystem: uv
     directory: /backend
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       backend:
         update-types: [minor, patch]
@@ -16,6 +17,7 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       frontend:
         update-types: [minor, patch]
@@ -30,12 +32,14 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       actions:
         update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /docker
     schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
     groups:
       docker:
         update-types: [minor, patch]
@@ -46,4 +50,17 @@ updates:
         update-types: ["version-update:semver-minor"]
       # Node 22 zoals in deploy/debian/install.sh (NODE_MAJOR) en in CI.
       - dependency-name: node
+        update-types: ["version-update:semver-major"]
+  # Postgres and Redis in the compose files are pinned by digest; this moves the digests.
+  - package-ecosystem: docker-compose
+    directories: [/, /docker/compose]
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      compose:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      - dependency-name: redis
         update-types: ["version-update:semver-major"]
