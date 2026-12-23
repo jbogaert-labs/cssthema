@@ -229,6 +229,26 @@ async def test_a_report_that_failed_is_sent_on_the_next_round(
     assert again.titles[0].startswith("Opgelost")
 
 
+async def test_a_one_time_report_that_failed_closes_after_a_day(
+    settings: Settings, engine: AsyncEngine, clean: None
+) -> None:
+    s = _with_token(settings)
+    problem = ntfy.api_failed("/api/v1/x", RuntimeError())
+    assert await _update(engine, s, FakeNtfy(fail=True), problems=problem) == 0
+    [key] = await _state(engine)
+    async with async_sessionmaker(engine)() as session:
+        row = await session.get(Setting, ntfy.STATE_KEY)
+        assert row is not None
+        entry = dict(row.value["problems"][key])
+        assert entry["last_sent"] is None
+        entry["since"] = "2000-01-01T00:00:00+00:00"
+        row.value = {"problems": {key: entry}}
+        await session.commit()
+    # Any later round (here another problem) closes it: it has no "resolved" of its own.
+    await _update(engine, s, FakeNtfy(), problems=ntfy.worker_failed("x", RuntimeError()))
+    assert (await _state(engine))[key]["open"] is False
+
+
 async def test_reminder_counts_repeats(
     settings: Settings, engine: AsyncEngine, clean: None
 ) -> None:
