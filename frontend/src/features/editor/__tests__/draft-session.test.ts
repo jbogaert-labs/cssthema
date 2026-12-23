@@ -277,6 +277,85 @@ describe("DraftSession (autosave)", () => {
     expect(session.getSnapshot().state.kind).toBe("saved");
   });
 
+  it("an answer that got lost is no conflict: the server already has our text", async () => {
+    const load = vi.fn<LoadDraftFn>().mockResolvedValue({
+      css: "a{1}",
+      lock_version: 4,
+      updated_at: SERVER_TIME,
+    });
+    const { session, save, buffer, events } = setup({ load });
+    save.mockRejectedValueOnce(networkError()).mockRejectedValueOnce(conflictError());
+    session.edit("a{1}");
+    await vi.advanceTimersByTimeAsync(1000); // opgeslagen, maar geen antwoord
+    await vi.advanceTimersByTimeAsync(1000); // opnieuw → 412
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(session.getSnapshot()).toMatchObject({
+      savedCss: "a{1}",
+      lockVersion: 4,
+      dirty: false,
+      state: { kind: "saved" },
+    });
+    expect(buffer.entries.has("t1")).toBe(false);
+    expect(events).not.toContainEqual({ type: "conflict", origin: "save" });
+  });
+
+  it("also when typing went on after the lost answer: the rest follows with the new lock", async () => {
+    const load = vi.fn<LoadDraftFn>().mockResolvedValue({
+      css: "a{1}",
+      lock_version: 4,
+      updated_at: SERVER_TIME,
+    });
+    const { session, save } = setup({ load });
+    save
+      .mockRejectedValueOnce(networkError())
+      .mockRejectedValueOnce(conflictError())
+      .mockResolvedValueOnce(locked("a{12}", 5));
+    session.edit("a{1}");
+    await vi.advanceTimersByTimeAsync(1000);
+    session.edit("a{12}");
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(save).toHaveBeenLastCalledWith({ themeId: "t1", css: "a{12}", lockVersion: 4 });
+    expect(session.getSnapshot()).toMatchObject({ dirty: false, lockVersion: 5 });
+  });
+
+  it("a change by someone else after a lost answer stays a conflict", async () => {
+    const load = vi.fn<LoadDraftFn>().mockResolvedValue({
+      css: "a{theirs}",
+      lock_version: 9,
+      updated_at: SERVER_TIME,
+    });
+    const { session, save } = setup({ load });
+    save.mockRejectedValueOnce(networkError()).mockRejectedValueOnce(conflictError());
+    session.edit("a{1}");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(session.getSnapshot().state.kind).toBe("conflict");
+    expect(session.getSnapshot().css).toBe("a{1}");
+  });
+
+  it("too many requests → tries again by itself", async () => {
+    const { session, save } = setup();
+    save
+      .mockRejectedValueOnce(new ApiError({ status: 429, code: "rate_limited", title: "Druk" }))
+      .mockResolvedValueOnce(locked("a{1}", 4));
+    session.edit("a{1}");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(session.getSnapshot().state.kind).toBe("error");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(session.getSnapshot().state.kind).toBe("saved");
+  });
+
+  it("after signing in again, retryNow() saves what was refused", async () => {
+    const { session, save } = setup();
+    save
+      .mockRejectedValueOnce(sessionExpiredError(new Response(null, { status: 302 })))
+      .mockResolvedValueOnce(locked("a{1}", 4));
+    session.edit("a{1}");
+    await vi.advanceTimersByTimeAsync(1000);
+    session.retryNow();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(session.getSnapshot().state.kind).toBe("saved");
+  });
+
   it("other server errors → error state; the next edit tries again", async () => {
     const { session, save } = setup();
     save.mockRejectedValueOnce(tooLarge()).mockResolvedValueOnce(locked("a{small}", 4));

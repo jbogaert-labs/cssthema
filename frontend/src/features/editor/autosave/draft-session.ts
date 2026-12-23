@@ -25,7 +25,10 @@ import type { DraftBuffer } from "./buffer";
  * - Niet elke 412 is een echt conflict: verwijderen + herstellen of een metadatawijziging
  *   verhoogt de lock zonder de draft te veranderen. Bij een 412 haalt de sessie daarom de
  *   serverdraft op (`load`); is die gelijk aan wat wij als opgeslagen kennen, dan neemt ze de
- *   nieuwe lock over en slaat ze stil opnieuw op.
+ *   nieuwe lock over en slaat ze stil opnieuw op. Hetzelfde als daar staat wat wij zelf net
+ *   verstuurden: die save lukte, alleen het antwoord ging verloren.
+ * - Een 429 (te veel verzoeken) probeert ze later opnieuw; een 401 (aanmelding verlopen) bij
+ *   `retryNow()`, dus ook als de editor na het aanmelden weer opent.
  */
 
 export type SaveState =
@@ -126,6 +129,8 @@ export class DraftSession {
   private buffered = false;
   private disposed = false;
   private lockRecoveries = 0;
+  /** Verstuurde tekst waarop geen antwoord kwam: misschien staat hij toch op de server. */
+  private unansweredCss: string | null = null;
   private readonly options: Required<Omit<DraftSessionOptions, "draft" | "load">> &
     Pick<DraftSessionOptions, "load">;
 
@@ -208,9 +213,14 @@ export class DraftSession {
     return this.snap;
   }
 
-  /** Server weer proberen (online-event, tabblad zichtbaar). Alleen in de toestand offline. */
+  /**
+   * Server weer proberen (online-event, tabblad zichtbaar, editor weer open). Alleen als het
+   * dan kan lukken: offline, of geweigerd om de aanmelding of de limiet.
+   */
   retryNow(): void {
-    if (this.disposed || this.snap.state.kind !== "offline") return;
+    const { state } = this.snap;
+    const refused = state.kind === "error" && (state.status === 401 || state.status === 429);
+    if (this.disposed || this.inFlight || (state.kind !== "offline" && !refused)) return;
     this.clearRetryTimer();
     void this.runSave();
   }
@@ -408,7 +418,7 @@ export class DraftSession {
       .save({ themeId: this.themeId, css, lockVersion })
       .then(
         (result) => this.onSaved(css, result),
-        (error: unknown) => this.onSaveError(error, lockVersion),
+        (error: unknown) => this.onSaveError(error, lockVersion, css),
       )
       .finally(() => {
         this.inFlight = null;
@@ -422,8 +432,12 @@ export class DraftSession {
     }
   }
 
-  private onSaved(sentCss: string, result: Locked<Draft>): void {
+  private onSaved(
+    sentCss: string,
+    result: { data: Pick<ServerDraft, "updated_at">; lockVersion: number },
+  ): void {
     if (this.disposed) return;
+    this.unansweredCss = null;
     this.clearRetryTimer();
     this.retryAttempt = 0;
     this.lockRecoveries = 0;
@@ -446,10 +460,10 @@ export class DraftSession {
     this.emit({ type: "synced", afterOffline });
   }
 
-  private async onSaveError(error: unknown, sentLock: number): Promise<void> {
+  private async onSaveError(error: unknown, sentLock: number, sentCss: string): Promise<void> {
     if (this.disposed) return;
     if (isApiError(error) && error.status === 412) {
-      if (await this.adoptUnchangedLock(sentLock)) {
+      if (await this.adoptUnchangedLock(sentLock, sentCss)) {
         // Alleen de lock schoof op: meteen opnieuw opslaan (runSave pikt `again` op).
         this.again = true;
         return;
@@ -464,6 +478,7 @@ export class DraftSession {
     if (isUnreachable(error)) {
       this.clearSaveTimer();
       this.wasOffline = true;
+      this.unansweredCss = sentCss;
       const since =
         this.snap.state.kind === "offline"
           ? this.snap.state.since
@@ -484,14 +499,16 @@ export class DraftSession {
       },
     });
     void this.writeBuffer();
+    if (isApiError(error) && error.status === 429) this.scheduleRetry();
   }
 
   /**
    * Serverdraft ophalen; staat daar nog de inhoud die wij als opgeslagen kennen (alleen de lock
    * is hoger dan `sentLock`), dan die lock overnemen. Begrensd, zodat een server die de lock
-   * blijft verhogen geen eindeloze lus geeft.
+   * blijft verhogen geen eindeloze lus geeft. Staat er wat wij zelf verstuurden (`sentCss`, of
+   * eerder zonder antwoord), dan is dat de opgeslagen inhoud.
    */
-  private async adoptUnchangedLock(sentLock: number): Promise<boolean> {
+  private async adoptUnchangedLock(sentLock: number, sentCss?: string): Promise<boolean> {
     const load = this.options.load;
     if (!load || this.lockRecoveries >= MAX_LOCK_RECOVERIES) return false;
     this.lockRecoveries += 1;
@@ -501,8 +518,11 @@ export class DraftSession {
     } catch {
       return false;
     }
-    if (this.disposed || server.css !== this.snap.savedCss || server.lock_version <= sentLock) {
-      return false;
+    if (this.disposed || server.lock_version <= sentLock) return false;
+    if (server.css !== this.snap.savedCss) {
+      const ours = sentCss !== undefined && [sentCss, this.unansweredCss].includes(server.css);
+      if (ours) this.onSaved(server.css, { data: server, lockVersion: server.lock_version });
+      return ours;
     }
     if (server.lock_version > this.snap.lockVersion)
       this.update({ lockVersion: server.lock_version });
