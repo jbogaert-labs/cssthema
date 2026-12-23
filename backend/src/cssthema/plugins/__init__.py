@@ -273,8 +273,12 @@ async def require_enabled(request: Request) -> None:
     if key is None:
         return
     settings: Settings = request.app.state.settings
-    async with request.app.state.sessionmaker() as session:
-        off = await disabled(session, settings)
+    shared: AsyncSession | None = getattr(request.state, "db_session", None)
+    if shared is not None:
+        off = await disabled(shared, settings)
+    else:
+        async with request.app.state.sessionmaker() as session:
+            off = await disabled(session, settings)
     if key in off:
         plugin = BY_KEY[key]
         raise ProblemError(

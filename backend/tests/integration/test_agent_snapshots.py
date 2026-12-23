@@ -8,10 +8,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from cssthema.services import host_health
+from cssthema import plugins
+from cssthema.services import host_health, page_upload, snapshot_analysis, storage
 from tests.integration.api_helpers import Api
 
 
@@ -488,9 +489,71 @@ async def test_cleanup_removes_agent_pages_not_seen_for_long(api: Api, engine: A
     assert too_short.status_code == 422
 
 
-async def test_agent_pages_per_host_are_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
-    from cssthema.services import page_upload
+async def test_cleanup_keeps_a_page_that_is_refreshed_meanwhile(
+    api: Api, engine: AsyncEngine
+) -> None:
+    name = host()
+    await push(api, name, agent_zip())
+    await _age(engine, name)
+    async with engine.connect() as conn:
+        # Another import holds the lock; the cleanup has to wait for it.
+        await conn.execute(select(func.pg_advisory_xact_lock(storage.LOCK_KEY)))
+        cleanup = asyncio.create_task(
+            api.client.post("/api/v1/services/agent-cleanup", json={"days": 30})
+        )
+        await asyncio.sleep(0.3)
+        assert not cleanup.done()
+        await conn.execute(
+            text(
+                "UPDATE dom_snapshots d SET capture_info = jsonb_set(d.capture_info, "
+                "'{agent,gecontroleerd}', to_jsonb(now()::text)) "
+                "FROM services s WHERE s.id = d.service_id AND s.base_url LIKE :url"
+            ),
+            {"url": f"%{name}%"},
+        )
+        await conn.commit()
+    assert (await cleanup).status_code == 200
+    assert await snapshot_of(api, name)
 
+
+async def test_many_pushes_at_once_use_few_connections(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pool = api.app.state.engine.pool
+    in_use: list[int] = []
+    original = snapshot_analysis.prepare
+
+    def prepare(*args: Any) -> snapshot_analysis.Prepared:
+        in_use.append(pool.checkedout())
+        return original(*args)
+
+    monkeypatch.setattr(snapshot_analysis, "prepare", prepare)
+    plugins.forget()  # every request looks up which plugins are on, on its own connection
+    names = [host() for _ in range(25)]
+    results = await asyncio.gather(*(push(api, name, agent_zip()) for name in names))
+    assert all(result["service_created"] for result in results)
+    # Requests that are still signing in may hold one for a moment; waiting pages hold none.
+    assert len(in_use) == 25 and max(in_use[5:]) <= page_upload.MAX_PARALLEL_PAGES
+
+    in_use.clear()
+    assert (await push(api, names[0], agent_zip()))["unchanged"] is True
+    assert in_use == []  # the same page is not analysed again
+
+
+async def test_too_many_waiting_pages_have_to_come_back(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(page_upload, "MAX_WAITING_PAGES", 0)
+    response = await api.client.post(
+        "/api/v1/agent-snapshots",
+        files={"file": ("index.zip", agent_zip(), "application/zip")},
+        data={"hostname": host()},
+    )
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == str(page_upload.BUSY_RETRY_S)
+
+
+async def test_agent_pages_per_host_are_limited(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(page_upload, "MAX_AGENT_PAGES", 3)
     name = host()
     for page in ("start", "login", "instellingen"):
@@ -708,8 +771,6 @@ async def test_agent_zip_that_unpacks_too_large_is_refused(
     api: Api, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A small zip full of zeros must not unpack to hundreds of MB in memory."""
-    from cssthema.services import page_upload
-
     monkeypatch.setattr(page_upload, "MAX_AGENT_UNPACKED_BYTES", 1024 * 1024)
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:

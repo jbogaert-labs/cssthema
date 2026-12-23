@@ -50,6 +50,11 @@ class Theme(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         Index(
             "ix_themes_service_active", "service_id", postgresql_where=text("deleted_at IS NULL")
         ),
+        Index(
+            "ix_themes_published_version_id",
+            "published_version_id",
+            postgresql_where=text("published_version_id IS NOT NULL"),
+        ),
         CheckConstraint(f"slug ~ '{SLUG_PATTERN}'", name="slug_format"),
     )
 
@@ -105,6 +110,11 @@ class ThemeVersion(UUIDPrimaryKeyMixin, Base):
     __tablename__ = "theme_versions"
     __table_args__ = (
         UniqueConstraint("theme_id", "version_number", name="uq_theme_versions_theme_version"),
+        Index(
+            "ix_theme_versions_source_version_id",
+            "source_version_id",
+            postgresql_where=text("source_version_id IS NOT NULL"),
+        ),
     )
 
     theme_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("themes.id", ondelete="CASCADE"))
