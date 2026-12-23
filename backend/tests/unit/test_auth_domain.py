@@ -32,6 +32,7 @@ def test_session_token() -> None:
     assert claims is not None and claims.user_id == user_id and claims.version == 3
     assert session_token.read("andere-sleutel", token) is None
     assert session_token.read("s", token[:-2] + "xx") is None
+    assert session_token.read("s", token[:-2] + "\u00e9x") is None
     assert session_token.read("s", token, now=claims.expires_at + 1) is None
 
 
