@@ -125,7 +125,7 @@ export function ConflictDialog({ open, onClose, session, slug }: ConflictDialogP
       onClose={close}
       dismissible={busy === null}
       size={server ? "lg" : "md"}
-      command={`cssthema conflict ${slug}`}
+      command={`lookforge conflict ${slug}`}
       title={t("editor.conflictTitle")}
       description={description}
       footer={

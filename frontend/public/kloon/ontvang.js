@@ -1,5 +1,5 @@
 /**
- * cssthema kloon — het venster dat een vastgelegde pagina ontvangt en bewaart.
+ * LookForge kloon — het venster dat een vastgelegde pagina ontvangt en bewaart.
  *
  * De bladwijzer (`bladwijzer.js`) opent dit venster vanaf de pagina van een app en geeft de
  * pagina door met `postMessage`. Dit script bewaart ze als snapshot met de sessie van het
@@ -14,7 +14,7 @@
  * - de host van de snapshot is de origin van de afzender, niet wat het bestand beweert;
  * - bewaren zonder vragen alleen met de sleutel van deze browser (in de bladwijzer gezet door
  *   het dashboard, `localStorage`), anders eerst een klik op Opslaan. Zo kan een willekeurige
- *   site die dit venster opent niets in cssthema zetten;
+ *   site die dit venster opent niets in LookForge zetten;
  * - de server haalt scripts en handlers uit de pagina, zoals bij elke upload.
  */
 (function () {
@@ -27,7 +27,7 @@
   var TEKST = {
     nl: {
       wachten: "Wacht op de pagina van de bladwijzer…",
-      ontvangen: "Pagina ontvangen. Bewaar ze als snapshot in cssthema.",
+      ontvangen: "Pagina ontvangen. Bewaar ze als snapshot in LookForge.",
       bewaren: "Bezig met opslaan…",
       opgeslagen:
         "Opgeslagen: snapshot {pagina} van {host} ({sheets} stylesheets, {bestanden} afbeeldingen/fonts).",
@@ -37,7 +37,7 @@
       grootte: "Grootte",
       bewaar: "Opslaan in LookForge",
       opnieuw: "Opnieuw proberen",
-      aanmelden: "Aanmelden bij cssthema",
+      aanmelden: "Aanmelden bij LookForge",
       services: "Open in Services",
       sluit: "Sluiten",
       uitlegVraag:
@@ -46,17 +46,17 @@
         "Kies de snapshot in de editor als preview: daar zie je het thema op deze pagina, en met de elementkiezer de selector en stijl van elk onderdeel.",
       geenOpener:
         "Dit venster hoort bij de bladwijzer uit Services › Kloon met je browser. Open een pagina van een app en klik daar op de bladwijzer.",
-      ongeldig: "Dit is geen pagina van de cssthema-bladwijzer.",
-      teGroot: "De pagina is {grootte}; cssthema neemt hoogstens {max} aan.",
+      ongeldig: "Dit is geen pagina van de LookForge-bladwijzer.",
+      teGroot: "De pagina is {grootte}; LookForge neemt hoogstens {max} aan.",
       login:
-        "Je bent niet (meer) aangemeld bij cssthema. Meld je aan in een ander tabblad en probeer opnieuw.",
-      netwerk: "cssthema is niet bereikbaar. Probeer opnieuw.",
+        "Je bent niet (meer) aangemeld bij LookForge. Meld je aan in een ander tabblad en probeer opnieuw.",
+      netwerk: "LookForge is niet bereikbaar. Probeer opnieuw.",
       ontbreekt: "Niet meegekomen: {lijst}",
       oud: "Deze bladwijzer is van een oudere versie: sleep de nieuwe uit Services naar je bladwijzerbalk.",
     },
     en: {
       wachten: "Waiting for the page from the bookmarklet…",
-      ontvangen: "Page received. Save it as a snapshot in cssthema.",
+      ontvangen: "Page received. Save it as a snapshot in LookForge.",
       bewaren: "Saving…",
       opgeslagen:
         "Saved: snapshot {pagina} of {host} ({sheets} stylesheets, {bestanden} images/fonts).",
@@ -66,7 +66,7 @@
       grootte: "Size",
       bewaar: "Save to LookForge",
       opnieuw: "Try again",
-      aanmelden: "Sign in to cssthema",
+      aanmelden: "Sign in to LookForge",
       services: "Open in Services",
       sluit: "Close",
       uitlegVraag:
@@ -75,10 +75,10 @@
         "Pick the snapshot as the preview in the editor: there you see the theme on this page, and with the element picker the selector and style of each part.",
       geenOpener:
         "This window belongs to the bookmarklet from Services › Clone with your browser. Open a page of an app and click the bookmarklet there.",
-      ongeldig: "This is not a page from the cssthema bookmarklet.",
-      teGroot: "The page is {grootte}; cssthema accepts at most {max}.",
-      login: "You are not signed in to cssthema (any more). Sign in in another tab and try again.",
-      netwerk: "cssthema cannot be reached. Try again.",
+      ongeldig: "This is not a page from the LookForge bookmarklet.",
+      teGroot: "The page is {grootte}; LookForge accepts at most {max}.",
+      login: "You are not signed in to LookForge (any more). Sign in in another tab and try again.",
+      netwerk: "LookForge cannot be reached. Try again.",
       ontbreekt: "Not included: {lijst}",
       oud: "This bookmarklet is from an older version: drag the new one from Services to your bookmarks bar.",
     },
@@ -263,7 +263,7 @@
       function (antwoord) {
         var soort = antwoord.headers.get("Content-Type") || "";
         var json = /json/i.test(soort);
-        // De login van de reverse proxy (Authentik) of van cssthema zelf in plaats van de api.
+        // De login van de reverse proxy (Authentik) of van LookForge zelf in plaats van de api.
         if (
           antwoord.type === "opaqueredirect" ||
           (antwoord.status >= 300 && antwoord.status < 400) ||

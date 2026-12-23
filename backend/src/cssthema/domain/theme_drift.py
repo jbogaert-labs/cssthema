@@ -154,7 +154,7 @@ class _Collector(HTMLParser):
 
 
 def parse_page(html: str, public_host: str | None = None) -> Page:
-    """Vingerafdruk en klassen/id's van een HTML-pagina; zonder scripts van cssthema zelf."""
+    """Vingerafdruk en klassen/id's van een HTML-pagina; zonder scripts van LookForge zelf."""
     collector = _Collector(public_host.lower() if public_host else None)
     try:
         collector.feed(html)

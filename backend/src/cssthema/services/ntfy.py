@@ -1,22 +1,22 @@
 """Plugin ntfy: meldingen naar de centrale ntfy-server (Beheer > Meldingen (ntfy)).
 
 Centraal meldingsplan: ClusterForge meldt ALLE infra (dienst plat, back-ups,
-schijf, certificaten, ...); cssthema meldt alleen eigen functionele problemen, naar topic
+schijf, certificaten, ...); LookForge meldt alleen eigen functionele problemen, naar topic
 `cssthema`. Vaste prioriteitentabel voor alle apps:
 
     5 urgent   dienst plat / dataverlies        (niet van cssthema: dat doet ClusterForge)
-    4 high     degraded: een functie van cssthema werkt niet
+    4 high     degraded: een functie van LookForge werkt niet
     3 default  waarschuwing
     2 low      info
     1 min      gelukt / ruis, ook "Opgelost"
 
-Wat cssthema meldt:
+Wat LookForge meldt:
 
 - een app-update die een thema breekt (hostcontrole, 4);
 - een publicatie die de apps niet bereikt (cache of nginx niet ververst, 4);
 - de koppeling met Authentik faalt (Authentik onbereikbaar of token geweigerd, 4);
 - een aanmelding met het juiste wachtwoord en een foute MFA-code (3);
-- een worker-job van cssthema faalt (3) of een onverwachte fout in de api (3).
+- een worker-job van LookForge faalt (3) of een onverwachte fout in de api (3).
 
 Elk probleem heeft een vaste probleem-ID (`cssthema-<soort>-<naam>`): die staat in de tekst en
 gaat mee als `X-Sequence-ID`, zodat ntfy (vanaf 2.16) de melding op de telefoon vervangt door
@@ -691,8 +691,8 @@ def event_later(
     _background(event(sessionmaker, settings, item))
 
 
-# Sleutels en problemen die de rest van cssthema gebruikt. Alleen functionele zaken van
-# cssthema zelf: dienst plat, back-ups, schijf en dergelijke meldt ClusterForge.
+# Sleutels en problemen die de rest van LookForge gebruikt. Alleen functionele zaken van
+# LookForge zelf: dienst plat, back-ups, schijf en dergelijke meldt ClusterForge.
 
 
 def worker_failed(job: str, exc: BaseException) -> dict[str, Problem]:
@@ -766,7 +766,7 @@ def publish_failed(slug: str, what: str) -> dict[str, Problem]:
 
 SSO_KEY = "authentik:koppeling"
 # Alleen fouten van de koppeling zelf; geen account, geen groep, geweigerd, verlopen, ... gaan
-# over één gebruiker en zijn geen probleem van cssthema.
+# over één gebruiker en zijn geen probleem van LookForge.
 
 
 def sso_is_problem(code: str, message: str) -> bool:

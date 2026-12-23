@@ -2,7 +2,7 @@
 
 [Nederlands](languages.nl.md)
 
-cssthema is bilingual (English and Dutch) and ready for more languages.
+LookForge is bilingual (English and Dutch) and ready for more languages.
 
 | What | Where | How |
 |---|---|---|

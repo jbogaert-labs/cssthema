@@ -70,7 +70,7 @@ export interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
-  /** Commando in de terminalbalk, bv. `cssthema publish proxmox`. */
+  /** Commando in de terminalbalk, bv. `lookforge publish proxmox`. */
   command?: string;
   description?: ReactNode;
   /** Knoppen onderaan (rij, links uitgelijnd zoals aiverslag). */

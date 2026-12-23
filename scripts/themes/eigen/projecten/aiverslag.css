@@ -1,16 +1,16 @@
 /* ==========================================================================
-   eigen-aiverslag.css - eigen thema voor AI-verslag (eigen app van de auteur)
-   Host: aiverslag.<domein>, of het adres waarop je AI-verslag opent
+   eigen-aiverslag.css - eigen thema voor LabSentry (eigen app van de auteur)
+   Host: aiverslag.<domein>, of het adres waarop je LabSentry opent
 
    Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
      thema's  eigen-aiverslag (eventueel gevolgd door een eigen-var-*)
-     scripts  eigen-gloed.js (gloed op kaarten); geen algemeen.js, AI-verslag tekent zijn
+     scripts  eigen-gloed.js (gloed op kaarten); geen algemeen.js, LabSentry tekent zijn
               eigen netwerk (#bg)
-   De eigen stijl komt van AI-verslag zelf; dit thema zet de variabelen van AI-verslag op de
+   De eigen stijl komt van LabSentry zelf; dit thema zet de variabelen van LabSentry op de
    --eigen-*-tokens, zodat elke eigen-var-* (kleurvariant) ook hier werkt, en zet de scanlijnen
    uit zoals in de andere eigen thema's.
 
-   AI-verslag GUI V2 (gui2/app/src/theme-basis.css, theme.css) kleurt alles met variabelen op
+   LabSentry GUI V2 (gui2/app/src/theme-basis.css, theme.css) kleurt alles met variabelen op
    :root (--s0 glas, --s1/--s2 vlakken, --line, --text, --btn, --acc ...), met een licht thema
    via :root[data-thema="licht"]. Dit bestand houdt het donker. Klassen: .rail/.nav (zijbalk),
    .cats (tabbladen), .card, .btn, .ov (dialoog).
@@ -22,7 +22,7 @@
 
 @tokens;
 @basis;
-/* ---------- Variabelen van AI-verslag ------------------------------------ */
+/* ---------- Variabelen van LabSentry ------------------------------------ */
 /* :root:root:root wint ook van :root[data-thema="licht"]. */
 :root:root:root {
   color-scheme: dark;

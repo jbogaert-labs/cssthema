@@ -1,4 +1,4 @@
-# cssthema — bouwt de images uit deze checkout (ontwikkeling, CI en `make`). Voor een gewone
+# LookForge — bouwt de images uit deze checkout (ontwikkeling, CI en `make`). Voor een gewone
 # installatie: compose.yaml in de repo-root (gepubliceerde images, docs/install.sh).
 # Start vanuit de repo-root, met een .env met eigen POSTGRES_PASSWORD en SECRET_KEY:
 #   docker compose -f docker/compose/docker-compose.yml --env-file .env up -d

@@ -104,7 +104,7 @@ export function BulkDraftsDialog({ open, scope, onClose, onDone }: BulkDraftsDia
   };
 
   const verb = action === "publish" ? "publish" : "discard";
-  const command = `cssthema drafts --${verb}${scope === null ? " --alle" : ` (${scope.length})`}`;
+  const command = `lookforge drafts --${verb}${scope === null ? " --alle" : ` (${scope.length})`}`;
 
   let body;
   if (result) {

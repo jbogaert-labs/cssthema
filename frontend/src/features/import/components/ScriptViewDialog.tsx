@@ -41,7 +41,7 @@ export function ScriptViewDialog({
       open={script !== null}
       onClose={onClose}
       size="lg"
-      command={`cssthema scripts show ${script?.name ?? ""}`}
+      command={`lookforge scripts show ${script?.name ?? ""}`}
       title={script?.filename ?? ""}
       description={
         script && (

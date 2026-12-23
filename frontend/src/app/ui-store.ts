@@ -18,7 +18,7 @@ interface UiState {
    * `useSetOwnLanguage`. De huidige taal zelf staat in `@/lib/i18n` (`useI18n().locale`).
    */
   setLocale: (locale: Locale) => void;
-  /** Commando in de terminalbalk dat een pagina zelf zet (bv. `cssthema edit proxmox`). */
+  /** Commando in de terminalbalk dat een pagina zelf zet (bv. `lookforge edit proxmox`). */
   commandOverride: string | null;
   setCommandOverride: (command: string | null) => void;
 }

@@ -1,7 +1,7 @@
 """Hosts: which themes and scripts a proxy host gets through `/host/<hostname>.css|.js`.
 
 Every proxy host in NPM gets the same `sub_filter` rule with `$host` (the host name of the
-request). cssthema looks up the binding and combines the bound themes (or CSS files) into one
+request). LookForge looks up the binding and combines the bound themes (or CSS files) into one
 stylesheet, and the scripts into one script. The binding `*` applies to every host without a
 binding of its own.
 
@@ -459,7 +459,7 @@ def snippet_per_app(
     Same form as `snippet()` (markers, `sub_filter_once`, Accept-Encoding), but the links point
     to the separate files (`<base>/proxmox.css`, `<base>/huisstijl.css`) in the order of the
     binding, as was once done by hand. Through the app's own domain (`/alg-thema/`) the scripts
-    are only added with `own_domain_script`, so a password vault never gets cssthema JavaScript.
+    are only added with `own_domain_script`, so a password vault never gets LookForge JavaScript.
     Empty when there is nothing to load.
 
     `integrity` (script name → SRI) pins the content of every script: when the file changes,
@@ -505,7 +505,7 @@ def _own_domain_location(base: str) -> str:
         f"location ^~ {OWN_DOMAIN_PREFIX}/ {{\n"
         "    limit_except GET HEAD { deny all; }\n"
         # Only the public files (CSS, scripts, fonts, images); never the api, the health checks
-        # or the cssthema dashboard through the app's domain.
+        # or the LookForge dashboard through the app's domain.
         '    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") '
         "{ return 404; }\n"
         '    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }\n'

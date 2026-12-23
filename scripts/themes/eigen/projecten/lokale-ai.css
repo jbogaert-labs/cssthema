@@ -1,6 +1,6 @@
 /* ==========================================================================
-   eigen-lokale-ai.css - eigen thema voor Lokale AI (eigen app van de auteur)
-   Host: lokaleai.<domein>, of het adres waarop je Lokale AI opent
+   eigen-lokale-ai.css - eigen thema voor HomeNeuron (eigen app van de auteur)
+   Host: lokaleai.<domein>, of het adres waarop je HomeNeuron opent
 
    Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
      thema's  eigen-lokale-ai (eventueel gevolgd door een eigen-var-*)
@@ -8,7 +8,7 @@
    Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
    knoppen met gloed, geen scanlijnen.
 
-   Lokale AI (lokaleai/static/app.css) kleurt alles met tien variabelen op :root (--bg,
+   HomeNeuron (lokaleai/static/app.css) kleurt alles met tien variabelen op :root (--bg,
    --panel, --text, --accent, --chip ...), licht of donker naar het toestel. Dit bestand geeft
    ze onze waarden, altijd donker. Klassen: .nav (zijbalk), .card, .stat, .chip, .seg, dialog.
    Gebouwd op de broncode, niet op een draaiende installatie.
@@ -19,7 +19,7 @@
 
 @tokens;
 @basis;
-/* ---------- Variabelen van Lokale AI ------------------------------------- */
+/* ---------- Variabelen van HomeNeuron ------------------------------------- */
 /* :root:root:root wint ook van de @media (prefers-color-scheme: dark)-regel van de app. */
 :root:root:root {
   color-scheme: dark;

@@ -1,5 +1,5 @@
 [Unit]
-Description=Dagelijkse back-up van cssthema
+Description=Dagelijkse back-up van LookForge
 
 [Timer]
 OnCalendar=*-*-* 03:30

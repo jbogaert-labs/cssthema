@@ -27,7 +27,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
       onClose={onClose}
       title={t("editor.shortcuts")}
       description={t("editor.shortcutsHint")}
-      command="cssthema help keys"
+      command="lookforge help keys"
     >
       <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[13px]">
         {SHORTCUTS.map((shortcut) => (

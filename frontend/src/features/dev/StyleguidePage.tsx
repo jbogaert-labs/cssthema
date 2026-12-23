@@ -214,7 +214,7 @@ export function StyleguidePage() {
         <Label>Shell</Label>
         <Terminal
           lines={[
-            { kind: "cmd", text: "root@cssthema:~# cssthema import proxmox.css" },
+            { kind: "cmd", text: "root@lookforge:~# lookforge import proxmox.css" },
             { kind: "dim", text: "verbinden met de api..." },
             { text: "proxmox: v1 gepubliceerd" },
             { kind: "ok", text: "# klaar" },
@@ -243,7 +243,7 @@ export function StyleguidePage() {
       <Dialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
-        command="cssthema publish proxmox"
+        command="lookforge publish proxmox"
         title="Publiceer proxmox"
         description="Nieuwe versie v8 · +14 −3 regels t.o.v. v7"
         footer={
@@ -272,7 +272,7 @@ export function StyleguidePage() {
       <ConfirmDialog
         open={confirmOpen}
         title="Alles wissen?"
-        command="cssthema clear --all"
+        command="lookforge clear --all"
         tone="danger"
         confirmLabel="💣 Wissen"
         onCancel={() => setConfirmOpen(false)}

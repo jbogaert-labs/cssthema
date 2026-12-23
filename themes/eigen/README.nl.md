@@ -10,19 +10,19 @@ de muis volgt, glazen kaarten en grijze knoppen met gloed, geen scanlijnen. Ande
 |---|---|
 | `eigen-vaultx.css` | Vault-X (React, variabelen op `:root`) |
 | `eigen-clusterforge.css` | ClusterForge (Next.js, Tailwind 4) |
-| `eigen-media.css` | Mediaplatform (React, tokens in `web/src/tokens.css`; licht, donker en systeem) |
-| `eigen-lokale-ai.css` | Lokale AI (`lokaleai/static/app.css`, tien variabelen op `:root`) |
+| `eigen-media.css` | HomeCloud-X (React, tokens in `web/src/tokens.css`; licht, donker en systeem) |
+| `eigen-lokale-ai.css` | HomeNeuron (`lokaleai/static/app.css`, tien variabelen op `:root`) |
 | `eigen-modlab.css` | ModLab (`ui/*.html`, beide generaties variabelen; het oranje wordt het accent) |
-| `eigen-pentest.css` | Pentest-interface (Jinja-templates met vaste kleuren; het klantrapport blijft licht) |
-| `eigen-aiverslag.css` | AI-verslag GUI V2 (variabelen op `:root`; zijn eigen netwerk en zonder scanlijnen) |
-| `eigen-cssthema.css` | Het dashboard van cssthema zelf (de `--ct-*`-tokens) |
+| `eigen-pentest.css` | LabStrike (Jinja-templates met vaste kleuren; het klantrapport blijft licht) |
+| `eigen-aiverslag.css` | LabSentry GUI V2 (variabelen op `:root`; zijn eigen netwerk en zonder scanlijnen) |
+| `eigen-cssthema.css` | Het dashboard van LookForge zelf (de `--ct-*`-tokens) |
 | `varianten/eigen-var-*.css` | Kleurvarianten van alle eigen thema's (zie hieronder) |
 | `eigen-gloed.js` | JS-overlay: zachte gloed onder de muis op kaarten en knoppen |
 | `../algemeen.js` | JS-overlay: het netwerk achter de app, met lijnen naar de muis (altijd grijs) |
 | `../effecten/eff-*.js` | Extra JS-effecten die de muis volgen (sneeuw, sterren, matrix ...), zie [effecten/README.nl.md](../effecten/README.nl.md) |
 
 De Homepage heeft geen eigen thema nodig: die heeft de stijl van aiverslag al en neemt zelf een
-thema van cssthema over (*Instellingen › Weergave › Thema uit cssthema*, bv.
+thema van LookForge over (*Instellingen › Weergave › Thema uit cssthema*, bv.
 `https://css.example.com/alg-var-tokyonight.css`). Elke `alg-var-*` werkt daar dus.
 
 Alle eigen thema's zijn gebouwd op de broncode van de app, niet op een draaiende installatie
@@ -57,8 +57,8 @@ het dashboard. In NPM staat bij elke proxy host dezelfde regel; daar verandert n
   Donker).
 - Vault-X weigert stylesheets van een ander domein (CSP `style-src 'self'`): laad het thema daar
   via `/alg-thema/` zoals bij `alg-vaultx.css`, en zonder scripts: een wachtwoordkluis krijgt
-  geen JavaScript van cssthema.
-- Pentest: beschouw je de interface als gevoelig, laat de scripts dan weg; het thema werkt
+  geen JavaScript van LookForge.
+- LabStrike: beschouw je de interface als gevoelig, laat de scripts dan weg; het thema werkt
   zonder (dan zonder netwerk en muisgloed).
 
 ## Kleurvarianten

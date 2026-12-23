@@ -345,7 +345,7 @@ export function ServicesPage() {
         open={askCleanup}
         tone="danger"
         busy={cleanup.isPending}
-        command={`cssthema services cleanup --days ${AGENT_CLEANUP_DAYS}`}
+        command={`lookforge services cleanup --days ${AGENT_CLEANUP_DAYS}`}
         title={t("services.cleanupTitle")}
         confirmLabel={`⚡ ${t("services.cleanupConfirm")}`}
         onConfirm={confirmCleanup}
@@ -361,7 +361,7 @@ export function ServicesPage() {
         open={pendingDelete !== null}
         tone="danger"
         busy={remove.isPending}
-        command={`cssthema services rm ${pendingDelete?.slug ?? ""}`}
+        command={`lookforge services rm ${pendingDelete?.slug ?? ""}`}
         title={t("services.deleteTitle", { name: pendingDelete?.name ?? "" })}
         confirmLabel={`⚡ ${t("services.deleteConfirm")}`}
         onConfirm={confirmDelete}

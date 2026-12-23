@@ -372,7 +372,7 @@ export function PalettesPage() {
   const [query, setQuery] = useState("");
   const shown = filterPalettes(list, query);
 
-  useShellCommand(selected ? `cssthema palettes ${selected.slug}` : null);
+  useShellCommand(selected ? `lookforge palettes ${selected.slug}` : null);
 
   // Op een smal scherm staat het detail onder de lijst: na een keuze ernaartoe scrollen.
   const revealDetail = () => {

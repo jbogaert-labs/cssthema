@@ -32,10 +32,10 @@ export function ImportPage() {
   const localFiles = usePluginOn("lokale-bestanden") && canWrite;
   const tab = tabOf(params.get("tab"), localFiles, canWrite);
 
-  // De tab Uploaden zet zijn eigen commando (`cssthema scripts upload …` als er alleen
+  // De tab Uploaden zet zijn eigen commando (`lookforge scripts upload …` als er alleen
   // scripts gekozen zijn).
   useShellCommand(
-    tab === "server" ? "cssthema import --local" : tab === "scripts" && "cssthema scripts",
+    tab === "server" ? "lookforge import --local" : tab === "scripts" && "lookforge scripts",
   );
 
   const setTab = (next: ImportTab) =>

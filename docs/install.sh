@@ -12,7 +12,7 @@
 #      runs only add what is missing, such as REDIS_PASSWORD);
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
 #      a new install, and prints the address and the documentation link.
-# Running the same command again updates cssthema to the newest release. An existing .env keeps
+# Running the same command again updates LookForge to the newest release. An existing .env keeps
 # your settings; only CSSTHEMA_VERSION moves along, unless you chose a version there yourself.
 #
 # Optional environment variables (put them in front of `bash`):
@@ -193,7 +193,7 @@ if [ -z "${CSSTHEMA_LOCAL_COMPOSE:-}" ] && ! is_release "$version"; then
 fi
 COMPOSE_URL="https://raw.githubusercontent.com/$REPO/$compose_ref/compose.yaml"
 
-say "Installing cssthema $version in $DIR"
+say "Installing LookForge $version in $DIR"
 as_root mkdir -p "$DIR/css-files"
 tmp_compose="$(mktemp)"
 trap 'rm -f "$tmp_compose"' EXIT
@@ -304,9 +304,9 @@ as_root docker compose up -d --wait --wait-timeout 300 ||
 # first attempt that failed after writing .env (port in use, pull failed) would leave none.
 # `cssthema-account list` says so when there is no local account yet.
 accounts="$(as_root docker compose exec -T api cssthema-account list </dev/null 2>/dev/null || true)"
-login_hint="log in with your account"
+login_hint="log in with your own account"
 case "$accounts" in *"No local accounts yet"*)
-    login_hint="log in with the account above"
+    login_hint="log in with the account above, then choose your own password and MFA"
     say "Creating the first admin account $ADMIN_EMAIL"
     # </dev/null: without it the command reads the rest of this script from the pipe (curl | bash).
     as_root docker compose exec -T api cssthema-account nieuw "$ADMIN_EMAIL" --rol admin </dev/null ||
@@ -321,7 +321,7 @@ cat <<EOF
 
 LookForge is running.
   Dashboard:     http://${ip:-localhost}:${port:-$HTTP_PORT}/
-                 ($login_hint, then choose your own password and MFA)
+                 ($login_hint)
   CSS address:   ${css_url:-not set}
   Documentation: $DOCS_URL
   Update:        run the same command again (makes a backup first)

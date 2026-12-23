@@ -54,7 +54,7 @@ gh attestation verify oci://ghcr.io/jbogaert-labs/cssthema-api:v1.2.3 --repo jbo
 ## ClusterForge
 
 Do not update from LookForge itself. In ClusterForge (its screens are in Dutch): **Clusters ›
-cssthema › Specificatie › Wijzigen…**, set **Versie van cssthema** to the release tag or commit
+cssthema › Specificatie › Wijzigen…**, set **LookForge version** to the release tag or commit
 shown on **About & updates**, then **Plan bekijken › Toepassen**. ClusterForge updates the nodes one by one, each with a backup first.
 
 While nodes run different releases, both use the database that the first node migrated. That

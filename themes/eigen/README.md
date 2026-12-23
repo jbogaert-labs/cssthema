@@ -10,19 +10,19 @@ themes they are **standalone**: they do not need `algemeen.css` or `alg-kern`.
 |---|---|
 | `eigen-vaultx.css` | Vault-X (React, variables on `:root`) |
 | `eigen-clusterforge.css` | ClusterForge (Next.js, Tailwind 4) |
-| `eigen-media.css` | Media platform (React, tokens in `web/src/tokens.css`; light, dark and system) |
-| `eigen-lokale-ai.css` | Lokale AI (`lokaleai/static/app.css`, ten variables on `:root`) |
+| `eigen-media.css` | HomeCloud-X (React, tokens in `web/src/tokens.css`; light, dark and system) |
+| `eigen-lokale-ai.css` | HomeNeuron (`lokaleai/static/app.css`, ten variables on `:root`) |
 | `eigen-modlab.css` | ModLab (`ui/*.html`, both generations of variables; the orange becomes the accent) |
-| `eigen-pentest.css` | Pentest interface (Jinja templates with fixed colors; the client report stays light) |
-| `eigen-aiverslag.css` | AI-verslag GUI V2 (variables on `:root`; its own network, no scanlines) |
-| `eigen-cssthema.css` | The cssthema dashboard itself (the `--ct-*` tokens) |
+| `eigen-pentest.css` | LabStrike (Jinja templates with fixed colors; the client report stays light) |
+| `eigen-aiverslag.css` | LabSentry GUI V2 (variables on `:root`; its own network, no scanlines) |
+| `eigen-cssthema.css` | The LookForge dashboard itself (the `--ct-*` tokens) |
 | `varianten/eigen-var-*.css` | Color variants of all own themes (see below) |
 | `eigen-gloed.js` | JS overlay: a soft glow under the mouse on cards and buttons |
 | `../algemeen.js` | JS overlay: the network behind the app, with lines to the mouse (always grey) |
 | `../effecten/eff-*.js` | Extra JS effects that follow the mouse (snow, stars, matrix ...), see [effecten/README.md](../effecten/README.md) |
 
 The Homepage does not need an own theme: it already has the aiverslag style and takes a theme
-from cssthema itself (*Settings › Appearance › Theme from cssthema*, for example
+from LookForge itself (*Settings › Appearance › Theme from cssthema*, for example
 `https://css.example.com/alg-var-tokyonight.css`). So every `alg-var-*` works there.
 
 All own themes are built on the source code of the app, not on a running installation (only
@@ -56,8 +56,8 @@ the dashboard. In NPM every proxy host has the same rule; nothing changes there.
 - ClusterForge: turn on the dark theme in ClusterForge (button top right or Settings › Dark).
 - Vault-X refuses stylesheets from another domain (CSP `style-src 'self'`): load the theme
   there through `/alg-thema/` as with `alg-vaultx.css`, and without scripts: a password vault
-  gets no JavaScript from cssthema.
-- Pentest: if you consider the interface sensitive, leave out the scripts; the theme works
+  gets no JavaScript from LookForge.
+- LabStrike: if you consider the interface sensitive, leave out the scripts; the theme works
   without them (then without network and mouse glow).
 
 ## Color variants

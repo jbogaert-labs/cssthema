@@ -89,9 +89,9 @@ class Settings(BaseSettings):
     # (http://<host>/api/v1/auth/oidc/callback). Zet hem vast als dat achter een proxy misloopt.
     oidc_redirect_uri: str = ""
     oidc_scopes: str = "openid email profile"
-    # Afmelden in cssthema meldt een Authentik-gebruiker ook af bij Authentik (end-session van
+    # Afmelden in LookForge meldt een Authentik-gebruiker ook af bij Authentik (end-session van
     # de provider), zodat de volgende aanmelding weer om een wachtwoord vraagt. Uit: alleen
-    # cssthema afmelden (Authentik blijft aangemeld, handig met meerdere apps).
+    # LookForge afmelden (Authentik blijft aangemeld, handig met meerdere apps).
     oidc_logout_at_provider: bool = True
     # Mag een Authentik-login een nieuw account aanmaken voor iemand die nog geen account heeft?
     # Standaard niet (SSO-principe): een admin maakt het account, de gebruiker koppelt Authentik
@@ -170,7 +170,7 @@ class Settings(BaseSettings):
     host_check_webhook_url: str = ""
     # Plugin ntfy (meldingen): de centrale ntfy-server. ClusterForge zet deze drie; leeg = wat
     # een admin in Beheer > Meldingen (ntfy) bewaarde (geen standaard-URL), topic standaard
-    # cssthema. Zonder token staat melden uit; cssthema werkt gewoon verder.
+    # LookForge. Zonder token staat melden uit; LookForge werkt gewoon verder.
     ntfy_url: str = ""
     ntfy_token: SecretStr = SecretStr("")
     ntfy_topic: str = ""
@@ -407,7 +407,7 @@ class Settings(BaseSettings):
     @property
     def never_inject_hosts(self) -> frozenset[str]:
         """Hosts die via /host/ nooit iets krijgen: het dashboard, het CSS-domein en
-        EXCLUDED_HOSTS. Een thema of script van cssthema hoort daar niet in te draaien. Ook
+        EXCLUDED_HOSTS. Een thema of script van LookForge hoort daar niet in te draaien. Ook
         `invalid.invalid`: daar zet de NPM-regel een ongeldige Host-header op."""
         hosts = {*self.dashboard_host, *self.excluded_hosts, INVALID_HOST}
         if self.public_host:

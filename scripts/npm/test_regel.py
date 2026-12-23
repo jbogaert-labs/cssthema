@@ -803,7 +803,9 @@ def test_per_app_plan() -> None:
     assert "<script" not in portainer.nieuw.split("sub_filter_once")[0]
     # De regel met $host wordt een vast blok; een uitgeschakelde koppeling: niet aanraken.
     assert plannen["klaar.example.com"].status == "overgeslagen"
-    assert plannen["klaar.example.com"].reden == "koppeling klaar.example.com staat uit in cssthema"
+    assert (
+        plannen["klaar.example.com"].reden == "koppeling klaar.example.com staat uit in LookForge"
+    )
 
 
 def test_per_app_tweede_keer_al_goed_en_terug_naar_host_regel() -> None:
@@ -830,7 +832,7 @@ def test_per_app_zonder_standaard_en_lege_koppeling() -> None:
         )
     }
     assert plannen["a.example.com"].reden == "niets te laden: de koppeling heeft geen thema's"
-    assert plannen["b.example.com"].reden == "geen koppeling in cssthema (ook geen *)"
+    assert plannen["b.example.com"].reden == "geen koppeling in LookForge (ook geen *)"
 
 
 def test_per_app_koppelingen_uit_bestand_of_dashboard(
@@ -882,5 +884,5 @@ def test_per_app_meldt_ontbrekende_themas(capsys: pytest.CaptureFixture[str]) ->
     assert plannen[0].ontbreekt == ["hs-weg", "weg.js"]
     regel.plan_tonen(plannen)
     uit = capsys.readouterr().out
-    assert "Let op: links naar thema's of scripts die niet op cssthema staan (1 host)" in uit
+    assert "Let op: links naar thema's of scripts die niet op LookForge staan (1 host)" in uit
     assert "proxmox100.example.com  hs-weg, weg.js" in uit

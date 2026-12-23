@@ -96,7 +96,7 @@ Een app die op de tokens gebouwd is, blijft werken zonder LookForge of proxy: ko
 ```
 
 Gebruik `var(--ct-bg)`, `var(--ct-fg)`, `var(--ct-accent)` enzovoort in je CSS. Voegt de proxy de
-set ook in, dan winnen de instellingen van de proxy en gelden de bestanden van cssthema.
+set ook in, dan winnen de instellingen van de proxy en gelden de bestanden van LookForge.
 
 Voor een bestaande app met eigen variabelen schrijf je een **adapter**: een gepubliceerd thema
 `ct-adapter-<app>` in LookForge dat de variabelen van de app aan de tokens koppelt. Het komt op

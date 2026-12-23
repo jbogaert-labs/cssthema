@@ -36,7 +36,7 @@ class VersionChange(BaseModel):
 
     from_version: str = Field(description="Versie van de vorige snapshot, bv. `7.4.2`.")
     to_version: str = Field(description="Versie van deze snapshot, bv. `8.0.0`.")
-    changed_at: datetime | None = Field(description="Wanneer cssthema de wissel zag.")
+    changed_at: datetime | None = Field(description="Wanneer LookForge de wissel zag.")
 
 
 class AgentSource(BaseModel):
@@ -225,7 +225,7 @@ class AgentSnapshotResult(PageUploadResult):
     )
     version_proposal: VersionProposal | None = Field(
         default=None,
-        description="V4: bij een versiewissel schreef cssthema meteen het automatische blok in de "
+        description="V4: bij een versiewissel schreef LookForge meteen het automatische blok in de "
         "draft van de thema's van deze dienst (niets gepubliceerd). Leeg als er geen vorige "
         "versie was om mee te vergelijken.",
     )

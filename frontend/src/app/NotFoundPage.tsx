@@ -12,7 +12,7 @@ export function NotFoundPage() {
       <Terminal
         className="mb-4"
         lines={[
-          { kind: "cmd", text: `$ cssthema open ${pathname}` },
+          { kind: "cmd", text: `$ lookforge open ${pathname}` },
           { kind: "err", text: t("common.notFoundError", { path: pathname }) },
           { kind: "dim", text: "# exit 404" },
         ]}

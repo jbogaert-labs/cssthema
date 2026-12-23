@@ -28,7 +28,7 @@ class NpmHost:
 
 
 def rule_state(advanced: str) -> RuleState:
-    """`active`: de regel van cssthema (`/host/$ct_host.css`) of het vaste blok per host (knop
+    """`active`: de regel van LookForge (`/host/$ct_host.css`) of het vaste blok per host (knop
     NPM-config, `data-cssthema="vast-…"`); `outdated`: de regel van vóór de hostnaamcontrole
     (`$host` in plaats van `$ct_host`), opnieuw kopiëren; `old`: een eigen sub_filter naar een
     .css/.js (zoals vroeger); `none`: niets."""

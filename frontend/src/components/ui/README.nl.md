@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Bouwstenen voor alle schermen van cssthema, in de look van
+Bouwstenen voor alle schermen van LookForge, in de look van
 aiverslag (een andere app van dezelfde maker): donker, alles monospace, glazen kaarten
 met een draaiende rand en een deeltjesnetwerk op de achtergrond. Alleen dark mode.
 
@@ -48,7 +48,7 @@ De `--ct-*`-variabelen horen bij de thema's van gebruikers, niet bij deze UI.
 ### Kaart — `card.tsx`
 
 - `Card` — glazen kaart met draaiende rand (`<section>`); `tilt` = licht meekantelen met de muis.
-- `TerminalBar command="cssthema themes"` — drie bolletjes + `root@cssthema:~# <command>`;
+- `TerminalBar command="lookforge themes"` — drie bolletjes + `root@lookforge:~# <command>`;
   `children` komen rechts. `TERMINAL_PROMPT` is de prompt.
 - `CardBody` — binnenmarge (smaller onder 520 px).
 - `CardTitle` — titel met glanzende `shine`-animatie (`as="h2"` mogelijk).
@@ -56,7 +56,7 @@ De `--ct-*`-variabelen horen bij de thema's van gebruikers, niet bij deze UI.
 - `PageHeader title hint actions` — standaardkop van een pagina; zet ook `document.title`.
 
 De app-shell rendert al één `Card` met terminalbalk en navigatie: een pagina begint gewoon met
-`<PageHeader>` en zet zo nodig het commando met `useShellCommand("cssthema edit proxmox")`
+`<PageHeader>` en zet zo nodig het commando met `useShellCommand("lookforge edit proxmox")`
 (`src/app/shell-command.ts`).
 
 ### Status en lijsten

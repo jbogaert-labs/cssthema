@@ -72,7 +72,7 @@ function DuplicateThemeDialogContent({
       busy={busy}
       formId={formId}
       initialFocus={nameRef}
-      command={`cssthema duplicate ${theme.slug}`}
+      command={`lookforge duplicate ${theme.slug}`}
       title={t("themes.duplicateTitle", { name: theme.name })}
       description={t("themes.duplicateDescription")}
       submitLabel={busy ? t("themes.duplicating") : t("themes.duplicate")}

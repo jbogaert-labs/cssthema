@@ -3,7 +3,7 @@
 
 install.sh installeert dit als /usr/local/sbin/cssthema-update, met cssthema-update.path en
 cssthema-update.service (root). Alleen de standaardbibliotheek van Python: install.sh bouwt de
-venv van cssthema tijdens de update opnieuw, dit script mag daar niet van afhangen.
+venv van LookForge tijdens de update opnieuw, dit script mag daar niet van afhangen.
 
     cssthema-update --aanvraag          de aanvraag van het dashboard uitvoeren
                                         (UPDATE_DIR/aanvraag.json; doet cssthema-update.service)

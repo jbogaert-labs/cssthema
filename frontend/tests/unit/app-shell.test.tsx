@@ -27,14 +27,14 @@ describe("App-shell", () => {
 
   it("toont de terminalbalk met het commando van de route", () => {
     renderApp("/");
-    expect(screen.getByText("root@cssthema:~# cssthema dashboard")).toBeInTheDocument();
+    expect(screen.getByText("root@lookforge:~# lookforge dashboard")).toBeInTheDocument();
   });
 
   it.each([
-    ["/themes", "cssthema themes"],
-    ["/palettes", "cssthema palettes"],
-    ["/editor/abc123", "cssthema edit abc123"],
-    ["/bestaat-niet", "cssthema bestaat-niet"],
+    ["/themes", "lookforge themes"],
+    ["/palettes", "lookforge palettes"],
+    ["/editor/abc123", "lookforge edit abc123"],
+    ["/bestaat-niet", "lookforge bestaat-niet"],
   ])("commando voor %s is %s", (path, command) => {
     renderApp(path);
     expect(terminalCommand()).toBe(command);
@@ -81,7 +81,7 @@ describe("App-shell", () => {
     fireEvent.click(screen.getByRole("link", { name: "Paletten" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Paletten" })).toBeInTheDocument();
     expect(document.title).toBe("Paletten · LookForge");
-    expect(terminalCommand()).toBe("cssthema palettes");
+    expect(terminalCommand()).toBe("lookforge palettes");
   });
 
   it("houdt routes van latere fases bereikbaar maar buiten de navigatie", async () => {
@@ -173,12 +173,12 @@ describe("App-shell", () => {
 
   it("laat een pagina het terminalcommando overschrijven zolang ze gemount is", () => {
     function Page() {
-      useShellCommand("cssthema edit proxmox");
+      useShellCommand("lookforge edit proxmox");
       return <p>pagina</p>;
     }
     const router = createMemoryRouter([{ path: "/", element: <Page /> }]);
     const { unmount } = render(<RouterProvider router={router} />);
-    expect(useUiStore.getState().commandOverride).toBe("cssthema edit proxmox");
+    expect(useUiStore.getState().commandOverride).toBe("lookforge edit proxmox");
     unmount();
     expect(useUiStore.getState().commandOverride).toBeNull();
   });

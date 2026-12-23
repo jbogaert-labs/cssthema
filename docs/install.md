@@ -84,6 +84,32 @@ the first run go in front of `bash`, for example
 `HTTP_PORT=8081 DEFAULT_LANGUAGE=nl bash install.sh`. All options are listed at the top of
 [install.sh](install.sh).
 
+## Docker Compose by hand
+
+The same as the script, step by step. Replace `v1.2.3` with the
+[newest release](https://github.com/jbogaert-labs/cssthema/releases):
+
+```bash
+sudo mkdir -p /opt/cssthema/css-files && cd /opt/cssthema
+sudo curl -fsSLO https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/compose.yaml
+sudo curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/deploy/docker/env.example -o .env
+sudo chown 10001 css-files && sudo chmod 600 .env
+for key in POSTGRES_PASSWORD SECRET_KEY ENCRYPTION_KEY REDIS_PASSWORD; do
+    sudo sed -i "s/^$key=.*/$key=$(openssl rand -hex 32)/" .env
+done
+sudo sed -i 's/^CSSTHEMA_VERSION=.*/CSSTHEMA_VERSION=v1.2.3/' .env
+sudo docker compose up -d --wait
+sudo docker compose exec api cssthema-account new you@example.com --role admin
+```
+
+The last command prints a one-time password for your first sign-in. LookForge runs as user 10001
+and stores the scripts of the themes in `css-files`; if that user cannot write there, those
+scripts are missing until you fix the owner and restart.
+
+In `.env`, add the network of your PC to `TRUSTED_PROXIES`, for example
+`TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16`, and run `sudo docker compose up -d` again.
+Otherwise the dashboard only shows which address is not allowed yet.
+
 ## Windows (one line)
 
 In PowerShell:

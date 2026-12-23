@@ -134,7 +134,7 @@ function HuisstijlContent({
       busy={busy}
       formId={formId}
       size="lg"
-      command="cssthema hosts huisstijl"
+      command="lookforge hosts huisstijl"
       title={t(remove ? "hosts.huisstijlRemoveTitle" : "hosts.huisstijlTitle")}
       description={t(remove ? "hosts.huisstijlRemoveDescription" : "hosts.huisstijlDescription")}
       submitDisabled={unpublished.length > 0}

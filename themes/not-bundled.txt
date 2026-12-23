@@ -16,3 +16,5 @@ hs-www
 
 # Themes for the author's own apps (they ship their own look) and their colour variants.
 eigen-*
+alg-vaultx
+hs-vaultx

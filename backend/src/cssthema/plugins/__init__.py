@@ -1,4 +1,4 @@
-"""Plugins: optionele onderdelen van cssthema die je in Beheer > Plugins aan- of uitzet.
+"""Plugins: optionele onderdelen van LookForge die je in Beheer > Plugins aan- of uitzet.
 
 Een plugin is een stuk functionaliteit bovenop de kern (thema's, hosts, scripts, aanmelden):
 de huisstijl, de NPM-koppeling, de hostcontrole, AI-voorstellen, de ClusterForge-koppeling,

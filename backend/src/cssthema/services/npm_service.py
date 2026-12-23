@@ -1,7 +1,7 @@
 """Proxy hosts ophalen uit Nginx Proxy Manager (stappenplan D4), voor de pagina Hosts.
 
 Inloggen gebeurt per verzoek met het e-mailadres, wachtwoord en (als NPM 2FA vraagt) de code
-uit de authenticator-app. cssthema bewaart niets daarvan: geen wachtwoord, geen token, ook niet
+uit de authenticator-app. LookForge bewaart niets daarvan: geen wachtwoord, geen token, ook niet
 in de audit-log of de logs. Alleen lezen: dit verandert niets in NPM.
 """
 

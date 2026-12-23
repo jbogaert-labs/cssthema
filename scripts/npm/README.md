@@ -2,7 +2,7 @@
 
 [Nederlands](README.nl.md)
 
-`regel.py` puts the cssthema rule in the *Advanced* tab of your proxy hosts in Nginx Proxy
+`regel.py` puts the LookForge rule in the *Advanced* tab of your proxy hosts in Nginx Proxy
 Manager, through the NPM API. That way you do not have to paste it about 100 times. Per host it
 removes the old theme rules and puts the rule in their place. Everything else in *Advanced*
 stays: Authentik, your own `location` blocks, comments.
@@ -12,7 +12,7 @@ for example the LXC: `python3 /opt/cssthema/scripts/npm/regel.py ...`.
 
 ## Before you start
 
-`css.example.com` already points to cssthema and the `*` link exists (see
+`css.example.com` already points to LookForge and the `*` link exists (see
 [Reverse proxy](../../docs/reverse-proxy.md)):
 
 ```bash
@@ -104,11 +104,11 @@ python3 /opt/cssthema/scripts/npm/regel.py --npm "$NPM_ADRES" \
   `--cssthema http://192.0.2.154`.
 - **Back to the rule with `$host`:** run the script without `--per-app`. A fixed block sits
   between `# cssthema` and `# /cssthema` and is simply replaced.
-- **Skipped** with `koppeling … staat uit in cssthema` (link off), `geen koppeling in cssthema
+- **Skipped** with `koppeling … staat uit in LookForge` (link off), `geen koppeling in LookForge
   (ook geen *)` (no link, not even `*`) or `niets te laden` (nothing to load): turn the link on
   on *Hosts* or give it themes, and run again.
 
-If a host links to a theme or script that is not on cssthema (not published, or a typo on
+If a host links to a theme or script that is not on LookForge (not published, or a typo on
 *Hosts*), the summary reports it under *Let op* (attention) per host: that link gives a 404 in
 the app. The **⧉ NPM config** button shows the same.
 
@@ -119,13 +119,13 @@ are *changed*. The check on *Hosts* reports an outdated block (*Fixed block outd
 
 Removed, only at server level (not inside a `location`):
 
-- `sub_filter` rules with links to your CSS domain (`--basis`), to cssthema, to `/alg-thema/` or
+- `sub_filter` rules with links to your CSS domain (`--basis`), to LookForge, to `/alg-thema/` or
   with `$host`;
 - `sub_filter_once` and `proxy_set_header Accept-Encoding ""`;
 - an old `location ^~ /alg-thema/ { … }`;
 - an earlier `# cssthema` … `# /cssthema` block.
 
-Added: the rule from cssthema (**Hosts** page), in the place of the first old rule, otherwise at
+Added: the rule from LookForge (**Hosts** page), in the place of the first old rule, otherwise at
 the end. Hosts with a `location ^~ /alg-thema/` or with links to `/alg-thema/` (apps with a
 strict CSP) get the own-domain variant, **CSS only**. With `--met-script` they get the script
 too; only do that per app (`--host`) and never on a password vault. If the variant with script
@@ -148,8 +148,8 @@ is already there, it stays.
 |---|---|
 | `--npm URL` | address of the NPM admin page, for example `http://192.0.2.10:81` |
 | `--npm-gebruiker` | your NPM email address (asked otherwise). Also through `NPM_GEBRUIKER`, `NPM_WACHTWOORD` and `NPM_CODE`, as with `vastleggen.py` |
-| `--basis URL` | `PUBLIC_BASE_URL` of cssthema |
-| `--dashboard HOSTS` | `DASHBOARD_HOST` of cssthema (commas or spaces): the IP of the LXC if you open the dashboard on the LAN, otherwise the host name in NPM |
+| `--basis URL` | `PUBLIC_BASE_URL` of LookForge |
+| `--dashboard HOSTS` | `DASHBOARD_HOST` of LookForge (commas or spaces): the IP of the LXC if you open the dashboard on the LAN, otherwise the host name in NPM |
 | `--uitsluiten a,b` | do not touch hosts whose name contains that; put the same hosts there as in `EXCLUDED_HOSTS` |
 | `--oud-domein a,b` | extra domains whose links count as old theme links |
 | `--per-app` | fixed links per host instead of the rule with `$host` |

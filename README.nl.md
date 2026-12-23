@@ -87,7 +87,7 @@ Zonder optionele onderdelen. Met alle plugins en echt gebruik, en op Windows (Do
 
 ## Andere manieren om te installeren
 
-- **Docker Compose met de hand**: download [`compose.yaml`](compose.yaml) en [`deploy/docker/env.example`](deploy/docker/env.example) (bewaar het als `.env`), vul de geheimen in, `docker compose up -d`. Zie [Installeren](https://docs.jbogaert.be/cssthema/nl/install/).
+- **Docker Compose met de hand**: download [`compose.yaml`](compose.yaml) en [`deploy/docker/env.example`](deploy/docker/env.example) (bewaar het als `.env`), vul de geheimen in, start het en maak je account aan. De precieze commando's: [Docker Compose met de hand](https://docs.jbogaert.be/cssthema/nl/install/#docker-compose-met-de-hand).
 - **Hoge beschikbaarheid met ClusterForge**: installeer LookForge als app op een ClusterForge-cluster van 3 nodes. Zie [ClusterForge](https://github.com/jbogaert-labs/clusterforge).
 
 ## Documentatie

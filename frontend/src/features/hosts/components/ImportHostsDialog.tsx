@@ -58,7 +58,7 @@ function ImportHostsContent({ onClose }: Omit<ImportHostsDialogProps, "open">) {
       busy={busy}
       formId={formId}
       initialFocus={textRef}
-      command="cssthema hosts import"
+      command="lookforge hosts import"
       size="lg"
       title={t("hosts.importTitle")}
       description={t("hosts.importDescription")}
@@ -130,7 +130,7 @@ function ImportResult({ result, onClose }: { result: HostImportResult; onClose: 
       open
       onClose={onClose}
       title={t("hosts.importResultTitle")}
-      command="cssthema hosts import"
+      command="lookforge hosts import"
       size="lg"
       footer={<Button onClick={onClose}>{t("common.close")}</Button>}
     >

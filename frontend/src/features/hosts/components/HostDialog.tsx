@@ -96,7 +96,7 @@ function HostDialogContent({
       busy={busy}
       formId={formId}
       initialFocus={hostnameRef}
-      command={`cssthema hosts ${target.mode === "edit" ? "edit" : "add"} ${label || DEFAULT_HOST}`}
+      command={`lookforge hosts ${target.mode === "edit" ? "edit" : "add"} ${label || DEFAULT_HOST}`}
       title={title}
       description={t("hosts.dialogDescription")}
       submitLabel={

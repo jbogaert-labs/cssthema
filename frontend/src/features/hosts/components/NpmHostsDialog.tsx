@@ -106,7 +106,7 @@ function NpmHostsContent({ onClose, onHuisstijl }: Omit<NpmHostsDialogProps, "op
       formId={formId}
       size="lg"
       initialFocus={firstRef}
-      command="cssthema hosts npm"
+      command="lookforge hosts npm"
       title={t("hosts.npmTitle")}
       description={t("hosts.npmDescription")}
       submitLabel={

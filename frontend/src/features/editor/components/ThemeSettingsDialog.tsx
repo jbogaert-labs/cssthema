@@ -134,7 +134,7 @@ function ThemeSettingsDialogContent({ onClose, theme, session }: ThemeSettingsDi
       busy={busy}
       formId={formId}
       initialFocus={nameRef}
-      command={`cssthema settings ${theme.slug}`}
+      command={`lookforge settings ${theme.slug}`}
       title={t("editor.settingsTitle", { name: theme.name })}
       description={t("editor.settingsDescription")}
       submitLabel={busy ? t("editor.settingsSaving") : t("editor.settingsSave")}

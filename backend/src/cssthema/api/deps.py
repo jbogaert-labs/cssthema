@@ -237,7 +237,7 @@ def require_same_origin(request: Request, settings: EnvSettings) -> None:
     scripts sturen geen van beide en mogen door (nginx laat schrijven alleen via de proxy toe).
 
     Een `Origin` moet altijd de eigen host zijn, ook bij `Sec-Fetch-Site: same-origin`: een app
-    met een `location /alg-thema/` naar cssthema is voor de browser zelf de origin (SEC-3).
+    met een `location /alg-thema/` naar LookForge is voor de browser zelf de origin (SEC-3).
     """
     if request.method in SAFE_METHODS:
         return

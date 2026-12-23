@@ -7,7 +7,7 @@
 #   cssthema-backup list               existing backups, newest at the bottom
 #   cssthema-backup restore <folder>   restore a backup (asks for confirmation first)
 #   cssthema-backup verify [folder]    test-restore the newest (or given) backup into a
-#                                      separate database and compare; leaves cssthema alone
+#                                      separate database and compare; leaves LookForge alone
 #   (the Dutch names maak, lijst, terugzetten and controleren work too)
 #
 # Settings in /etc/cssthema/cssthema.env:
@@ -502,7 +502,7 @@ controleren() {
     case $'\n'"$tellingen"$'\n' in
         *$'\nalembic_version 0\n'* ) die "the backup has no database migration: it is empty" ;;
         *$'\nalembic_version '* ) ;;
-        *) die "the backup holds no cssthema tables" ;;
+        *) die "the backup holds no LookForge tables" ;;
     esac
     printf '  %s tables, %s rows; now in use:\n' "$(wc -l <<<"$tellingen")" "$(awk '{ n += $2 } END { print n + 0 }' <<<"$tellingen")"
     for tabel in themes theme_versions host_bindings services users audit_logs; do

@@ -49,8 +49,8 @@ gh attestation verify oci://ghcr.io/jbogaert-labs/cssthema-api:v1.2.3 --repo jbo
 
 ## ClusterForge
 
-Niet via cssthema zelf bijwerken. In ClusterForge: **Clusters › cssthema › Specificatie ›
-Wijzigen…**, zet **Versie van cssthema** op de release-tag of commit die **Over & updates** toont,
+Niet via LookForge zelf bijwerken. In ClusterForge: **Clusters › cssthema › Specificatie ›
+Wijzigen…**, zet **LookForge version** op de release-tag of commit die **Over & updates** toont,
 en dan **Plan bekijken › Toepassen**. ClusterForge werkt de nodes één voor één bij, telkens eerst
 met een back-up.
 

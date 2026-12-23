@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cssthema: install or update on Debian 13 (or 12) without Docker: nginx + FastAPI in a venv,
+# LookForge (cssthema): install or update on Debian 13 (or 12) without Docker: nginx + FastAPI in a venv,
 # PostgreSQL and Redis from Debian, systemd services.
 #
 # One line, as root in an empty container or VM (installs git, clones into /opt/cssthema and
@@ -68,7 +68,7 @@ cssthema_bootstrap() {
     elif [ -e "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
         fail "$dir exists but is not a git checkout; move it away or set CSSTHEMA_DIR"
     else
-        printf '\n\033[1m==> %s\033[0m\n' "Downloading cssthema into $dir"
+        printf '\n\033[1m==> %s\033[0m\n' "Downloading LookForge into $dir"
         git clone -q ${branch:+--branch "$branch"} "$repo" "$dir" </dev/null
         fresh=1
     fi
@@ -85,7 +85,7 @@ cssthema_bootstrap() {
 Wait for the next release, or keep following the branch: put CSSTHEMA_BRANCH=main in front of bash."
         fi
         git -C "$dir" checkout -q --detach "$target"
-        printf 'cssthema %s (%.12s)\n' "$version" "$target"
+        printf 'LookForge %s (%.12s)\n' "$version" "$target"
     fi
     exec bash "$dir/deploy/debian/install.sh" </dev/null
 }
@@ -187,7 +187,7 @@ swap_mb=$(awk '/^SwapTotal:/ { printf "%d", $2 / 1024 }' /proc/meminfo)
 disk_gb=$(df -Pk / | awk 'NR == 2 { printf "%d", $4 / 1048576 }')
 echo "RAM: ${ram_mb} MB (swap ${swap_mb} MB); free disk space on /: ${disk_gb} GB"
 if [ "$ram_mb" -lt $((MIN_RAM_MB * 9 / 10)) ]; then
-    echo "warning: cssthema needs at least ${MIN_RAM_MB} MB RAM, this machine has ${ram_mb} MB" >&2
+    echo "warning: LookForge needs at least ${MIN_RAM_MB} MB RAM, this machine has ${ram_mb} MB" >&2
 elif [ "$ram_mb" -lt $((REC_RAM_MB * 9 / 10)) ]; then
     echo "warning: 1 GB RAM is recommended; with all plugins and real data 2 GB" >&2
 fi
@@ -195,7 +195,7 @@ if [ $((ram_mb + swap_mb)) -lt $((BUILD_RAM_MB * 9 / 10)) ]; then
     echo "warning: building the dashboard needs about 2 GB RAM plus swap, this machine has $((ram_mb + swap_mb)) MB; give it more RAM or swap during the install if the build fails" >&2
 fi
 if [ "$disk_gb" -lt "$MIN_DISK_GB" ]; then
-    echo "warning: cssthema needs at least ${MIN_DISK_GB} GB free disk space, / has ${disk_gb} GB" >&2
+    echo "warning: LookForge needs at least ${MIN_DISK_GB} GB free disk space, / has ${disk_gb} GB" >&2
 elif [ "$disk_gb" -lt "$REC_DISK_GB" ]; then
     echo "warning: ${REC_DISK_GB} GB free disk space is recommended; with all plugins and real data 10 GB" >&2
 fi
@@ -228,7 +228,7 @@ step "Configuration ($ENV_FILE)"
 if [ ! -f "$ENV_FILE" ]; then
     ip=$(hostname -I 2>/dev/null | awk '{print $1}' || true)
     cat >"$ENV_FILE" <<EOF
-# cssthema configuration. After a change: bash $APP_DIR/deploy/debian/install.sh
+# LookForge configuration. After a change: bash $APP_DIR/deploy/debian/install.sh
 ENVIRONMENT=production
 # Public CSS domain (https, not an IP): the base of the proxy rule in every proxy host.
 PUBLIC_BASE_URL=http://localhost
@@ -439,7 +439,7 @@ if [ "$bestaande_db" = 1 ]; then
             esac
             die "the database is at migration $db_revisie, which the code in $APP_DIR does not know
 ($(git -C "$APP_DIR" log -1 --format='%h %s' 2>/dev/null || echo 'unknown commit')): that code is older than the database.
-Nothing was restarted or migrated; cssthema keeps running as it was. Put the code back on the
+Nothing was restarted or migrated; LookForge keeps running as it was. Put the code back on the
 version that was running and run the script again with it:
   git -C $APP_DIR checkout --detach $vorige && bash $APP_DIR/deploy/debian/install.sh$zoek"
             ;;
@@ -655,7 +655,7 @@ case $basis in
     "" | localhost | 127.0.0.1) publieke_css="not set yet: pass PUBLIC_BASE_URL=https://css.example.com (your CSS domain)" ;;
     *) publieke_css="${PUBLIC_BASE_URL%/}/<name>.css  (themes for your apps; the dashboard is not served there)" ;;
 esac
-printf '\n\033[1;32mcssthema is running.\033[0m\n'
+printf '\n\033[1;32mLookForge is running.\033[0m\n'
 echo "  Dashboard:      $dashboard_url  ($dashboard_waar)"
 [ -z "$proxy_url" ] || echo "                  $proxy_url  (through your reverse proxy, DASHBOARD_HOST)"
 cat <<OVERZICHT

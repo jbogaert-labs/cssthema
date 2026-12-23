@@ -2,7 +2,7 @@
 
 [Nederlands](README.nl.md)
 
-This folder holds the themes that cssthema serves on css.example.com. Upload them in the
+This folder holds the themes that LookForge serves on css.example.com. Upload them in the
 dashboard (*Import* > *Upload*, a zip of the folder works too) and choose:
 
 - *Publish*: **Yes, publish**. With *Default* a `.css` only becomes a draft, and a draft is given
@@ -21,7 +21,7 @@ scripts (JS) add the effects.
 | `modules/alg-*.css` | `algemeen.css` in pieces, so an app only loads what it needs (30 to 130 KB, usually about 50 KB, instead of 470 KB). |
 | `varianten/alg-var-*.css` | 47 dark color variants (Nord, Dracula, Catppuccin, Gruvbox, Ocean, Tokyo Night, Solarized, One Dark, Monokai, Rosé Pine, Everforest, Kanagawa, Ayu, GitHub, Material, Night Owl, Palenight, Horizon, Cobalt2, Zenburn, Oxocarbon, Poimandres, Flexoki, Synthwave, Cyberpunk, Matrix, Amber, Forest, Sunset, Sakura, Volcano, Amethyst, Ice, OLED, Cosmos, Northern lights, Christmas, Desert, Storm, Coffee, Midnight, Coral, Ruby, Lime, Circuit board, Halloween, Cloud): only the `--alg-*` tokens. Cloud (`alg-var-wolk`, a glowing cloud above a network globe) is written by hand; the rest comes from `scripts/themes/varianten.py`. `alg-var-auto` is light when the device is set to light (dark otherwise), `alg-var-licht` is always light; they also make the house style light. |
 | `huisstijl/` | The house style (style of the homepage): base `huisstijl.css` plus `hs-<app>.css` for Proxmox, PBS, OPNsense, Authentik, NPM, Uptime Kuma, Vault-X, media and ClusterForge. Put it on every host with the *House style on all hosts* button on the *Hosts* page; explained in [huisstijl/README.md](huisstijl/README.md). |
-| `eigen/` | Own themes for my own apps (Vault-X, ClusterForge, media, Lokale AI, ModLab, pentest), with the same palettes as `eigen-var-*` in `eigen/varianten/`: standalone, without `algemeen.css`, with `eigen-gloed.js` and `algemeen.js` as JS overlay; explained in [eigen/README.md](eigen/README.md). |
+| `eigen/` | Own themes for my own apps (Vault-X, ClusterForge, HomeCloud-X, HomeNeuron, ModLab, LabStrike), with the same palettes as `eigen-var-*` in `eigen/varianten/`: standalone, without `algemeen.css`, with `eigen-gloed.js` and `algemeen.js` as JS overlay; explained in [eigen/README.md](eigen/README.md). |
 | `effecten/eff-*.js` | 24 JS effects that follow the mouse (snow, stars, matrix rain, fireflies, bubbles, blossom, northern lights, synthwave grid, hexagons, sparks, rain, cursor trail, tilting cards, spotlight, fireworks, fish, waves, circuit traces, radar, flow, fog, compass needles, the moving layer of Cloud, winter snow that settles on cards), one script each, next to the network; explained in [effecten/README.md](effecten/README.md). |
 | `hosts-modules.conf` | The light stack of modules per host, to import on the *Hosts* page. |
 
@@ -69,7 +69,7 @@ more_set_input_headers "Accept-Encoding: $ct_ae";
 If an app refuses stylesheets from another domain (CSP with `style-src 'self'`, for example
 Vaultwarden, qBittorrent, Pi-hole), use the own-domain variant in that proxy host. It passes the
 theme files through under `/alg-thema/`, GET only and without cookies, and by default **without
-script**: that way a password vault never gets JavaScript from cssthema on its own domain.
+script**: that way a password vault never gets JavaScript from LookForge on its own domain.
 
 ```nginx
 # cssthema: same rule in every proxy host (own domain, CSS only)
@@ -110,7 +110,7 @@ well. Never on a password vault or another app where you type secrets.
 | Authentik (`authentik.example.com`) and the NPM admin pages (`nginx.example.com`, `nginx01.example.com`) | the login of all your apps and the management of all hosts; put them in `EXCLUDED_HOSTS` |
 | `allow.example.com`, `aiverslag.example.com` | draw their own network and have their own style; if they get the rule anyway, turn their link off on *Hosts* |
 
-For the dashboard, the host of `PUBLIC_BASE_URL` and `EXCLUDED_HOSTS` cssthema also returns an
+For the dashboard, the host of `PUBLIC_BASE_URL` and `EXCLUDED_HOSTS` LookForge also returns an
 empty bundle itself (*off*), even if the rule is there by mistake.
 
 ### The `*` link

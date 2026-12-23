@@ -42,7 +42,7 @@ describe("systemInfoText (R16-8)", () => {
     });
     expect(text).toBe(
       [
-        "cssthema 1.0.0 (production), Python 3.13.1, auth lokaal",
+        "LookForge 1.0.0 (production), Python 3.13.1, auth lokaal",
         "PostgreSQL 17.2, database 50 MB, migratie 0007",
         "Redis 7.4, geheugen 2 MB",
         "Thema's 12, versies 80",

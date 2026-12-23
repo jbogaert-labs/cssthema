@@ -2,7 +2,7 @@
 
 Het formaat is hetzelfde als de CHECK-constraint op `themes.slug` (docs/03 § 4.9) en de
 regex in nginx (docker/nginx/conf.d/cssthema.conf). Gereserveerde woorden botsen met
-routes van cssthema zelf en worden in de applicatie geweigerd.
+routes van LookForge zelf en worden in de applicatie geweigerd.
 """
 
 import re

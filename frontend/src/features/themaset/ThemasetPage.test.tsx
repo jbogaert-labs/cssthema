@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Themaset } from "@/api/queries/themaset";
 import { json } from "@/api/testing/fetch-mock";
+import { testId } from "@/api/testing/fixtures";
 import { createServer, renderPage } from "@/features/themes/testing";
 import { splitNames } from "./lib";
 import { ThemasetPage } from "./ThemasetPage";
@@ -39,7 +40,7 @@ function data(hosts: Themaset["hosts"] = []): Themaset {
       {
         slug: "solarized-dark",
         label: "Solarized Dark",
-        description: "Palet uit cssthema.",
+        description: "Palet uit LookForge.",
         scheme: "dark",
         source: "palet",
         tokens: { ...dark, bg: "#002b36", muted: "#3f5157" },
@@ -115,6 +116,38 @@ describe("ThemasetPage", () => {
       alg: false,
     });
     expect(await screen.findByText(/# cssthema-ct: media.example.org/)).toBeInTheDocument();
+  });
+
+  it("laat alleen een Admin de instellingen van de themaset wijzigen", async () => {
+    const hint = "Alleen een Admin past dit aan";
+    const as = (role: "admin" | "editor") =>
+      createServer()
+        .on("GET", "/api/v1/themaset", () => json(data()))
+        .on("GET", "/api/v1/auth/me", () =>
+          json({
+            mode: "lokaal",
+            user: { id: testId(77), email: "kim@example.be", display_name: "Kim", role },
+            must_change_password: false,
+            mfa_setup_required: false,
+          }),
+        );
+    const open = async () => {
+      fireEvent.click(await screen.findByText("Instellingen"));
+      return screen.findByPlaceholderText(".example.org");
+    };
+
+    const editor = renderPage(<ThemasetPage />, { path: "/themaset", server: as("editor") });
+    const domain = await open();
+    await waitFor(() => expect(domain).toHaveAttribute("readonly"));
+    expect(screen.getByText(hint, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Bewaren" })).toBeNull();
+    editor.unmount();
+
+    renderPage(<ThemasetPage />, { path: "/themaset", server: as("admin") });
+    await open();
+    expect(await screen.findByRole("button", { name: "Bewaren" })).toBeInTheDocument();
+    expect(screen.queryByText(hint, { exact: false })).toBeNull();
+    expect(screen.getByPlaceholderText(".example.org")).not.toHaveAttribute("readonly");
   });
 
   it("splitNames splitst op komma's en spaties", () => {

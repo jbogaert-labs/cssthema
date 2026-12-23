@@ -1,5 +1,5 @@
 [Unit]
-Description=cssthema worker (arq)
+Description=LookForge worker (arq)
 Documentation=https://docs.jbogaert.be/cssthema/install/#debian-13-without-docker
 After=network-online.target redis-server.service valkey-server.service cssthema-api.service
 Wants=network-online.target

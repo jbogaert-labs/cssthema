@@ -31,10 +31,10 @@ nothing more (the button first removes `huisstijl` and `hs-*` and then puts them
 
 **All hosts from NPM:** *Hosts* → **From NPM**: log in with your NPM account (address of the
 admin page, email, password, then the code from your authenticator app). You see every proxy
-host and whether the cssthema rule is in it (*rule*, *old rule*, *no rule*). With **House style
+host and whether the LookForge rule is in it (*rule*, *old rule*, *no rule*). With **House style
 dry run with these hosts** the button includes those hosts too: that way, for example, a
-Jellyfin that was not in cssthema yet gets a link right away. Read only: nothing changes in NPM,
-and cssthema does not store your password, code or token (not in the logs either).
+Jellyfin that was not in LookForge yet gets a link right away. Read only: nothing changes in NPM,
+and LookForge does not store your password, code or token (not in the logs either).
 
 What the button does (`backend/src/cssthema/domain/huisstijl.py`):
 

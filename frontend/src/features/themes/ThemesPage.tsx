@@ -86,9 +86,9 @@ interface PendingDelete {
   hard: boolean;
 }
 
-/** Terminalcommando dat de huidige filters weergeeft, bv. `cssthema themes --status live`. */
+/** Terminalcommando dat de huidige filters weergeeft, bv. `lookforge themes --status live`. */
 function shellCommand(filters: BrowserFilters, paletteSlug: string | undefined): string {
-  const parts = ["cssthema themes"];
+  const parts = ["lookforge themes"];
   if (filters.q.trim()) parts.push(`--search ${JSON.stringify(filters.q.trim())}`);
   if (filters.status !== "all") parts.push(`--status ${filters.status}`);
   if (filters.tag) parts.push(`--tag ${filters.tag}`);
@@ -684,7 +684,7 @@ export function ThemesPage() {
 
       <ConfirmDialog
         open={tagOpen}
-        command={`cssthema tag ${tc("themes.commandCount", selection.size)}`}
+        command={`lookforge tag ${tc("themes.commandCount", selection.size)}`}
         title={tc("themes.tagTitle", selection.size)}
         confirmLabel={t("themes.tagSelected")}
         busy={tagging}
@@ -716,7 +716,7 @@ export function ThemesPage() {
       <ConfirmDialog
         open={trashOpen}
         tone="danger"
-        command={`cssthema rm ${tc("themes.commandCount", selection.size)}`}
+        command={`lookforge rm ${tc("themes.commandCount", selection.size)}`}
         title={tc("themes.trashTitle", selection.size)}
         confirmLabel={t("themes.trashSelected")}
         busy={trashing}
@@ -729,7 +729,7 @@ export function ThemesPage() {
       <ConfirmDialog
         open={pendingDelete !== null}
         tone="danger"
-        command={`cssthema rm${pendingDelete?.hard ? " --hard" : ""} ${pendingDelete?.theme.slug ?? ""}`}
+        command={`lookforge rm${pendingDelete?.hard ? " --hard" : ""} ${pendingDelete?.theme.slug ?? ""}`}
         title={
           pendingDelete?.hard
             ? t("themes.purgeTitle", { name: pendingDelete.theme.name })
