@@ -18,7 +18,7 @@ import { errorHandler } from "monaco-editor/base/common/errors";
 import { cssDefaults } from "monaco-editor/languages/features/css/register";
 import { t } from "@/lib/i18n";
 import { registerPaletteProviders, registerSnapshotProviders } from "./providers";
-import { MONACO_THEME_NAME, monacoTheme } from "./theme";
+import { MONACO_LIGHT_THEME_NAME, MONACO_THEME_NAME, monacoLightTheme, monacoTheme } from "./theme";
 
 const CSS_LABELS = new Set(["css", "scss", "less"]);
 
@@ -47,6 +47,7 @@ export function isDisposedTeardown(error: unknown): boolean {
 }
 
 monaco.editor.defineTheme(MONACO_THEME_NAME, monacoTheme);
+monaco.editor.defineTheme(MONACO_LIGHT_THEME_NAME, monacoLightTheme);
 
 // De server lint (lege regels, onbekende properties) en telt dat in de statusbalk; Monaco's
 // eigen CSS-validatie houden we voor wat de server niet doet (dubbele properties, syntaxis).

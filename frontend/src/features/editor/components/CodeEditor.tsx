@@ -8,12 +8,8 @@ import { useSessionValue } from "../autosave/sessions";
 import { useEditorStore } from "../store";
 import { codePointColumnToUtf16, LINT_MARKER_OWNER, lintMarkers } from "../lint-markers";
 import { monacoModule, themeModelPath } from "../monaco/load";
-import {
-  MONACO_FONT_FAMILY,
-  MONACO_FONT_SIZE,
-  MONACO_LINE_HEIGHT,
-  MONACO_THEME_NAME,
-} from "../monaco/theme";
+import { MONACO_FONT_FAMILY, MONACO_FONT_SIZE, MONACO_LINE_HEIGHT } from "../monaco/theme";
+import { useMonacoThemeName } from "../monaco/use-theme-name";
 import { type ModelSnapshot, setModelPalette, setModelSnapshot } from "../monaco/providers";
 
 type MonacoEditor = Parameters<OnMount>[0];
@@ -78,6 +74,7 @@ export function CodeEditor(props: CodeEditorProps) {
   const editorRef = useRef<MonacoEditor | null>(null);
   const [mounted, setMounted] = useState(false);
   const latest = useRef(props);
+  const themeName = useMonacoThemeName();
   const revision = useSessionValue(session, (snapshot) => snapshot.revision, 0);
   const path = themeModelPath(themeId);
 
@@ -226,7 +223,7 @@ export function CodeEditor(props: CodeEditorProps) {
       path={path}
       defaultLanguage="css"
       defaultValue={session.getSnapshot().css}
-      theme={MONACO_THEME_NAME}
+      theme={themeName}
       keepCurrentModel
       loading={<Loading />}
       onMount={onMount}
