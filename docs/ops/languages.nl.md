@@ -2,7 +2,7 @@
 
 [English](languages.md)
 
-cssthema is tweetalig (Engels en Nederlands) en klaar voor meer talen.
+LookForge is tweetalig (Engels en Nederlands) en klaar voor meer talen.
 
 | Wat | Waar | Hoe |
 |---|---|---|

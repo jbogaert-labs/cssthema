@@ -70,7 +70,7 @@ Capturing again (`--opnieuw`) never overwrites a good capture with a failed or e
 new one fails (status `fout`, `geen-html`, `authentik-login`, `http-5xx`) or the page is empty (no
 text and no image, typically an app that had not loaded yet: status `leeg`), the previous folder
 stays and the script reports "vorige behouden" (previous kept). The new capture goes to
-`.start-nieuw/` first and is not included in the zips. cssthema itself also keeps the previous
+`.start-nieuw/` first and is not included in the zips. LookForge itself also keeps the previous
 snapshot on import when the new one failed or is empty.
 
 Capturing one page also works without this script: **Services › Clone with your browser** in the
@@ -93,7 +93,7 @@ makes the zips again.
 
 ## 4. Sending
 
-Upload the zip parts in the cssthema thread.
+Upload the zip parts in the LookForge thread.
 
 ## What is and is not included
 

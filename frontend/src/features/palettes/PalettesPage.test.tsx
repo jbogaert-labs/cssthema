@@ -44,7 +44,7 @@ describe("PalettesPage", () => {
     expect(detail().dataset.paletteDetail).toBe("terminal");
     expect(within(detail()).getByText("ingebouwd")).toBeInTheDocument();
     expect(within(detail()).getByText(/Nog door geen enkel thema gebruikt\./)).toBeInTheDocument();
-    expect(useUiStore.getState().commandOverride).toBe("cssthema palettes terminal");
+    expect(useUiStore.getState().commandOverride).toBe("lookforge palettes terminal");
   });
 
   it("kiest een palet via de URL en toont tokens, gebruik en CSS", async () => {

@@ -6,7 +6,7 @@ Drie bronnen, samen op de Hosts-pagina:
   (via de nginx-cache hoogstens ± 1 keer per minuut). Zo zie je welke hosts de regel echt
   gebruiken, ook hosts zonder eigen koppeling (die `*` volgen).
 - **Ontbrekende onderdelen**: thema's of scripts in een koppeling die niet (meer) bestaan.
-- **Controle**: cssthema haalt `https://<host>/` op zoals een browser en kijkt of de regel in
+- **Controle**: LookForge haalt `https://<host>/` op zoals een browser en kijkt of de regel in
   de HTML staat en of de CSP van de app het CSS-domein toelaat. Dagelijks via de worker en met
   de knop *Alles controleren*; hosts met een eigen koppeling en geïmporteerde diensten (nooit
   namen van buitenaf, zie `check_hostnames`).
@@ -90,7 +90,7 @@ CHECK_HEADERS = {
 # Tweede vraag bij een gecomprimeerde pagina zonder thema: zonder compressie (zie check_host).
 IDENTITY_HEADERS = {"Accept-Encoding": "identity"}
 REDIS_TIMEOUT_S = 0.5
-# Een header die alleen de nginx-refresh van cssthema zelf meestuurt: die telt niet als geladen.
+# Een header die alleen de nginx-refresh van LookForge zelf meestuurt: die telt niet als geladen.
 REFRESH_HEADER = "X-Cssthema-Refresh"
 
 

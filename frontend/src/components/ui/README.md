@@ -2,7 +2,7 @@
 
 [Nederlands](README.nl.md)
 
-Building blocks for every screen of cssthema, in the look of aiverslag (another app by the same
+Building blocks for every screen of LookForge, in the look of aiverslag (another app by the same
 maker): dark, everything monospace, glass cards with a rotating border and a particle network in
 the background. Dark mode only.
 
@@ -49,7 +49,7 @@ variables belong to users' themes, not to this UI.
 ### Card — `card.tsx`
 
 - `Card` — glass card with a rotating border (`<section>`); `tilt` = tilts slightly with the mouse.
-- `TerminalBar command="cssthema themes"` — three dots + `root@cssthema:~# <command>`; `children`
+- `TerminalBar command="lookforge themes"` — three dots + `root@lookforge:~# <command>`; `children`
   go on the right. `TERMINAL_PROMPT` is the prompt.
 - `CardBody` — inner padding (narrower below 520 px).
 - `CardTitle` — title with a shiny `shine` animation (`as="h2"` possible).
@@ -57,7 +57,7 @@ variables belong to users' themes, not to this UI.
 - `PageHeader title hint actions` — standard page header; also sets `document.title`.
 
 The app shell already renders one `Card` with terminal bar and navigation: a page simply starts
-with `<PageHeader>` and sets the command if needed with `useShellCommand("cssthema edit proxmox")`
+with `<PageHeader>` and sets the command if needed with `useShellCommand("lookforge edit proxmox")`
 (`src/app/shell-command.ts`).
 
 ### Status and lists

@@ -68,7 +68,7 @@ function ScreenshotContent({ target, onClose }: { target: ScreenshotTarget; onCl
       onClose={onClose}
       size="lg"
       title={t("services.shotsTitle", { name: service.name })}
-      command={`cssthema services show ${service.slug}`}
+      command={`lookforge services show ${service.slug}`}
       description={<span title={formatDateTime(time.iso, locale)}>{description}</span>}
     >
       <div data-screenshots={snapshot.id}>

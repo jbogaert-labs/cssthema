@@ -42,7 +42,7 @@ export function RouteError({ standalone = false }: { standalone?: boolean }) {
       <Terminal
         className="mb-4"
         lines={[
-          { kind: "cmd", text: `$ cssthema open ${pathname}` },
+          { kind: "cmd", text: `$ lookforge open ${pathname}` },
           {
             kind: "err",
             text: t(`common.${kind}Line`),

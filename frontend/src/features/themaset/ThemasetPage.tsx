@@ -53,7 +53,7 @@ export function ThemasetPage() {
   const i18n = useI18n();
   const { t } = i18n;
   const query = useThemaset();
-  useShellCommand("cssthema themaset");
+  useShellCommand("lookforge themaset");
   return (
     <section data-themaset-page="">
       <PageHeader title={t("themaset.title")} hint={t("themaset.hint")} />
@@ -193,7 +193,7 @@ function SettingsSection({ data }: { data: Themaset }) {
   const [domein, setDomein] = useState(data.domein);
   const [bron, setBron] = useState(data.bron);
   const save = useSaveThemasetSettings();
-  const { canWrite } = useRole();
+  const { isAdmin } = useRole();
   const submit = (event: FormEvent) => {
     event.preventDefault();
     save.mutate(
@@ -209,11 +209,11 @@ function SettingsSection({ data }: { data: Themaset }) {
       className="mb-4"
     >
       <form onSubmit={submit} className="flex max-w-[640px] flex-col gap-3 px-1">
-        <p className="m-0 text-[12px] text-dim">{t("themaset.settingsHint")}</p>
+        {!isAdmin && <p className="m-0 text-[12px] text-dim">{t("themaset.settingsHint")}</p>}
         <Field label={t("themaset.domain")} hint={t("themaset.domainHint")}>
           <Input
             value={domein}
-            readOnly={!canWrite}
+            readOnly={!isAdmin}
             maxLength={253}
             placeholder=".example.org"
             onChange={(event) => setDomein(event.target.value)}
@@ -225,14 +225,14 @@ function SettingsSection({ data }: { data: Themaset }) {
         >
           <Input
             value={bron}
-            readOnly={!canWrite}
+            readOnly={!isAdmin}
             maxLength={300}
             placeholder={data.bron_standaard}
             onChange={(event) => setBron(event.target.value)}
           />
         </Field>
         {save.isError && <Callout tone="err">{errorText(save.error, i18n)}</Callout>}
-        {canWrite && (
+        {isAdmin && (
           <div>
             <Button type="submit" disabled={save.isPending} aria-busy={save.isPending || undefined}>
               {t("themaset.save")}
@@ -390,7 +390,7 @@ function HostDialog({
       open
       onClose={onClose}
       title={host ? host.hostname : t("themaset.addHost")}
-      command="cssthema themaset host"
+      command="lookforge themaset host"
       size="md"
     >
       <form onSubmit={submit} className="flex flex-col gap-3" data-ct-host-form="">
@@ -477,7 +477,7 @@ function NpmDialog({ hostname, onClose }: { hostname: string | null; onClose: ()
       open={hostname !== null}
       onClose={onClose}
       title={t("themaset.npmTitle", { host: hostname ?? "" })}
-      command="cssthema themaset npm"
+      command="lookforge themaset npm"
       size="lg"
       description={t("themaset.npmHint")}
     >

@@ -173,7 +173,7 @@ export function VersionsPage() {
   const [confirm, setConfirm] = useState<"rollback" | "reset" | null>(null);
   const [rollbackMessage, setRollbackMessage] = useState("");
 
-  useShellCommand(theme?.slug ? `cssthema versions ${theme.slug}` : null);
+  useShellCommand(theme?.slug ? `lookforge versions ${theme.slug}` : null);
   useDocumentTitle(theme?.name ? `${theme.name} · ${t("versions.title")}` : t("versions.title"));
 
   const liveVersion = theme?.published_version?.version_number ?? null;
@@ -631,7 +631,7 @@ export function VersionsPage() {
           <ConfirmDialog
             open={confirm === "rollback"}
             title={t("versions.rollbackTitle", { n: comparison.to })}
-            command={`cssthema rollback ${theme.slug} v${comparison.to}`}
+            command={`lookforge rollback ${theme.slug} v${comparison.to}`}
             confirmLabel={t("versions.rollbackConfirm", { n: comparison.to })}
             busy={rollback.isPending}
             onCancel={() => setConfirm(null)}
@@ -656,7 +656,7 @@ export function VersionsPage() {
           <ConfirmDialog
             open={confirm === "reset"}
             title={t("versions.resetTitle", { n: comparison.to })}
-            command={`cssthema reset ${theme.slug} v${comparison.to}`}
+            command={`lookforge reset ${theme.slug} v${comparison.to}`}
             confirmLabel={t("versions.resetConfirm")}
             tone="danger"
             busy={resetDraft.isPending}

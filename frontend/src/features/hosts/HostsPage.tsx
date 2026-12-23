@@ -797,7 +797,7 @@ export function HostsPage() {
         open={pendingDelete !== null}
         tone="danger"
         busy={remove.isPending}
-        command={`cssthema hosts rm ${pendingDelete?.hostname ?? ""}`}
+        command={`lookforge hosts rm ${pendingDelete?.hostname ?? ""}`}
         title={t("hosts.deleteTitle", { host: pendingDelete ? nameOf(pendingDelete) : "" })}
         confirmLabel={`⚡ ${t("hosts.deleteConfirm")}`}
         onConfirm={confirmDelete}

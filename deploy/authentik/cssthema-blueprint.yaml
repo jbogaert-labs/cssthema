@@ -1,4 +1,4 @@
-# Authentik-blueprint voor cssthema (backlog B5): maakt in één keer
+# Authentik-blueprint voor LookForge (backlog B5): maakt in één keer
 #   - de groepen cssthema-admins, cssthema-editors en cssthema-viewers;
 #   - de OAuth2/OpenID-provider "cssthema" (confidential, PKCE, scopes openid/email/profile);
 #   - de applicatie "cssthema", die alleen leden van die groepen binnenlaat.
@@ -11,10 +11,10 @@ version: 1
 metadata:
   name: cssthema
   labels:
-    blueprints.goauthentik.io/description: "cssthema: OIDC-login met de groepen admins, editors en viewers"
+    blueprints.goauthentik.io/description: "LookForge: OIDC-login met de groepen admins, editors en viewers"
 context:
   redirect_uri: http://192.0.2.160/api/v1/auth/oidc/callback
-  # Klik op de tegel in Authentik = meteen aangemeld in cssthema (als je account gekoppeld is).
+  # Klik op de tegel in Authentik = meteen aangemeld in LookForge (als je account gekoppeld is).
   launch_url: http://192.0.2.160/api/v1/auth/oidc/start
 entries:
   - model: authentik_core.group
@@ -59,7 +59,7 @@ entries:
     identifiers:
       slug: cssthema
     attrs:
-      name: cssthema
+      name: LookForge
       slug: cssthema
       provider: !KeyOf cssthema-provider
       meta_launch_url: !Context launch_url

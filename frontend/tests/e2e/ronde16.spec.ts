@@ -190,7 +190,7 @@ test("systeeminfo kopiëren", async ({ page, context }) => {
   await page.getByTestId("system-copy").click();
   await expect(page.getByText("Systeeminfo gekopieerd; plak ze in je bugmelding.")).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toMatch(/^cssthema \S+ \(/);
+  expect(text).toMatch(/^LookForge \S+ \(/);
   expect(text).toContain("PostgreSQL");
   expect(text).toContain("Browser ");
 });

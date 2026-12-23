@@ -103,7 +103,7 @@ export function useScriptUpload(): {
   const dialog = (
     <ConfirmDialog
       open={pending !== null}
-      command={`cssthema scripts replace ${shellWord(pending?.file ?? "")}`}
+      command={`lookforge scripts replace ${shellWord(pending?.file ?? "")}`}
       title={t("import.scriptConflictTitle", { file: `${pending?.name ?? ""}${SCRIPT_SUFFIX}` })}
       confirmLabel={`⟳ ${t("import.scriptReplace")}`}
       cancelLabel={t("import.scriptKeep")}

@@ -2,13 +2,13 @@
 
 [English](README.md)
 
-`regel.py` zet de regel van cssthema in de *Advanced*-tab van je proxy hosts in Nginx Proxy Manager, via de NPM-api. Zo hoef je hem niet ± 100 keer te plakken. Per host haalt het de oude thema-regels weg en zet het de regel in de plaats. Al de rest van *Advanced* blijft staan: Authentik, je eigen `location`-blokken, commentaar.
+`regel.py` zet de regel van LookForge in de *Advanced*-tab van je proxy hosts in Nginx Proxy Manager, via de NPM-api. Zo hoef je hem niet ± 100 keer te plakken. Per host haalt het de oude thema-regels weg en zet het de regel in de plaats. Al de rest van *Advanced* blijft staan: Authentik, je eigen `location`-blokken, commentaar.
 
 Nodig: Python 3.9 of nieuwer, verder niets. Draai het op een machine die de beheerpagina van NPM bereikt, bv. de LXC: `python3 /opt/cssthema/scripts/npm/regel.py ...`.
 
 ## Voor je begint
 
-`css.example.com` wijst al naar cssthema en de koppeling `*` bestaat (zie [Reverse proxy](../../docs/reverse-proxy.md)):
+`css.example.com` wijst al naar LookForge en de koppeling `*` bestaat (zie [Reverse proxy](../../docs/reverse-proxy.md)):
 
 ```bash
 curl -sI 'https://css.example.com/host/*.css'   # 200, content-type: text/css
@@ -69,9 +69,9 @@ python3 /opt/cssthema/scripts/npm/regel.py --npm "$NPM_ADRES" \
 - **Alle hosts, eerst als proefrun:** laat `--host proxmox100.example.com` weg, en zet de `--uitsluiten` van stap 1 hierboven erbij. Klopt de diff, dan nog eens met `--toepassen`.
 - **cssthema vraagt een login** (`AUTH_MODE=lokaal` of `oidc`): dan kan het script de koppelingen niet ophalen. Open de pagina **Hosts**, kaart *Regel voor NPM*, en klik **Koppelingen voor regel.py**. Kopieer het bestand naar de LXC en gebruik `--koppelingen cssthema-koppelingen.json` in plaats van `--cssthema http://192.0.2.154`.
 - **Terug naar de regel met `$host`:** draai het script zonder `--per-app`. Een vast blok staat tussen `# cssthema` en `# /cssthema` en wordt dus gewoon vervangen.
-- **Overgeslagen** met `koppeling … staat uit in cssthema`, `geen koppeling in cssthema (ook geen *)` of `niets te laden`: zet de koppeling op *Hosts* aan of geef ze thema's, en draai opnieuw.
+- **Overgeslagen** met `koppeling … staat uit in LookForge`, `geen koppeling in LookForge (ook geen *)` of `niets te laden`: zet de koppeling op *Hosts* aan of geef ze thema's, en draai opnieuw.
 
-Linkt een host naar een thema of script dat niet op cssthema staat (niet gepubliceerd, of een tikfout op *Hosts*), dan meldt de samenvatting dat onder *Let op* per host: die link geeft 404 in de app. De knop **⧉ NPM-config** toont hetzelfde.
+Linkt een host naar een thema of script dat niet op LookForge staat (niet gepubliceerd, of een tikfout op *Hosts*), dan meldt de samenvatting dat onder *Let op* per host: die link geeft 404 in de app. De knop **⧉ NPM-config** toont hetzelfde.
 
 Na een wijziging van de thema's van een host op *Hosts*, of als je een script vervangt, draai je het opnieuw: alleen de hosts waarvan het blok veranderde, worden *gewijzigd*. De controle op *Hosts* meldt een verouderd blok (*Vast blok verouderd*).
 
@@ -79,12 +79,12 @@ Na een wijziging van de thema's van een host op *Hosts*, of als je een script ve
 
 Weg, alleen op server-niveau (niet binnen een `location`):
 
-- `sub_filter`-regels met links naar je CSS-domein (`--basis`), naar cssthema, naar `/alg-thema/` of met `$host`;
+- `sub_filter`-regels met links naar je CSS-domein (`--basis`), naar LookForge, naar `/alg-thema/` of met `$host`;
 - `sub_filter_once` en `proxy_set_header Accept-Encoding ""`;
 - een oude `location ^~ /alg-thema/ { … }`;
 - een eerder blok `# cssthema` … `# /cssthema`.
 
-Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude regel, anders achteraan. Hosts met een `location ^~ /alg-thema/` of met links naar `/alg-thema/` (apps met een strenge CSP) krijgen de variant via het eigen domein, **alleen CSS**. Met `--met-script` krijgen die ook het script; doe dat alleen per app (`--host`) en nooit bij een wachtwoordkluis. Staat de variant met script er al, dan blijft die zo.
+Erbij: de regel uit LookForge (pagina **Hosts**), op de plaats van de eerste oude regel, anders achteraan. Hosts met een `location ^~ /alg-thema/` of met links naar `/alg-thema/` (apps met een strenge CSP) krijgen de variant via het eigen domein, **alleen CSS**. Met `--met-script` krijgen die ook het script; doe dat alleen per app (`--host`) en nooit bij een wachtwoordkluis. Staat de variant met script er al, dan blijft die zo.
 
 ## Wat het overslaat
 
@@ -94,7 +94,7 @@ Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude
 | `uitgesloten (--uitsluiten)` | niets. `--uitsluiten vault` slaat elke host over waarvan de naam `vault` bevat |
 | `uitgeschakeld in NPM`, `offline in NPM` | eerst de host in NPM in orde brengen, dan opnieuw |
 | `handmatig nakijken: sub_filter binnen een eigen location /` of `… location / met Authentik` | haal in die `location / { … }` de thema-regels weg (`sub_filter`, `sub_filter_once`, `proxy_set_header Accept-Encoding ""`) en draai het script opnieuw. Alleen als het het oude snippet uit *Import → Scripts* is (zonder Authentik), mag het hele blok weg: dan komt de `location /` van NPM terug, met de Access List |
-| `handmatig nakijken: sub_filter met andere links (theme-park.dev)` | een `sub_filter` die niet van cssthema is: zelf beslissen. Zijn het toch oude thema-links (bv. een IP van je oude CSS-server), geef dat domein mee met `--oud-domein 192.0.2.64:18358` |
+| `handmatig nakijken: sub_filter met andere links (theme-park.dev)` | een `sub_filter` die niet van LookForge is: zelf beslissen. Zijn het toch oude thema-links (bv. een IP van je oude CSS-server), geef dat domein mee met `--oud-domein 192.0.2.64:18358` |
 | `handmatig nakijken: ongewone opmaak …` | zelden: het script is niet zeker dat de regel op server-niveau komt. Zet de oude thema-regels elk op een eigen regel, buiten elke `location`, en draai het opnieuw, of pas *Advanced* met de hand aan |
 
 ## Opties
@@ -103,8 +103,8 @@ Erbij: de regel uit cssthema (pagina **Hosts**), op de plaats van de eerste oude
 |---|---|
 | `--npm URL` | adres van de NPM-beheerpagina, bv. `http://192.0.2.10:81` |
 | `--npm-gebruiker` | je NPM-e-mailadres (anders gevraagd). Ook via `NPM_GEBRUIKER`, `NPM_WACHTWOORD` en `NPM_CODE`, zoals bij `vastleggen.py` |
-| `--basis URL` | `PUBLIC_BASE_URL` van cssthema |
-| `--dashboard HOSTS` | `DASHBOARD_HOST` van cssthema (komma's of spaties): het IP van de LXC als je het dashboard op het LAN opent, anders de hostnaam in NPM |
+| `--basis URL` | `PUBLIC_BASE_URL` van LookForge |
+| `--dashboard HOSTS` | `DASHBOARD_HOST` van LookForge (komma's of spaties): het IP van de LXC als je het dashboard op het LAN opent, anders de hostnaam in NPM |
 | `--uitsluiten a,b` | hosts waarvan de naam dat bevat niet aanraken; zet daar dezelfde hosts in als in `EXCLUDED_HOSTS` |
 | `--oud-domein a,b` | extra domeinen waarvan links als oude thema-links tellen |
 | `--per-app` | vaste links per host in plaats van de regel met `$host` |

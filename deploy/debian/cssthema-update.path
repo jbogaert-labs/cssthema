@@ -1,5 +1,5 @@
 [Unit]
-Description=cssthema: zelfupdate starten als het dashboard erom vraagt
+Description=LookForge: zelfupdate starten als het dashboard erom vraagt
 Documentation=https://docs.jbogaert.be/cssthema/updating/
 
 [Path]

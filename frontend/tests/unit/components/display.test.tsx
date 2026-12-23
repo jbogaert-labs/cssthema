@@ -31,10 +31,10 @@ describe("Card en TerminalBar", () => {
   it("toont drie bolletjes en prompt + commando", () => {
     render(
       <Card>
-        <TerminalBar command="cssthema themes" />
+        <TerminalBar command="lookforge themes" />
       </Card>,
     );
-    expect(screen.getByText("root@cssthema:~# cssthema themes")).toBeInTheDocument();
+    expect(screen.getByText("root@lookforge:~# lookforge themes")).toBeInTheDocument();
     expect(document.querySelectorAll(".ui-card i")).toHaveLength(3);
   });
 

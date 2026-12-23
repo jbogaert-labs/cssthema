@@ -108,7 +108,7 @@ describe("Import: tab Scripts", () => {
     const { router } = renderPage(<ImportPage />, { path: "/import", server: scriptsServer() });
     fireEvent.click(screen.getByRole("tab", { name: "📜 Scripts" }));
     expect(currentUrl(router)).toBe("/import?tab=scripts");
-    expect(useUiStore.getState().commandOverride).toBe("cssthema scripts");
+    expect(useUiStore.getState().commandOverride).toBe("lookforge scripts");
     await row("algemeen");
   });
 

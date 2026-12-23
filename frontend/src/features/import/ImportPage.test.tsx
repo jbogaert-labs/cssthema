@@ -128,7 +128,7 @@ describe("Import: CSS-bestanden op de server", () => {
       "href",
       `/editor/${testId(60)}`,
     );
-    expect(useUiStore.getState().commandOverride).toBe("cssthema import --local");
+    expect(useUiStore.getState().commandOverride).toBe("lookforge import --local");
   });
 
   it("selecteert importeerbare bestanden (alles, per rij, kop-vakje)", async () => {
@@ -345,7 +345,7 @@ describe("Import: uploaden", () => {
       "aria-selected",
       "true",
     );
-    expect(useUiStore.getState().commandOverride).toBe("cssthema import --upload");
+    expect(useUiStore.getState().commandOverride).toBe("lookforge import --upload");
   });
 
   it("toont gekozen bestanden met soort en problemen", () => {
@@ -706,7 +706,7 @@ describe("Import: scripts uploaden", () => {
     expect(
       screen.getByText("In plaats van de bestandsnaam; wordt de URL /<naam>.js."),
     ).toBeInTheDocument();
-    expect(useUiStore.getState().commandOverride).toBe("cssthema scripts upload 'Klok Widget.js'");
+    expect(useUiStore.getState().commandOverride).toBe("lookforge scripts upload 'Klok Widget.js'");
     expect(screen.getByText("→ /klok-widget.js")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Naam (optioneel)"), {

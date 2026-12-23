@@ -4,17 +4,17 @@ import { routeCommand } from "@/app/shell-command";
 
 describe("routeCommand()", () => {
   it.each([
-    ["/", "cssthema dashboard"],
-    ["", "cssthema dashboard"],
-    ["/themes", "cssthema themes"],
-    ["/themes/", "cssthema themes"],
-    ["/palettes", "cssthema palettes"],
-    ["/import", "cssthema import"],
-    ["/editor/proxmox", "cssthema edit proxmox"],
-    ["/editor/proxmox/versions", "cssthema versions proxmox"],
-    ["/services/proxmox", "cssthema services proxmox"],
-    ["/editor/caf%C3%A9", "cssthema edit café"],
-    ["/editor/%E0%A4%A", "cssthema edit %E0%A4%A"],
+    ["/", "lookforge dashboard"],
+    ["", "lookforge dashboard"],
+    ["/themes", "lookforge themes"],
+    ["/themes/", "lookforge themes"],
+    ["/palettes", "lookforge palettes"],
+    ["/import", "lookforge import"],
+    ["/editor/proxmox", "lookforge edit proxmox"],
+    ["/editor/proxmox/versions", "lookforge versions proxmox"],
+    ["/services/proxmox", "lookforge services proxmox"],
+    ["/editor/caf%C3%A9", "lookforge edit café"],
+    ["/editor/%E0%A4%A", "lookforge edit %E0%A4%A"],
   ])("%s → %s", (path, command) => {
     expect(routeCommand(path)).toBe(command);
   });

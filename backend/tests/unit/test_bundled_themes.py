@@ -47,6 +47,9 @@ def test_standard_set_leaves_out_own_pages_and_untested_themes() -> None:
     assert "alg-www" in patterns and "eigen-*" in patterns
     assert not bundled_themes.is_bundled("alg-www", "", patterns)
     assert not bundled_themes.is_bundled("eigen-var-nord", "", patterns)
+    assert not bundled_themes.is_bundled("alg-vaultx", "", patterns)
+    assert not bundled_themes.is_bundled("hs-vaultx", "", patterns)
+    assert bundled_themes.is_bundled("alg-vaultwarden", "", patterns)
     assert not bundled_themes.is_bundled("alg-x", "/* rules are NOT tested when signed in */", [])
     assert not bundled_themes.is_bundled("alg-x", "/* ... zijn NIET getest op ... */", [])
     assert bundled_themes.is_bundled("alg-kern", "/* tested */", patterns)

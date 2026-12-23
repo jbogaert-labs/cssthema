@@ -255,7 +255,7 @@ export function EditorPage() {
   const [overlayExplorerFor, setOverlayExplorerFor] = useState<string | null>(null);
   const conflictOpen = conflict !== null && conflict !== dismissedConflict;
 
-  useShellCommand(theme?.slug ? `cssthema edit ${theme.slug}` : null);
+  useShellCommand(theme?.slug ? `lookforge edit ${theme.slug}` : null);
   useDocumentTitle(theme?.name ? `${theme.name} · ${t("editor.title")}` : t("editor.title"));
 
   // Tab openen of bijwerken (naam/slug) zodra het thema geladen is. Tabs die boven het

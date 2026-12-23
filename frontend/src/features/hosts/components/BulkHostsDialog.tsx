@@ -77,7 +77,7 @@ function BulkHostsContent({
       busy={busy}
       formId={formId}
       initialFocus={choiceRef}
-      command="cssthema hosts bulk"
+      command="lookforge hosts bulk"
       title={t("hosts.bulkTitle")}
       description={t("hosts.bulkDescription")}
       submitLabel={busy ? t("hosts.bulkSubmitting") : t("hosts.bulkSubmit")}

@@ -1,7 +1,7 @@
 """Aanmelden via Authentik (OIDC, authorization code + PKCE) voor AUTH_MODE=oidc.
 
 Verloop: `/auth/oidc/start` stuurt de browser naar Authentik met state + code_challenge;
-Authentik stuurt hem terug naar `/auth/oidc/callback` met een code. Die ruilt cssthema zelf
+Authentik stuurt hem terug naar `/auth/oidc/callback` met een code. Die ruilt LookForge zelf
 (server naar server, met client secret en code_verifier) in voor een access token, en daarmee
 haalt het de gebruiker op bij het userinfo-endpoint (sub, e-mail, naam, groepen).
 
@@ -124,7 +124,7 @@ async def logout_url(settings: Settings, http: httpx.AsyncClient) -> str | None:
     """Waar de browser na het afmelden heen moet om ook bij Authentik af te melden (R3-6).
 
     None als dat uit staat of de provider geen end-session-endpoint heeft. Mislukt de
-    configuratie ophalen, dan ook None: afmelden bij cssthema mag daar nooit op wachten.
+    configuratie ophalen, dan ook None: afmelden bij LookForge mag daar nooit op wachten.
     """
     if not settings.sso_enabled or not settings.oidc_logout_at_provider:
         return None
@@ -217,7 +217,7 @@ async def login(
     linked = await session.scalar(select(User).where(User.sso_subject == subject))
     if linked is not None:
         # Een lokaal account dat de gebruiker zelf koppelde (S4): rol, naam en e-mail blijven
-        # zoals in cssthema ingesteld; Authentik is hier alleen een extra manier om binnen te komen.
+        # zoals in LookForge ingesteld; Authentik is hier alleen een extra manier van aanmelden.
         if not linked.is_active:
             raise OidcError("uitgeschakeld", f"Account {linked.display_name} is uitgeschakeld")
         linked.last_login_at = datetime.now(UTC)

@@ -1,4 +1,4 @@
-# cssthema — frontend
+# LookForge — frontend
 
 [English](README.md)
 

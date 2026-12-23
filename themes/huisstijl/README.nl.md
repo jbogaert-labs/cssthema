@@ -32,8 +32,8 @@ meer (de knop haalt `huisstijl` en `hs-*` eerst weg en zet ze dan op hun plaats)
 **Alle hosts uit NPM:** *Hosts* → **Uit NPM**: log in met je NPM-account (adres van de beheerpagina,
 e-mail, wachtwoord, dan de code uit je authenticator-app). Je ziet elke proxy host met of de
 cssthema-regel erin staat (*regel*, *oude regel*, *geen regel*). Met **Huisstijl-droge run met deze
-hosts** neemt de knop ook die hosts mee: zo krijgt bv. een Jellyfin die nog nergens in cssthema
-stond meteen een koppeling. Alleen lezen: in NPM verandert niets, en cssthema bewaart je
+hosts** neemt de knop ook die hosts mee: zo krijgt bv. een Jellyfin die nog nergens in LookForge
+stond meteen een koppeling. Alleen lezen: in NPM verandert niets, en LookForge bewaart je
 wachtwoord, code en token niet (ook niet in de logs).
 
 Wat de knop doet (`backend/src/cssthema/domain/huisstijl.py`):

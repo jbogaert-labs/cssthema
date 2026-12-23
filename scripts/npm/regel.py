@@ -1,7 +1,7 @@
 """Zet de cssthema-regel in de Advanced-config van je proxy hosts in Nginx Proxy Manager.
 
 Per proxy host haalt het de oude thema-regels op server-niveau weg (`sub_filter` met links naar
-je CSS-domein, cssthema, /alg-thema/ of $host, `sub_filter_once`,
+je CSS-domein, LookForge, /alg-thema/ of $host, `sub_filter_once`,
 `proxy_set_header Accept-Encoding ""`, een oude `location ^~ /alg-thema/` en een eerder blok
 `# cssthema` ... `# /cssthema`) en zet het er de ene regel voor alle hosts voor in de plaats.
 Apps met een `location ^~ /alg-thema/` of met links naar /alg-thema/ (CSP) krijgen de variant
@@ -16,7 +16,7 @@ Gebruik (zie README.md):
 
 Met `--per-app --cssthema http://IP-VAN-CSSTHEMA` krijgt elke host in de plaats van de regel
 met $host een vast blok met een link per thema en script van zijn koppeling (pagina Hosts, of
-`*`), zoals de knop "NPM-config" het toont. Vraagt cssthema een login, download dan het
+`*`), zoals de knop "NPM-config" het toont. Vraagt LookForge een login, download dan het
 bestand met de knop "Koppelingen voor regel.py" en geef het mee met `--koppelingen`.
 
 Nodig: Python 3.9+, verder niets.
@@ -45,7 +45,7 @@ MARKER_BEGIN = "# cssthema"
 MARKER_EINDE = "# /cssthema"
 EIGEN_PREFIX = "/alg-thema"
 
-# Zelfde tekst als in cssthema (backend/src/cssthema/domain/hosts.py): Accept-Encoding leeg,
+# Zelfde tekst als in LookForge (backend/src/cssthema/domain/hosts.py): Accept-Encoding leeg,
 # alleen voor HTML-navigaties. `proxy_set_header` op server-niveau erft de `location /` van
 # NPM niet; `more_set_input_headers` (headers-more, zit in OpenResty) wel.
 _ACCEPT_ENCODING = (
@@ -56,7 +56,7 @@ _ACCEPT_ENCODING = (
 
 
 def regel_blok(basis: str, *, eigen_domein: bool = False, met_script: bool = False) -> str:
-    """Het blok voor Advanced, letterlijk zoals cssthema het toont (snippet() en
+    """Het blok voor Advanced, letterlijk zoals LookForge het toont (snippet() en
     snippet_own_domain() in de backend). De hoofdregel heeft altijd het script; via het eigen
     domein alleen met `met_script`, zodat een wachtwoordkluis nooit cssthema-JavaScript krijgt.
     """
@@ -172,7 +172,7 @@ def _eigen_location(basis: str) -> str:
         f"location ^~ {EIGEN_PREFIX}/ {{\n"
         "    limit_except GET HEAD { deny all; }\n"
         # Alleen de publieke bestanden (CSS, scripts, fonts, afbeeldingen); nooit de api, de
-        # health-checks of het dashboard van cssthema via het domein van de app.
+        # health-checks of het dashboard van LookForge via het domein van de app.
         '    if ($uri !~ "\\.(css|js|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|avif|ico)$") '
         "{ return 404; }\n"
         '    if ($uri ~ "^/alg-thema/(api|assets|kloon)/") { return 404; }\n'
@@ -199,7 +199,7 @@ class Koppeling:
 
 @dataclass
 class Koppelingen:
-    """Wat cssthema per host laadt (GET /api/v1/hosts/npm-config/overview)."""
+    """Wat LookForge per host laadt (GET /api/v1/hosts/npm-config/overview)."""
 
     hosts: dict[str, Koppeling]
     standaard: Koppeling | None
@@ -228,7 +228,7 @@ def koppelingen_lezen(data: Any) -> Koppelingen:
         )
 
     if not isinstance(data, dict) or "hosts" not in data:
-        raise ValueError("geen overzicht van cssthema (verwacht: hosts en default)")
+        raise ValueError("geen overzicht van LookForge (verwacht: hosts en default)")
     hosts = {str(h["hostname"]).lower(): een(h, str(h["hostname"])) for h in data["hosts"]}
     standaard = een(data["default"], "*") if data.get("default") else None
     return Koppelingen(hosts, standaard)
@@ -239,7 +239,7 @@ def koppelingen_ophalen(cssthema: str | None, bestand: Path | None) -> Koppeling
         try:
             return koppelingen_lezen(json.loads(bestand.read_text(encoding="utf-8")))
         except (OSError, ValueError, KeyError, TypeError) as e:
-            sys.exit(f"{bestand} is geen koppelingen-bestand van cssthema ({e}).")
+            sys.exit(f"{bestand} is geen koppelingen-bestand van LookForge ({e}).")
     url = f"{(cssthema or '').rstrip('/')}/api/v1/hosts/npm-config/overview"
     try:
         return koppelingen_lezen(_http_json(url))
@@ -379,7 +379,7 @@ def _host_en_pad(url: str) -> tuple[str, str]:
 
 
 def is_oude_link(url: str, oude_hosts: set[str]) -> bool:
-    """Een link uit een oude thema-regel: naar het CSS-domein, cssthema, /alg-thema/ of $host."""
+    """Een link uit een oude thema-regel: naar het CSS-domein, LookForge, /alg-thema/ of $host."""
     if "$host" in url or "$ct_host" in url or "cssthema" in url.lower():
         return True
     netloc, pad = _host_en_pad(url)
@@ -433,7 +433,7 @@ def nieuwe_config(
     """Haalt de oude thema-regels op server-niveau weg en zet het blok ervoor in de plaats.
 
     Al de rest (andere directives, locations, Authentik, commentaar) blijft letterlijk staan.
-    Een host met een eigen `sub_filter` die niet van cssthema is, of met `sub_filter` binnen een
+    Een host met een eigen `sub_filter` die niet van LookForge is, of met `sub_filter` binnen een
     eigen `location /`, krijgt `nieuw=None`: daar kan het script niet veilig kiezen.
     """
     r = _nieuwe_config(oud, basis, oude_hosts, met_script=met_script, per_app=per_app)
@@ -766,9 +766,9 @@ def plan_maken(hosts: list[dict[str, Any]], args: argparse.Namespace) -> list[Pl
                     per_app = (namen[0], k) if k and k.aan else None
                 if koppelingen is not None and per_app is None:
                     p.reden = (
-                        "geen koppeling in cssthema (ook geen *)"
+                        "geen koppeling in LookForge (ook geen *)"
                         if k is None
-                        else f"koppeling {k.bron} staat uit in cssthema"
+                        else f"koppeling {k.bron} staat uit in LookForge"
                     )
                     plannen.append(p)
                     continue
@@ -837,7 +837,7 @@ def plan_tonen(plannen: list[Plan]) -> None:
     gaten = [p for p in plannen if p.ontbreekt]
     if gaten:
         print(
-            f"\nLet op: links naar thema's of scripts die niet op cssthema staan "
+            f"\nLet op: links naar thema's of scripts die niet op LookForge staan "
             f"({aantal_hosts(len(gaten))}). Die links geven 404: publiceer ze, of haal ze weg "
             "op de pagina Hosts en draai dit opnieuw."
         )
@@ -847,7 +847,7 @@ def plan_tonen(plannen: list[Plan]) -> None:
 
 
 def hosts_conf_schrijven(pad: Path, plannen: list[Plan]) -> int:
-    """De oude links per host, als `# host` + `sub_filter`, voor Hosts > Importeren in cssthema."""
+    """De oude links per host, als `# host` + `sub_filter`, voor Hosts > Importeren in LookForge."""
     regels = [
         f"# Oude thema-links uit NPM ({datetime.now():%Y-%m-%d %H:%M}), voor Hosts > Importeren\n"
     ]
@@ -899,7 +899,7 @@ def zetten_en_controleren(npm: Npm, host_id: int, advanced: str) -> str:
 
 
 def basis_controleren(basis: str) -> str:
-    """Kijkt of `basis` al cssthema is en de koppeling `*` heeft; geeft "" of wat er mis is.
+    """Kijkt of `basis` al LookForge is en de koppeling `*` heeft; geeft "" of wat er mis is.
 
     Wijst het CSS-domein nog naar de oude server, dan laadt elke app na de regel een
     /host/...css die daar niet bestaat: alle thema's weg, terwijl NPM de hosts Online meldt.
@@ -1007,8 +1007,8 @@ def main() -> None:
         "--npm", required=True, help="adres van de NPM-beheerpagina, bv. http://192.0.2.10:81"
     )
     p.add_argument("--npm-gebruiker", help="e-mailadres voor NPM (anders gevraagd)")
-    p.add_argument("--basis", help="PUBLIC_BASE_URL van cssthema, bv. https://css.example.com")
-    p.add_argument("--dashboard", help="DASHBOARD_HOST van cssthema, bv. cssthema.example.com")
+    p.add_argument("--basis", help="PUBLIC_BASE_URL van LookForge, bv. https://css.example.com")
+    p.add_argument("--dashboard", help="DASHBOARD_HOST van LookForge, bv. cssthema.example.com")
     p.add_argument(
         "--uitsluiten", help="hosts waarvan de naam dit bevat niet aanraken (komma-gescheiden)"
     )
@@ -1052,9 +1052,13 @@ def main() -> None:
         if not args.basis or not re.fullmatch(
             r"https?://[A-Za-z0-9.:\[\]-]+(/[A-Za-z0-9._~/-]*)?", args.basis
         ):
-            p.error("geef --basis met de PUBLIC_BASE_URL van cssthema, bv. https://css.example.com")
+            p.error(
+                "geef --basis met de PUBLIC_BASE_URL van LookForge, bv. https://css.example.com"
+            )
         if not lijst(args.dashboard):
-            p.error("geef --dashboard met de DASHBOARD_HOST van cssthema, bv. cssthema.example.com")
+            p.error(
+                "geef --dashboard met de DASHBOARD_HOST van LookForge, bv. cssthema.example.com"
+            )
         args.basis = args.basis.rstrip("/")
         if args.backup and args.backup.exists():
             p.error(f"{args.backup} bestaat al")
@@ -1081,7 +1085,7 @@ def main() -> None:
         sys.exit(f"Geen proxy host met domeinnaam {args.host}.")
     print(f"NPM {base}: {aantal_hosts(len(hosts), 'proxy host')}, {len(plannen)} bekeken")
     if args.met_script:
-        print("Let op: --met-script geeft ook apps via het eigen domein cssthema-JavaScript.")
+        print("Let op: --met-script geeft ook apps via het eigen domein LookForge-JavaScript.")
     if args.hosts_conf:
         aantal = hosts_conf_schrijven(args.hosts_conf, plannen)
         print(f"Oude links van {aantal_hosts(aantal)} in {args.hosts_conf} (naslag, zie de README)")
@@ -1092,7 +1096,7 @@ def main() -> None:
         if probleem:
             print(f"\nLet op: {probleem}.")
             print(
-                f"Zet de regel pas als {args.basis} cssthema is (zie de README), "
+                f"Zet de regel pas als {args.basis} LookForge is (zie de README), "
                 "anders verliezen de apps hun thema."
             )
     if not args.toepassen:

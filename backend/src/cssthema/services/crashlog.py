@@ -1,6 +1,6 @@
 """Crashlog (Beheer > Over & updates): fouten van api en worker, om een bug te melden.
 
-Elke fout die cssthema logt (niveau ERROR, met traceback) komt als één JSON-regel in
+Elke fout die LookForge logt (niveau ERROR, met traceback) komt als één JSON-regel in
 `<STORAGE_DIR>/crashlog/<host>-<rol>.jsonl`, met dezelfde maskering van geheimen als de gewone
 logs (`cssthema.logging`). Niets verlaat de server: de beheerder bekijkt de fouten, exporteert ze
 als bestand en hangt dat aan een bugmelding op GitHub.

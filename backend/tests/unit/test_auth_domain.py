@@ -25,6 +25,12 @@ def test_totp_rfc6238_vector() -> None:
     assert totp.verify(secret, "287082", last_step=step, now=59) is None
 
 
+def test_totp_uri_names_the_app() -> None:
+    uri = totp.provisioning_uri("JBSWY3DPEHPK3PXP", "kim@example.be")
+    assert uri.startswith("otpauth://totp/LookForge")
+    assert "issuer=LookForge" in uri
+
+
 def test_session_token() -> None:
     user_id = uuid.uuid4()
     token = session_token.issue("s", user_id, 3, 60)

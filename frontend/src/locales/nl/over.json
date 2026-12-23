@@ -37,7 +37,7 @@
   "cfWarn": "De zelfupdate is geblokkeerd. Een update hier overschrijft ClusterForge bij de volgende Toepassen, en de nodes lopen dan niet meer gelijk. Werk bij via ClusterForge:",
   "cfStep1": "Open ClusterForge › Clusters › je cluster cssthema.",
   "cfStep2": "Klik op de kaart Specificatie op Wijzigen….",
-  "cfStep3": "Zet “Versie van cssthema” op de exacte commit hieronder (nooit latest of main):",
+  "cfStep3": "Zet “LookForge version” op de exacte commit hieronder (nooit latest of main):",
   "cfStep4": "Klik op Plan bekijken, controleer het plan en klik op Toepassen.",
   "cfStep5": "ClusterForge maakt op elke node eerst een back-up en bouwt en herstart één node tegelijk. Een extra herstart is niet nodig. Laad daarna deze pagina opnieuw (Ctrl+F5) en controleer de versie.",
   "cfTag": "Release",

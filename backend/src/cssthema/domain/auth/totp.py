@@ -51,7 +51,7 @@ def verify(
     return None
 
 
-def provisioning_uri(secret: str, account: str, issuer: str = "cssthema") -> str:
+def provisioning_uri(secret: str, account: str, issuer: str = "LookForge") -> str:
     label = quote(f"{issuer}:{account}")
     query = urlencode(
         {"secret": secret, "issuer": issuer, "digits": DIGITS, "period": STEP_SECONDS}

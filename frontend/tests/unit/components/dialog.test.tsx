@@ -15,7 +15,7 @@ function Harness({ dismissible = true, onClose }: { dismissible?: boolean; onClo
           setOpen(false);
         }}
         title="Publiceer proxmox"
-        command="cssthema publish proxmox"
+        command="lookforge publish proxmox"
         description="Nieuwe versie v8"
         dismissible={dismissible}
         footer={<Button>Publiceer v8</Button>}
@@ -45,7 +45,7 @@ describe("Dialog", () => {
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAccessibleName("Publiceer proxmox");
     expect(dialog).toHaveAccessibleDescription("Nieuwe versie v8");
-    expect(screen.getByText("root@cssthema:~# cssthema publish proxmox")).toBeInTheDocument();
+    expect(screen.getByText("root@lookforge:~# lookforge publish proxmox")).toBeInTheDocument();
     // via een portal in <body>, buiten de app
     expect(dialog.closest("[data-dialog-overlay]")?.parentElement).toBe(document.body);
   });

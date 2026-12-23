@@ -535,6 +535,11 @@ describe("ServicesPage", () => {
     expect(await screen.findByText("Nog geen services")).toBeInTheDocument();
     const help = document.querySelector<HTMLElement>("[data-capture-help]");
     expect(help).toHaveTextContent("python vastleggen.py alles");
+    // Het script zit niet in de images: zonder deze link weet een nieuwe gebruiker niet waar het is.
+    expect(screen.getByRole("link", { name: /vastleggen\.py downloaden/ })).toHaveAttribute(
+      "href",
+      "https://github.com/jbogaert-labs/cssthema/tree/main/scripts/capture",
+    );
     expect(help).toHaveTextContent("vastgelegd-deel1.zip");
     expect(screen.getByText("0 services")).toBeInTheDocument();
     expect(screen.queryByText("Hoe maak ik zo'n zip?")).not.toBeInTheDocument();

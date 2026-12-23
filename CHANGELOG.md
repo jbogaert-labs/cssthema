@@ -118,9 +118,22 @@ a new major version. Release notes of each version are the section below with it
   only release their own lock.
 - Errors from the proxy in front of the API (such as 413 Request Entity Too Large) are shown
   as a translated message.
+- The name LookForge replaces cssthema where it was still visible: the installers, *About and
+  updates* (*LookForge version*), the documentation, the screenshots and the name in the
+  authenticator app (existing two-factor codes keep working). The repository, images, paths,
+  services, environment variables, commands and API keep the name `cssthema`.
+- New documentation section *Docker Compose by hand*: the complete steps for an install without
+  the install script, including the theme scripts, the secrets and the first account.
+- *Services* links to the script that captures pages, and the texts on *Hosts*, *Services* and
+  *Notifications* no longer assume other apps.
+- The standard set no longer contains two themes for one specific app (`alg-vaultx`,
+  `hs-vaultx`). Installs that already have them keep them.
 
 ### Fixed
 
+- The settings of the theme set are read-only for Editors, because only an Admin can save them.
+- The role on *Users* is readable on a phone.
+- The install script no longer asks to choose a password again after an update.
 - Huisstijl always plans the `*` binding first, also when no host has one yet.
 - A palette without colors no longer keeps its theme marked as changed after publishing.
 - A one-time ntfy report that could not be sent is closed after a day.

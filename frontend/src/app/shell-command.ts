@@ -10,23 +10,23 @@ function decode(segment: string): string {
 }
 
 /**
- * Commando in de terminalbalk voor een route: `/` → `cssthema dashboard`, `/themes` →
- * `cssthema themes`, `/editor/<id>` → `cssthema edit <id>`, `/editor/<id>/versions` →
- * `cssthema versions <id>`, anders `cssthema <segmenten…>`.
+ * Commando in de terminalbalk voor een route: `/` → `lookforge dashboard`, `/themes` →
+ * `lookforge themes`, `/editor/<id>` → `lookforge edit <id>`, `/editor/<id>/versions` →
+ * `lookforge versions <id>`, anders `lookforge <segmenten…>`.
  */
 export function routeCommand(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean).map(decode);
   const [first, second, third] = segments;
-  if (!first) return "cssthema dashboard";
+  if (!first) return "lookforge dashboard";
   if (first === "editor" && second) {
-    return third === "versions" ? `cssthema versions ${second}` : `cssthema edit ${second}`;
+    return third === "versions" ? `lookforge versions ${second}` : `lookforge edit ${second}`;
   }
-  return `cssthema ${segments.join(" ")}`;
+  return `lookforge ${segments.join(" ")}`;
 }
 
 /**
  * Laat een pagina het commando in de terminalbalk overschrijven zolang ze gemount is,
- * bv. `useShellCommand(theme && \`cssthema edit ${theme.slug}\`)` zodra de slug bekend is.
+ * bv. `useShellCommand(theme && \`lookforge edit ${theme.slug}\`)` zodra de slug bekend is.
  */
 export function useShellCommand(command: string | null | undefined | false): void {
   const setCommandOverride = useUiStore((state) => state.setCommandOverride);

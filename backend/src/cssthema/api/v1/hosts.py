@@ -237,7 +237,7 @@ async def huisstijl(data: HuisstijlRequest, ctx: Ctx) -> HuisstijlPlan:
     response_model=list[RepoThemeUpdate],
     operation_id="hosts_huisstijl_updates",
     summary="Thema's uit de repo die anders zijn dan hun live versie",
-    description="Na een update van cssthema kan `themes/` nieuwere app-thema's hebben dan de "
+    description="Na een update van LookForge kan `themes/` nieuwere app-thema's hebben dan de "
     "versie op de server (een bestaand thema blijft staan). Deze lijst toont ze; "
     "`POST` publiceert de repo-versie als nieuwe versie.",
 )

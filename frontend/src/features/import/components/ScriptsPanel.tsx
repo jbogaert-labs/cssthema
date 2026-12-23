@@ -345,7 +345,7 @@ export function ScriptsPanel() {
       <ConfirmDialog
         open={pendingDelete !== null}
         tone="danger"
-        command={`cssthema scripts rm ${pendingDelete?.name ?? ""}`}
+        command={`lookforge scripts rm ${pendingDelete?.name ?? ""}`}
         title={t("import.deleteScriptTitle", { file: pendingDelete?.filename ?? "" })}
         confirmLabel={`⚡ ${t("import.deleteScriptConfirm")}`}
         onConfirm={() => void confirmDelete()}

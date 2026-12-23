@@ -1022,7 +1022,7 @@ export function PreviewPane({
         onClose={() => setUploadOpen(false)}
         size="md"
         title={t("editor.previewImportTitle")}
-        command="cssthema pages upload"
+        command="lookforge pages upload"
       >
         <div className="flex flex-col gap-4">
           {importerOn && (

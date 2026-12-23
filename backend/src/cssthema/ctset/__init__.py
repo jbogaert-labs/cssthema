@@ -1,11 +1,11 @@
 """Gedeelde themaset (plugin `themaset`): ct-tokens en ct-thema's voor alle eigen apps.
 
-cssthema is de bron. Onder `/ct/` staan:
+LookForge is de bron. Onder `/ct/` staan:
 
 - `ct-tokens.css`: het schema (9 cssthema-kleuren + info, afgeleide tokens, achtergrond,
   glas, lettertypes, vorm en beweging), met de waarden van "donker";
 - `ct-themas.css`: de 6 ingebouwde thema's (auto, donker, licht, hoog-contrast, wolk,
-  terminal) en daarna elk palet van cssthema als extra thema;
+  terminal) en daarna elk palet van LookForge als extra thema;
 - `themas/<slug>.css` en `themas/index.json`: hetzelfde per thema, plus de lijst;
 - `ct-base.css`: optionele `.ct-*`-klassen voor nieuwe schermen;
 - `demo.html` (+ `demo.css`, `demo.js`): een voorbeeldapp met themakiezer, om de set te proberen;
@@ -236,7 +236,7 @@ def palette_theme(slug: str, name: str, tokens: Mapping[str, Any]) -> CtTheme | 
     return CtTheme(
         slug=palette_slug(slug),
         label=name,
-        description="Palet uit cssthema.",
+        description="Palet uit LookForge.",
         scheme=scheme,
         source="palet",
         tokens=out,
@@ -277,7 +277,7 @@ def themes_css(themes: Sequence[CtTheme]) -> str:
     parts = [_read("ct-themas.css")]
     extra = [theme for theme in themes if theme.source == "palet"]
     if extra:
-        parts.append("\n/* Paletten uit cssthema, als extra ct-thema */\n")
+        parts.append("\n/* Paletten uit LookForge, als extra ct-thema */\n")
         for theme in extra:
             parts.append(_block(f':root[data-ct-thema="{theme.slug}"]', theme, theme.tokens))
     return "".join(parts)

@@ -1116,7 +1116,7 @@ export interface paths {
         };
         /**
          * Themes from the repository that differ from their live version
-         * @description After an update of cssthema, `themes/` can hold newer app themes than the version on the server (an existing theme stays). This list shows them; `POST` publishes the repository version as a new version.
+         * @description After an update of LookForge, `themes/` can hold newer app themes than the version on the server (an existing theme stays). This list shows them; `POST` publishes the repository version as a new version.
          */
         get: operations["hosts_huisstijl_updates"];
         put?: never;
@@ -2379,7 +2379,7 @@ export interface components {
              * @default false
              */
             version_changed: boolean;
-            /** @description On a version change, cssthema wrote the automatic block into the draft of the themes of this service right away (nothing published). Empty when there was no previous version to compare with. */
+            /** @description On a version change, LookForge wrote the automatic block into the draft of the themes of this service right away (nothing published). Empty when there was no previous version to compare with. */
             version_proposal?: components["schemas"]["VersionProposal"] | null;
         };
         /**
@@ -4474,7 +4474,7 @@ export interface components {
             forward: string;
             /**
              * Rule
-             * @description `active`: the cssthema rule is in it; `outdated`: the rule with `$host` from before the host name check, copy it again; `old`: an own sub_filter to .css/.js (old way); `none`: no rule.
+             * @description `active`: the LookForge rule is in it; `outdated`: the rule with `$host` from before the host name check, copy it again; `old`: an own sub_filter to .css/.js (old way); `none`: no rule.
              * @enum {string}
              */
             rule: "active" | "outdated" | "old" | "none";
@@ -6278,7 +6278,7 @@ export interface components {
             to_version: string;
             /**
              * Changed At
-             * @description When cssthema saw the change.
+             * @description When LookForge saw the change.
              */
             changed_at: string | null;
         };

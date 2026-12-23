@@ -1,5 +1,5 @@
 [Unit]
-Description=cssthema api (FastAPI)
+Description=LookForge api (FastAPI)
 Documentation=https://docs.jbogaert.be/cssthema/install/#debian-13-without-docker
 After=network-online.target postgresql.service redis-server.service valkey-server.service
 Wants=network-online.target cssthema-worker.service

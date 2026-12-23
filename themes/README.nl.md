@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Deze map bevat de thema's die cssthema op css.example.com serveert. Upload ze via het dashboard
+Deze map bevat de thema's die LookForge op css.example.com serveert. Upload ze via het dashboard
 (*Import* > *Uploaden*, een zip van de map mag ook) en kies daarbij:
 
 - *Publiceren*: **Ja, publiceren**. Met *Standaard* wordt een `.css` alleen een draft, en een draft
@@ -21,7 +21,7 @@ kleuren, scripts (JS) voegen de effecten toe.
 | `modules/alg-*.css` | `algemeen.css` in stukken, zodat een app alleen laadt wat hij nodig heeft (30 tot 130 KB, meestal ca. 50 KB, in plaats van 470 KB). |
 | `varianten/alg-var-*.css` | 47 donkere kleurvarianten (Nord, Dracula, Catppuccin, Gruvbox, Oceaan, Tokyo Night, Solarized, One Dark, Monokai, Rosé Pine, Everforest, Kanagawa, Ayu, GitHub, Material, Night Owl, Palenight, Horizon, Cobalt2, Zenburn, Oxocarbon, Poimandres, Flexoki, Synthwave, Cyberpunk, Matrix, Amber, Bos, Zonsondergang, Sakura, Vulkaan, Amethist, IJs, OLED, Kosmos, Noorderlicht, Kerst, Woestijn, Storm, Koffie, Middernacht, Koraal, Robijn, Limoen, Printplaat, Halloween, Wolk): alleen de `--alg-*`-tokens. Wolk (`alg-var-wolk`, een gloeiende wolk boven een netwerkbol) is met de hand geschreven; de rest komt uit `scripts/themes/varianten.py`. `alg-var-auto` is licht als het toestel op licht staat (anders donker), `alg-var-licht` is altijd licht; ze maken ook de huisstijl licht. |
 | `huisstijl/` | De huisstijl (stijl van de homepage): basis `huisstijl.css` plus `hs-<app>.css` voor Proxmox, PBS, OPNsense, Authentik, NPM, Uptime Kuma, Vault-X, media en ClusterForge. Op alle hosts zetten met de knop *Huisstijl op alle hosts* op de pagina *Hosts*; uitleg in [huisstijl/README.nl.md](huisstijl/README.nl.md). |
-| `eigen/` | Eigen thema's voor eigen apps (Vault-X, ClusterForge, media, Lokale AI, ModLab, pentest), met dezelfde paletten als `eigen-var-*` in `eigen/varianten/`: op zichzelf, zonder `algemeen.css`, met `eigen-gloed.js` en `algemeen.js` als JS-overlay; uitleg in [eigen/README.nl.md](eigen/README.nl.md). |
+| `eigen/` | Eigen thema's voor eigen apps (Vault-X, ClusterForge, HomeCloud-X, HomeNeuron, ModLab, LabStrike), met dezelfde paletten als `eigen-var-*` in `eigen/varianten/`: op zichzelf, zonder `algemeen.css`, met `eigen-gloed.js` en `algemeen.js` als JS-overlay; uitleg in [eigen/README.nl.md](eigen/README.nl.md). |
 | `effecten/eff-*.js` | 24 JS-effecten die de muis volgen (sneeuw, sterren, matrix-regen, vuurvliegjes, bubbels, bloesem, noorderlicht, synthwave-raster, zeshoeken, vonken, regen, cursorspoor, kantelende kaarten, zoeklicht, vuurwerk, vissen, golven, printplaat-sporen, radar, stroming, mist, kompasnaalden, de bewegende laag van Wolk, wintersneeuw die op kaarten blijft liggen), elk een eigen script, naast het netwerk; uitleg in [effecten/README.nl.md](effecten/README.nl.md). |
 | `hosts-modules.conf` | Per host de lichte stapel modules, om te importeren op de pagina *Hosts*. |
 
@@ -69,7 +69,7 @@ more_set_input_headers "Accept-Encoding: $ct_ae";
 Weigert een app stylesheets van een ander domein (CSP met `style-src 'self'`, bv. Vaultwarden,
 qBittorrent, Pi-hole), gebruik dan in die proxy host de variant via het eigen domein. Die geeft de
 themabestanden door onder `/alg-thema/`, alleen GET en zonder cookies, en standaard **zonder
-script**: zo krijgt een wachtwoordkluis nooit JavaScript van cssthema op haar eigen domein.
+script**: zo krijgt een wachtwoordkluis nooit JavaScript van LookForge op haar eigen domein.
 
 ```nginx
 # cssthema: zelfde regel in elke proxy host (eigen domein, alleen CSS)
@@ -110,7 +110,7 @@ wachtwoordkluis of een andere app waar je geheimen intypt.
 | Authentik (`authentik.example.com`) en de beheerpagina's van NPM (`nginx.example.com`, `nginx01.example.com`) | de login van al je apps en het beheer van alle hosts; zet ze in `EXCLUDED_HOSTS` |
 | `allow.example.com`, `aiverslag.example.com` | tekenen hun eigen netwerk en hebben hun eigen stijl; krijgen ze de regel toch, zet hun koppeling op *Hosts* uit |
 
-Voor het dashboard, de host van `PUBLIC_BASE_URL` en `EXCLUDED_HOSTS` geeft cssthema ook zelf een
+Voor het dashboard, de host van `PUBLIC_BASE_URL` en `EXCLUDED_HOSTS` geeft LookForge ook zelf een
 lege bundel (*staat uit*), ook als de regel er per ongeluk staat.
 
 ### De koppeling `*`

@@ -1,5 +1,5 @@
 [Unit]
-Description=cssthema back-up (database, css-files, configuratie)
+Description=LookForge back-up (database, css-files, configuratie)
 Documentation=https://docs.jbogaert.be/cssthema/install/#debian-13-without-docker
 After=postgresql.service
 

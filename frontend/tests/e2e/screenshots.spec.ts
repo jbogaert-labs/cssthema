@@ -10,7 +10,8 @@ import { expect, test } from "./support/fixtures";
  * Screenshots en de demo-GIF voor de README en de docs (`docs/assets/screenshots/`), met de
  * demodata van `cssthema-demo` (verzonnen diensten, thema's en hosts onder demo.example.com) en
  * in het Engels. De README gebruikt dashboard, themes, palettes, hosts en services (.png). Draait
- * alleen met `SCREENSHOTS=1 pnpm e2e tests/e2e/screenshots.spec.ts`; nooit met eigen data.
+ * alleen met `SCREENSHOTS=1 pnpm e2e tests/e2e/screenshots.spec.ts`; nooit met eigen data. Gebruik
+ * een lege database en een lege `test-results/`, anders staan resten van andere tests in beeld.
  * De GIF vraagt `ffmpeg` op het pad.
  */
 const OUT = resolve(import.meta.dirname, "../../../docs/assets/screenshots");
@@ -69,6 +70,12 @@ test.describe("README", () => {
       await page.screenshot({ path: `${OUT}/${name}.png` });
     };
 
+    // De standaard voor elke host: zo is de demo een ingerichte installatie.
+    const standard = await page.request.post("/api/v1/hosts", {
+      data: { hostname: "*", styles: ["demo-huisstijl"], scripts: [], enabled: true, note: null },
+    });
+    expect([201, 409]).toContain(standard.status());
+
     await page.goto("/");
     await expect(page.getByRole("main")).toBeVisible();
     await shot("dashboard");
@@ -101,7 +108,15 @@ test.describe("README", () => {
     await page.goto("/settings");
     await page.getByText("About & updates").click();
     await expect(page.getByTestId("over-version")).toBeVisible();
-    await page.getByTestId("over").scrollIntoViewIfNeeded();
+    await expect(page.getByText(/^Checked /)).toBeVisible();
+    // Eerst de balk weg: die schuift anders alles op na het scrollen.
+    await hideBanner(page);
+    await page.locator("summary", { hasText: "About & updates" }).evaluate((el) => {
+      window.scrollTo({
+        top: window.scrollY + el.getBoundingClientRect().top - 40,
+        behavior: "instant",
+      });
+    });
     await shot("about-updates");
   });
 });
@@ -124,17 +139,19 @@ test("demo-GIF", async ({ browser }) => {
     shots.push({ file, at: frame.metadata.timestamp ?? Date.now() / 1000 });
     void cdp.send("Page.screencastFrameAck", { sessionId: frame.sessionId }).catch(() => {});
   });
+  const pause = (ms = 1200) => page.waitForTimeout(ms);
+
+  // Pas opnemen als het dashboard er staat: het eerste beeld is wat de README toont.
+  await page.goto("/");
+  await hideBanner(page);
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.getByText("Nextcloud").first()).toBeVisible();
   await cdp.send("Page.startScreencast", {
     format: "jpeg",
     quality: 85,
     maxWidth: 1280,
     maxHeight: 720,
   });
-  const pause = (ms = 1200) => page.waitForTimeout(ms);
-
-  await page.goto("/");
-  await hideBanner(page);
-  await expect(page.getByRole("main")).toBeVisible();
   await pause(1500);
 
   await page.goto("/themes");

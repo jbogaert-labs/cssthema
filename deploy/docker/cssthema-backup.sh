@@ -256,7 +256,7 @@ restore() {
         fi
     done
     docker compose up -d --wait --wait-timeout 300 >/dev/null 2>&1 ||
-        die "restored, but cssthema did not become healthy; see: docker compose logs"
+        die "restored, but LookForge did not become healthy; see: docker compose logs"
     echo "Restored and started."
 }
 

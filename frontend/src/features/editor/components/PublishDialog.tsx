@@ -113,7 +113,7 @@ function PublishDialogContent({ onClose, theme, session, onPublished }: PublishD
       onClose={onClose}
       dismissible={!busy}
       size="md"
-      command={`cssthema publish ${theme.slug}`}
+      command={`lookforge publish ${theme.slug}`}
       title={t("editor.publishTitle", { slug: theme.slug })}
       footer={
         <>

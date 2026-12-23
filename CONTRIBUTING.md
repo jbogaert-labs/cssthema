@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping! A few rules keep cssthema easy to run and to review.
+Thanks for helping! A few rules keep LookForge easy to run and to review.
 
 - **One change per pull request**, with a short test list (at most five steps) in the
   description. The PR template shows the headings.

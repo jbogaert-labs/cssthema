@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-JS-effecten voor elke app achter cssthema, in de geest van het netwerk van `algemeen.js`: ze
+JS-effecten voor elke app achter LookForge, in de geest van het netwerk van `algemeen.js`: ze
 reageren op de muis (en op een klik of tik). Elk effect is een eigen script, los van de thema's:
 de CSS bepaalt de vorm en de kleuren, het script voegt de beweging toe. Het netwerk van
 `algemeen.js` blijft; een effect komt erbovenop.

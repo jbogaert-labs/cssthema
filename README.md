@@ -87,7 +87,7 @@ Without optional parts. With all plugins and real use, and on Windows (Docker De
 
 ## Other ways to install
 
-- **Docker Compose by hand**: download [`compose.yaml`](compose.yaml) and [`deploy/docker/env.example`](deploy/docker/env.example) (save it as `.env`), fill in the secrets, `docker compose up -d`. See [Installation](https://docs.jbogaert.be/cssthema/install/).
+- **Docker Compose by hand**: download [`compose.yaml`](compose.yaml) and [`deploy/docker/env.example`](deploy/docker/env.example) (save it as `.env`), fill in the secrets, start it and create your account. The exact commands: [Docker Compose by hand](https://docs.jbogaert.be/cssthema/install/#docker-compose-by-hand).
 - **High availability with ClusterForge**: install LookForge as an app on a 3-node ClusterForge cluster. See [ClusterForge](https://github.com/jbogaert-labs/clusterforge).
 
 ## Documentation

@@ -87,7 +87,8 @@ export default defineConfig({
               process.env.DATABASE_URL ??
               "postgresql+asyncpg://cssthema:cssthema@localhost:5432/cssthema",
             REDIS_URL: process.env.REDIS_URL ?? "redis://localhost:6379/0",
-            PUBLIC_BASE_URL: E2E.baseURL,
+            // Op de screenshots hoort een echt CSS-adres, niet de waarschuwing over localhost.
+            PUBLIC_BASE_URL: process.env.SCREENSHOTS ? "https://css.demo.example.com" : E2E.baseURL,
             CSS_FILES_DIR: E2E.cssFilesDir,
             STORAGE_DIR: E2E.storageDir,
             // Geen nginx voor de api: niets te verversen.

@@ -110,7 +110,7 @@ function NewThemeDialogContent({
       busy={busy}
       formId={formId}
       initialFocus={nameRef}
-      command="cssthema new"
+      command="lookforge new"
       title={t("themes.newTitle")}
       description={t("themes.newDescription")}
       submitLabel={busy ? t("themes.creating") : t("themes.create")}

@@ -1,5 +1,5 @@
 /**
- * cssthema kloon — het paneel van de bladwijzer.
+ * LookForge kloon — het paneel van de bladwijzer.
  *
  * Het dashboard (Services › Kloon met je browser) maakt de bladwijzer uit `pagina.js` en dit
  * bestand: `(function () { …pagina.js… …dit bestand… cssthemaBladwijzer({ … }); })()`. Klik je
@@ -10,11 +10,11 @@
  *   geeft de pagina door met `postMessage`, alleen aan de origin van het dashboard. Dat venster
  *   bewaart ze met jouw sessie; in de bladwijzer staat geen wachtwoord of API-key.
  * - **Downloaden**: een bestand `<host>-<pagina>.cssthema.json` voor Services › Webpagina
- *   uploaden. Altijd mogelijk, ook als de app geen venster naar cssthema toelaat
+ *   uploaden. Altijd mogelijk, ook als de app geen venster naar LookForge toelaat
  *   (Cross-Origin-Opener-Policy) of de browser pop-ups blokkeert.
  *
  * De pagina van de app kan een strenge Content-Security-Policy hebben. Daarom: geen `<style>`,
- * geen `innerHTML`, geen netwerk naar cssthema; alle opmaak via `element.style` en het paneel
+ * geen `innerHTML`, geen netwerk naar LookForge; alle opmaak via `element.style` en het paneel
  * in een shadow root, zodat de CSS van de app het niet raakt. Het paneel heeft
  * `data-ct-kloon`: `pagina.js` slaat het over.
  *
@@ -214,7 +214,7 @@ function cssthemaBladwijzer(instelling) {
   var klok = null;
   var kijker = null;
   // De pagina gaat naar het venster zodra dat "klaar" meldt; dat kan even duren als je in
-  // cssthema eerst moet aanmelden.
+  // LookForge eerst moet aanmelden.
   var teVersturen = false;
 
   function toon(regel, kleur) {
@@ -232,7 +232,7 @@ function cssthemaBladwijzer(instelling) {
     );
   }
 
-  /** Het bestand zoals cssthema het leest (Services › Webpagina uploaden). */
+  /** Het bestand zoals LookForge het leest (Services › Webpagina uploaden). */
   function bestand() {
     return JSON.stringify({
       cssthema_kloon: gegevens.versie,

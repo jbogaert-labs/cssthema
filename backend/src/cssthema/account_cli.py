@@ -35,7 +35,7 @@ ALIASES = {
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="cssthema-account", description="Local accounts of the cssthema dashboard."
+        prog="cssthema-account", description="Local accounts of the LookForge dashboard."
     )
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
     new = sub.add_parser(

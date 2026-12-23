@@ -1,6 +1,6 @@
 /* ==========================================================================
-   eigen-media.css - eigen thema voor het mediaplatform (eigen app van de auteur)
-   Host: media.<domein>, of het adres waarop je het mediaplatform opent
+   eigen-media.css - eigen thema voor HomeCloud-X (eigen app van de auteur)
+   Host: media.<domein>, of het adres waarop je HomeCloud-X opent
 
    Op zichzelf: heeft algemeen.css of alg-kern NIET nodig. Stapel op Hosts:
      thema's  eigen-media (eventueel gevolgd door een eigen-var-*)
@@ -8,7 +8,7 @@
    Stijl van aiverslag: donker verloop, netwerk dat de muis volgt, glazen kaarten, grijze
    knoppen met gloed, geen scanlijnen.
 
-   Het mediaplatform (web/ in de media-repo, React) zet elke kleur in web/src/tokens.css
+   HomeCloud-X (web/ in de media-repo, React) zet elke kleur in web/src/tokens.css
    (--bg, --surface, --fg, --accent ...), licht en donker. Dit bestand geeft die tokens onze
    waarden, in licht, donker en "systeem", zodat ook de pagina's die hier niet genoemd worden
    (foto's, boeken, agenda ...) meekleuren. Een eigen achtergrond uit /beheer blijft werken.
@@ -94,7 +94,7 @@ body {
   color: var(--eigen-tekst-sterk);
 }
 
-/* ---------- Tokens van het mediaplatform --------------------------------- */
+/* ---------- Tokens van HomeCloud-X --------------------------------- */
 /* :root:root:root wint van :root[data-theme="dark"] en van de systeemregel in tokens.css. */
 :root:root:root {
   color-scheme: dark;

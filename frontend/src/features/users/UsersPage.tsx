@@ -152,6 +152,7 @@ export function UsersPage() {
       cell: (user) => (
         <Select
           aria-label={t("users.role")}
+          className="min-w-[7.5rem]"
           value={user.role}
           disabled={user.is_me || update.isPending}
           onChange={(event) => save(user, { role: event.target.value as UserRow["role"] })}

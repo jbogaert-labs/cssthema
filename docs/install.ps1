@@ -1,4 +1,4 @@
-# cssthema: install or update with Docker Desktop in one line (Windows 10/11, 64-bit).
+# LookForge (cssthema): install or update with Docker Desktop in one line (Windows 10/11, 64-bit).
 #
 #   irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
 #
@@ -6,13 +6,13 @@
 #   1. checks RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker Desktop with winget when it is missing, and checks that Docker
 #      is running and has Compose v2;
-#   3. makes a backup when cssthema is already installed (folder backups), and downloads
+#   3. makes a backup when LookForge is already installed (folder backups), and downloads
 #      compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into
 #      %USERPROFILE%\cssthema;
 #   4. writes .env with random secrets (only the current user can read it), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
 #      a new install and opens the dashboard in the browser.
-# Running the same command again updates cssthema to the newest release. An existing .env keeps
+# Running the same command again updates LookForge to the newest release. An existing .env keeps
 # your settings; only CSSTHEMA_VERSION moves along, unless you chose a version there yourself.
 #
 # Optional environment variables (set them first, e.g. $env:HTTP_PORT = "8081"):
@@ -30,7 +30,7 @@
 
 & {
     # Requirements for "Windows with Docker Desktop", the same in both tables of the README and
-    # the Install page. cssthema itself needs far less (about 90 MB measured); these are Docker
+    # the Install page. LookForge itself needs far less (about 90 MB measured); these are Docker
     # Desktop's own minimum (it runs a Linux VM, WSL 2) and room for its disk image.
     # Below the minimum the script stops, between minimum and recommended it warns.
     $MinRamGB = 4
@@ -110,13 +110,13 @@
         # --- 1. PC checks --------------------------------------------------------------------
         $arch = $env:PROCESSOR_ARCHITECTURE
         if ($arch -notin @('AMD64', 'ARM64')) {
-            throw "CPU architecture $arch is not supported; cssthema needs a 64-bit PC (amd64 or arm64)."
+            throw "CPU architecture $arch is not supported; LookForge needs a 64-bit PC (amd64 or arm64)."
         }
         $ramGB = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
         Say "CPU: $arch, $([Environment]::ProcessorCount) logical processor(s); RAM: $ramGB GB"
         # A PC with 4 GB reports a little less (firmware, graphics): allow 10%.
         if ($ramGB -lt $MinRamGB * 0.9) {
-            Below-Minimum "cssthema with Docker Desktop needs at least $MinRamGB GB RAM, this PC has $ramGB GB."
+            Below-Minimum "LookForge with Docker Desktop needs at least $MinRamGB GB RAM, this PC has $ramGB GB."
         } elseif ($ramGB -lt $RecRamGB * 0.9) {
             Warn "$RecRamGB GB RAM is recommended with Docker Desktop."
         }
@@ -126,7 +126,7 @@
         $freeGB = [math]::Floor((New-Object System.IO.DriveInfo($dataRoot)).AvailableFreeSpace / 1GB)
         Say "Free disk space on ${dataRoot}: $freeGB GB"
         if ($freeGB -lt $MinDiskGB) {
-            Below-Minimum "cssthema needs at least $MinDiskGB GB free disk space, $dataRoot has $freeGB GB."
+            Below-Minimum "LookForge needs at least $MinDiskGB GB free disk space, $dataRoot has $freeGB GB."
         } elseif ($freeGB -lt $RecDiskGB) {
             Warn "$RecDiskGB GB free disk space is recommended (snapshots, screenshots, backups)."
         }
@@ -162,7 +162,7 @@
         }
         $composeVersion = [version](($composeText -split '[-+]')[0])
         if ($composeVersion -lt $MinCompose) {
-            throw "Docker Compose $composeText is too old; cssthema needs $MinCompose or newer. Update Docker Desktop."
+            throw "Docker Compose $composeText is too old; LookForge needs $MinCompose or newer. Update Docker Desktop."
         }
         Say "Docker Compose $composeText"
 
@@ -202,7 +202,7 @@
         }
         $ComposeUrl = "https://raw.githubusercontent.com/$Repo/$composeRef/compose.yaml"
 
-        Say "Installing cssthema $Version in $Dir"
+        Say "Installing LookForge $Version in $Dir"
         New-Item -ItemType Directory -Force -Path (Join-Path $Dir 'css-files') | Out-Null
         $composeFile = Join-Path $Dir 'compose.yaml'
         $tmp = "$composeFile.download"
@@ -225,7 +225,7 @@
                 if ($env:SKIP_BACKUP -eq '1') {
                     Warn 'no backup before the update (SKIP_BACKUP=1).'
                 } elseif (-not $running) {
-                    Warn 'cssthema is not running, so there is no backup before the update.'
+                    Warn 'LookForge is not running, so there is no backup before the update.'
                 } else {
                     Say 'Making a backup before the update'
                     Backup-Install (Join-Path (Join-Path $Dir 'backups') "$(Get-Date -Format 'yyyyMMdd-HHmmss')-before-update")
@@ -297,7 +297,7 @@
             Say 'Starting (database migrations run automatically)'
             & docker compose up -d --wait --wait-timeout 300
             if ($LASTEXITCODE -ne 0) {
-                throw "cssthema did not become healthy; see: cd `"$Dir`"; docker compose logs"
+                throw "LookForge did not become healthy; see: cd `"$Dir`"; docker compose logs"
             }
             # A first admin account whenever there is no local account yet, not only on the
             # first run: a first attempt that failed after writing .env would leave none.
@@ -321,7 +321,7 @@
         if ($portLine) { $port = $portLine.Substring(10) }
         $url = "http://localhost:$port/"
         Write-Host ''
-        Write-Host 'cssthema is running.' -ForegroundColor Green
+        Write-Host 'LookForge is running.' -ForegroundColor Green
         Write-Host "  Dashboard:     $url"
         Write-Host "                 $loginHint"
         Write-Host "  Documentation: $DocsUrl"
@@ -329,6 +329,6 @@
         Write-Host "  Settings:      $envFile (then: cd `"$Dir`"; docker compose up -d)"
         Start-Process $url
     } catch {
-        Write-Host "cssthema install: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "LookForge install: $($_.Exception.Message)" -ForegroundColor Red
     }
 }

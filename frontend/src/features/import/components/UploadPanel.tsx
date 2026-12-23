@@ -222,8 +222,8 @@ export function UploadPanel() {
 
   useShellCommand(
     scriptsOnly && valid.length
-      ? `cssthema scripts upload ${valid.map((file) => shellWord(file.name)).join(" ")}`
-      : "cssthema import --upload",
+      ? `lookforge scripts upload ${valid.map((file) => shellWord(file.name)).join(" ")}`
+      : "lookforge import --upload",
   );
 
   const stopReading = (file: File) => {

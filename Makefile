@@ -1,4 +1,4 @@
-# cssthema — veelgebruikte taken. `make help` toont een overzicht.
+# LookForge — veelgebruikte taken. `make help` toont een overzicht.
 COMPOSE      := docker compose -f docker/compose/docker-compose.yml --env-file .env
 COMPOSE_DEV  := $(COMPOSE) -f docker/compose/docker-compose.dev.yml
 # Host-commando's (alembic) lezen de POSTGRES_*-waarden uit de root-.env; de host is

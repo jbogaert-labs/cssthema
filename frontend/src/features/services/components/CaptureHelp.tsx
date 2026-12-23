@@ -3,11 +3,15 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Eenmalig op de pc (zie `scripts/capture/README.md`). */
-const SETUP_COMMANDS = [
-  "pip install -U playwright",
-  "python -m playwright install chromium",
-  "python vastleggen.py login --npm http://IP-VAN-NPM:81",
-].join("\n");
+const setupCommands = (npmHost: string) =>
+  [
+    "pip install -U playwright",
+    "python -m playwright install chromium",
+    `python vastleggen.py login --npm http://${npmHost}:81`,
+  ].join("\n");
+
+/** Het script met zijn uitleg: het zit niet in de images. */
+const SCRIPT_URL = "https://github.com/jbogaert-labs/cssthema/tree/main/scripts/capture";
 
 const RUN_COMMAND = "python vastleggen.py alles";
 
@@ -23,8 +27,19 @@ export function CaptureHelp({ className }: { className?: string }) {
       )}
     >
       <li>
+        <a
+          href={SCRIPT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-fg underline underline-offset-2 hover:text-white"
+        >
+          {t("services.helpScript")}
+          <span aria-hidden> ↗</span>
+        </a>
+      </li>
+      <li>
         {t("services.helpSetup")}
-        <Pre className="mt-1.5">{SETUP_COMMANDS}</Pre>
+        <Pre className="mt-1.5">{setupCommands(t("services.helpNpmHost"))}</Pre>
       </li>
       <li>
         {t("services.helpRun")}

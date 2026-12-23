@@ -2,7 +2,7 @@
 
 [Nederlands](plugins.nl.md)
 
-cssthema consists of a **core** that always works (themes and their versions, the editor, hosts,
+LookForge consists of a **core** that always works (themes and their versions, the editor, hosts,
 scripts, viewing services and snapshots, signing in, API keys and audit) and **plugins** that you
 turn on or off in **Admin › Plugins**. Everything is on by default; an update never turns
 anything off.

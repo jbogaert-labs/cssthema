@@ -337,7 +337,7 @@ authentik/email/*.html
   1. Copy the .html files to the folder mounted on /templates in the Authentik container
      (docker compose: ./custom-templates:/templates, for server and worker).
   2. Restart the Authentik worker.
-  3. Flows and Stages > Stages > (your email stage) > Edit > Template: choose the cssthema
+  3. Flows and Stages > Stages > (your email stage) > Edit > Template: choose the LookForge
      template.
   4. Test with "Forgot password" on the login screen.
 
@@ -435,7 +435,7 @@ async def repo_updates(ctx: ServiceContext) -> list[schemas.RepoThemeUpdate]:
     """Thema's uit de repo die op de server bestaan en een andere live versie hebben.
 
     Een repo-thema dat nog niet op de server staat, komt via Huisstijl op alle hosts; dit gaat
-    alleen over thema's die al bestaan en daardoor bij een update van cssthema bleven staan.
+    alleen over thema's die al bestaan en daardoor bij een update van LookForge bleven staan.
     """
     repo = await run_in_threadpool(_repo_styles, ctx.settings.themes_dir)
     live = await theme_repo.live_sources(ctx.session, list(repo))
