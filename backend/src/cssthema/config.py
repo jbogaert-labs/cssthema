@@ -5,7 +5,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -45,7 +45,18 @@ class Settings(BaseSettings):
     postgres_user: str = "cssthema"
     postgres_password: SecretStr = SecretStr("cssthema")
     postgres_db: str = "cssthema"
-    database_pool_size: int = 10
+    # Connections per api process: the pool plus what may be added when it is busy. The public CSS
+    # has a small pool of its own, so busy dashboard work never makes it wait. The worker only
+    # runs a few jobs. Keep (api processes x 25 + workers x 5) below max_connections.
+    database_pool_size: int = Field(default=10, ge=1)
+    database_max_overflow: int = Field(default=10, ge=0)
+    database_public_pool_size: int = Field(default=5, ge=1)
+    database_worker_pool_size: int = Field(default=5, ge=1)
+    # Seconds before the database stops a statement, a wait for a lock and an idle transaction.
+    # 0 = no limit. Migrations have their own limits (migrations/env.py).
+    database_statement_timeout: int = Field(default=60, ge=0)
+    database_lock_timeout: int = Field(default=30, ge=0)
+    database_idle_transaction_timeout: int = Field(default=120, ge=0)
     redis_url: RedisDsn = Field(default=RedisDsn("redis://localhost:6379/0"))
 
     secret_key: SecretStr = SecretStr("change-me")
@@ -314,7 +325,19 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _assemble_database_url(self) -> "Settings":
-        if self.database_url is None:
+        if self.database_url is None and "," in self.postgres_host:
+            # A cluster: POSTGRES_HOST=db1.example.com,db2.example.com:5433
+            password = quote(self.postgres_password.get_secret_value(), safe="")
+            hosts = ",".join(
+                host if ":" in host else f"{host}:{self.postgres_port}"
+                for host in (part.strip() for part in self.postgres_host.split(","))
+                if host
+            )
+            self.database_url = PostgresDsn(
+                f"postgresql+asyncpg://{quote(self.postgres_user, safe='')}:{password}"
+                f"@{hosts}/{quote(self.postgres_db, safe='')}"
+            )
+        elif self.database_url is None:
             url = URL.create(
                 "postgresql+asyncpg",
                 username=self.postgres_user,

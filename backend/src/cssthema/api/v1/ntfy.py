@@ -183,6 +183,7 @@ async def test_ntfy(request: Request, session: DbSession, _: AdminSession) -> Nt
     config = await ntfy.load_config(session, settings)
     # Tests zetten een nep-ntfy op app.state.ntfy_transport.
     transport = getattr(request.app.state, "ntfy_transport", None)
+    await session.commit()  # no database connection while ntfy answers
     async with httpx.AsyncClient(transport=transport, timeout=ntfy.TIMEOUT_S) as http:
         sent, error = await ntfy.send(
             config,

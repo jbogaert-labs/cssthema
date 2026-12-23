@@ -77,6 +77,10 @@ def create_app(
         engine = create_engine(settings)
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
+        # A pool of its own for the public CSS and /readyz: they keep answering when the
+        # dashboard or a burst of imports uses every connection of the other pool.
+        public_engine = create_engine(settings, "public")
+        app.state.public_engine = public_engine
         # Alleen een connect-timeout: een socket_timeout zou later ook blokkerende
         # reads (SSE voor job-events) afbreken. Health-probes hebben hun eigen timeout.
         app.state.redis = Redis.from_url(str(settings.redis_url), socket_connect_timeout=2)
@@ -86,7 +90,10 @@ def create_app(
             timeout=REFRESH_TIMEOUT_S, trust_env=False, transport=css_refresh_transport
         )
         app.state.css_delivery = CssDelivery(
-            app.state.redis, refresh_http, settings.css_refresh_url, app.state.sessionmaker
+            app.state.redis,
+            refresh_http,
+            settings.css_refresh_url,
+            create_sessionmaker(public_engine),
         )
         app.state.background_tasks = set()  # bv. de host-controle (services/host_health.py)
         # API answers without Accept-Language follow the installation's chosen default language.
@@ -109,6 +116,7 @@ def create_app(
             await refresh_http.aclose()
             await app.state.redis.aclose()
             await engine.dispose()
+            await public_engine.dispose()
 
     api_docs_off = not settings.api_docs_enabled
     app = FastAPI(

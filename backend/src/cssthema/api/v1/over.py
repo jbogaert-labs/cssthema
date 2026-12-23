@@ -95,6 +95,7 @@ async def get_releases(
     settings: Settings = request.app.state.settings
     config = await over.load_config(session, settings)
     transport = getattr(request.app.state, "over_transport", None)
+    await session.commit()  # no database connection while GitHub answers
     return await over.check_releases(config, refresh=vernieuwen, transport=transport)
 
 

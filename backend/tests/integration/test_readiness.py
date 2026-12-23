@@ -20,7 +20,12 @@ async def test_readyz_checks_database_and_redis(settings: Settings) -> None:
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
-        "checks": {"database": "ok", "database_encoding": "ok", "redis": "ok"},
+        "checks": {
+            "database": "ok",
+            "database_writable": "ok",
+            "database_encoding": "ok",
+            "redis": "ok",
+        },
         "version": __version__,
     }
 
@@ -37,6 +42,7 @@ async def test_readyz_reports_unavailable_redis(settings: Settings) -> None:
     assert response.status_code == 503
     assert response.json()["checks"] == {
         "database": "ok",
+        "database_writable": "ok",
         "database_encoding": "ok",
         "redis": "error",
     }
@@ -67,6 +73,7 @@ async def test_readyz_reports_hanging_redis(
     assert response.status_code == 503
     assert response.json()["checks"] == {
         "database": "ok",
+        "database_writable": "ok",
         "database_encoding": "ok",
         "redis": "error",
     }

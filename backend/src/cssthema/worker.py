@@ -81,7 +81,7 @@ async def startup(ctx: dict[str, Any]) -> None:
         role="worker",
     )
     ctx["settings"] = settings
-    ctx["engine"] = create_engine(settings)
+    ctx["engine"] = create_engine(settings, "worker")
     ctx["sessionmaker"] = create_sessionmaker(ctx["engine"])
     ctx["app_redis"] = Redis.from_url(str(settings.redis_url), socket_connect_timeout=2)
     log.info("worker_startup", version=__version__)

@@ -62,6 +62,7 @@ async def _json(response: httpx.Response) -> Any:
 
 async def fetch(ctx: ServiceContext, data: schemas.NpmFetchRequest) -> schemas.NpmFetchResult:
     base = _base(data.base_url)
+    await ctx.release_connection()
     # Same address check as the URL import (never the machine itself or link-local, only what
     # OUTBOUND_ALLOW permits), and the connection goes to exactly the checked address.
     try:

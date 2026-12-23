@@ -515,6 +515,7 @@ async def oidc_callback(
     if flow.link_user is not None:
         return await _finish_link(request, session, settings, code, flow)
     try:
+        await session.commit()  # no database connection while the provider answers
         async with oidc_login.client(transport) as http:
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
         _sso_health(request, settings, None)
@@ -621,6 +622,7 @@ async def _finish_link(
         return _back_to_settings("sso_fout=verlopen")
     transport = getattr(request.app.state, "oidc_transport", None)
     try:
+        await session.commit()  # no database connection while the provider answers
         async with oidc_login.client(transport) as http:
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
         _sso_health(request, settings, None)
@@ -692,6 +694,7 @@ async def _finish_fresh(
         return _back_to_settings("sso_fout=verlopen")
     transport = getattr(request.app.state, "oidc_transport", None)
     try:
+        await session.commit()  # no database connection while the provider answers
         async with oidc_login.client(transport) as http:
             claims = await oidc_login.fetch_claims(settings, http, code, flow)
     except oidc_login.OidcError as exc:

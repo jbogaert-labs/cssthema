@@ -147,6 +147,7 @@ async def collect(
 ) -> SystemInfo:
     values: dict[str, Any] = {}
     if settings.sso_enabled:
+        await session.commit()  # no database connection while Authentik answers
         async with oidc_login.client(sso_transport) as http:
             found = await oidc_login.probe(settings, http)
         values.update(sso_reachable=found.reachable, sso_ms=found.ms, sso_error=found.error)

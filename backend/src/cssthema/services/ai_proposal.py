@@ -229,6 +229,7 @@ async def propose(
 
     import anthropic  # see _client: only loaded when someone asks for a proposal
 
+    await ctx.release_connection()  # the answer can take minutes
     messages: Any = [{"role": "user", "content": content}]
     try:
         async with _client(key.get_secret_value()).beta.messages.stream(
