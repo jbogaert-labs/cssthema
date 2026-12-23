@@ -26,10 +26,17 @@ Tick *Dry run* to only check whether an update would work. By hand:
 ## Docker
 
 Run the install script again: it moves `CSSTHEMA_VERSION` in `.env` to the newest release, takes
-`compose.yaml` from that same release and starts it. Your other settings stay. By hand: change
-`CSSTHEMA_VERSION`, and run in the folder with `compose.yaml` (`/opt/cssthema`):
+`compose.yaml` from that same release and starts it. Your other settings stay. *Admin › About &
+updates* shows the exact command for your installation.
+
+By hand: change `CSSTHEMA_VERSION`, download `compose.yaml` of that release into the folder with
+`.env` (`/opt/cssthema`), and start it. Without the new `compose.yaml` you miss changes to the
+services, such as new settings or a hardened container:
 
 ```bash
+cd /opt/cssthema
+# Replace v1.2.3 with the release you set in CSSTHEMA_VERSION.
+curl -fsSL -o compose.yaml https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/compose.yaml
 docker compose pull && docker compose up -d
 ```
 
