@@ -154,9 +154,12 @@ const DASHBOARD_CSP = (() => {
   return match[1];
 })();
 
+const NOT_A_PAGE_PREFIX = /^\/(?:api|kloon|assets|host|ct)\//;
+const FILE_EXTENSION = /\.[a-z0-9]+$/i;
+
 async function applyDashboardCsp(page: Page): Promise<void> {
   await page.route(
-    (url) => !/^\/(?:api|kloon|assets|host|ct)\/|\.[a-z0-9]+$/i.test(url.pathname),
+    (url) => !NOT_A_PAGE_PREFIX.test(url.pathname) && !FILE_EXTENSION.test(url.pathname),
     async (route) => {
       if (route.request().resourceType() !== "document") return route.fallback();
       const response = await route.fetch();
