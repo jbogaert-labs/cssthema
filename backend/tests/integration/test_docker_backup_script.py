@@ -157,6 +157,9 @@ async def test_damage_is_noticed_and_changes_nothing(backup: Backup) -> None:
     output = backup.run("restore", str(folder), "-y", ok=False)
     assert "the database and the files are unchanged" in output
     assert await backup.sql("SELECT count(*) FROM assets") == 2
+    # No second copy of the files stays behind.
+    assert [path.name for path in backup.storage.iterdir()] == ["assets"]
+    assert not list(backup.css.iterdir())
     dump.write_bytes(whole)
     counts = folder / "counts"
     counts.write_text(counts.read_text().replace("assets 1", "assets 2"))
