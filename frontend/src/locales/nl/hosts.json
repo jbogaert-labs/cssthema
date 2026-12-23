@@ -238,6 +238,7 @@
   "huisstijlSummary": "{create} nieuw, {update} aangepast, {unchanged} al goed, {skip} overgeslagen",
   "huisstijlPublish": "Wordt gepubliceerd uit de repo: {list}",
   "huisstijlMissing": "Ontbreekt op de server en in de repo (upload het zelf): {list}",
+  "huisstijlUnpublished": "Je eigen thema met deze naam is nog niet gepubliceerd. Publiceer het eerst en pas dan toe: {list}",
   "huisstijlShowSkipped": "Toon ook de hosts die al goed staan of overgeslagen worden",
   "huisstijlCreate": "nieuw",
   "huisstijlUpdate": "aangepast",

@@ -238,6 +238,7 @@
   "huisstijlSummary": "{create} new, {update} changed, {unchanged} already fine, {skip} skipped",
   "huisstijlPublish": "Will be published from the repository: {list}",
   "huisstijlMissing": "Missing on the server and in the repository (upload it yourself): {list}",
+  "huisstijlUnpublished": "Your own theme with this name is not published yet. Publish it first, then apply: {list}",
   "huisstijlShowSkipped": "Also show hosts that are already fine or skipped",
   "huisstijlCreate": "new",
   "huisstijlUpdate": "changed",

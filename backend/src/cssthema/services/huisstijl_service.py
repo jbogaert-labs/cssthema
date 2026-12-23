@@ -127,8 +127,9 @@ async def _plans(
 
 async def _availability(
     ctx: ServiceContext, plans: list[domain.HostPlan]
-) -> tuple[list[str], list[str], dict[str, Path]]:
-    """(te publiceren, ontbrekend, bronbestand per te publiceren naam). Scripts als `x.js`."""
+) -> tuple[list[str], list[str], list[str], dict[str, Path]]:
+    """(te publiceren, ontbrekend, eigen ongepubliceerd thema, bronbestand per te publiceren
+    naam). Scripts als `x.js`."""
     themes_dir = ctx.settings.themes_dir
     css_dir = ctx.settings.css_files_dir
     styles: set[str] = set()
@@ -139,15 +140,17 @@ async def _availability(
             scripts.update(plan.after.scripts)
     publish: list[str] = []
     missing: list[str] = []
+    unpublished: list[str] = []
     sources: dict[str, Path] = {}
     for name in sorted(styles):
         if await _style_exists(ctx.delivery, css_dir, name):
             continue
-        source = await run_in_threadpool(_repo_style, themes_dir, name)
         # An unpublished theme of the user's own with this slug is never overwritten by the
-        # bundled one: it counts as missing until they publish it.
-        if source is not None and await theme_repo.active_theme_id_by_slug(ctx.session, name):
-            source = None
+        # bundled one: it has to be published first.
+        if await theme_repo.active_theme_id_by_slug(ctx.session, name):
+            unpublished.append(name)
+            continue
+        source = await run_in_threadpool(_repo_style, themes_dir, name)
         if source is None:
             missing.append(name)
         else:
@@ -163,7 +166,7 @@ async def _availability(
             sources[label] = script
         else:
             missing.append(label)
-    return publish, missing, sources
+    return publish, missing, unpublished, sources
 
 
 async def _publish(ctx: ServiceContext, sources: dict[str, Path]) -> None:
@@ -200,12 +203,23 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
         plans = [p for p in plans if p.hostname in chosen]
     publish: list[str] = []
     missing: list[str] = []
+    unpublished: list[str] = []
     sources: dict[str, Path] = {}
     if not data.remove:
-        publish, missing, sources = await _availability(ctx, plans)
+        publish, missing, unpublished, sources = await _availability(ctx, plans)
     if not data.apply:
         return schemas.HuisstijlPlan(
-            applied=False, hosts=[_view(p) for p in plans], publish=publish, missing=missing
+            applied=False,
+            hosts=[_view(p) for p in plans],
+            publish=publish,
+            missing=missing,
+            unpublished=unpublished,
+        )
+    if unpublished:
+        # Never link a host to a theme that is only a draft: its bundle would miss it.
+        raise StateConflictError(
+            "Publiceer eerst je eigen thema's",
+            detail=f"Nog niet gepubliceerd: {', '.join(unpublished)}.",
         )
 
     # Andere scripts op een host, of een nieuw script uit de repo: alleen een Admin.

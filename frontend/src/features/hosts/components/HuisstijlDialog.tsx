@@ -101,10 +101,11 @@ function HuisstijlContent({
     return result;
   }, [plan]);
   const shown = showAll ? (plan?.hosts ?? []) : changing;
+  const unpublished = plan?.unpublished ?? [];
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (busy || !plan || changing.length === 0) return;
+    if (busy || !plan || changing.length === 0 || unpublished.length > 0) return;
     setError(null);
     apply.mutate(
       {
@@ -136,6 +137,7 @@ function HuisstijlContent({
       command="cssthema hosts huisstijl"
       title={t(remove ? "hosts.huisstijlRemoveTitle" : "hosts.huisstijlTitle")}
       description={t(remove ? "hosts.huisstijlRemoveDescription" : "hosts.huisstijlDescription")}
+      submitDisabled={unpublished.length > 0}
       submitLabel={
         apply.isPending ? t("hosts.huisstijlApplying") : tc("hosts.huisstijlApply", changing.length)
       }
@@ -211,6 +213,11 @@ function HuisstijlContent({
             {plan.missing.length > 0 && (
               <Callout tone="err">
                 {t("hosts.huisstijlMissing", { list: plan.missing.join(", ") })}
+              </Callout>
+            )}
+            {unpublished.length > 0 && (
+              <Callout tone="mid">
+                {t("hosts.huisstijlUnpublished", { list: unpublished.join(", ") })}
               </Callout>
             )}
             {changing.length === 0 && <Callout tone="ok">{t("hosts.huisstijlNothing")}</Callout>}

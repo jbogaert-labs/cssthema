@@ -504,6 +504,11 @@ class HuisstijlPlan(BaseModel):
         description="Namen die niet op de server en niet in de repo staan: die hosts tonen een "
         "melding in hun bundel tot je ze uploadt."
     )
+    unpublished: list[str] = Field(
+        default_factory=list,
+        description="Eigen thema's met deze naam die nog niet gepubliceerd zijn: publiceer ze "
+        "eerst, toepassen wordt tot dan geweigerd (409).",
+    )
 
 
 class NpmFetchRequest(BaseModel):

@@ -1011,3 +1011,28 @@ async def test_repo_themes_that_differ_from_live_can_be_published(
     live = await api.client.get(f"https://css.example.be/{slug}.css")
     assert "green" in live.text
     assert (await api.client.get(f"{HOSTS}/huisstijl/updates")).json() == []
+
+
+async def test_huisstijl_waits_for_an_unpublished_own_theme(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cssthema.services import huisstijl_service
+
+    name = f"proxmox{uuid.uuid4().int % 10**9}.example.be"
+    await create(api, hostname=name, styles=["alg-kern", "alg-proxmox"], scripts=[])
+    real_exists = huisstijl_service._style_exists
+
+    async def not_on_server(delivery: Any, css_dir: Any, style: str) -> bool:
+        return False if style == "huisstijl" else await real_exists(delivery, css_dir, style)
+
+    async def own_draft(session: Any, slug: str) -> uuid.UUID | None:
+        return uuid.uuid4() if slug == "huisstijl" else None
+
+    monkeypatch.setattr(huisstijl_service, "_style_exists", not_on_server)
+    monkeypatch.setattr(huisstijl_service.theme_repo, "active_theme_id_by_slug", own_draft)
+
+    plan = (await api.client.post(f"{HOSTS}/huisstijl", json={})).json()
+    assert plan["unpublished"] == ["huisstijl"]
+    assert "huisstijl" not in plan["missing"] and "huisstijl" not in plan["publish"]
+    done = await api.client.post(f"{HOSTS}/huisstijl", json={"apply": True, "hostnames": [name]})
+    assert done.status_code == 409
