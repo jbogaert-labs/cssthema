@@ -79,6 +79,8 @@ a new major version. Release notes of each version are the section below with it
   connections are noticed within seconds. A request that waited too long gets 503 with
   `Retry-After` instead of an internal error
   ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
+- Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
+  publish, host and palette changes); the editor opens read-only for them.
 - Without a connection the dashboard says so at once: pages no longer load forever, an action
   fails right away instead of being carried out much later, and opening another page no longer
   replaces the app with the error page of the browser.
@@ -88,8 +90,6 @@ a new major version. Release notes of each version are the section below with it
 - The editor frees its memory when you leave it, and on a phone the preview has room for the page.
 - Easier to use with a keyboard (wide tables can be scrolled) and on a phone (larger links in
   the dashboard tiles).
-- Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
-  publish, host and palette changes); the editor opens read-only for them.
 - `/host/<host>.js` leaves out a script with a syntax error and logs which one in the browser
   console, so one broken script no longer stops the others.
 - The API description (OpenAPI) is in English.
