@@ -11,18 +11,20 @@ from cssthema.db.models import DomSnapshot, HostBinding, Service
 from cssthema.domain.hosts import DEFAULT_HOST, normalize_hostname
 
 
-async def list_bindings(session: AsyncSession) -> list[HostBinding]:
-    """Alle koppelingen, `*` eerst, daarna op hostnaam."""
-    result = await session.scalars(
-        select(HostBinding).order_by(
-            case((HostBinding.hostname == DEFAULT_HOST, 0), else_=1), HostBinding.hostname
-        )
+async def list_bindings(session: AsyncSession, *, lock: bool = False) -> list[HostBinding]:
+    """Alle koppelingen, `*` eerst, daarna op hostnaam. `lock`: op slot tot de commit, voor een
+    wijziging van veel koppelingen (altijd in dezelfde volgorde, dus zonder deadlock)."""
+    query = select(HostBinding).order_by(
+        case((HostBinding.hostname == DEFAULT_HOST, 0), else_=1), HostBinding.hostname
     )
-    return list(result)
+    if lock:
+        query = query.with_for_update().execution_options(populate_existing=True)
+    return list(await session.scalars(query))
 
 
 async def get_binding(session: AsyncSession, binding_id: uuid.UUID) -> HostBinding | None:
-    return await session.get(HostBinding, binding_id)
+    """De koppeling, op slot tot de commit: alleen om ze te wijzigen of te verwijderen."""
+    return await session.get(HostBinding, binding_id, with_for_update=True, populate_existing=True)
 
 
 async def get_by_hostname(session: AsyncSession, hostname: str) -> HostBinding | None:
@@ -106,7 +108,11 @@ async def agent_versions(session: AsyncSession) -> dict[str, str]:
 async def rename_style(session: AsyncSession, old: str, new: str) -> list[str]:
     """Vervangt thema `old` door `new` in elke koppeling; geeft de hostnamen terug."""
     bindings = await session.scalars(
-        select(HostBinding).where(HostBinding.styles.has_any(array([old], type_=String)))
+        select(HostBinding)
+        .where(HostBinding.styles.has_any(array([old], type_=String)))
+        .order_by(HostBinding.hostname)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     changed = []
     for binding in bindings:

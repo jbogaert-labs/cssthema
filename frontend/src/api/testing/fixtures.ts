@@ -143,6 +143,7 @@ export function makePalette(overrides: Partial<Palette> = {}): Palette {
     published: true,
     publish_pending: false,
     created_at: NOW,
+    updated_at: NOW,
     ...overrides,
   };
 }

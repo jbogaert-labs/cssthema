@@ -16,6 +16,7 @@ from cssthema.domain.auth import api_keys as keys
 from cssthema.services import audit
 from cssthema.services.context import ServiceContext, utcnow
 from cssthema.services.errors import InvalidInputError, NotFoundError, field_error
+from cssthema.services.setting_lock import hold
 
 MAX_ACTIVE_PER_USER = 50
 
@@ -56,6 +57,7 @@ async def create_key(
             "Vervaldatum ligt in het verleden",
             errors=[field_error("expires_at", "Kies een datum in de toekomst.")],
         )
+    await hold(ctx.session, f"api-keys:{user.id}")  # count and add belong together
     active = await ctx.session.scalars(
         select(ApiKey.id).where(ApiKey.user_id == user.id, ApiKey.revoked_at.is_(None))
     )

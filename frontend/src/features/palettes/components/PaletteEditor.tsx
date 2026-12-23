@@ -63,7 +63,7 @@ export function PaletteEditor({ palette, onDone }: PaletteEditorProps) {
   const save = () => {
     if (problem || !name.trim()) return;
     update.mutate(
-      { id: palette.id, body: { name: name.trim(), tokens } },
+      { id: palette.id, body: { name: name.trim(), tokens, if_updated_at: palette.updated_at } },
       {
         onSuccess: () => {
           toast.ok(t("palettes.saved", { name: name.trim() }));

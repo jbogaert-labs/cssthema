@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.config import Settings
 from cssthema.db.models import Setting
+from cssthema.services.setting_lock import locked_setting
 
 KEY = "taal"
 FALLBACK = "en"
@@ -48,7 +49,7 @@ async def default_language(
 
 
 async def save_default(session: AsyncSession, code: str, *, actor: Any) -> None:
-    row = await _row(session)
+    row = await locked_setting(session, KEY)
     if row is None:
         session.add(Setting(key=KEY, value={"standaard": code}, updated_by=actor))
     else:

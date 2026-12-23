@@ -1,5 +1,6 @@
 {
   "--ct-*-waarden zonder voorvoegsel": "--ct-* values without the prefix",
+  "Hoort bij deze `updated_at`. Is er intussen iets anders bewaard, dan volgt 409 en verandert er niets. Leeg = geen controle.": "The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check.",
   "422 `theme_lint_failed`: `errors[]` bevat de lint-fouten (docs/05 § 2).": "422 `theme_lint_failed`: `errors[]` holds the lint errors.",
   "Aangepast; hun bundels zijn ververst.": "Changed; their bundles are refreshed.",
   "Aantal (niet-verwijderde) thema's met dit palet.": "Number of (not deleted) themes with this palette.",

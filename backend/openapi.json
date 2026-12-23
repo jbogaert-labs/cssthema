@@ -10950,6 +10950,19 @@
             ],
             "title": "Note"
           },
+          "if_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "If Updated At",
+            "description": "The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check."
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -11046,6 +11059,19 @@
               }
             ],
             "title": "Note"
+          },
+          "if_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "If Updated At",
+            "description": "The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check."
           }
         },
         "type": "object",
@@ -14016,6 +14042,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
           }
         },
         "type": "object",
@@ -14028,7 +14059,8 @@
           "theme_count",
           "published",
           "publish_pending",
-          "created_at"
+          "created_at",
+          "updated_at"
         ],
         "title": "Palette"
       },
@@ -14116,6 +14148,19 @@
               }
             ],
             "title": "Tokens"
+          },
+          "if_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "If Updated At",
+            "description": "The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check."
           }
         },
         "type": "object",

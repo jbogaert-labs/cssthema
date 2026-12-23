@@ -19,6 +19,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.db.models import AppearanceImage, Setting
+from cssthema.services.setting_lock import hold, locked_setting
 
 KEY = "uiterlijk"
 PLUGIN = "uiterlijk"
@@ -101,7 +102,7 @@ async def save(
     session: AsyncSession, *, accent: str | None, background_on: bool, actor: uuid.UUID
 ) -> None:
     value = {"accent": accent, "achtergrond_aan": background_on}
-    row = await session.get(Setting, KEY)
+    row = await locked_setting(session, KEY)
     if row is None:
         session.add(Setting(key=KEY, value=value, updated_by=actor))
     else:
@@ -116,7 +117,8 @@ async def image(session: AsyncSession, kind: str) -> AppearanceImage | None:
 async def put_image(session: AsyncSession, kind: Kind, data: bytes, *, actor: uuid.UUID) -> str:
     mime = check_image(kind, data)
     digest = hashlib.sha256(data).hexdigest()
-    row = await session.get(AppearanceImage, kind)
+    await hold(session, f"{KEY}:{kind}")
+    row = await session.get(AppearanceImage, kind, populate_existing=True)
     if row is None:
         session.add(
             AppearanceImage(kind=kind, mime=mime, data=data, sha256=digest, updated_by=actor)

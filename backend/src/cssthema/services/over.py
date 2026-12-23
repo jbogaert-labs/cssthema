@@ -54,6 +54,7 @@ from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.logging import get_logger
 from cssthema.schemas.text import Translated
+from cssthema.services.setting_lock import locked_setting
 
 log = get_logger(__name__)
 
@@ -349,7 +350,7 @@ async def save_config(
     actor: Any,
     sponsor_url: str = "",
 ) -> None:
-    row = await _row(session)
+    row = await locked_setting(session, KEY)
     value = {
         "repo": repo.strip(),
         "api_url": api_url.strip().rstrip("/"),

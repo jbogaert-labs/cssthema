@@ -70,6 +70,7 @@ function HostDialogContent({
       scripts,
       enabled,
       note: note.trim() || null,
+      ...(target.mode === "edit" ? { if_updated_at: target.host.updated_at } : {}),
     };
     const handlers = {
       onSuccess: (host: HostBinding) => onSaved(host, target.mode === "new"),

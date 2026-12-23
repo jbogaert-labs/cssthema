@@ -11,6 +11,7 @@ from cssthema.api.v1.sso_settings import AdminSession
 from cssthema.db.models import AuditLog
 from cssthema.domain.css.slugs import SLUG_PATTERN
 from cssthema.services import sneeuw
+from cssthema.services.setting_lock import locked_setting
 
 router = APIRouter(prefix="/settings/snow", tags=["settings"])
 
@@ -91,6 +92,7 @@ async def update_snow(
         items.append(
             sneeuw.Snow(slug, theme.enabled, theme.start, theme.end, round(theme.density, 2))
         )
+    await locked_setting(session, sneeuw.KEY)
     before = await sneeuw.load(session)
     await sneeuw.save(session, items, actor=user.id)
     after = {item.slug: item for item in items}

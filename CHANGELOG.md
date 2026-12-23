@@ -34,6 +34,12 @@ a new major version. Release notes of each version are the section below with it
   connection while they wait. The public CSS and `/readyz` have a connection pool of their own.
 - Many pages pushed at once no longer slow down the dashboard: they are analysed two at a time,
   outside the storage lock. When more than 100 wait, the answer is 429 with `Retry-After`.
+- Two changes saved at the same moment no longer overwrite each other: this covers the settings,
+  the plugin switches, host bindings and palettes. Someone who saves a host or palette that was
+  changed in the meantime gets a message (409) instead. The API checks this when the request
+  contains `if_updated_at`; scripts without it keep working as before.
+- A palette can no longer be deleted while a theme starts using it, and the limit on API keys
+  also holds for simultaneous requests.
 - Page selectors are no longer stored in the database (nothing used them), which makes it and
   its backups smaller.
 - `/readyz` answers 503 when the database is read-only (a standby), and connections move to the

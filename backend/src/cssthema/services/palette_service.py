@@ -45,6 +45,7 @@ def _view(palette: PaletteModel, theme_count: int) -> Palette:
         published=palette.published is not None,
         publish_pending=palette.published != _publishable(palette),
         created_at=palette.created_at,
+        updated_at=palette.updated_at,
     )
 
 
@@ -95,6 +96,14 @@ async def _active(ctx: ServiceContext, palette_id: uuid.UUID) -> PaletteModel:
     return palette
 
 
+async def _locked(ctx: ServiceContext, palette_id: uuid.UUID) -> PaletteModel:
+    """Zoals `_active`, op slot: een tweede wijziging wacht tot deze bewaard is."""
+    palette = await palette_repo.lock_active_palette(ctx.session, palette_id)
+    if palette is None:
+        raise NotFoundError("Palet niet gevonden", detail=f"Er is geen palet met id {palette_id}.")
+    return palette
+
+
 async def _free_slug(ctx: ServiceContext, base: str) -> str:
     slug = base[:64]
     number = 2
@@ -136,16 +145,23 @@ async def create_palette(ctx: ServiceContext, data: PaletteCreate) -> Palette:
         changes={"slug": slug, "from": str(source.id) if source else None},
     )
     await ctx.session.commit()
+    await ctx.session.refresh(palette)
     return _view(palette, 0)
 
 
 async def update_palette(
     ctx: ServiceContext, palette_id: uuid.UUID, data: PaletteUpdate
 ) -> Palette:
-    palette = await _active(ctx, palette_id)
+    palette = await _locked(ctx, palette_id)
     if palette.is_builtin:
         raise StateConflictError(
             "Ingebouwd palet", detail="Een ingebouwd palet blijft vast: dupliceer het eerst."
+        )
+    if data.if_updated_at is not None and data.if_updated_at != palette.updated_at:
+        raise StateConflictError(
+            "Palet intussen gewijzigd",
+            detail="Iemand anders bewaarde intussen een wijziging. Laad de pagina opnieuw en "
+            "probeer het nog eens.",
         )
     changes: dict[str, object] = {}
     if data.name is not None and data.name.strip() != palette.name:
@@ -160,14 +176,15 @@ async def update_palette(
         audit.record(
             ctx, "palette.update", entity_id=palette.id, entity_type="palette", changes=changes
         )
-        await ctx.session.commit()
+    await ctx.session.commit()  # also ends the lock
+    await ctx.session.refresh(palette)
     return await get_palette(ctx, palette_id)
 
 
 async def publish_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> Palette:
     """Zet het palet zoals het nu is in de gedeelde themaset (`/ct/`)."""
     publish_rights.require(ctx)
-    palette = await _active(ctx, palette_id)
+    palette = await _locked(ctx, palette_id)
     wanted = _publishable(palette)
     if palette.published != wanted:
         # Opnieuw controleren: de allowlist kan intussen strenger zijn.
@@ -191,11 +208,14 @@ async def publish_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> Palette
             entity_type="palette",
             changes={"slug": palette.slug, "tokens": sorted(tokens)},
         )
-        await ctx.session.commit()
+    await ctx.session.commit()  # also ends the lock
+    await ctx.session.refresh(palette)
     return await get_palette(ctx, palette_id)
 
 
 async def delete_palette(ctx: ServiceContext, palette_id: uuid.UUID) -> None:
+    # Eerst op slot, dan tellen: een thema dat het palet net kiest, wacht of telt mee.
+    await _locked(ctx, palette_id)
     found = await palette_repo.get_palette_with_count(ctx.session, palette_id)
     if found is None:
         raise NotFoundError("Palet niet gevonden", detail=f"Er is geen palet met id {palette_id}.")
