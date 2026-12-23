@@ -417,7 +417,12 @@ terugzetten() {
         echo "Data restored, not started. The backup belongs to another version of the code ($commit${revisie:+, database migration $revisie})."
         echo "Put that code back and start everything with:"
         echo "  git -C $APP_DIR checkout --detach $commit && bash $APP_DIR/deploy/debian/install.sh"
-        echo "(Back to the latest version later: git -C $APP_DIR switch main && git -C $APP_DIR pull && bash $APP_DIR/deploy/debian/install.sh)"
+        # Het installatiecommando kiest de nieuwste release; main kan code bevatten die nog niet
+        # uitgebracht is.
+        local map=
+        [ "$APP_DIR" = /opt/cssthema ] || map="CSSTHEMA_DIR=$APP_DIR "
+        echo "Later, to update to the newest release:"
+        echo "  curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | ${map}bash"
     else
         systemctl start cssthema-api cssthema-worker
         echo "Restored and started."

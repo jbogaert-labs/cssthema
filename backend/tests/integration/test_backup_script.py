@@ -139,6 +139,18 @@ async def test_backup_verify_and_restore(backup: Backup) -> None:
     assert alembic(backup.url, "check").returncode == 0
 
 
+async def test_restore_of_another_version_points_to_releases_not_main(backup: Backup) -> None:
+    folder = backup.make()
+    (folder / "revisie").write_text("0010\n")
+    commit = (folder / "commit").read_text().strip()
+    output = backup.run("terugzetten", str(folder), "-y")
+    assert "Data restored, not started" in output
+    assert f"checkout --detach {commit}" in output
+    # The install command picks the newest release; main can hold code that is not released.
+    assert "deploy/debian/install.sh | CSSTHEMA_DIR=" in output
+    assert "switch main" not in output and " pull" not in output
+
+
 async def test_a_failed_restore_changes_nothing(backup: Backup) -> None:
     await backup.add_asset(b"een")
     (backup.css / "eigen.css").write_text("a{}")
