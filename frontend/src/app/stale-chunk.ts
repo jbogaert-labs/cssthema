@@ -4,6 +4,9 @@
  * `EditorPage-<hash>.js` op en krijgt 404. Dan herladen we de pagina één keer (de nieuwe
  * index.html kent de nieuwe hashes); lukt het daarna nog steeds niet, dan toont de route een
  * eigen melding met een knop "Herladen" in plaats van in een lus te blijven herladen.
+ *
+ * Dezelfde fout komt als de verbinding weg is. Herladen vervangt de app dan door de foutpagina van
+ * de browser; daarom alleen als de server antwoordt.
  */
 
 const CHUNK_ERROR =
@@ -18,6 +21,16 @@ export function isChunkLoadError(error: unknown): boolean {
 const RELOAD_KEY = "cssthema.chunk-reload";
 /** Binnen deze tijd na een automatische herlaadbeurt niet nog eens (geen herlaadlus). */
 export const RELOAD_GUARD_MS = 15_000;
+
+/** Of de webserver antwoordt; ook een omleiding naar een loginpagina telt als antwoord. */
+export async function isServerReachable(): Promise<boolean> {
+  try {
+    const response = await fetch("/", { method: "HEAD", cache: "no-store", redirect: "manual" });
+    return response.status < 500;
+  } catch {
+    return false;
+  }
+}
 
 export interface ReloadDeps {
   now?: number;
@@ -62,9 +75,14 @@ export function reloadForNewVersion({
  */
 export function installStaleChunkReload(
   target: Window = window,
-  deps: Omit<ReloadDeps, "now"> = {},
+  {
+    reachable = isServerReachable,
+    ...deps
+  }: Omit<ReloadDeps, "now"> & { reachable?: () => Promise<boolean> } = {},
 ): void {
   target.addEventListener("vite:preloadError", () => {
-    reloadForNewVersion(deps);
+    void reachable().then((yes) => {
+      if (yes) reloadForNewVersion(deps);
+    });
   });
 }

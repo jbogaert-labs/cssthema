@@ -46,12 +46,20 @@ export interface SaveDraftInput {
   lockVersion: number;
 }
 
+/**
+ * Zo lang wacht een autosave op antwoord. Daarna telt de server als onbereikbaar: de editor zegt
+ * dat, bewaart lokaal en probeert opnieuw, in plaats van minutenlang "Opslaan…" te tonen op een
+ * verbinding die stil wegviel.
+ */
+const SAVE_TIMEOUT_MS = 60_000;
+
 /** `PUT /draft` met `If-Match`. 412 → `ApiError.current`; 413 te groot; netwerk → `network_error`. */
 export function saveDraft({ themeId, css, lockVersion }: SaveDraftInput): Promise<Locked<Draft>> {
   return sendLocked(
     api.PUT("/api/v1/themes/{theme_id}/draft", {
       params: { path: { theme_id: themeId }, header: ifMatch(lockVersion) },
       body: { css },
+      signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
     }),
   );
 }

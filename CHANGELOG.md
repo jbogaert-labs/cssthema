@@ -81,6 +81,15 @@ a new major version. Release notes of each version are the section below with it
   ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
   publish, host and palette changes); the editor opens read-only for them.
+- Without a connection the dashboard says so at once: pages no longer load forever, an action
+  fails right away instead of being carried out much later, and opening another page no longer
+  replaces the app with the error page of the browser.
+- The editor no longer reports a conflict when its own save arrived but the answer got lost. It
+  tries again by itself after a timeout, a limit or signing in again.
+- *Sign out* saves open editor changes first, and says so when the server did not answer.
+- The editor frees its memory when you leave it, and on a phone the preview has room for the page.
+- Easier to use with a keyboard (wide tables can be scrolled) and on a phone (larger links in
+  the dashboard tiles).
 - `/host/<host>.js` leaves out a script with a syntax error and logs which one in the browser
   console, so one broken script no longer stops the others.
 - The API description (OpenAPI) is in English.

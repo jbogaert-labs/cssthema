@@ -46,7 +46,12 @@ export function Kpi({ label, value, sub, tone = "default", className }: KpiProps
       <dt className="text-[11.5px] text-muted">{label}</dt>
       <dd className="m-0">
         <b className={cn("mt-0.5 block text-lg tabular-nums", valueTone[tone])}>{value}</b>
-        {sub && <small className="block text-[11.5px] text-muted">{sub}</small>}
+        {/* Op een aanraakscherm krijgen de links een hoger tikvlak, zonder dat de tegel groeit. */}
+        {sub && (
+          <small className="block text-[11.5px] text-muted pointer-coarse:[&_a]:-my-2 pointer-coarse:[&_a]:inline-block pointer-coarse:[&_a]:py-2">
+            {sub}
+          </small>
+        )}
       </dd>
     </div>
   );
