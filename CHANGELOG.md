@@ -6,6 +6,44 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+**Upgrade notes**
+
+- Two new database migrations. `0011` stores existing two-factor secrets encrypted; `0012`
+  changes how old audit entries are pruned. Both run automatically when the api starts; make a
+  backup before updating, as always.
+- Docker: new installs get a `REDIS_PASSWORD`, and the installer adds one to an existing `.env`
+  that has none. Without it Redis keeps working as before.
+
+### Added
+
+- **Read-only API keys**: *Admin › API keys* offers a *Read only* preset and only shows the
+  scopes your role may grant. Existing keys keep their scopes.
+- Debian backups can encrypt the configuration file to an [age](https://age-encryption.org/)
+  key: set `BACKUP_AGE_RECIPIENT` and the backup writes `cssthema.env.age` instead of the
+  plain file. Restore and verify handle both.
+- Optional separate database role for the app (`MIGRATION_DATABASE_URL`): migrations run as the
+  owner, the app runs with only the rights it needs.
+- Host health reports a theme script with a syntax error (`script_syntax`, with its line).
+
+### Changed
+
+- Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
+  publish, host and palette changes); the editor opens read-only for them.
+- `/host/<host>.js` leaves out a script with a syntax error and logs which one in the browser
+  console, so one broken script no longer stops the others.
+- The API description (OpenAPI) is in English.
+- Background jobs are exchanged as JSON instead of pickle.
+- Base images are pinned by digest, and Dependabot keeps them up to date.
+
+### Security
+
+- Two-factor secrets are stored encrypted in the database.
+- Uploaded and imported pages are cleaned with an HTML parser instead of patterns.
+- The dashboard only runs scripts that carry the nonce of the page.
+- The app can no longer change or delete audit entries; pruning keeps at least seven days.
+- Redis can require a password (Docker installs).
+- The Debian services run in a systemd sandbox.
+
 ## [0.14.0] - 2026-12-23
 
 The LookForge release: the new name, a color panel in the editor, the Cloud variant with the Snow
