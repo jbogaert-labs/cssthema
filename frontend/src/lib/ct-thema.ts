@@ -56,6 +56,13 @@ export function applyCtTheme(theme: CtTheme | null, doc: Document = document): v
   if (meta && bg) meta.content = bg;
 }
 
+/** Of het dashboard nu licht is: het thema Licht, of Automatisch op een licht systeem. */
+export function isLightCtTheme(doc: Document = document): boolean {
+  const theme = doc.documentElement.dataset.ctThema;
+  if (theme !== "auto") return theme === "licht";
+  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: light)").matches;
+}
+
 /** Kiezen (of met `null` terug naar de eigen look) en onthouden; seint `ct-thema`. */
 export function setCtTheme(theme: CtTheme | null, doc: Document = document): void {
   const secure = location.protocol === "https:" ? "; Secure" : "";

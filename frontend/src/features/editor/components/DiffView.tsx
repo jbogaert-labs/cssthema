@@ -2,12 +2,8 @@ import { DiffEditor, type DiffOnMount } from "@monaco-editor/react";
 import { use, useEffect, useRef } from "react";
 import { Loading } from "@/components/ui";
 import { monacoModule } from "../monaco/load";
-import {
-  MONACO_FONT_FAMILY,
-  MONACO_FONT_SIZE,
-  MONACO_LINE_HEIGHT,
-  MONACO_THEME_NAME,
-} from "../monaco/theme";
+import { MONACO_FONT_FAMILY, MONACO_FONT_SIZE, MONACO_LINE_HEIGHT } from "../monaco/theme";
+import { useMonacoThemeName } from "../monaco/use-theme-name";
 
 type DiffEditorInstance = Parameters<DiffOnMount>[0];
 
@@ -57,6 +53,7 @@ export function DiffView({
   collapseUnchanged = true,
 }: DiffViewProps) {
   use(monacoModule());
+  const themeName = useMonacoThemeName();
   const editorRef = useRef<DiffEditorInstance | null>(null);
   useEffect(
     () => () => {
@@ -69,7 +66,7 @@ export function DiffView({
       original={original}
       modified={modified}
       language="css"
-      theme={MONACO_THEME_NAME}
+      theme={themeName}
       height={height}
       loading={<Loading />}
       keepCurrentOriginalModel

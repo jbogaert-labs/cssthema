@@ -90,6 +90,8 @@ a new major version. Release notes of each version are the section below with it
 - The editor frees its memory when you leave it, and on a phone the preview has room for the page.
 - Easier to use with a keyboard (wide tables can be scrolled) and on a phone (larger links in
   the dashboard tiles).
+- The code editor and the version comparison are light when the dashboard is (*Light*, or
+  *Automatic* on a light system).
 - `/host/<host>.js` leaves out a script with a syntax error and logs which one in the browser
   console, so one broken script no longer stops the others.
 - The API description (OpenAPI) is in English.
