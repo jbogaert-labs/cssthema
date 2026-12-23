@@ -35,6 +35,11 @@ class HostBindingInput(BaseModel):
     )
     enabled: bool = Field(default=True, description="Uit: de host krijgt niets, ook niet `*`.")
     note: str | None = Field(default=None, max_length=500)
+    if_updated_at: datetime | None = Field(
+        default=None,
+        description="Hoort bij deze `updated_at`. Is er intussen iets anders bewaard, dan volgt "
+        "409 en verandert er niets. Leeg = geen controle.",
+    )
 
     @field_validator("hostname")
     @classmethod

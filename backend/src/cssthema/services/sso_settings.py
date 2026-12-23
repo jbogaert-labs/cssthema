@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema.config import Settings
 from cssthema.db.models import AuditLog, Setting
+from cssthema.services.setting_lock import locked_setting
 
 log = structlog.get_logger(__name__)
 
@@ -276,7 +277,7 @@ async def save(
     new.admin_groups = _clean_groups(new.admin_groups)
     new.editor_groups = _clean_groups(new.editor_groups)
     new.viewer_groups = _clean_groups(new.viewer_groups)
-    row = await session.get(Setting, KEY)
+    row = await locked_setting(session, KEY)
     before = Stored.from_value(row.value) if row else Stored()
     if not new.enabled:
         # Uitzetten wist niets: lege velden houden wat er al stond, zodat weer aanzetten

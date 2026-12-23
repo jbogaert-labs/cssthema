@@ -39,7 +39,7 @@ from cssthema.services import (
 )
 from cssthema.services.context import ServiceContext
 from cssthema.services.css_delivery import CssDelivery, HostBindingView
-from cssthema.services.errors import NotFoundError, ServiceError
+from cssthema.services.errors import NotFoundError, ServiceError, StateConflictError
 
 log = get_logger(__name__)
 
@@ -126,6 +126,12 @@ async def update_binding(
     ctx: ServiceContext, binding_id: uuid.UUID, data: schemas.HostBindingInput
 ) -> schemas.HostBinding:
     binding = await _load(ctx, binding_id)
+    if data.if_updated_at is not None and data.if_updated_at != binding.updated_at:
+        raise StateConflictError(
+            "Koppeling intussen gewijzigd",
+            detail="Iemand anders bewaarde intussen een wijziging. Laad de pagina opnieuw en "
+            "probeer het nog eens.",
+        )
     old_hostname = binding.hostname
     if (
         data.hostname != old_hostname
@@ -236,6 +242,7 @@ async def import_config(
     created: list[str] = []
     updated: list[str] = []
     unchanged: list[str] = []
+    await host_repo.list_bindings(ctx.session, lock=True)
     for host in imported:
         existing = await host_repo.get_by_hostname(ctx.session, host.hostname)
         if (existing is None and host.scripts and host.enabled is not False) or (
@@ -324,7 +331,7 @@ async def bulk_update(ctx: ServiceContext, data: schemas.HostBulkRequest) -> sch
     """Eén wijziging voor veel koppelingen (stappenplan FEAT-3): een naam toevoegen, weghalen of
     vervangen in de thema's of scripts, of aan/uit. Hosts die nooit iets krijgen, slaan we over.
     Daarna één refresh van de gewijzigde bundels, op de achtergrond."""
-    bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session)}
+    bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session, lock=True)}
     if data.kind == "scripts" and data.action not in ("enable", "disable"):
         script_rights.require(ctx)
     if data.action == "enable" and any(

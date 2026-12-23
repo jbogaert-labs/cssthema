@@ -59,6 +59,7 @@ from cssthema import locales, plugins
 from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.services import taal
+from cssthema.services.setting_lock import locked_setting
 from cssthema.services.sso_settings import SecretUnreadableError
 
 log = structlog.get_logger(__name__)
@@ -242,7 +243,7 @@ async def save_config(
     click_base: str,
     actor: Any,
 ) -> None:
-    row = await _row(session, KEY)
+    row = await locked_setting(session, KEY)
     previous_url = str((row.value or {}).get("url") or "") if row else ""
     value = {
         "url": url.strip().rstrip("/"),
@@ -271,7 +272,10 @@ async def remember_click_base(session: AsyncSession, base: str) -> None:
     row = await _row(session, KEY)
     if row is not None and (row.value or {}).get("click_base"):
         return
+    row = await locked_setting(session, KEY)
     value = dict(row.value or {}) if row else {}
+    if value.get("click_base"):
+        return
     value["click_base"] = base.rstrip("/")
     if row is None:
         session.add(Setting(key=KEY, value=value))

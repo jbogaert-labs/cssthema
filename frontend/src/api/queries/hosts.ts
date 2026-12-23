@@ -352,6 +352,8 @@ export function useUpdateHost() {
       putHost(queryClient, host);
       refreshHosts(queryClient);
     },
+    // 409: someone else changed it; show what is stored now.
+    onError: () => refreshHosts(queryClient),
   });
 }
 

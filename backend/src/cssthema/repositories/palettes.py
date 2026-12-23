@@ -45,6 +45,19 @@ async def get_active_palette(session: AsyncSession, palette_id: uuid.UUID) -> Pa
     )
 
 
+async def lock_active_palette(
+    session: AsyncSession, palette_id: uuid.UUID, *, to_use: bool = False
+) -> Palette | None:
+    """Het palet, op slot tot de commit. `to_use`: om het aan een thema te hangen; dat mag met
+    velen tegelijk, maar niet terwijl het palet verwijderd wordt."""
+    return await session.scalar(
+        select(Palette)
+        .where(Palette.id == palette_id, Palette.deleted_at.is_(None))
+        .with_for_update(read=to_use)
+        .execution_options(populate_existing=True)
+    )
+
+
 async def get_palette_by_slug(session: AsyncSession, slug: str) -> Palette | None:
     return await session.scalar(
         select(Palette).where(Palette.slug == slug, Palette.deleted_at.is_(None))

@@ -214,7 +214,7 @@ async def check_references(
         errors.append(field_error("service_id", "Deze service bestaat niet."))
     if (
         palette_id is not None
-        and await palette_repo.get_active_palette(ctx.session, palette_id) is None
+        and await palette_repo.lock_active_palette(ctx.session, palette_id, to_use=True) is None
     ):
         errors.append(field_error("palette_id", "Dit palet bestaat niet."))
     if errors:

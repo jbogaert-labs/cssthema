@@ -19,6 +19,7 @@ from cssthema.repositories import themes as theme_repo
 from cssthema.schemas import hosts as schemas
 from cssthema.services import audit, import_export, script_files, script_notice, script_rights
 from cssthema.services.context import ServiceContext
+from cssthema.services.errors import StateConflictError
 from cssthema.services.host_service import _is_file, _style_exists
 
 log = get_logger(__name__)
@@ -222,6 +223,17 @@ async def run(ctx: ServiceContext, data: schemas.HuisstijlRequest) -> schemas.Hu
     before = await script_notice.live_scripts(ctx)
     # Eerst de thema's, zodat geen host even naar een ontbrekend thema wijst.
     await _publish(ctx, sources)
+    # Op slot en opnieuw gelezen: het plan geldt alleen voor de koppelingen zoals het ze zag.
+    seen = {name: (_stack(b), b.enabled) for name, b in bindings.items()}
+    bindings = {b.hostname: b for b in await host_repo.list_bindings(ctx.session, lock=True)}
+    for plan in plans:
+        now = bindings.get(plan.hostname)
+        if (None if now is None else (_stack(now), now.enabled)) != seen.get(plan.hostname):
+            raise StateConflictError(
+                "Koppeling intussen gewijzigd",
+                detail="Iemand anders bewaarde intussen een wijziging. Laad de pagina opnieuw en "
+                "probeer het nog eens.",
+            )
     changed: list[str] = []
     for plan in plans:
         if plan.after is None or plan.action not in ("create", "update"):

@@ -3373,6 +3373,11 @@ export interface components {
             /** Note */
             note?: string | null;
             /**
+             * If Updated At
+             * @description The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check.
+             */
+            if_updated_at?: string | null;
+            /**
              * Id
              * Format: uuid
              */
@@ -3429,6 +3434,11 @@ export interface components {
             enabled: boolean;
             /** Note */
             note?: string | null;
+            /**
+             * If Updated At
+             * @description The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check.
+             */
+            if_updated_at?: string | null;
         };
         /**
          * HostBulkRequest
@@ -4794,6 +4804,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** PaletteCreate */
         PaletteCreate: {
@@ -4825,6 +4840,11 @@ export interface components {
             tokens?: {
                 [key: string]: string;
             } | null;
+            /**
+             * If Updated At
+             * @description The change is based on this `updated_at`. If something else was saved in the meantime, the answer is 409 and nothing changes. Empty = no check.
+             */
+            if_updated_at?: string | null;
         };
         /** PasswordChange */
         PasswordChange: {

@@ -25,6 +25,7 @@ from cssthema.config import Settings
 from cssthema.db.models import Setting
 from cssthema.domain.css.slugs import SLUG_PATTERN
 from cssthema.logging import get_logger
+from cssthema.services.setting_lock import locked_setting
 
 log = get_logger(__name__)
 
@@ -126,7 +127,7 @@ async def save(session: AsyncSession, items: list[Snow], *, actor: Any) -> None:
             for item in items
         }
     }
-    row = await session.get(Setting, KEY)
+    row = await locked_setting(session, KEY)
     if row is None:
         session.add(Setting(key=KEY, value=value, updated_by=actor))
     else:

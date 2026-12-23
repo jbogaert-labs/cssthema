@@ -33,6 +33,8 @@ export function toInput(host: HostBinding): HostBindingInput {
     scripts: [...(host.scripts ?? [])],
     enabled: host.enabled,
     note: host.note ?? null,
+    // A change someone else saved in the meantime gives an error instead of being overwritten.
+    if_updated_at: host.updated_at,
   };
 }
 

@@ -36,6 +36,7 @@ from cssthema.services.css_delivery import CssDelivery
 from cssthema.services.errors import ServiceError
 from cssthema.services.host_service import _is_file, _style_exists
 from cssthema.services.huisstijl_service import _SCRIPT_DIRS, _read, _repo_styles
+from cssthema.services.setting_lock import locked_setting
 
 log = get_logger(__name__)
 
@@ -83,8 +84,8 @@ async def _seen(session: AsyncSession) -> set[str]:
 
 
 async def _remember(session: AsyncSession, names: set[str]) -> None:
-    row = await session.get(Setting, KEY)
-    value: dict[str, Any] = {"aangeboden": sorted(names)}
+    row = await locked_setting(session, KEY)
+    value: dict[str, Any] = {"aangeboden": sorted(names | await _seen(session))}
     if row is None:
         session.add(Setting(key=KEY, value=value))
     else:

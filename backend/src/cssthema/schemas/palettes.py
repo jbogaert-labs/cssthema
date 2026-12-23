@@ -21,6 +21,7 @@ class Palette(BaseModel):
         description="Naam of tokens verschillen van wat in de themaset staat."
     )
     created_at: datetime
+    updated_at: datetime
 
 
 MAX_TOKENS = 100
@@ -42,3 +43,8 @@ class PaletteCreate(BaseModel):
 class PaletteUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     tokens: dict[str, str] | None = None
+    if_updated_at: datetime | None = Field(
+        default=None,
+        description="Hoort bij deze `updated_at`. Is er intussen iets anders bewaard, dan volgt "
+        "409 en verandert er niets. Leeg = geen controle.",
+    )

@@ -30,6 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from cssthema.api.errors import ProblemError
 from cssthema.config import Settings
 from cssthema.db.models import AuditLog, Setting
+from cssthema.services.setting_lock import locked_setting
 
 log = structlog.get_logger(__name__)
 
@@ -301,7 +302,7 @@ async def set_enabled(
 ) -> None:
     if key not in BY_KEY:
         raise UnknownPluginError(key)
-    row = await session.get(Setting, KEY)
+    row = await locked_setting(session, KEY)
     off = await _stored_off(session)
     before = key not in off
     if enabled:

@@ -230,6 +230,7 @@ describe("HostsPage", () => {
       scripts: [],
       enabled: true,
       note: null,
+      if_updated_at: expect.any(String),
     });
     await waitFor(() =>
       expect(toastTexts()).toContainEqual({ tone: "ok", text: "vault.example staat aan." }),

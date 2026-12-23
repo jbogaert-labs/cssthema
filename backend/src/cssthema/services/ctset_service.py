@@ -4,12 +4,13 @@ onder `/ct/`. De logica zelf staat in `cssthema.ctset` (puur)."""
 import uuid
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cssthema import ctset
 from cssthema.db.models import AuditLog, Setting, Theme
 from cssthema.repositories import palettes as palette_repo
+from cssthema.services.setting_lock import hold
 
 KEY = "ct_themaset"
 
@@ -18,7 +19,7 @@ async def load_config(session: AsyncSession, *, lock: bool = False) -> ctset.Con
     """The settings; `lock` for a read-change-save: a second change at the same time waits
     until this transaction ends (also when the row does not exist yet), so neither is lost."""
     if lock:
-        await session.execute(select(func.pg_advisory_xact_lock(func.hashtext(KEY))))
+        await hold(session, KEY)
     row = await session.get(Setting, KEY, populate_existing=True)
     return ctset.Config.from_json(row.value if row else None)
 
