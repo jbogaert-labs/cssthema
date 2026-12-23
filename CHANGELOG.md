@@ -192,6 +192,9 @@ and hardening. Read *Changed* and *Security* before updating.
 
 ### Fixed
 
+- Debian: `cssthema-backup verify` and `restore` work again with an external PostgreSQL 16 or
+  older. The PostgreSQL 17 tools of Debian 13 set `transaction_timeout`, which those servers
+  refuse. Existing backups are fine and need nothing.
 - Host check: a host that cannot be read for one round keeps its earlier verdict, so a broken
   theme is no longer reported as fixed and then as new again. Accepting a change waits for a
   running check and clears the ntfy report at once. The check lock outlasts the slowest round,

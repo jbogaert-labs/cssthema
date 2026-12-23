@@ -139,6 +139,24 @@ async def test_backup_verify_and_restore(backup: Backup) -> None:
     assert alembic(backup.url, "check").returncode == 0
 
 
+async def test_restore_on_a_server_older_than_the_client(backup: Backup) -> None:
+    # pg_restore 17 and newer set transaction_timeout, which PostgreSQL 16 does not know. Here
+    # pg_restore does the same, whatever version is installed.
+    stub = Path(backup.path.split(":")[0]) / "pg_restore"
+    stub.write_text(
+        "#!/bin/bash\nset -o pipefail\n"
+        f'"{shutil.which("pg_restore")}" "$@" | sed "/^SET transaction_timeout = 0;$/d;'
+        's/^SET lock_timeout = 0;$/&\\nSET transaction_timeout = 0;/"\n'
+    )
+    stub.chmod(0o755)
+    await backup.add_asset(b"een")
+    folder = backup.make()
+    assert "The backup is usable" in backup.run("controleren", str(folder))
+    await backup.sql("DELETE FROM assets")
+    backup.run("terugzetten", str(folder), "-y")
+    assert await backup.sql("SELECT count(*) FROM assets") == 1
+
+
 async def test_restore_of_another_version_points_to_releases_not_main(backup: Backup) -> None:
     folder = backup.make()
     (folder / "revisie").write_text("0010\n")

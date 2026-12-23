@@ -301,6 +301,16 @@ lijst() {
     fi
 }
 
+# De dump als SQL voor psql. pg_restore 17 en nieuwer (Debian 13) zet altijd transaction_timeout;
+# een externe server met PostgreSQL 16 of ouder kent die niet en weigert dan de hele dump. Alleen
+# in de kop, vóór de eerste rijen.
+dump_als_sql() { # dump_als_sql DUMP [opties van pg_restore]
+    local dump=$1
+    shift
+    db_run pg_restore --no-owner --no-acl "$@" -f - <"$dump" |
+        sed "1,/^COPY /s/^SET transaction_timeout = 0;\$/SELECT set_config(name, '0', false) FROM pg_settings WHERE name = 'transaction_timeout';/"
+}
+
 # In één transactie: lukt er iets niet, dan staat de oude inhoud er nog. Zonder COMMIT (pg_restore
 # stopte onderweg) draait de database alles terug. Rechten (GRANT) komen niet mee: die zet de api
 # bij het starten zelf, en een dump van een andere server noemt rollen die hier niet bestaan.
@@ -324,7 +334,7 @@ DROP SCHEMA public CASCADE;
 CREATE SCHEMA public AUTHORIZATION "$eigenaar";
 GRANT USAGE ON SCHEMA public TO PUBLIC;
 SQL
-        db_run pg_restore --no-owner --no-acl --role="$eigenaar" -f - <"$1" && echo "COMMIT;"
+        dump_als_sql "$1" --role="$eigenaar" && echo "COMMIT;"
     } | psql_admin -d "$DB" >/dev/null
 }
 
@@ -458,7 +468,9 @@ controleren() {
     local tellingen
     db_run dropdb --if-exists "$db" 2>/dev/null || true
     if db_run createdb -E UTF8 -T template0 --locale=C.UTF-8 "$db" 2>/dev/null; then
-        if ! db_run pg_restore --no-owner --no-acl --exit-on-error -d "$db" <"$src/database.dump" 2>"$BACKUP_DIR/.controle.log"; then
+        : >"$BACKUP_DIR/.controle.log"
+        if ! dump_als_sql "$src/database.dump" 2>>"$BACKUP_DIR/.controle.log" |
+            psql_admin -d "$db" 2>>"$BACKUP_DIR/.controle.log" >/dev/null; then
             db_run dropdb --if-exists "$db"
             die "pg_restore failed, see $BACKUP_DIR/.controle.log"
         fi
