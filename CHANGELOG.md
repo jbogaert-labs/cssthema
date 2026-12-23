@@ -8,10 +8,14 @@ a new major version. Release notes of each version are the section below with it
 
 **Upgrade notes**
 
-- Three new database migrations. `0011` stores existing two-factor secrets encrypted; `0012`
+- Three new database migrations. `0011` makes room for encrypted two-factor secrets; `0012`
   changes how old audit entries are pruned; `0013` adds and removes indexes and empties a table
   nothing used. They run automatically when the api starts; make a
   backup before updating, as always.
+- Existing two-factor secrets are encrypted by the worker in the first night after the update
+  (04:15), not by the migration, so nodes that still run 0.14 keep accepting codes during a
+  node-by-node update. Update all nodes on the same day, with the same `ENCRYPTION_KEY` (or
+  `SECRET_KEY`) everywhere.
 - Docker: new installs get a `REDIS_PASSWORD`, and the installer adds one to an existing `.env`
   that has none. Without it Redis keeps working as before.
 
@@ -38,6 +42,10 @@ a new major version. Release notes of each version are the section below with it
   the plugin switches, host bindings and palettes. Someone who saves a host or palette that was
   changed in the meantime gets a message (409) instead. The API checks this when the request
   contains `if_updated_at`; scripts without it keep working as before.
+- Database migrations no longer make requests queue: a migration that cannot get a table within
+  five seconds steps back and tries again. An api that starts on a database that a newer release
+  already migrated logs a warning and starts, so a node can restart during a cluster update.
+- With a separate database role, its rights are only written when something is missing.
 - A palette can no longer be deleted while a theme starts using it, and the limit on API keys
   also holds for simultaneous requests.
 - Page selectors are no longer stored in the database (nothing used them), which makes it and

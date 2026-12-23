@@ -50,6 +50,12 @@ Do not update from LookForge itself. In ClusterForge (its screens are in Dutch):
 cssthema › Specificatie › Wijzigen…**, set **Versie van cssthema** to the release tag or commit
 shown on **About & updates**, then **Plan bekijken › Toepassen**. ClusterForge updates the nodes one by one, each with a backup first.
 
+While nodes run different releases, both use the database that the first node migrated. That
+works between a release and the one right after it, so do not skip releases with a node-by-node
+update, and finish the update on all nodes the same day. Every node needs the same
+`ENCRYPTION_KEY` and `SECRET_KEY`. A node that restarts before its own update logs
+`database_newer_than_code` and starts normally.
+
 
 ## Crash log and reporting a bug
 

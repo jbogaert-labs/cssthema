@@ -2,20 +2,21 @@
 
 Zelfde sleutelbron als het OIDC-clientsecret en het ntfy-token: `ENCRYPTION_KEY`, of anders
 `SECRET_KEY`. Een waarde zonder het voorvoegsel is van vóór de versleuteling en wordt zoals hij
-is gelezen; `encrypt_plain_totp_secrets` zet die bij de start om.
+is gelezen; `encrypt_plain_secrets` (worker, 's nachts) zet die om.
 """
 
 import base64
 import os
-from typing import Any
+from typing import Any, cast
 
 import structlog
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from sqlalchemy import String
+from sqlalchemy import CursorResult, String, select, type_coerce, update
 from sqlalchemy.engine import Dialect
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import TypeDecorator
 
 PREFIX = "enc1:"
@@ -86,3 +87,29 @@ class EncryptedString(TypeDecorator[str]):
                 detail="key changed; run cssthema-account reset for the account",
             )
             return UNREADABLE
+
+
+async def encrypt_plain_secrets(session: AsyncSession) -> int:
+    """Versleutelt wat nog als gewone tekst staat. Niet in de migratie: tijdens een update per
+    node moet een api van de vorige release de geheimen nog kunnen lezen."""
+    from cssthema.db.models.user import User
+
+    changed = 0
+    for column in (User.__table__.c.totp_secret, User.__table__.c.totp_pending_secret):
+        kind = column.type
+        assert isinstance(kind, EncryptedString)
+        stored = type_coerce(column, String)
+        rows = await session.execute(
+            select(User.id, stored).where(column.is_not(None), ~stored.startswith(PREFIX))
+        )
+        for user_id, value in rows.all():
+            # Alleen als er intussen niets anders bewaard is.
+            result = await session.execute(
+                update(User)
+                .where(User.__table__.c.id == user_id, stored == value)
+                .values({column.name: seal(kind.purpose, value)})
+                .execution_options(synchronize_session=False)
+            )
+            changed += cast(CursorResult[Any], result).rowcount
+    await session.commit()
+    return changed

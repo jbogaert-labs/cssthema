@@ -12,6 +12,9 @@ Thanks for helping! A few rules keep cssthema easy to run and to review.
 - **No secrets, own domains or internal IP addresses** in code, tests or docs: use `example.com`
   and `192.0.2.x`. A test checks this.
 - Run `make lint typecheck test` (and `make openapi` when the API changes) before you push.
+- **Migrations keep the previous release working**: nodes of a cluster are updated one by one on
+  the same database. Add columns and tables first; remove, rename or re-encode data one release
+  later, when no code reads the old form any more.
 - Note user-visible changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 
 Security problems: see [SECURITY.md](SECURITY.md).

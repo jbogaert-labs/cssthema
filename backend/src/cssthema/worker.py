@@ -15,6 +15,7 @@ from redis.asyncio import Redis
 
 from cssthema import __version__, plugins
 from cssthema.config import get_settings
+from cssthema.db.models._secret import encrypt_plain_secrets
 from cssthema.db.session import create_engine, create_sessionmaker
 from cssthema.logging import configure_logging, get_logger
 from cssthema.services import audit, crashlog, host_health, ntfy, url_import
@@ -69,6 +70,16 @@ async def prune_audit(ctx: dict[str, Any]) -> int:
     return removed
 
 
+@melden
+async def encrypt_secrets(ctx: dict[str, Any]) -> int:
+    """Elke nacht: MFA-geheimen van vóór de versleuteling alsnog versleutelen."""
+    async with ctx["sessionmaker"]() as session:
+        changed = await encrypt_plain_secrets(session)
+    if changed:
+        log.info("secrets_encrypted", changed=changed)
+    return changed
+
+
 async def startup(ctx: dict[str, Any]) -> None:
     settings = get_settings()
     url_import.configure(settings.outbound_allow)
@@ -104,10 +115,11 @@ def _deserialize(raw: bytes) -> dict[str, Any]:
 
 
 class WorkerSettings:
-    functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit]
+    functions: ClassVar[list[Any]] = [ping, check_hosts, prune_audit, encrypt_secrets]
     cron_jobs: ClassVar[list[Any]] = [
         cron(cast(WorkerCoroutine, check_hosts), minute={5, 20, 35, 50}, run_at_startup=False),
         cron(cast(WorkerCoroutine, prune_audit), hour={4}, minute={10}, run_at_startup=False),
+        cron(cast(WorkerCoroutine, encrypt_secrets), hour={4}, minute={15}, run_at_startup=False),
     ]
     on_startup = startup
     on_shutdown = shutdown
