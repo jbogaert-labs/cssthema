@@ -48,9 +48,11 @@ COUNTS="SELECT c.relname || ' ' || (xpath('/row/n/text()', query_to_xml(
 
 tmp=
 links=
+unpacked=
 cleanup() {
     if [ -n "$tmp" ]; then rm -rf -- "$tmp"; fi
     if [ -n "$links" ]; then in_api "rm -rf -- '$links'" </dev/null >/dev/null 2>&1 || true; fi
+    if [ -n "$unpacked" ]; then in_api "rm -rf -- '$unpacked'" </dev/null >/dev/null 2>&1 || true; fi
 }
 trap cleanup EXIT
 
@@ -224,7 +226,9 @@ restore() {
         create before-restore no >/dev/null ||
             die "the backup of the current state failed; nothing was changed (skip it with SKIP_BACKUP=1)"
     fi
-    # First unpack next to the current files; those change after the database succeeded.
+    # First unpack next to the current files; those change after the database succeeded. A restore
+    # that stops before that takes this second copy of the storage away again (cleanup).
+    unpacked=/data/storage/.backup-restore
     in_api 'cd /data/storage && rm -rf .backup-restore && mkdir .backup-restore && tar -C .backup-restore --strip-components=1 --no-same-owner -xzf -' <"$SRC/storage.tar.gz" ||
         die "could not unpack storage.tar.gz; nothing was changed"
     tmp=$(mktemp -d css-files/.backup-XXXXXX)
@@ -236,6 +240,7 @@ restore() {
         docker compose up -d >/dev/null 2>&1 || true
         die "restoring the database failed; the database and the files are unchanged"
     fi
+    unpacked= # from here on it is the new content
     in_api 'cd /data/storage && find . -mindepth 1 -maxdepth 1 ! -name .backup-restore -exec rm -rf -- {} + && find .backup-restore -mindepth 1 -maxdepth 1 -exec mv -t . -- {} + && rmdir .backup-restore' </dev/null
     find css-files -mindepth 1 -maxdepth 1 ! -path "$tmp" -exec rm -rf -- {} +
     find "$tmp" -mindepth 1 -maxdepth 1 -exec mv -t css-files -- {} +
