@@ -9,7 +9,7 @@ __pycache__/
 htmlcov/
 
 # Node
-node_modules/
+node_modules
 dist/
 *.tsbuildinfo
 

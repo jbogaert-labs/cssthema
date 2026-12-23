@@ -103,6 +103,13 @@ _JS_URL_ATTR_RE = re.compile(
     re.I,
 )
 _STYLE_BLOCK_RE = re.compile(r"(<style\b[^>]*>)(.*?)(</style\s*>)", re.I | re.S)
+# Een link (`<a>`, `<area>`) naar een `data:`-URL opent dat bestand als eigen document: een SVG
+# met script zou dan draaien. Afbeeldingen (ook SVG) staan alleen als beeld in de pagina (`src`,
+# `url()`), dus zo'n link wordt `#`.
+_DOC_LINK_RE = re.compile(r"<(?:a|area)\b[^<>]*>", re.I)
+_DATA_HREF_RE = re.compile(
+    r"""(\s(?:href|xlink:href)\s*=\s*)(?:"\s*data:[^"]*"|'\s*data:[^']*'|data:[^\s"'>]*)""", re.I
+)
 _ATTR_RE = re.compile(r"""([^\s"'<>/=]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)""")
 # Attributen buiten `<style>`; `href` alleen als het naar een afbeelding wijst (SVG `<image>`,
 # `<use>`), niet naar een andere pagina.
@@ -643,7 +650,12 @@ def _rewrite_html(
 
     html = _URL_ATTR_RE.sub(replace_attr, html)
     html = re.sub(r"\x00ct-style-(\d+)\x00", lambda m: blocks[int(m.group(1))], html)
-    return html, list(sheets.items()), missing
+    return _no_document_links(html), list(sheets.items()), missing
+
+
+def _no_document_links(html: str) -> str:
+    """Geen link die een ingebed bestand (`data:`) als eigen document opent."""
+    return _DOC_LINK_RE.sub(lambda m: _DATA_HREF_RE.sub(r'\1"#"', m.group(0)), html)
 
 
 # Uitgepakte grootte van wat een agent aanlevert: een agent stuurt één pagina met zijn
