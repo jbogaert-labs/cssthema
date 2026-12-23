@@ -6,7 +6,8 @@ de geheimen. Bewaar back-ups buiten de host.
 ## Debian
 
 `install.sh` zet een nachtelijke back-up op (rond 03:30) en maakt er een vóór elke update. De
-laatste 14 blijven in `/var/backups/cssthema/` (aan te passen met `BACKUP_DIR` en `BACKUP_KEEP`).
+laatste 14 nachtelijke back-ups blijven in `/var/backups/cssthema/`, en de laatste 14 andere (aan
+te passen met `BACKUP_DIR` en `BACKUP_KEEP`).
 
 | Wat | Commando |
 | --- | --- |
@@ -14,6 +15,17 @@ laatste 14 blijven in `/var/backups/cssthema/` (aan te passen met `BACKUP_DIR` e
 | Back-ups bekijken | `cssthema-backup lijst` |
 | Terugzetten | `cssthema-backup terugzetten <map>` |
 | Proefterugzetten in een aparte database | `cssthema-backup controleren` |
+
+De back-up gebruikt de database en mappen uit `/etc/cssthema/cssthema.env`, ook als
+`DATABASE_URL` of `POSTGRES_HOST` naar een andere server wijst of `STORAGE_DIR` naar een andere
+schijf. Ontbreekt een map, bijvoorbeeld omdat een schijf niet gekoppeld is, dan stopt hij met een
+fout.
+
+Terugzetten vervangt de database in één keer: gaat er iets mis, dan blijven de huidige gegevens
+zoals ze waren. Gebruiken meer servers dezelfde database, stop dan eerst `cssthema-api` en
+`cssthema-worker` op de andere. De nachtelijke proefterugzetting vergelijkt het aantal rijen van
+elke tabel met de aantallen op het moment van de back-up, en controleert of er geen bewaard bestand
+ontbreekt.
 
 ### De configuratie in back-ups versleutelen
 
@@ -39,62 +51,55 @@ bijvoorbeeld bij een terugzetting op een nieuwe server: `age -d -i lookforge-bac
 
 ## Docker
 
-In de map met `compose.yaml` (`/opt/cssthema`):
+`install.sh` zet `cssthema-backup.sh` naast `compose.yaml` (`/opt/cssthema`) en maakt een back-up
+vóór elke update. Voer het als root uit in die map:
+
+| Wat | Commando |
+| --- | --- |
+| Nu een back-up maken | `./cssthema-backup.sh` |
+| Back-ups bekijken | `./cssthema-backup.sh list` |
+| Proefterugzetten in een aparte database | `./cssthema-backup.sh verify` |
+| Terugzetten | `./cssthema-backup.sh restore <map>` |
+
+Back-ups staan in `/opt/cssthema/backups/`: de database, `storage` (paginasnapshots, vastgelegde
+bestanden en schermafbeeldingen), `css-files`, `.env` en `compose.yaml`. De laatste 14 nachtelijke
+back-ups blijven, en de laatste 14 andere. Terugzetten maakt eerst een back-up van wat er nu staat
+en vervangt de database in één keer: gaat er iets mis, dan blijven de huidige gegevens zoals ze
+waren.
+
+Elke nacht om 03:30, met een proefterugzetting:
 
 ```bash
-mkdir -p backups
-docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > backups/database.dump
-tar czf backups/files.tar.gz .env css-files
-docker compose exec -T api tar -C /data -czf - storage > backups/storage.tar.gz
+echo '30 3 * * * root cd /opt/cssthema && ./cssthema-backup.sh create auto >/dev/null && ./cssthema-backup.sh verify >/dev/null' | sudo tee /etc/cron.d/cssthema-backup
 ```
 
-Terugzetten, in dezelfde map, met dezelfde versie als de back-up. De eerste stap wist wat er nu
-staat, want de databank moet opnieuw beginnen met het wachtwoord uit de `.env` van de back-up;
-zonder die stap stopt de api op *password authentication failed*.
+Kopieer de back-ups ook naar een andere machine.
 
-!!! warning "Let op"
-    `docker compose down -v` wist de huidige databank en bewaarde bestanden van deze
-    installatie. Voer het alleen uit als de back-up de gegevens zijn die je wil houden.
+**Op een nieuwe server:** zet `.env` en `compose.yaml` uit de back-up in `/opt/cssthema`, voer het
+[installatiecommando](install.md) uit, kopieer de back-upmap naar `/opt/cssthema/backups/` en zet ze
+terug.
 
-```bash
-cd /opt/cssthema
-sudo docker compose down -v
-sudo tar xzf backups/files.tar.gz
-sudo docker compose up -d postgres --wait
-sudo docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
-sudo docker compose up -d --wait
-sudo docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
-sudo docker compose restart api worker
+**Terug naar de versie van vóór een update:** kopieer eerst `.env` en `compose.yaml` uit de back-up
+naar `/opt/cssthema` en zet daarna die back-up terug.
+
+Een installatie van vóór dit script: voer het installatiecommando opnieuw uit, of download
+[`cssthema-backup.sh`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/cssthema-backup.sh)
+naar `/opt/cssthema`.
+
+### Windows
+
+`install.ps1` maakt vóór elke update een back-up in `%USERPROFILE%\cssthema\backups`. Zo zet je er
+een terug, in PowerShell in de map met `compose.yaml` (vervang `<map>`):
+
+```powershell
+docker compose stop api worker
+docker compose cp backups\<map>\database.dump postgres:/tmp/backup.dump
+docker compose exec postgres sh -c 'pg_restore --clean --if-exists --no-owner --no-acl --single-transaction -U $POSTGRES_USER -d $POSTGRES_DB /tmp/backup.dump'
+docker compose cp backups\<map>\storage api:/data
+docker run --rm -v cssthema_storage:/storage alpine chown -R 10001 /storage
+Copy-Item backups\<map>\css-files\* css-files -Recurse -Force
+docker compose up -d
 ```
-
-### Nachtelijke back-up
-
-Een script dat per weekdag één back-up bewaart, bijvoorbeeld `/opt/cssthema/backup.sh`:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-cd /opt/cssthema
-dir="backups/$(date +%a)"
-mkdir -p "$dir"
-docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$dir/database.dump"
-tar czf "$dir/files.tar.gz" .env css-files
-docker compose exec -T api tar -C /data -czf - storage > "$dir/storage.tar.gz"
-chmod -R go-rwx backups
-```
-
-Maak het uitvoerbaar en laat het elke nacht om 03:30 als root lopen:
-
-```bash
-sudo chmod 700 /opt/cssthema/backup.sh
-echo '30 3 * * * root /opt/cssthema/backup.sh' | sudo tee /etc/cron.d/cssthema-backup
-```
-
-Om er een terug te zetten, volg je de stappen hierboven met die map (bijvoorbeeld
-`backups/Mon/files.tar.gz`). Kopieer de back-ups ook naar een andere machine.
-
-`storage` bevat de paginasnapshots, vastgelegde bestanden en schermafbeeldingen waar de
-databank naar verwijst.
 
 Een back-up bevat `.env` met `SECRET_KEY`, die sessies ondertekent, en `ENCRYPTION_KEY`, die de
 opgeslagen MFA-geheimen beschermt. Wie een back-up kan lezen,

@@ -17,14 +17,21 @@ CURL = """#!/bin/bash
 echo "$*" >>"$LOG"
 case "$*" in
     *releases/latest*) printf 'https://example.com/releases/tag/%s' "$NEWEST" ;;
+    *cssthema-backup.sh*)
+        while [ $# -gt 0 ]; do [ "$1" = -o ] && echo "$BACKUP" >"$2"; shift; done ;;
     *) while [ $# -gt 0 ]; do [ "$1" = -o ] && echo "services: {}" >"$2"; shift; done ;;
 esac
+"""
+BACKUP = """#!/bin/bash
+echo "backup $* $(cat "${0%/*}/compose.yaml")" >>"$LOG"
+exit ${BACKUP_CODE:-0}
 """
 DOCKER = """#!/bin/bash
 echo "docker $*" >>"$LOG"
 case "$*" in
     *"cssthema-account list"*) [ -n "${ACCOUNTS:-}" ] && echo "$ACCOUNTS" ;;
     "compose version --short") echo 2.30.0 ;;
+    "compose ps "*) echo "${RUNNING:-}" ;;
     info*DockerRootDir*) echo / ;;
 esac
 """
@@ -52,7 +59,7 @@ class Docker:
         _stub(stubs, "docker", DOCKER)
         self.stubs, self.dir, self.log = stubs, tmp / "cssthema", tmp / "curl.log"
 
-    def run(self, newest: str, **env: str) -> str:
+    def run(self, newest: str, ok: bool = True, **env: str) -> str:
         """Draait het script; geeft CSSTHEMA_VERSION uit .env terug."""
         self.log.write_text("")
         done = subprocess.run(  # noqa: S603
@@ -61,6 +68,7 @@ class Docker:
                 "PATH": f"{self.stubs}:{os.environ['PATH']}",
                 "LOG": str(self.log),
                 "NEWEST": newest,
+                "BACKUP": BACKUP,
                 "CSSTHEMA_DIR": str(self.dir),
                 "SKIP_CHECKS": "1",
                 "NONINTERACTIVE": "1",
@@ -70,7 +78,7 @@ class Docker:
             text=True,
             check=False,
         )
-        assert done.returncode == 0, done.stdout + done.stderr
+        assert (done.returncode == 0) is ok, done.stdout + done.stderr
         lines = (self.dir / ".env").read_text().splitlines()
         [version] = [x for x in lines if x.startswith("CSSTHEMA_VERSION=")]
         return version.removeprefix("CSSTHEMA_VERSION=")
@@ -122,6 +130,21 @@ def test_docker_creates_an_admin_whenever_no_local_account_exists(docker: Docker
     assert "cssthema-account nieuw" in docker.log.read_text()
     docker.run("v1.2.3", ACCOUNTS="admin@cssthema  admin  active")
     assert "cssthema-account nieuw" not in docker.log.read_text()
+
+
+def test_docker_makes_a_backup_before_an_update(docker: Docker) -> None:
+    docker.run("v1.0.0", RUNNING="abc")
+    assert "backup create" not in docker.log.read_text()  # nothing to back up yet
+    (docker.dir / "compose.yaml").write_text("old\n")
+    docker.run("v1.1.0", RUNNING="abc")
+    log = docker.log.read_text()
+    # With the compose.yaml from before the update, and before anything else changes.
+    assert log.index("backup create before-update old") < log.index("docker compose pull")
+    # A failed backup stops the update; SKIP_BACKUP=1 goes on without one.
+    (docker.dir / "compose.yaml").write_text("old\n")
+    assert docker.run("v1.2.0", ok=False, RUNNING="abc", BACKUP_CODE="1") == "v1.1.0"
+    assert (docker.dir / "compose.yaml").read_text() == "old\n"
+    assert docker.run("v1.2.0", RUNNING="abc", BACKUP_CODE="1", SKIP_BACKUP="1") == "v1.2.0"
 
 
 # --- Debian zonder Docker: de bootstrap van `curl … | bash` ------------------------------------

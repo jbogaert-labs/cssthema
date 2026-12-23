@@ -6,7 +6,8 @@
 #   1. checks RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker Desktop with winget when it is missing, and checks that Docker
 #      is running and has Compose v2;
-#   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into
+#   3. makes a backup when cssthema is already installed (folder backups), and downloads
+#      compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into
 #      %USERPROFILE%\cssthema;
 #   4. writes .env with random secrets (only the current user can read it), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
@@ -21,6 +22,7 @@
 #   DEFAULT_LANGUAGE   en or nl (default en; first install only)
 #   ADMIN_EMAIL        first admin account (default admin@cssthema)
 #   CSSTHEMA_VERSION   release to install, e.g. v1.2.3 (default the newest release)
+#   SKIP_BACKUP=1      update without making a backup first
 #   SKIP_CHECKS=1      continue even when the PC is below the minimum requirements
 #
 # Nothing is sent anywhere except the downloads from GitHub, GHCR and Docker.
@@ -73,6 +75,32 @@
         # Runs docker with the given arguments and stops on an error.
         & docker @args
         if ($LASTEXITCODE -ne 0) { throw "'docker $($args -join ' ')' failed (exit code $LASTEXITCODE)." }
+    }
+
+    function Backup-Install([string]$Target) {
+        # Database, storage, css-files, .env and compose.yaml in one folder. Runs in $Dir.
+        $partial = "$Target.partial"
+        New-Item -ItemType Directory -Force -Path $partial | Out-Null
+        # .env holds the secrets: only the current user may read the folder.
+        $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+        & icacls $partial /inheritance:r /grant:r "${me}:(OI)(CI)(F)" | Out-Null
+        try {
+            Invoke-Docker compose exec -T postgres sh -c 'pg_dump -Fc -U $POSTGRES_USER -f /tmp/backup.dump $POSTGRES_DB'
+            Invoke-Docker compose cp postgres:/tmp/backup.dump (Join-Path $partial 'database.dump')
+            Invoke-Docker compose exec -T postgres rm -f /tmp/backup.dump
+            Invoke-Docker compose cp api:/data/storage (Join-Path $partial 'storage')
+            Copy-Item -LiteralPath 'css-files' -Destination $partial -Recurse
+            Copy-Item -LiteralPath '.env', 'compose.yaml' -Destination $partial
+        } catch {
+            Remove-Item -LiteralPath $partial -Recurse -Force -ErrorAction SilentlyContinue
+            throw "the backup before the update failed; nothing was changed ($($_.Exception.Message)) Set `$env:SKIP_BACKUP = '1' to update without a backup."
+        }
+        Move-Item -LiteralPath $partial -Destination $Target
+        Say "Backup: $Target"
+        # The newest 14 stay.
+        Get-ChildItem -LiteralPath (Split-Path $Target) -Directory -Filter '*-before-update' |
+            Sort-Object Name -Descending | Select-Object -Skip 14 |
+            Remove-Item -Recurse -Force
     }
 
     try {
@@ -187,6 +215,25 @@
         } catch {
             throw "could not download $ComposeUrl ($($_.Exception.Message))"
         }
+
+        # A backup before an existing install is updated, with the compose.yaml and .env from
+        # before the update.
+        if ((Test-Path -LiteralPath $envFile) -and (Test-Path -LiteralPath $composeFile)) {
+            Push-Location $Dir
+            try {
+                $running = (& docker compose ps -q --status running postgres 2>$null | Out-String).Trim()
+                if ($env:SKIP_BACKUP -eq '1') {
+                    Warn 'no backup before the update (SKIP_BACKUP=1).'
+                } elseif (-not $running) {
+                    Warn 'cssthema is not running, so there is no backup before the update.'
+                } else {
+                    Say 'Making a backup before the update'
+                    Backup-Install (Join-Path (Join-Path $Dir 'backups') "$(Get-Date -Format 'yyyyMMdd-HHmmss')-before-update")
+                }
+            } finally {
+                Pop-Location
+            }
+        }
         Move-Item -LiteralPath $tmp -Destination $composeFile -Force
 
         # --- 4. .env with random secrets (only the first time) --------------------------------
@@ -276,7 +323,7 @@
         Write-Host "  Dashboard:     $url"
         Write-Host "                 $loginHint"
         Write-Host "  Documentation: $DocsUrl"
-        Write-Host '  Update:        run the same command again'
+        Write-Host '  Update:        run the same command again (makes a backup first)'
         Write-Host "  Settings:      $envFile (then: cd `"$Dir`"; docker compose up -d)"
         Start-Process $url
     } catch {

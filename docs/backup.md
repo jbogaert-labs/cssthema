@@ -6,7 +6,8 @@ its secrets. Store backups outside the host.
 ## Debian
 
 `install.sh` sets up a nightly backup (about 03:30) and makes one before every update. The last
-14 are kept in `/var/backups/cssthema/` (change with `BACKUP_DIR` and `BACKUP_KEEP`).
+14 nightly backups are kept in `/var/backups/cssthema/`, and the last 14 others (change with
+`BACKUP_DIR` and `BACKUP_KEEP`).
 
 | What | Command |
 | --- | --- |
@@ -14,6 +15,15 @@ its secrets. Store backups outside the host.
 | List backups | `cssthema-backup list` |
 | Restore | `cssthema-backup restore <folder>` |
 | Test-restore into a separate database | `cssthema-backup verify` |
+
+The backup uses the database and folders from `/etc/cssthema/cssthema.env`, also when
+`DATABASE_URL` or `POSTGRES_HOST` points to another server or `STORAGE_DIR` to another disk. It
+stops with an error when a folder is missing, for example because a disk is not mounted.
+
+A restore replaces the database in one step: when something fails, the current data stays as it
+was. When several servers use the same database, stop `cssthema-api` and `cssthema-worker` on the
+others first. The nightly test restore compares the number of rows in every table with the
+numbers from the moment of the backup, and checks that no stored file is missing.
 
 ### Encrypt the configuration in backups
 
@@ -39,61 +49,53 @@ for a restore on a new server: `age -d -i lookforge-backup.key cssthema.env.age`
 
 ## Docker
 
-In the folder with `compose.yaml` (`/opt/cssthema`):
+`install.sh` puts `cssthema-backup.sh` next to `compose.yaml` (`/opt/cssthema`) and makes a backup
+before every update. Run it as root in that folder:
+
+| What | Command |
+| --- | --- |
+| Make a backup now | `./cssthema-backup.sh` |
+| List backups | `./cssthema-backup.sh list` |
+| Test-restore into a separate database | `./cssthema-backup.sh verify` |
+| Restore | `./cssthema-backup.sh restore <folder>` |
+
+Backups are in `/opt/cssthema/backups/`: the database, `storage` (page snapshots, captured assets
+and screenshots), `css-files`, `.env` and `compose.yaml`. The last 14 nightly backups are kept, and
+the last 14 others. A restore first makes a backup of what is there now, and replaces the database
+in one step: when something fails, the current data stays as it was.
+
+Every night at 03:30, with a test restore:
 
 ```bash
-mkdir -p backups
-docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > backups/database.dump
-tar czf backups/files.tar.gz .env css-files
-docker compose exec -T api tar -C /data -czf - storage > backups/storage.tar.gz
+echo '30 3 * * * root cd /opt/cssthema && ./cssthema-backup.sh create auto >/dev/null && ./cssthema-backup.sh verify >/dev/null' | sudo tee /etc/cron.d/cssthema-backup
 ```
 
-Restore, in the same folder, with the same version as the backup. The first step wipes what is
-there now, because the database must start again with the password from the `.env` in the
-backup; without it the api stops on *password authentication failed*.
+Copy the backups to another machine as well.
 
-!!! warning
-    `docker compose down -v` deletes the current database and stored files of this install.
-    Only run it when the backup is the data you want to keep.
+**On a new server:** put `.env` and `compose.yaml` from the backup in `/opt/cssthema`, run the
+[install command](install.md), copy the backup folder to `/opt/cssthema/backups/` and restore it.
 
-```bash
-cd /opt/cssthema
-sudo docker compose down -v
-sudo tar xzf backups/files.tar.gz
-sudo docker compose up -d postgres --wait
-sudo docker compose exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backups/database.dump
-sudo docker compose up -d --wait
-sudo docker compose exec -T api tar -C /data -xzf - < backups/storage.tar.gz
-sudo docker compose restart api worker
+**Back to the version from before an update:** copy `.env` and `compose.yaml` from the backup to
+`/opt/cssthema` first, then restore that backup.
+
+An install from before this script: run the install command again, or download
+[`cssthema-backup.sh`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/cssthema-backup.sh)
+to `/opt/cssthema`.
+
+### Windows
+
+`install.ps1` makes a backup in `%USERPROFILE%\cssthema\backups` before every update. To restore
+one, in PowerShell in the folder with `compose.yaml` (replace `<folder>`):
+
+```powershell
+docker compose stop api worker
+docker compose cp backups\<folder>\database.dump postgres:/tmp/backup.dump
+docker compose exec postgres sh -c 'pg_restore --clean --if-exists --no-owner --no-acl --single-transaction -U $POSTGRES_USER -d $POSTGRES_DB /tmp/backup.dump'
+docker compose cp backups\<folder>\storage api:/data
+docker run --rm -v cssthema_storage:/storage alpine chown -R 10001 /storage
+Copy-Item backups\<folder>\css-files\* css-files -Recurse -Force
+docker compose up -d
 ```
-
-### Nightly backup
-
-A script that keeps one backup per day of the week, for example `/opt/cssthema/backup.sh`:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-cd /opt/cssthema
-dir="backups/$(date +%a)"
-mkdir -p "$dir"
-docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$dir/database.dump"
-tar czf "$dir/files.tar.gz" .env css-files
-docker compose exec -T api tar -C /data -czf - storage > "$dir/storage.tar.gz"
-chmod -R go-rwx backups
-```
-
-Make it executable and run it every night at 03:30 as root:
-
-```bash
-sudo chmod 700 /opt/cssthema/backup.sh
-echo '30 3 * * * root /opt/cssthema/backup.sh' | sudo tee /etc/cron.d/cssthema-backup
-```
-
-To restore one of them, use the restore steps above with that folder (for example
-`backups/Mon/files.tar.gz`). Copy the backups to another machine as well.
-
-`storage` holds the page snapshots, captured assets and screenshots that the database refers to.
 
 A backup contains `.env` with `SECRET_KEY`, which signs sessions, and `ENCRYPTION_KEY`, which
 protects the stored MFA secrets. Anyone who can read a backup

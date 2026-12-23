@@ -1,4 +1,5 @@
 import os
+import uuid
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -6,10 +7,11 @@ import httpx
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
+from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from cssthema.config import Settings
-from cssthema.db.session import create_engine
+from cssthema.db.session import connection_url, create_engine
 from cssthema.main import create_app
 from cssthema.services import host_health
 from tests.integration.api_helpers import Api
@@ -48,6 +50,21 @@ async def session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
         async with maker() as s:
             yield s
         await trans.rollback()
+
+
+@pytest.fixture
+async def database(engine: AsyncEngine, settings: Settings) -> AsyncIterator[URL]:
+    """Een lege, tijdelijke database, voor tests die het schema zelf wijzigen."""
+    name = f"it_migrate_{uuid.uuid4().hex[:8]}"
+    admin = engine.execution_options(isolation_level="AUTOCOMMIT")
+    async with admin.connect() as conn:
+        await conn.execute(text(f"CREATE DATABASE {name}"))
+    assert settings.database_url is not None
+    try:
+        yield connection_url(settings.database_url).set(database=name)
+    finally:
+        async with admin.connect() as conn:
+            await conn.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
 
 
 # --- API-tests ------------------------------------------------------------------------------
