@@ -7,6 +7,7 @@ import { RouteError } from "@/app/RouteError";
 import {
   installStaleChunkReload,
   isChunkLoadError,
+  isServerReachable,
   RELOAD_GUARD_MS,
   reloadForNewVersion,
 } from "@/app/stale-chunk";
@@ -85,23 +86,42 @@ describe("stale chunk", () => {
     expect(reload).not.toHaveBeenCalled();
   });
 
-  it("luistert naar vite:preloadError", () => {
+  it("luistert naar vite:preloadError", async () => {
     const target = new EventTarget() as unknown as Window;
     const storage = new Map<string, string>();
     const reload = vi.fn();
+    let online = false;
     installStaleChunkReload(target, {
+      reachable: async () => online,
       storage: {
         getItem: (key) => storage.get(key) ?? null,
         setItem: (key, value) => void storage.set(key, value),
       },
       reload,
     });
+    // Zonder verbinding: niet herladen, dat zou de app vervangen door een foutpagina.
     target.dispatchEvent(new Event("vite:preloadError"));
-    expect(reload).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    expect(reload).not.toHaveBeenCalled();
+    online = true;
+    target.dispatchEvent(new Event("vite:preloadError"));
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(storage.get("cssthema.chunk-reload")).toEqual(expect.any(String));
     // Meteen nog een mislukte import: geen tweede herlaadbeurt (geen lus).
     target.dispatchEvent(new Event("vite:preloadError"));
+    await Promise.resolve();
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("weet of de webserver antwoordt", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch");
+    fetch.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    expect(await isServerReachable()).toBe(true);
+    fetch.mockResolvedValueOnce(new Response(null, { status: 502 }));
+    expect(await isServerReachable()).toBe(false);
+    fetch.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    expect(await isServerReachable()).toBe(false);
+    fetch.mockRestore();
   });
 });
 
@@ -127,6 +147,14 @@ describe("RouteError", () => {
     expect(screen.getByRole("navigation", { name: "Hoofdnavigatie" })).toBeInTheDocument();
     expect(screen.queryByText(/Hey developer/)).toBeNull();
     expect(screen.queryByText("Unexpected Application Error!")).toBeNull();
+  });
+
+  it("zegt dat de verbinding weg is als de server niet antwoordt", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    renderBroken(STALE);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Geen verbinding" }),
+    ).toBeInTheDocument();
   });
 
   it("toont bij een andere fout een algemene melding", async () => {

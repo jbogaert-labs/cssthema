@@ -58,7 +58,8 @@ Zolang nodes verschillende releases draaien, gebruiken ze allebei de database di
 gemigreerd heeft. Dat werkt tussen een release en de eerstvolgende: sla dus geen releases over
 als je per node bijwerkt, en werk alle nodes dezelfde dag bij. Elke node heeft dezelfde
 `ENCRYPTION_KEY` en `SECRET_KEY` nodig. Een node die herstart vóór zijn eigen update, logt
-`database_newer_than_code` en start gewoon.
+`database_newer_than_code` en start gewoon. Release 0.14 en ouder kan dat nog niet: zo'n node
+blijft draaien, maar start na een herstart pas weer als hij bijgewerkt is.
 
 
 ## Crashlog en een bug melden

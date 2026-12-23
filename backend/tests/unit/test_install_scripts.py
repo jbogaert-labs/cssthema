@@ -24,6 +24,7 @@ esac
 """
 BACKUP = """#!/bin/bash
 echo "backup $* $(cat "${0%/*}/compose.yaml")" >>"$LOG"
+echo "backup version ${CSSTHEMA_VERSION:-none}" >>"$LOG"
 exit ${BACKUP_CODE:-0}
 """
 DOCKER = """#!/bin/bash
@@ -136,8 +137,10 @@ def test_docker_makes_a_backup_before_an_update(docker: Docker) -> None:
     docker.run("v1.0.0", RUNNING="abc")
     assert "backup create" not in docker.log.read_text()  # nothing to back up yet
     (docker.dir / "compose.yaml").write_text("old\n")
-    docker.run("v1.1.0", RUNNING="abc")
+    docker.run("v1.0.9", RUNNING="abc", CSSTHEMA_VERSION="v1.1.0")
     log = docker.log.read_text()
+    # With the images that are here, not those of the new version (not downloaded yet).
+    assert "backup version none" in log
     # With the compose.yaml from before the update, and before anything else changes.
     assert log.index("backup create before-update old") < log.index("docker compose pull")
     # A failed backup stops the update; SKIP_BACKUP=1 goes on without one.

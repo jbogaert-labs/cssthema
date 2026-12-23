@@ -142,7 +142,7 @@ export function StatusBar({
         variant="mini"
         className={cn("mx-1 py-0.5", counts.errors > 0 && "text-err")}
         aria-expanded={problemsOpen}
-        aria-controls={problemsId}
+        aria-controls={problemsOpen ? problemsId : undefined}
         onClick={onToggleProblems}
         title={t("editor.problemsToggle")}
       >
@@ -152,7 +152,7 @@ export function StatusBar({
         variant="mini"
         className={cn("mx-1 py-0.5", counts.warnings > 0 && "text-mid")}
         aria-expanded={problemsOpen}
-        aria-controls={problemsId}
+        aria-controls={problemsOpen ? problemsId : undefined}
         onClick={onToggleProblems}
         title={t("editor.problemsToggle")}
       >

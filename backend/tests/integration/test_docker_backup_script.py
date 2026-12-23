@@ -31,6 +31,12 @@ case "$*" in
         ;;
 esac
 """
+# In the container pg_restore and the server have the same version. The pg_restore here can be
+# newer than the server of the tests, and then sets something PostgreSQL 16 does not know.
+PG_RESTORE = f"""#!/bin/bash
+set -o pipefail
+"{shutil.which("pg_restore")}" "$@" | sed '/^SET transaction_timeout = 0;$/d'
+"""
 
 
 class Backup:
@@ -43,9 +49,10 @@ class Backup:
         shutil.copy(SCRIPT, self.dir)
         self.write_env("v1.0.0")
         (self.dir / "compose.yaml").write_text("services: {}\n")
-        stub = tmp / "bin/docker"
-        stub.write_text(DOCKER)
-        stub.chmod(0o755)
+        for name, script in (("docker", DOCKER), ("pg_restore", PG_RESTORE)):
+            stub = tmp / "bin" / name
+            stub.write_text(script)
+            stub.chmod(0o755)
         self.path = f"{tmp / 'bin'}:{os.environ['PATH']}"
 
     def write_env(self, version: str, key: str = "a") -> None:
@@ -157,6 +164,9 @@ async def test_damage_is_noticed_and_changes_nothing(backup: Backup) -> None:
     output = backup.run("restore", str(folder), "-y", ok=False)
     assert "the database and the files are unchanged" in output
     assert await backup.sql("SELECT count(*) FROM assets") == 2
+    # No second copy of the files stays behind.
+    assert [path.name for path in backup.storage.iterdir()] == ["assets"]
+    assert not list(backup.css.iterdir())
     dump.write_bytes(whole)
     counts = folder / "counts"
     counts.write_text(counts.read_text().replace("assets 1", "assets 2"))

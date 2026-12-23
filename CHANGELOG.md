@@ -8,11 +8,14 @@ a new major version. Release notes of each version are the section below with it
 
 **Upgrade notes**
 
-- Four new database migrations. `0011` makes room for encrypted two-factor secrets; `0012`
+- Five new database migrations. `0011` makes room for encrypted two-factor secrets; `0012`
   changes how old audit entries are pruned; `0013` adds and removes indexes and empties a table
-  nothing used; `0014` adds a hash to every theme and version, which can take up to a minute
-  with thousands of versions. They run automatically when the api starts; make a
-  backup before updating, as always.
+  nothing used; `0014` and `0015` add a hash to every theme and version. They run automatically
+  when the api starts, and themes stay available meanwhile; make a backup before updating, as
+  always.
+- Updating a cluster node by node: once the first node has migrated the database, a node that
+  still runs 0.14 keeps working but cannot start again (`Can't locate revision`). Do not restart
+  such a node; update it. From this release on, a node can also restart before its own update.
 - Existing two-factor secrets are encrypted by the worker in the first night after the update
   (04:15), not by the migration, so nodes that still run 0.14 keep accepting codes during a
   node-by-node update. Update all nodes on the same day, with the same `ENCRYPTION_KEY` (or
@@ -57,7 +60,8 @@ a new major version. Release notes of each version are the section below with it
   contains `if_updated_at`; scripts without it keep working as before.
 - Database migrations no longer make requests queue: a migration that cannot get a table within
   five seconds steps back and tries again. An api that starts on a database that a newer release
-  already migrated logs a warning and starts, so a node can restart during a cluster update.
+  already migrated logs a warning and starts, so a node can restart during a cluster update (from
+  this release on; 0.14 itself cannot do that yet).
 - With a separate database role, its rights are only written when something is missing.
 - Debian backups follow `DATABASE_URL`, `POSTGRES_HOST`, `CSS_FILES_DIR` and `STORAGE_DIR`, and
   stop with an error when a folder is missing. The database and the stored files in a backup
@@ -75,10 +79,20 @@ a new major version. Release notes of each version are the section below with it
 - `/readyz` answers 503 when the database is read-only (a standby), and connections move to the
   new primary after a failover.
 - The database stops statements, lock waits and idle transactions that take too long, and dead
-  connections are noticed within seconds
+  connections are noticed within seconds. A request that waited too long gets 503 with
+  `Retry-After` instead of an internal error
   ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
   publish, host and palette changes); the editor opens read-only for them.
+- Without a connection the dashboard says so at once: pages no longer load forever, an action
+  fails right away instead of being carried out much later, and opening another page no longer
+  replaces the app with the error page of the browser.
+- The editor no longer reports a conflict when its own save arrived but the answer got lost. It
+  tries again by itself after a timeout, a limit or signing in again.
+- *Sign out* saves open editor changes first, and says so when the server did not answer.
+- The editor frees its memory when you leave it, and on a phone the preview has room for the page.
+- Easier to use with a keyboard (wide tables can be scrolled) and on a phone (larger links in
+  the dashboard tiles).
 - `/host/<host>.js` leaves out a script with a syntax error and logs which one in the browser
   console, so one broken script no longer stops the others.
 - The API description (OpenAPI) is in English.
@@ -211,6 +225,9 @@ and hardening. Read *Changed* and *Security* before updating.
 
 ### Fixed
 
+- Debian: `cssthema-backup verify` and `restore` work again with an external PostgreSQL 16 or
+  older. The PostgreSQL 17 tools of Debian 13 set `transaction_timeout`, which those servers
+  refuse. Existing backups are fine and need nothing.
 - Host check: a host that cannot be read for one round keeps its earlier verdict, so a broken
   theme is no longer reported as fixed and then as new again. Accepting a change waits for a
   running check and clears the ntfy report at once. The check lock outlasts the slowest round,

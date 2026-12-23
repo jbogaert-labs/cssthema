@@ -225,7 +225,8 @@ if as_root test -e "$DIR/.env" && as_root test -e "$DIR/compose.yaml"; then
         warn "LookForge is not running, so there is no backup before the update."
     else
         say "Making a backup before the update"
-        as_root "$DIR/cssthema-backup.sh" create before-update </dev/null ||
+        # Without CSSTHEMA_VERSION of this run: the backup uses the images that are here already.
+        as_root env -u CSSTHEMA_VERSION "$DIR/cssthema-backup.sh" create before-update </dev/null ||
             fail "the backup before the update failed; nothing was changed. Fix the error above, or skip the backup with SKIP_BACKUP=1."
     fi
 fi

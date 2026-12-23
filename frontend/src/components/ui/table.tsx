@@ -1,4 +1,4 @@
-import { type Key, type ReactNode, useState } from "react";
+import { type Key, type ReactNode, useCallback, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -62,9 +62,25 @@ function display(value: ReactNode): ReactNode {
   return value === null || value === undefined || value === "" ? "-" : value;
 }
 
+/** Of de inhoud niet in het element past (dan is er iets te scrollen). */
+function useOverflow(): [ref: (node: HTMLElement | null) => (() => void) | undefined, boolean] {
+  const [overflows, setOverflows] = useState(false);
+  const ref = useCallback((node: HTMLElement | null) => {
+    if (!node || typeof ResizeObserver === "undefined") return undefined;
+    const measure = () =>
+      setOverflows(node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, overflows];
+}
+
 /**
  * Compacte datatabel (`.tbl`): kleine grijze koppen, dunne lijnen, hover per rij. Breed
- * materiaal scrollt horizontaal binnen de tabel, nooit de hele pagina.
+ * materiaal scrollt horizontaal binnen de tabel, nooit de hele pagina; dan kan de tabel de focus
+ * krijgen, zodat scrollen ook met het toetsenbord lukt.
  */
 export function Table<T>({
   columns,
@@ -77,6 +93,7 @@ export function Table<T>({
   defaultSort,
 }: TableProps<T>) {
   const { t } = useI18n();
+  const [scroller, overflows] = useOverflow();
   const [sort, setSort] = useState<TableSort | null>(defaultSort ?? null);
   const sorted = sortRows(rows, columns, sort);
   const toggleSort = (key: string) =>
@@ -87,8 +104,10 @@ export function Table<T>({
     );
   return (
     <div
+      ref={scroller}
+      tabIndex={overflows ? 0 : undefined}
       className={cn(
-        "relative overflow-x-auto",
+        "relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
         scroll && "max-h-[42vh] overflow-y-auto",
         className,
       )}
