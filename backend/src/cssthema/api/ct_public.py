@@ -5,6 +5,7 @@ dan antwoordt alles 404 en vallen de apps terug op hun ingebouwde kopie van de s
 """
 
 from fastapi import APIRouter, Request, Response
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from cssthema import ctset
@@ -58,16 +59,22 @@ def _not_found(path: str) -> Response:
     )
 
 
+def _public_session(request: Request) -> AsyncSession:
+    """From the pool for public files (main.py): every app loads these on every page, and they
+    must not use the connections of the dashboard, nor wait for them."""
+    delivery: CssDelivery = request.app.state.css_delivery
+    return delivery.sessionmaker()
+
+
 async def _render(request: Request, path: str) -> tuple[str, str] | None:
     """(tekst, media-type) voor een pad onder /ct/, of None."""
     static = ctset.static_file(path)
     if static is not None:
         return static, _media_type(path)
-    sessionmaker = request.app.state.sessionmaker
     if path in ("ct-themas.css", "ct-thema.js", "themas/index.json") or (
         path.startswith("themas/") and path.endswith(".css")
     ):
-        async with sessionmaker() as session:
+        async with _public_session(request) as session:
             themes = await ctset_service.themes(session)
         if path == "ct-themas.css":
             return ctset.themes_css(themes), CSS
@@ -110,7 +117,7 @@ async def _render(request: Request, path: str) -> tuple[str, str] | None:
 @router.head("/ct/{path:path}", include_in_schema=False)
 async def ct_file(path: str, request: Request) -> Response:
     settings: Settings = request.app.state.settings
-    async with request.app.state.sessionmaker() as session:
+    async with _public_session(request) as session:
         if not await plugin_state.enabled(session, settings, "themaset"):
             return _not_found(path)
     if ".." in path or "//" in path or len(path) > 200:

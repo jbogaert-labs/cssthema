@@ -112,6 +112,7 @@ async def test_public_css_works_while_the_dashboard_pool_is_full(api: Api) -> No
         async with asyncio.timeout(5):
             assert (await api.client.get("/it-bestaat-niet.css")).status_code == 404
             assert (await api.client.get("/readyz")).status_code == 200
+            assert (await api.client.get("/ct/ct-themas.css")).status_code == 200
     finally:
         for conn in held:
             await conn.close()
