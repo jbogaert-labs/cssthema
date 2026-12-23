@@ -6,6 +6,13 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-23
+
+A maintenance release: no new screens, but safer updates on clusters, verified backups for Debian
+and Docker, a database that copes with failovers and busy moments, encrypted two-factor secrets,
+and a long list of fixes from a bug audit. It brings five database migrations: make a backup
+first, and read the upgrade notes before updating.
+
 **Upgrade notes**
 
 - Five new database migrations. `0011` makes room for encrypted two-factor secrets; `0012`
@@ -17,14 +24,32 @@ a new major version. Release notes of each version are the section below with it
   still runs 0.14 keeps working but cannot start again (`Can't locate revision`). Do not restart
   such a node; update it. From this release on, a node can also restart before its own update.
 - Existing two-factor secrets are encrypted by the worker in the first night after the update
-  (04:15), not by the migration, so nodes that still run 0.14 keep accepting codes during a
-  node-by-node update. Update all nodes on the same day, with the same `ENCRYPTION_KEY` (or
-  `SECRET_KEY`) everywhere.
+  (at 04:15, server time), not by the migration, so nodes that still run 0.14 keep accepting
+  codes during a node-by-node update. Update all nodes on the same day, with the same
+  `ENCRYPTION_KEY` (or `SECRET_KEY`) everywhere.
 - Docker: new installs get a `REDIS_PASSWORD`, and the installer adds one to an existing `.env`
   that has none. Without it Redis keeps working as before.
 - Without a language in the request (no `Accept-Language`, no user setting), the API now
   answers in the installation's default language (`DEFAULT_LANGUAGE`, English when unset)
   instead of Dutch. Regional codes such as `nl-BE` count as their language (`nl`).
+
+**After updating, check**
+
+- *Admin › About & updates* shows version 0.15.0, and `/readyz` answers 200.
+- Docker: `/opt/cssthema/.env` now has a `REDIS_PASSWORD` line and `docker compose ps` shows
+  every service as healthy.
+- Make a backup and test-restore it once: `./cssthema-backup.sh create` and then
+  `./cssthema-backup.sh verify` in `/opt/cssthema` (Docker), or check that the nightly backup and
+  its test restore succeeded (Debian). Backups can take up to twice the space (see `BACKUP_KEEP`
+  under *Changed*).
+- The day after the update: sign in with a two-factor code once, to confirm the encrypted
+  secrets work. On a cluster every node must use the same `ENCRYPTION_KEY` (or `SECRET_KEY`).
+- *Hosts*: a theme script with a syntax error is now reported in the stack check and left out
+  of `/host/<host>.js`; fix the script it names.
+- Scripts that call the API without `Accept-Language` now get English messages; send
+  `Accept-Language: nl` if they read Dutch texts.
+- Optional: set `THEME_VERSIONS_KEEP`, `TRASH_RETENTION_DAYS` and
+  `AGENT_SNAPSHOT_RETENTION_DAYS` if you want existing installs to clean up old data.
 
 ### Added
 
@@ -40,7 +65,6 @@ a new major version. Release notes of each version are the section below with it
 - Host health reports a theme script with a syntax error (`script_syntax`, with its line).
 - Docker: `cssthema-backup.sh` makes, lists, test-restores and restores backups, and the install
   script makes a backup before every update (`SKIP_BACKUP=1` skips it). See *Backup and restore*.
-
 - Nightly clean-up. Slug redirects that no longer work and stored files that nothing refers to
   are always removed. Optional: `THEME_VERSIONS_KEEP` (versions per theme),
   `TRASH_RETENTION_DAYS` (deleted themes, services and palettes) and
@@ -90,7 +114,8 @@ a new major version. Release notes of each version are the section below with it
 - The shared theme set (`/ct/`) keeps working when the dashboard uses all its database
   connections.
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
-  publish, host and palette changes); the editor opens read-only for them.
+  publish, host and palette changes), also on *Theme set*, *Import*, *Versions*, the page preview
+  and *API keys*; the editor opens read-only for them.
 - Without a connection the dashboard says so at once: pages no longer load forever, an action
   fails right away instead of being carried out much later, and opening another page no longer
   replaces the app with the error page of the browser.
@@ -110,7 +135,7 @@ a new major version. Release notes of each version are the section below with it
 - Theme scripts for `/host/<host>.js` are checked with a real JavaScript parser
   (tree-sitter), so valid scripts with regular expressions or template literals are no longer
   refused.
-- Huisstijl asks you to publish your own draft theme first instead of reporting it as missing.
+- *House style on all hosts* asks you to publish your own draft theme first instead of reporting it as missing.
 - Docker installs show the installer command to update instead of a bare `docker compose`
   command, so `compose.yaml` is updated as well. A stale update request is freed after ten
   minutes.
@@ -134,11 +159,9 @@ a new major version. Release notes of each version are the section below with it
 - The settings of the theme set are read-only for Editors, because only an Admin can save them.
 - The role on *Users* is readable on a phone.
 - The install script no longer asks to choose a password again after an update.
-- Huisstijl always plans the `*` binding first, also when no host has one yet.
+- *House style on all hosts* always plans the `*` binding first, also when no host has one yet.
 - A palette without colors no longer keeps its theme marked as changed after publishing.
 - A one-time ntfy report that could not be sent is closed after a day.
-- Viewers no longer see buttons they cannot use on Theme set, Import, Versions, the page preview
-  and API keys.
 - An invalid `DEFAULT_LANGUAGE` is logged and falls back to English.
 
 ### Security
