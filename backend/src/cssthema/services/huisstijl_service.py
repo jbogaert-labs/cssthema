@@ -104,12 +104,9 @@ async def _plans(
     )
     wanted = {s for s in [*services, *(extra or [])] if domain.wants_binding(s)}
     # Alleen de hosts van deze installatie: de hostnamen in het voorbeeldbestand bestaan hier niet.
-    names = set(bindings) | wanted
-    if host_domain.DEFAULT_HOST in names:
-        names.discard(host_domain.DEFAULT_HOST)
-        ordered = [host_domain.DEFAULT_HOST, *sorted(names)]
-    else:
-        ordered = sorted(names)
+    # De koppeling `*` hoort er altijd bij, ook op een lege installatie: zij geldt voor elke host.
+    names = (set(bindings) | wanted) - {host_domain.DEFAULT_HOST}
+    ordered = [host_domain.DEFAULT_HOST, *sorted(names)]
 
     plans = []
     for hostname in ordered:

@@ -20,7 +20,7 @@ import tinycss2
 from tinycss2.ast import AtRule
 
 from cssthema import locales
-from cssthema.domain import js_balance
+from cssthema.domain import js_syntax
 from cssthema.domain.css.compiler import split_leading_statements
 
 DEFAULT_HOST = "*"
@@ -204,7 +204,7 @@ def build_js(hostname: str, matched: str | None, parts: Sequence[Part], *, enabl
             continue
         # Een syntaxfout zou de hele bundel stilleggen: zo'n script blijft eruit, met een
         # melding in de console, en de andere scripts draaien gewoon.
-        problem = js_balance.check(part.content)
+        problem = js_syntax.check(part.content)
         if problem is not None:
             reason = json.dumps(f"script {part.name} left out: line {problem.line}, {problem.text}")
             lines.append(

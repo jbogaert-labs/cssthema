@@ -642,6 +642,8 @@ async def test_huisstijl_dry_run_then_apply(api: Api) -> None:
     assert dry.status_code == 200, dry.text
     plan = dry.json()
     assert plan["applied"] is False
+    # `*` always comes first, also on an installation without any binding yet.
+    assert plan["hosts"][0]["hostname"] == "*"
     mine = next(h for h in plan["hosts"] if h["hostname"] == name)
     assert mine["action"] == "update"
     assert mine["after"]["styles"] == [
