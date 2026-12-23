@@ -95,6 +95,12 @@ export type Role = "admin" | "editor" | "viewer";
  */
 export function useRole(): { role: Role; canWrite: boolean; isAdmin: boolean } {
   const { data } = useAuthState();
-  const role: Role = !data || data.mode === "geen" ? "admin" : (data.user?.role ?? "viewer");
+  const reported = data?.user?.role;
+  const role: Role =
+    !data || data.mode === "geen"
+      ? "admin"
+      : reported === "admin" || reported === "editor"
+        ? reported
+        : "viewer";
   return { role, canWrite: role !== "viewer", isAdmin: role === "admin" };
 }
