@@ -4,15 +4,18 @@ import asyncio
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from cssthema.api import health
+from cssthema.api.errors import install_error_handlers
 from cssthema.config import Settings
 from cssthema.db.session import create_engine
-from cssthema.services import oidc_login, url_import
-from tests.integration.api_helpers import Api
+from cssthema.services import oidc_login, storage, url_import
+from tests.integration.api_helpers import Api, unique_slug
 
 
 async def test_connections_have_time_limits(engine: AsyncEngine) -> None:
@@ -134,3 +137,45 @@ async def test_system_info_holds_no_connection_during_the_sso_probe(
     response = await api.client.get("/api/v1/system")
     assert response.status_code == 200, response.text
     assert in_use == [0]
+
+
+async def test_a_wait_that_takes_too_long_asks_to_try_again(
+    api: Api, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Such as a page that arrives while a backup holds the storage lock."""
+
+    async def impatient(session: AsyncSession) -> None:
+        await session.execute(text("SET LOCAL lock_timeout = '50ms'"))
+        await lock(session)
+
+    lock = storage.lock
+    monkeypatch.setattr(storage, "lock", impatient)
+    page = {"file": ("p.html", b"<html><body><p>x</p></body></html>", "text/html")}
+    host = {"hostname": f"{unique_slug()}.example.com"}
+    async with engine.connect() as other:
+        await other.execute(text("SELECT pg_advisory_lock(:key)"), {"key": storage.LOCK_KEY})
+        try:
+            refused = await api.client.post("/api/v1/pages", files=page, data=host)
+        finally:
+            await other.execute(text("SELECT pg_advisory_unlock_all()"))
+    assert refused.status_code == 503, refused.text
+    assert refused.json()["code"] == "database_busy"
+    assert refused.headers["Retry-After"] == "30"
+    saved = await api.client.post("/api/v1/pages", files=page, data=host)
+    assert saved.status_code == 200, saved.text
+
+
+async def test_other_database_errors_stay_internal_errors(engine: AsyncEngine) -> None:
+    app = FastAPI()
+    install_error_handlers(app)
+
+    @app.get("/kapot")
+    async def broken() -> None:
+        async with engine.connect() as conn:
+            await conn.execute(text("SELECT 1 FROM bestaat_niet"))
+
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.get("/kapot")
+    assert response.status_code == 500
+    assert response.json()["code"] == "internal_error"

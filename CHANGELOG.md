@@ -76,7 +76,8 @@ a new major version. Release notes of each version are the section below with it
 - `/readyz` answers 503 when the database is read-only (a standby), and connections move to the
   new primary after a failover.
 - The database stops statements, lock waits and idle transactions that take too long, and dead
-  connections are noticed within seconds
+  connections are noticed within seconds. A request that waited too long gets 503 with
+  `Retry-After` instead of an internal error
   ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
 - Viewers no longer see buttons for actions they cannot take (new, import, edit, delete,
   publish, host and palette changes); the editor opens read-only for them.

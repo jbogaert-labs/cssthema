@@ -23,6 +23,7 @@ from cssthema import plugins
 from cssthema.db.base import new_id
 from cssthema.db.models import Service, Theme, ThemeVersion
 from cssthema.db.models.enums import ThemeStatus
+from cssthema.db.sqlstate import sqlstate
 from cssthema.domain.css.diff import unified_diff
 from cssthema.domain.css.linter import LintResult, lint
 from cssthema.domain.css.slugs import InvalidSlug, slugify, validate_slug
@@ -130,15 +131,6 @@ async def flush_guarded(ctx: ServiceContext, theme_id: uuid.UUID, *, slug: str |
 _RACE_STATES = frozenset({"23505", "40P01", "40001"})
 
 
-def _sqlstate(exc: DBAPIError) -> str | None:
-    for candidate in (exc.orig, getattr(exc.orig, "__cause__", None)):
-        for attr in ("sqlstate", "pgcode"):
-            value = getattr(candidate, attr, None)
-            if isinstance(value, str):
-                return value
-    return None
-
-
 async def store_new_theme(ctx: ServiceContext, theme_id: uuid.UUID, slug: str) -> None:
     """Een nieuw thema wegschrijven. Wie tegelijk dezelfde naam kiest, krijgt altijd 409
     (`slug_conflict`), nooit 500: ook bij een deadlock of een andere unieke sleutel."""
@@ -146,7 +138,7 @@ async def store_new_theme(ctx: ServiceContext, theme_id: uuid.UUID, slug: str) -
         await flush_guarded(ctx, theme_id, slug=slug)
         await ctx.session.commit()
     except DBAPIError as exc:
-        if _sqlstate(exc) not in _RACE_STATES:
+        if sqlstate(exc) not in _RACE_STATES:
             raise
         await ctx.session.rollback()
         raise slug_conflict(slug) from exc

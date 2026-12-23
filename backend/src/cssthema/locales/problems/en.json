@@ -198,6 +198,8 @@
   "Kies een echte host: het blok noemt de thema's van die host.": "Choose a real host: the block names the themes of that host.",
   "Kies eerst een nieuw wachtwoord": "Choose a new password first",
   "Kies eerst een nieuw wachtwoord en stel MFA in.": "Choose a new password and set up MFA first.",
+  "De database is bezig": "The database is busy",
+  "Een andere taak duurt te lang. Probeer het zo dadelijk opnieuw.": "Another task is taking too long. Try again in a moment.",
   "Kies minstens {MIN_LENGTH} tekens.": "Use at least {MIN_LENGTH} characters.",
   "Kies minstens één scope.": "Choose at least one scope.",
   "Kleine letters, cijfers en koppeltekens.": "Lowercase letters, digits and hyphens.",
