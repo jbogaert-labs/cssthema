@@ -7,7 +7,7 @@
 # What it does:
 #   1. checks the CPU architecture, RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker (get.docker.com) when it is missing, and checks Compose v2;
-#   3. downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into /opt/cssthema;
+#   3. makes a backup when LookForge is already installed, and downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into /opt/cssthema;
 #   4. writes /opt/cssthema/.env with random secrets (chmod 600), only the first time (later
 #      runs only add what is missing, such as REDIS_PASSWORD);
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
@@ -25,6 +25,7 @@
 #   DEFAULT_LANGUAGE   en or nl (default en; first install only)
 #   ADMIN_EMAIL        first admin account (default admin@cssthema)
 #   CSSTHEMA_VERSION   release to install, e.g. v1.2.3 (default the newest release)
+#   SKIP_BACKUP=1      update without making a backup first
 #   SKIP_CHECKS=1      continue even when the host is below the minimum requirements
 #   CSSTHEMA_LOCAL_COMPOSE=<file>, CSSTHEMA_PULL=0   for tests and offline installs
 #
@@ -201,6 +202,33 @@ if [ -n "${CSSTHEMA_LOCAL_COMPOSE:-}" ]; then
 else
     curl -fsSL "$COMPOSE_URL" -o "$tmp_compose" || fail "could not download $COMPOSE_URL"
 fi
+
+# The backup script of the same release, and a backup before an existing install is updated. It
+# runs with the old compose.yaml and .env, on the database that is running now.
+tmp_backup="$(mktemp)"
+trap 'rm -f "$tmp_compose" "$tmp_backup"' EXIT
+if [ -n "${CSSTHEMA_LOCAL_COMPOSE:-}" ]; then
+    cp "$(dirname "$CSSTHEMA_LOCAL_COMPOSE")/deploy/docker/cssthema-backup.sh" "$tmp_backup" 2>/dev/null || true
+else
+    curl -fsSL "https://raw.githubusercontent.com/$REPO/$compose_ref/deploy/docker/cssthema-backup.sh" \
+        -o "$tmp_backup" 2>/dev/null || true
+fi
+if [ -s "$tmp_backup" ]; then
+    as_root install -m 0755 "$tmp_backup" "$DIR/cssthema-backup.sh"
+fi
+if as_root test -e "$DIR/.env" && as_root test -e "$DIR/compose.yaml"; then
+    if [ "${SKIP_BACKUP:-0}" = 1 ]; then
+        warn "no backup before the update (SKIP_BACKUP=1)."
+    elif ! as_root test -x "$DIR/cssthema-backup.sh"; then
+        warn "release $compose_ref has no backup script, so there is no backup before the update."
+    elif [ -z "$(cd "$DIR" && as_root docker compose ps -q --status running postgres </dev/null 2>/dev/null)" ]; then
+        warn "LookForge is not running, so there is no backup before the update."
+    else
+        say "Making a backup before the update"
+        as_root "$DIR/cssthema-backup.sh" create before-update </dev/null ||
+            fail "the backup before the update failed; nothing was changed. Fix the error above, or skip the backup with SKIP_BACKUP=1."
+    fi
+fi
 as_root install -m 0644 "$tmp_compose" "$DIR/compose.yaml"
 
 # --- 4. .env with random secrets (only the first time) ----------------------------------------
@@ -293,7 +321,8 @@ LookForge is running.
                  ($login_hint, then choose your own password and MFA)
   CSS address:   ${css_url:-not set}
   Documentation: $DOCS_URL
-  Update:        run the same command again
+  Update:        run the same command again (makes a backup first)
+  Backup:        cd $DIR && sudo ./cssthema-backup.sh
   Settings:      $DIR/.env (then: cd $DIR && sudo docker compose up -d)
 EOF
 case "$css_url" in

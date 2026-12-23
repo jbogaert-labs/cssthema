@@ -31,6 +31,8 @@ a new major version. Release notes of each version are the section below with it
 - Optional separate database role for the app (`MIGRATION_DATABASE_URL`): migrations run as the
   owner, the app runs with only the rights it needs.
 - Host health reports a theme script with a syntax error (`script_syntax`, with its line).
+- Docker: `cssthema-backup.sh` makes, lists, test-restores and restores backups, and the install
+  script makes a backup before every update (`SKIP_BACKUP=1` skips it). See *Backup and restore*.
 
 ### Changed
 
@@ -46,6 +48,13 @@ a new major version. Release notes of each version are the section below with it
   five seconds steps back and tries again. An api that starts on a database that a newer release
   already migrated logs a warning and starts, so a node can restart during a cluster update.
 - With a separate database role, its rights are only written when something is missing.
+- Debian backups follow `DATABASE_URL`, `POSTGRES_HOST`, `CSS_FILES_DIR` and `STORAGE_DIR`, and
+  stop with an error when a folder is missing. The database and the stored files in a backup
+  belong to the same moment.
+- A restore replaces the database in one step, so a restore that fails leaves everything as it
+  was. The nightly test restore compares every table and the stored files.
+- `BACKUP_KEEP` counts nightly backups and other backups apart, so a day with many updates no
+  longer removes the nightly ones. This can take up to twice the space; lower the number if needed.
 - A palette can no longer be deleted while a theme starts using it, and the limit on API keys
   also holds for simultaneous requests.
 - Page selectors are no longer stored in the database (nothing used them), which makes it and

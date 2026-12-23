@@ -1,11 +1,7 @@
 """Migreren terwijl andere api's of requests bezig zijn, op een eigen, tijdelijke database."""
 
-import os
-import subprocess
-import sys
 import uuid
-from collections.abc import AsyncIterator, Callable
-from pathlib import Path
+from collections.abc import Callable
 
 import pytest
 from sqlalchemy import Connection, text
@@ -18,36 +14,9 @@ from cssthema.db import migrating, roles
 from cssthema.db.models import User
 from cssthema.db.models._secret import PREFIX, encrypt_plain_secrets
 from cssthema.db.session import connection_url
+from tests.integration.database import alembic
 
-BACKEND = Path(__file__).parents[2]
 SECRET = "JBSWY3DPEHPK3PXP"
-
-
-@pytest.fixture
-async def database(engine: AsyncEngine, settings: Settings) -> AsyncIterator[URL]:
-    name = f"it_migrate_{uuid.uuid4().hex[:8]}"
-    admin = engine.execution_options(isolation_level="AUTOCOMMIT")
-    async with admin.connect() as conn:
-        await conn.execute(text(f"CREATE DATABASE {name}"))
-    assert settings.database_url is not None
-    try:
-        yield connection_url(settings.database_url).set(database=name)
-    finally:
-        async with admin.connect() as conn:
-            await conn.execute(text(f"DROP DATABASE {name} WITH (FORCE)"))
-
-
-def alembic(url: URL, *args: str) -> "subprocess.CompletedProcess[str]":
-    dsn = url.set(drivername="postgresql+asyncpg").render_as_string(hide_password=False)
-    return subprocess.run(  # noqa: S603
-        [sys.executable, "-m", "alembic", *args],
-        cwd=BACKEND,
-        env={**os.environ, "DATABASE_URL": dsn},
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
 
 
 async def test_secrets_stay_readable_for_the_previous_release(database: URL) -> None:

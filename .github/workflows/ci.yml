@@ -248,6 +248,17 @@ jobs:
           bash docs/install.sh
           sudo cmp env.voor "$CSSTHEMA_DIR/.env"
           (cd "$CSSTHEMA_DIR" && sudo docker compose exec -T api cssthema-account lijst) | grep -qF admin@cssthema
+          # Bijwerken maakt eerst een back-up; proefterugzetten en terugzetten werken.
+          sudo ls "$CSSTHEMA_DIR/backups" | grep -q -- '-before-update$'
+          shellcheck -S warning deploy/docker/cssthema-backup.sh deploy/debian/cssthema-backup.sh
+          dir=$(sudo "$CSSTHEMA_DIR/cssthema-backup.sh" create ci)
+          sudo "$CSSTHEMA_DIR/cssthema-backup.sh" verify "$dir" | tee controle.log
+          grep -q "The backup is usable" controle.log
+          (cd "$CSSTHEMA_DIR" && sudo docker compose exec -T postgres psql -U cssthema -d cssthema -c "CREATE TABLE later (id int)")
+          sudo "$CSSTHEMA_DIR/cssthema-backup.sh" restore "$dir" -y
+          curl -fsS http://localhost:8080/readyz
+          (cd "$CSSTHEMA_DIR" && sudo docker compose exec -T api cssthema-account lijst) | grep -qF admin@cssthema
+          test -z "$(cd "$CSSTHEMA_DIR" && sudo docker compose exec -T postgres psql -U cssthema -d cssthema -tAc "SELECT to_regclass('public.later')")"
       - name: Logs bij falen
         if: failure()
         run: |
