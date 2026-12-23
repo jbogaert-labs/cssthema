@@ -47,6 +47,12 @@ Wijzigen…**, zet **Versie van cssthema** op de release-tag of commit die **Ove
 en dan **Plan bekijken › Toepassen**. ClusterForge werkt de nodes één voor één bij, telkens eerst
 met een back-up.
 
+Zolang nodes verschillende releases draaien, gebruiken ze allebei de database die de eerste node
+gemigreerd heeft. Dat werkt tussen een release en de eerstvolgende: sla dus geen releases over
+als je per node bijwerkt, en werk alle nodes dezelfde dag bij. Elke node heeft dezelfde
+`ENCRYPTION_KEY` en `SECRET_KEY` nodig. Een node die herstart vóór zijn eigen update, logt
+`database_newer_than_code` en start gewoon.
+
 
 ## Crashlog en een bug melden
 
