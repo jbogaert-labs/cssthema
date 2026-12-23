@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateTheme } from "@/api/queries/themes";
 import type { PreviewStack, Theme } from "@/api/types";
 import { Button, Callout, Dialog, Input, Loading, Select, toast } from "@/components/ui";
+import { useRole } from "@/features/auth/queries";
 import { ChangesDialog, type ChangesTarget } from "@/features/services/components/ChangesDialog";
 import { BrowserClone } from "@/features/services/components/BrowserClone";
 import { PageUpload } from "@/features/services/components/PageUpload";
@@ -168,6 +169,8 @@ export function PreviewPane({
   const publishedNumber = theme?.published_version?.version_number ?? null;
   const published = useVersion(compare ? theme?.id : null, publishedNumber);
   const updateTheme = useUpdateTheme();
+  // A Viewer looks at the preview but changes nothing: no upload, link, refetch or proposal.
+  const { canWrite } = useRole();
   const [template, setTemplate] = useState<TemplateState>({ status: "idle" });
   const [available, setAvailable] = useState(0);
   const [availableHeight, setAvailableHeight] = useState(0);
@@ -549,7 +552,7 @@ export function PreviewPane({
         {theme && (
           <SourcePicker source={source} publishedAt={theme.published_version?.created_at ?? null} />
         )}
-        {theme && (
+        {theme && canWrite && (
           <Button
             variant="mini"
             onClick={() => setUploadOpen(true)}
@@ -559,7 +562,7 @@ export function PreviewPane({
             📄 {t("editor.previewUpload")}
           </Button>
         )}
-        {theme && onTemplate && (
+        {theme && onTemplate && canWrite && (
           <Button
             variant="mini"
             onClick={() => void makeTemplate()}
@@ -570,7 +573,7 @@ export function PreviewPane({
             🎨 {template.status === "busy" ? t("editor.templateBusy") : t("editor.template")}
           </Button>
         )}
-        {theme && source.selected && session && !theme.deleted_at && (
+        {theme && source.selected && session && !theme.deleted_at && canWrite && (
           <Button
             variant="mini"
             aria-pressed={linkedHere}
@@ -640,7 +643,7 @@ export function PreviewPane({
             🔍 {t("editor.previewAnalysis")}
           </Button>
         )}
-        {canRefetch && (
+        {canRefetch && canWrite && (
           <Button
             variant="mini"
             disabled={refetch.isPending}
@@ -651,7 +654,7 @@ export function PreviewPane({
             ↻ {refetch.isPending ? t("editor.previewRefetchBusy") : t("editor.previewRefetch")}
           </Button>
         )}
-        {theme && onTemplate && source.snapshotId && aiEnabled && !theme.deleted_at && (
+        {theme && onTemplate && source.snapshotId && aiEnabled && !theme.deleted_at && canWrite && (
           <Button
             variant="mini"
             onClick={() => setAiOpen(true)}
@@ -882,7 +885,7 @@ export function PreviewPane({
             }
             data-testid="preview-script-shell"
             actions={
-              importerOn ? (
+              importerOn && canWrite ? (
                 <Button variant="alt" size="sm" onClick={() => setUploadOpen(true)}>
                   {t("editor.previewScriptShellClone")}
                 </Button>

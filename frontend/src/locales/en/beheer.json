@@ -238,5 +238,6 @@
   "appearanceLogoTooLarge": "A logo is at most 1 MB.",
   "appearanceBgTooLarge": "A background is at most 5 MB.",
   "appearanceImageSaved": "Image saved",
-  "appearanceImageRemoved": "Image removed"
+  "appearanceImageRemoved": "Image removed",
+  "viewerNoKeys": "Your role is Viewer: creating, renaming and revoking API keys is for Editors and Admins."
 }

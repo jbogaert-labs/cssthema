@@ -119,7 +119,8 @@ function ApiKeysSection() {
   const [name, setName] = useState("");
   const [scopes, setScopes] = useState<ApiKeyScope[]>(["themes:read"]);
   // Alleen de scopes die de rol toelaat (de api weigert de rest toch).
-  const allowedScopes = scopesForRole(useRole().role);
+  const { role, canWrite } = useRole();
+  const allowedScopes = scopesForRole(role);
   const [expires, setExpires] = useState("");
   const [created, setCreated] = useState<ApiKeyCreated | null>(null);
   const [toRevoke, setToRevoke] = useState<ApiKey | null>(null);
@@ -191,7 +192,7 @@ function ApiKeysSection() {
         ) : (
           <span className="inline-flex items-center gap-1.5">
             {key.name}
-            {!key.revoked_at && (
+            {!key.revoked_at && canWrite && (
               <Button
                 variant="mini"
                 onClick={() => setRenaming({ id: key.id, name: key.name })}
@@ -228,7 +229,7 @@ function ApiKeysSection() {
       key: "actions",
       header: "",
       cell: (key) =>
-        key.revoked_at ? null : (
+        key.revoked_at || !canWrite ? null : (
           <Button variant="danger" size="sm" onClick={() => setToRevoke(key)}>
             {t("beheer.revoke")}
           </Button>
@@ -246,58 +247,70 @@ function ApiKeysSection() {
             <Code data-testid="api-key-secret">{created.secret}</Code>
           </Callout>
         )}
-        <form onSubmit={submit} className="mb-3 flex flex-wrap items-end gap-3">
-          <Field label={t("beheer.name")}>
-            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
-          </Field>
-          <Field label={t("beheer.expires")}>
-            <Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
-          </Field>
-          {/* R17-8: snelkeuze voor de vervaldatum. */}
-          <div role="group" aria-label={t("beheer.expiresPresets")} className="flex gap-1 pb-1">
-            {EXPIRY_PRESETS.map((days) => (
+        {!canWrite && (
+          <Callout tone="mid" className="mb-3">
+            {t("beheer.viewerNoKeys")}
+          </Callout>
+        )}
+        {canWrite && (
+          <form onSubmit={submit} className="mb-3 flex flex-wrap items-end gap-3">
+            <Field label={t("beheer.name")}>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={80}
+                required
+              />
+            </Field>
+            <Field label={t("beheer.expires")}>
+              <Input type="date" value={expires} onChange={(e) => setExpires(e.target.value)} />
+            </Field>
+            {/* R17-8: snelkeuze voor de vervaldatum. */}
+            <div role="group" aria-label={t("beheer.expiresPresets")} className="flex gap-1 pb-1">
+              {EXPIRY_PRESETS.map((days) => (
+                <Button
+                  key={days}
+                  type="button"
+                  variant="mini"
+                  aria-pressed={expires === dateInDays(days)}
+                  onClick={() => setExpires(dateInDays(days))}
+                >
+                  {t("beheer.expiresInDays", { days })}
+                </Button>
+              ))}
+            </div>
+            <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
+              <legend className="sr-only">{t("beheer.scopes")}</legend>
               <Button
-                key={days}
                 type="button"
                 variant="mini"
-                aria-pressed={expires === dateInDays(days)}
-                onClick={() => setExpires(dateInDays(days))}
+                aria-pressed={
+                  scopes.length === READ_ONLY_SCOPES.length &&
+                  READ_ONLY_SCOPES.every((scope) => scopes.includes(scope))
+                }
+                title={t("beheer.readOnlyHint")}
+                onClick={() => setScopes([...READ_ONLY_SCOPES])}
               >
-                {t("beheer.expiresInDays", { days })}
+                👁 {t("beheer.readOnly")}
               </Button>
-            ))}
-          </div>
-          <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
-            <legend className="sr-only">{t("beheer.scopes")}</legend>
+              {allowedScopes.map((scope) => (
+                <Checkbox
+                  key={scope}
+                  label={scope}
+                  checked={scopes.includes(scope)}
+                  onChange={(e) => toggle(scope, e.target.checked)}
+                />
+              ))}
+            </fieldset>
             <Button
-              type="button"
-              variant="mini"
-              aria-pressed={
-                scopes.length === READ_ONLY_SCOPES.length &&
-                READ_ONLY_SCOPES.every((scope) => scopes.includes(scope))
-              }
-              title={t("beheer.readOnlyHint")}
-              onClick={() => setScopes([...READ_ONLY_SCOPES])}
+              type="submit"
+              size="sm"
+              disabled={create.isPending || !name.trim() || scopes.length === 0}
             >
-              👁 {t("beheer.readOnly")}
+              {t("beheer.create")}
             </Button>
-            {allowedScopes.map((scope) => (
-              <Checkbox
-                key={scope}
-                label={scope}
-                checked={scopes.includes(scope)}
-                onChange={(e) => toggle(scope, e.target.checked)}
-              />
-            ))}
-          </fieldset>
-          <Button
-            type="submit"
-            size="sm"
-            disabled={create.isPending || !name.trim() || scopes.length === 0}
-          >
-            {t("beheer.create")}
-          </Button>
-        </form>
+          </form>
+        )}
         {keys.isPending ? (
           <Loading />
         ) : keys.isError ? (
