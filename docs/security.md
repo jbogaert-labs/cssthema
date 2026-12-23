@@ -52,8 +52,13 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
 - **Common passwords are refused**: a new password may not be one of about 10,000 leaked
   passwords, also with digits or punctuation around it.
 - **Content-Security-Policy without `'unsafe-inline'`** for scripts and style blocks: nginx
-  sets a fresh nonce per request. Only `style` attributes stay allowed, because the code
-  editor (Monaco) draws its lines with them. The dashboard may not be framed by other sites.
+  sets a fresh nonce per request, and only scripts with that nonce (and what they load) run,
+  not every script on the dashboard's own address. Only `style` attributes stay allowed,
+  because the code editor (Monaco) draws its lines with them. The dashboard may not be framed
+  by other sites. The end-to-end tests run the dashboard under this policy.
+- **Imported pages are stored without code**: HTML from a page upload, a browser clone, the
+  agent or a capture archive is rebuilt from a parser, without scripts, event handlers,
+  script links or embedded documents. SVG files from those pages are only shown as images.
 - **No API docs pages in production**: Swagger UI and ReDoc load scripts from a public CDN, so
   `/api/docs`, `/api/redoc` and `/api/v1/openapi.json` are only served when `API_DOCS=true`, or
   when `API_DOCS` is empty and `ENVIRONMENT` is not `production`. The API logs a warning at start
@@ -62,9 +67,37 @@ with `SECURITY_CONTACT` (comma-separated `mailto:` or `https:` addresses) and an
   frame-ancestors 'none'` and, unless they set their own, `Cache-Control: no-store`.
 - **Other headers**: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
   `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
-- **Secrets** (Authentik client secret, notification token) are stored encrypted.
+- **Secrets** (MFA secrets, Authentik client secret, notification token) are stored encrypted
+  with `ENCRYPTION_KEY` (or `SECRET_KEY` when it is empty). Keep that key with your backups:
+  after a restore with another key, accounts need a new MFA setup (`cssthema-account reset`).
+- **The audit log is append-only**: rows can only be added. Old rows are removed by a database
+  function that never touches the last 7 days. For the strongest guarantee, let the app use its
+  own database role (see below), so that even someone with the app's database password cannot
+  change the log.
 - **No telemetry.** LookForge only contacts GitHub to check for new releases, and you can turn
   that off.
+
+## Separate database role for the app (optional)
+
+By default the app and its migrations use one database role, which owns the tables. With a
+second role, the app can only add and read audit rows, while the migrations keep the owner.
+Create the role once as the PostgreSQL superuser (on Debian: `sudo -u postgres psql`):
+
+```sql
+CREATE ROLE lookforge_app LOGIN PASSWORD 'a-long-random-password';
+GRANT CONNECT ON DATABASE cssthema TO lookforge_app;
+```
+
+Then give the app that role and the migrations the owner, in the env file
+(`/etc/cssthema/cssthema.env` on Debian):
+
+```bash
+DATABASE_URL=postgresql+asyncpg://lookforge_app:a-long-random-password@localhost:5432/cssthema
+MIGRATION_DATABASE_URL=postgresql+asyncpg://cssthema:the-owner-password@localhost:5432/cssthema
+```
+
+Replace both passwords with your own; the owner is the role that is in use now. After every
+migration LookForge gives the app role exactly the rights it needs.
 
 ## What belongs to your reverse proxy
 

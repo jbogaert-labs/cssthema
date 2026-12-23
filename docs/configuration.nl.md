@@ -19,7 +19,10 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `AUTH_MODE` | `lokaal` | `lokaal` = accounts met wachtwoord + MFA (Authentik kan erbij). `geen` = geen login, alleen om te testen: elke request is de beheerder. |
 | `DEFAULT_LANGUAGE` | `en` | Taal voor nieuwe gebruikers en het aanmeldscherm (`en`, `nl`). |
 | `SECRET_KEY` | gegenereerd | Ondertekent sessies. Geheim houden; wijzigen meldt iedereen af. De api start niet met een lege waarde of een voorbeeldwaarde; gebruik minstens 32 willekeurige tekens (`openssl rand -hex 32`). |
-| `ENCRYPTION_KEY` | leeg | Versleutelt geheimen in de database. Leeg = afgeleid van `SECRET_KEY`. |
+| `ENCRYPTION_KEY` | leeg | Versleutelt geheimen in de database (MFA-geheimen, client secret van Authentik, token voor meldingen). Leeg = afgeleid van `SECRET_KEY`. Bewaar hem bij je back-ups: met een andere sleutel moeten accounts MFA opnieuw instellen. |
+| `REDIS_PASSWORD` | gegenereerd | Alleen Docker: wachtwoord van de Redis-container. De installers voegen er een toe bij een update. Leeg = Redis zonder wachtwoord. |
+| `MIGRATION_DATABASE_URL` | leeg | Database-URL van de eigenaarsrol voor de migraties; de app gebruikt dan zijn eigen rol uit `DATABASE_URL` en kan het auditlogboek niet aanpassen. Zie [Beveiliging](security.md#een-eigen-databaserol-voor-de-app-optioneel). |
+| `BACKUP_AGE_RECIPIENT` | leeg | Alleen Debian: publieke age-sleutel (`age1…`); elke back-up bewaart de configuratie dan alleen versleuteld. Zie [Back-up](backup.md#de-configuratie-in-back-ups-versleutelen). |
 | `HTTP_PORT` | `8080` | Alleen Docker: poort op de host. |
 | `UPDATE_REPO` | deze repository | `eigenaar/naam` op GitHub voor de releasecheck. |
 | `DOCS_URL`, `SPONSOR_URL`, `COFFEE_URL` | leeg | Links op **Over & updates**. Leeg: de standaardlinks van het project (GitHub Sponsors en Buy me a coffee). Zet de plugin *Over & updates* uit om ze te verbergen. |

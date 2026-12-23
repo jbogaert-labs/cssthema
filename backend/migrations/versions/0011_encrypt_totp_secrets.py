@@ -13,7 +13,7 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-from cssthema.db.models._secret import PREFIX, seal, unseal
+from cssthema.db.models._secret import PREFIX, UNREADABLE, SecretUnreadableError, seal, unseal
 
 revision: str = "0011"
 down_revision: str | None = "0010"
@@ -33,7 +33,14 @@ def _convert(encrypt: bool) -> None:
         for user_id, value in rows:
             if encrypt == value.startswith(PREFIX):
                 continue
-            new = seal(purpose, value) if encrypt else unseal(purpose, value)
+            if encrypt:
+                new = seal(purpose, value)
+            else:
+                try:
+                    new = unseal(purpose, value)
+                except SecretUnreadableError:
+                    # Another key: no code matched it anyway. Never NULL (that would be "no MFA").
+                    new = UNREADABLE
             bind.execute(
                 sa.text(f"UPDATE users SET {column} = :value WHERE id = :id"),  # noqa: S608
                 {"value": new, "id": user_id},
