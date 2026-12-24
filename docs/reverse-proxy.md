@@ -44,7 +44,7 @@ next load. Hosts without their own row follow the `*` row.
 `scripts/npm/regel.py` puts the rule in the Advanced tab of all your proxy hosts through the
 NPM API: first as a dry run with a diff per host, then for real with `--toepassen`. It keeps
 everything else in Advanced, makes a backup first and restores a host when nginx rejects the
-new config. Read [scripts/npm/README.md](https://github.com/jbogaert-labs/cssthema/blob/main/scripts/npm/README.md)
+new config. Read [scripts/npm/README.md](https://github.com/jbogaert-labs/lookforge/blob/main/scripts/npm/README.md)
 before using it.
 
 ## Check

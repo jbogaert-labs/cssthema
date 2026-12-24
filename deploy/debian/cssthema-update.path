@@ -1,6 +1,6 @@
 [Unit]
 Description=LookForge: zelfupdate starten als het dashboard erom vraagt
-Documentation=https://docs.jbogaert.be/cssthema/updating/
+Documentation=https://docs.jbogaert.be/lookforge/updating/
 
 [Path]
 # De api (gebruiker cssthema) legt hier de aanvraag neer; cssthema-update haalt hem weg.

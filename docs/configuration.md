@@ -38,7 +38,7 @@ dashboard under **Admin**; an environment variable always wins over the dashboar
 | `BUNDLED_THEMES` | `true` | On startup, publish every theme (`alg-*`, `alg-var-*`, house style) and script (`algemeen.js`, `eff-*.js`) of the standard set that does not exist yet, so they can be picked on **Hosts** right away. Each name only once: a deleted theme does not come back. `false` = off. See [Themes](themes.md#ready-made-themes-colors-and-effects). |
 
 The full list with comments is in
-[`deploy/docker/env.example`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/env.example).
+[`deploy/docker/env.example`](https://github.com/jbogaert-labs/lookforge/blob/main/deploy/docker/env.example).
 
 ## Authentik (optional)
 

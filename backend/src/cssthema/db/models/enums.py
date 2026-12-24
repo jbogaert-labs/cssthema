@@ -14,7 +14,7 @@ class ApiKeyScope(enum.StrEnum):
     DISCOVERY_RUN = "discovery:run"
     AI_GENERATE = "ai:generate"
     AUDIT_READ = "audit:read"
-    # Alleen POST /agent-snapshots: de key van ClusterForge (https://docs.jbogaert.be/cssthema/themes/).
+    # Alleen POST /agent-snapshots: de key van ClusterForge (https://docs.jbogaert.be/lookforge/themes/).
     SNAPSHOTS_PUSH = "snapshots:push"
 
 

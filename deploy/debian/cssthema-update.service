@@ -1,6 +1,6 @@
 [Unit]
 Description=LookForge: zelfupdate (back-up, bijwerken, gezondheid, terugzetten bij een fout)
-Documentation=https://docs.jbogaert.be/cssthema/updating/
+Documentation=https://docs.jbogaert.be/lookforge/updating/
 After=network-online.target postgresql.service
 Wants=network-online.target
 

@@ -334,7 +334,7 @@
   "Lint-fouten of ongeldige invoer": "Lint errors or invalid input",
   "Lokaal account dat ook via Authentik binnenkomt (gekoppeld, R15-1).": "Local account that also signs in through Authentik (linked).",
   "Lokaal account: MFA ingesteld. Anders null.": "Local account: MFA set up. Otherwise null.",
-  "LookForge (cssthema): one look for all your self-hosted apps. Docs: https://docs.jbogaert.be/cssthema/": "LookForge (cssthema): one look for all your self-hosted apps. Docs: https://docs.jbogaert.be/cssthema/",
+  "LookForge (cssthema): one look for all your self-hosted apps. Docs: https://docs.jbogaert.be/lookforge/": "LookForge (cssthema): one look for all your self-hosted apps. Docs: https://docs.jbogaert.be/lookforge/",
   "MFA wissen voor een ander lokaal account (toestel kwijt). Het wachtwoord blijft; bij de\nvolgende aanmelding stelt de gebruiker MFA opnieuw in. Alle sessies worden afgemeld.": "Clear MFA for another local account (device lost). The password stays; at the\nnext sign-in the user sets up MFA again. All sessions are signed out.",
   "MFA-code, als ingesteld.": "MFA code, if set up.",
   "Map in de zip: `start`, of de naam van een handmatige opname.": "Folder in the zip: `start`, or the name of a manual capture.",

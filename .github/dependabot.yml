@@ -1,7 +1,7 @@
 version: 2
 # Eén beheerder: per ecosysteem één maandelijkse PR met alle minor- en patchupdates; majors
 # komen apart. Dependabot opent PR's tegen de standaardbranch van de repo: zet die op main
-# (https://docs.jbogaert.be/cssthema/reverse-proxy/#many-hosts-at-once, stap 1).
+# (https://docs.jbogaert.be/lookforge/reverse-proxy/#many-hosts-at-once, stap 1).
 updates:
   - package-ecosystem: uv
     directory: /backend

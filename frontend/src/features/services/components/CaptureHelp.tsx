@@ -11,7 +11,7 @@ const setupCommands = (npmHost: string) =>
   ].join("\n");
 
 /** Het script met zijn uitleg: het zit niet in de images. */
-const SCRIPT_URL = "https://github.com/jbogaert-labs/cssthema/tree/main/scripts/capture";
+const SCRIPT_URL = "https://github.com/jbogaert-labs/lookforge/tree/main/scripts/capture";
 
 const RUN_COMMAND = "python vastleggen.py alles";
 

@@ -44,7 +44,7 @@ caching.
 ## Ready-made themes, colors and effects
 
 A new install publishes the standard set from
-[`themes/`](https://github.com/jbogaert-labs/cssthema/tree/main/themes) at its first start, so
+[`themes/`](https://github.com/jbogaert-labs/lookforge/tree/main/themes) at its first start, so
 it can be picked on **Hosts** right away:
 
 - **General theme**: `algemeen.css` and its lighter modules (`alg-kern`, `alg-fw-*`,
@@ -63,14 +63,14 @@ it can be picked on **Hosts** right away:
 
 Left out of the standard set: app themes whose header says they are not tested yet, and the
 themes listed in
-[`themes/not-bundled.txt`](https://github.com/jbogaert-labs/cssthema/blob/main/themes/not-bundled.txt)
+[`themes/not-bundled.txt`](https://github.com/jbogaert-labs/lookforge/blob/main/themes/not-bundled.txt)
 (pages and apps of the author's own network). They stay in the repository: upload one on
 **Import** when you want it. An existing install keeps every theme it already has. Set
 `BUNDLED_THEMES=false` to start without any of them.
 
 CSS and JS stay separate: on **Hosts** a host gets its themes (look and colors) and its scripts
 (network and effects) independently, while the rule in the proxy stays the same for every host.
-More in the [theme library README](https://github.com/jbogaert-labs/cssthema/blob/main/themes/README.md).
+More in the [theme library README](https://github.com/jbogaert-labs/lookforge/blob/main/themes/README.md).
 
 ## Getting a theme started
 

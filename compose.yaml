@@ -1,7 +1,7 @@
 # LookForge with Docker Compose, using the published images on GHCR (no build, no git clone).
-# Install in one line: curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
-# (Windows: irm https://docs.jbogaert.be/cssthema/install.ps1 | iex). By hand: put this file
-# and a .env next to each other; the steps: https://docs.jbogaert.be/cssthema/install/#docker-compose-by-hand
+# Install in one line: curl -fsSL https://docs.jbogaert.be/lookforge/install.sh | bash
+# (Windows: irm https://docs.jbogaert.be/lookforge/install.ps1 | iex). By hand: put this file
+# and a .env next to each other; the steps: https://docs.jbogaert.be/lookforge/install/#docker-compose-by-hand
 # Update: `docker compose pull && docker compose up -d` in this folder.
 name: cssthema
 

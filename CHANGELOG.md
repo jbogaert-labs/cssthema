@@ -1,10 +1,19 @@
 # Changelog
 
-All notable changes to LookForge (repository and images: `cssthema`). Versions follow [Semantic Versioning](https://semver.org/):
+All notable changes to LookForge (images and commands: `cssthema`). Versions follow [Semantic Versioning](https://semver.org/):
 a database migration you cannot roll back without a backup, or a changed reverse-proxy rule, is
 a new major version. Release notes of each version are the section below with its number.
 
 ## [Unreleased]
+
+### Changed
+
+- **New addresses**: the repository is now
+  [jbogaert-labs/lookforge](https://github.com/jbogaert-labs/lookforge) and the documentation is at
+  [docs.jbogaert.be/lookforge](https://docs.jbogaert.be/lookforge/). The install scripts, the update
+  check and all links use them. Images, commands, folders, services and settings keep the name
+  `cssthema`, so an existing installation needs no changes. If you saved the install command, use
+  the one from the [installation guide](https://docs.jbogaert.be/lookforge/install/) from now on.
 
 ## [0.15.0] - 2026-12-23
 
@@ -105,7 +114,7 @@ first, and read the upgrade notes before updating.
 - The database stops statements, lock waits and idle transactions that take too long, and dead
   connections are noticed within seconds. A request that waited too long gets 503 with
   `Retry-After` instead of an internal error
-  ([configuration](https://docs.jbogaert.be/cssthema/configuration/)).
+  ([configuration](https://docs.jbogaert.be/lookforge/configuration/)).
 - While the api restarts, or when a limit is reached, nginx answers `/api/` with a readable
   message in Dutch or English and `Retry-After` instead of an HTML page.
 - The editor and other large dashboard files are compressed once, during the build. A file that
@@ -626,14 +635,14 @@ tokens and six built-in themes that you inject into your own apps with a single 
 block, so the user picks a theme once and every app follows. The plugin is marked
 *Experimental*: names and tokens may still change before 1.0.
 
-![Shared theme set](https://raw.githubusercontent.com/jbogaert-labs/cssthema/v0.9.1/docs/assets/screenshots/theme-set.png)
+![Shared theme set](https://raw.githubusercontent.com/jbogaert-labs/lookforge/v0.9.1/docs/assets/screenshots/theme-set.png)
 
 ### Added
 
 - **Demo page** at `/ct/demo.html`: a sample app built only on the `--ct-*` tokens and the
   optional `.ct-*` classes, with a theme picker. Open it from **Shared theme set › Try the demo
   page**, or proxy it into any host to see the set at work before you touch your own CSS.
-- **Documentation**: a new [Shared theme set](https://docs.jbogaert.be/cssthema/theme-set/) page
+- **Documentation**: a new [Shared theme set](https://docs.jbogaert.be/lookforge/theme-set/) page
   (English and Dutch): what is in the set, how to inject it with Nginx Proxy Manager or plain
   nginx `sub_filter`, the precedence rules and how to bundle the set in your own app.
 
@@ -655,7 +664,7 @@ every web app behind your reverse proxy. It is feature complete and runs daily o
 homelab cluster; 0.9 leaves room to settle the public API and the configuration names based on
 your feedback before 1.0.
 
-![Demo](https://raw.githubusercontent.com/jbogaert-labs/cssthema/v0.9.0/docs/assets/screenshots/demo.gif)
+![Demo](https://raw.githubusercontent.com/jbogaert-labs/lookforge/v0.9.0/docs/assets/screenshots/demo.gif)
 
 ### Highlights
 
@@ -683,17 +692,17 @@ your feedback before 1.0.
 Linux (installs Docker if needed; run again to update):
 
 ```bash
-curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
+curl -fsSL https://docs.jbogaert.be/lookforge/install.sh | bash
 ```
 
 Windows (PowerShell, with Docker Desktop):
 
 ```powershell
-irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
+irm https://docs.jbogaert.be/lookforge/install.ps1 | iex
 ```
 
 Requirements, Debian without Docker and Docker Compose by hand: see the
-[installation guide](https://docs.jbogaert.be/cssthema/install/). Images:
+[installation guide](https://docs.jbogaert.be/lookforge/install/). Images:
 `ghcr.io/jbogaert-labs/cssthema-web`, `-api` and `-worker`, tag `v0.9.0` (amd64 and arm64).
 Want to look around first? Run `docker compose exec api cssthema-demo` for made-up themes and
 hosts.

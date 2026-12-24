@@ -315,7 +315,7 @@ nginx-proxy-manager/stylus.css
   Het beheer van NPM zelf (krijgt nooit de regel): in de browserextensie Stylus een nieuwe
   stijl voor je NPM-adres met deze inhoud.
 
-Meer uitleg: themes/huisstijl/README.nl.md in de cssthema-repo. In het Engels: README.txt.
+Meer uitleg: themes/huisstijl/README.nl.md in de LookForge-repo. In het Engels: README.txt.
 """
 
 _PACKAGE_README_EN = """cssthema theme package: the house style where the NPM rule does not reach
@@ -345,7 +345,7 @@ nginx-proxy-manager/stylus.css
   The admin interface of NPM itself (never gets the rule): in the Stylus browser extension,
   a new style for your NPM address with these contents.
 
-More: themes/huisstijl/README.md in the cssthema repository. In Dutch: LEESMIJ.txt.
+More: themes/huisstijl/README.md in the LookForge repository. In Dutch: LEESMIJ.txt.
 """
 
 

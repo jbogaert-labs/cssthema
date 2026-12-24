@@ -1,7 +1,7 @@
 """Beheer > Over & updates (plugin `updates`): versie, releases, links, zelfupdate en het
 crashlog om een bug te melden (alleen Admin).
 
-Zie cssthema.services.over en https://docs.jbogaert.be/cssthema/updating/.
+Zie cssthema.services.over en https://docs.jbogaert.be/lookforge/updating/.
 """
 
 import json

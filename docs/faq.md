@@ -30,8 +30,8 @@ On **Users › New user**, or on the server with
 **Can I add a language?**
 Yes. Copy `frontend/src/locales/en` to a folder with the new language code and translate the
 files. For this site, add a `<page>.<code>.md` next to every page in `docs/`. See
-[docs/ops/languages.md](https://github.com/jbogaert-labs/cssthema/blob/main/docs/ops/languages.md).
+[docs/ops/languages.md](https://github.com/jbogaert-labs/lookforge/blob/main/docs/ops/languages.md).
 
 **Where do I report a security issue?**
 Privately, as described in
-[SECURITY.md](https://github.com/jbogaert-labs/cssthema/blob/main/SECURITY.md).
+[SECURITY.md](https://github.com/jbogaert-labs/lookforge/blob/main/SECURITY.md).

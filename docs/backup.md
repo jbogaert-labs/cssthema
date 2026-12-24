@@ -79,7 +79,7 @@ Copy the backups to another machine as well.
 `/opt/cssthema` first, then restore that backup.
 
 An install from before this script: run the install command again, or download
-[`cssthema-backup.sh`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/cssthema-backup.sh)
+[`cssthema-backup.sh`](https://github.com/jbogaert-labs/lookforge/blob/main/deploy/docker/cssthema-backup.sh)
 to `/opt/cssthema`.
 
 ### Windows

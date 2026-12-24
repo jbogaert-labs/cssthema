@@ -38,7 +38,7 @@ onder **Beheer** wijzigen; een omgevingsvariabele wint altijd van het dashboard.
 | `BUNDLED_THEMES` | `true` | Bij het starten elk thema (`alg-*`, `alg-var-*`, huisstijl) en script (`algemeen.js`, `eff-*.js`) uit de standaardset publiceren dat nog niet bestaat, zodat ze meteen te kiezen zijn op **Hosts**. Elke naam maar één keer: een verwijderd thema komt niet terug. `false` = uit. Zie [Thema's](themes.md). |
 
 De volledige lijst met uitleg staat in
-[`deploy/docker/env.example`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/env.example).
+[`deploy/docker/env.example`](https://github.com/jbogaert-labs/lookforge/blob/main/deploy/docker/env.example).
 
 ## Authentik (optioneel)
 

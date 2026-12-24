@@ -127,7 +127,7 @@ def create_app(
         title="cssthema API",
         version=__version__,
         description="LookForge (cssthema): one look for all your self-hosted apps. "
-        "Docs: https://docs.jbogaert.be/cssthema/",
+        "Docs: https://docs.jbogaert.be/lookforge/",
         # De docs-pagina's laden Swagger UI en ReDoc van een publiek CDN: standaard alleen buiten
         # productie (API_DOCS), zodat er nooit vreemde scripts op het dashboard-domein draaien.
         # Het schema staat in de repo (backend/openapi.json, `make openapi`).

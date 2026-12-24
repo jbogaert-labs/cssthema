@@ -14,7 +14,7 @@ from cssthema.services import over
 
 router = APIRouter(tags=["public"])
 
-DEFAULT_REPO = "jbogaert-labs/cssthema"
+DEFAULT_REPO = "jbogaert-labs/lookforge"
 TEXT_MEDIA_TYPE = "text/plain; charset=utf-8"
 
 

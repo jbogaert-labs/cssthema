@@ -18,7 +18,7 @@ Drie dingen:
    `UPDATE_STATUS_DIR/status.json` (van root, alleen-lezen voor de api).
 
 Hoe cssthema weet wie hem beheert (`detect_install`, gedocumenteerd in
-https://docs.jbogaert.be/cssthema/updating/):
+https://docs.jbogaert.be/lookforge/updating/):
 
 - `INSTALL_BEHEER` in de omgeving (`clusterforge`, `debian`, `docker` of `handmatig`) wint;
 - anders **ClusterForge** als `/etc/cf-cssthema` of `/usr/local/lib/clusterforge/cssthema-ctl.sh`
@@ -61,7 +61,7 @@ log = get_logger(__name__)
 
 KEY = "over"
 # De huidige thuis van de code. Een publieke organisatie later: UPDATE_REPO of het scherm.
-FALLBACK_REPO = "jbogaert-labs/cssthema"
+FALLBACK_REPO = "jbogaert-labs/lookforge"
 DEFAULT_API_URL = "https://api.github.com"
 # Standaardlinks voor wie het project wil steunen (Beheer > Over & updates; overschrijfbaar).
 DEFAULT_SPONSOR_URL = "https://github.com/sponsors/Jonasz1996"
@@ -206,7 +206,7 @@ HELPER_FILES = ("usr/local/sbin/cssthema-update", "etc/systemd/system/cssthema-u
 COMPOSE = "docker/compose/docker-compose.yml"
 
 
-INSTALL_SCRIPT = "https://docs.jbogaert.be/cssthema/install"
+INSTALL_SCRIPT = "https://docs.jbogaert.be/lookforge/install"
 
 
 def _installer_command(compose_dir: str) -> str:

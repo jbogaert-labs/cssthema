@@ -1,13 +1,13 @@
 # LookForge (cssthema): install or update with Docker Desktop in one line (Windows 10/11, 64-bit).
 #
-#   irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
+#   irm https://docs.jbogaert.be/lookforge/install.ps1 | iex
 #
 # What it does:
 #   1. checks RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker Desktop with winget when it is missing, and checks that Docker
 #      is running and has Compose v2;
 #   3. makes a backup when LookForge is already installed (folder backups), and downloads
-#      compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into
+#      compose.yaml from github.com/jbogaert-labs/lookforge (the release being installed) into
 #      %USERPROFILE%\cssthema;
 #   4. writes .env with random secrets (only the current user can read it), only the first time;
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
@@ -39,8 +39,8 @@
     $RecDiskGB = 20
     $MinCompose = [version]'2.20.0'
 
-    $Repo = 'jbogaert-labs/cssthema'
-    $DocsUrl = 'https://docs.jbogaert.be/cssthema/'
+    $Repo = 'jbogaert-labs/lookforge'
+    $DocsUrl = 'https://docs.jbogaert.be/lookforge/'
     $Dir = if ($env:CSSTHEMA_DIR) { $env:CSSTHEMA_DIR } else { Join-Path $env:USERPROFILE 'cssthema' }
     $HttpPort = if ($env:HTTP_PORT) { $env:HTTP_PORT } else { '8080' }
     $AdminEmail = if ($env:ADMIN_EMAIL) { $env:ADMIN_EMAIL } else { 'admin@cssthema' }
