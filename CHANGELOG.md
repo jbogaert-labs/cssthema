@@ -6,14 +6,28 @@ a new major version. Release notes of each version are the section below with it
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-25
+
+LookForge has new addresses for its repository and documentation. Nothing else changes: there are
+no database migrations, and existing installations keep their settings, themes and folders.
+
+**Upgrade notes**
+
+- Images, commands, folders, services and settings keep the name `cssthema`, so there is nothing
+  to change on an existing installation. GitHub forwards the old repository address, so the update
+  check and updates on Debian keep working.
+- Docker: run the install command with the new documentation address once, with the same options
+  as before (such as `CSSTHEMA_DIR`): `curl -fsSL https://docs.jbogaert.be/lookforge/install.sh | bash`,
+  or on Windows `irm https://docs.jbogaert.be/lookforge/install.ps1 | iex`. Version 0.15.0 and
+  older still show the command with the old address.
+- Coming from 0.14 or older? Read the upgrade notes of 0.15.0 below first.
+
 ### Changed
 
 - **New addresses**: the repository is now
   [jbogaert-labs/lookforge](https://github.com/jbogaert-labs/lookforge) and the documentation is at
   [docs.jbogaert.be/lookforge](https://docs.jbogaert.be/lookforge/). The install scripts, the update
-  check and all links use them. Images, commands, folders, services and settings keep the name
-  `cssthema`, so an existing installation needs no changes. If you saved the install command, use
-  the one from the [installation guide](https://docs.jbogaert.be/lookforge/install/) from now on.
+  check, the update command under **Admin › About & updates** and all links use them.
 
 ## [0.15.0] - 2026-12-23
 
