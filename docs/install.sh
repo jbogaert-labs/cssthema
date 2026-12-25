@@ -2,12 +2,12 @@
 # LookForge (cssthema): install or update with Docker in one line (Linux, amd64 or arm64).
 # LookForge: one look for all your self-hosted apps.
 #
-#   curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
+#   curl -fsSL https://docs.jbogaert.be/lookforge/install.sh | bash
 #
 # What it does:
 #   1. checks the CPU architecture, RAM and free disk space against the minimum requirements;
 #   2. offers to install Docker (get.docker.com) when it is missing, and checks Compose v2;
-#   3. makes a backup when LookForge is already installed, and downloads compose.yaml from github.com/jbogaert-labs/cssthema (the release being installed) into /opt/cssthema;
+#   3. makes a backup when LookForge is already installed, and downloads compose.yaml from github.com/jbogaert-labs/lookforge (the release being installed) into /opt/cssthema;
 #   4. writes /opt/cssthema/.env with random secrets (chmod 600), only the first time (later
 #      runs only add what is missing, such as REDIS_PASSWORD);
 #   5. runs `docker compose pull` and `docker compose up -d`, creates a first admin account on
@@ -42,8 +42,8 @@ MIN_DISK_GB=3
 REC_DISK_GB=5
 MIN_COMPOSE="2.20.0"
 
-REPO="jbogaert-labs/cssthema"
-DOCS_URL="https://docs.jbogaert.be/cssthema/"
+REPO="jbogaert-labs/lookforge"
+DOCS_URL="https://docs.jbogaert.be/lookforge/"
 DIR="${CSSTHEMA_DIR:-/opt/cssthema}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-admin@cssthema}"
 HTTP_PORT="${HTTP_PORT:-8080}"

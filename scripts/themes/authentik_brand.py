@@ -27,7 +27,7 @@ HEADER = """\
 # blijven zoals ze zijn. Voor Authentik 2025.4 of nieuwer.
 # Een andere brand? Pas de regel brand_domain hieronder aan vóór je de blueprint laadt
 # (het veld Domain van die brand bij System > Brands).
-# Uitleg: https://docs.jbogaert.be/cssthema/configuration/#authentik-optional
+# Uitleg: https://docs.jbogaert.be/lookforge/configuration/#authentik-optional
 #
 # GEMAAKT DOOR scripts/themes/authentik_brand.py: niet met de hand aanpassen.
 version: 1

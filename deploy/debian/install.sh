@@ -4,7 +4,7 @@
 #
 # One line, as root in an empty container or VM (installs git, clones into /opt/cssthema and
 # checks out the newest release):
-#   curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/lookforge/main/deploy/debian/install.sh | bash
 # Settings go in front of `bash`, for example:
 #   curl -fsSL .../deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 # From a checkout: bash /opt/cssthema/deploy/debian/install.sh
@@ -24,7 +24,7 @@
 # creates an admin account (ADMIN_EMAIL, default admin@cssthema) and prints a one-time password;
 # at the first sign-in you choose your own password and set up MFA. Open dashboard without
 # sign-in (not recommended): AUTH_MODE=geen. Authentik (OIDC) as an extra way in, local accounts
-# keep working (https://docs.jbogaert.be/cssthema/configuration/#authentik-optional):
+# keep working (https://docs.jbogaert.be/lookforge/configuration/#authentik-optional):
 #   OIDC_ISSUER=... OIDC_CLIENT_ID=... OIDC_CLIENT_SECRET=... bash install.sh
 #
 # Options for the one-line install: CSSTHEMA_DIR (default /opt/cssthema), CSSTHEMA_VERSION (a
@@ -39,7 +39,7 @@ set -euo pipefail
 # fetched without --force, so git refuses a tag that now points to another commit than before.
 cssthema_bootstrap() {
     local dir=${CSSTHEMA_DIR:-/opt/cssthema}
-    local repo=${CSSTHEMA_REPO:-https://github.com/jbogaert-labs/cssthema.git}
+    local repo=${CSSTHEMA_REPO:-https://github.com/jbogaert-labs/lookforge.git}
     local branch=${CSSTHEMA_BRANCH:-} version=${CSSTHEMA_VERSION:-} target fresh=0
     fail() { printf 'cssthema-install: %s\n' "$*" >&2; exit 1; }
     [ "$(id -u)" -eq 0 ] || fail "run this as root (for example after: su -)"
@@ -259,9 +259,9 @@ SECRET_KEY=$(openssl rand -hex 32)
 ENCRYPTION_KEY=
 
 # Signing in to the dashboard: lokaal (own accounts with password and MFA; manage them with
-# cssthema-account, see https://docs.jbogaert.be/cssthema/security/) or geen (open: everyone in TRUSTED_PROXIES may do
+# cssthema-account, see https://docs.jbogaert.be/lookforge/security/) or geen (open: everyone in TRUSTED_PROXIES may do
 # everything). Authentik is added as soon as the three OIDC values below are filled in; local
-# accounts keep working (https://docs.jbogaert.be/cssthema/configuration/#authentik-optional). oidc is an alias of lokaal + Authentik.
+# accounts keep working (https://docs.jbogaert.be/lookforge/configuration/#authentik-optional). oidc is an alias of lokaal + Authentik.
 AUTH_MODE=lokaal
 OIDC_ISSUER=
 OIDC_CLIENT_ID=
@@ -306,7 +306,7 @@ for naam in OIDC_ISSUER OIDC_CLIENT_ID OIDC_CLIENT_SECRET; do
     if [ -n "$waarde" ]; then oidc_ingevuld=$((oidc_ingevuld + 1)); else oidc_ontbreekt="$oidc_ontbreekt $naam"; fi
 done
 if [ "${ARG_AUTH_MODE:-$(conf_waarde AUTH_MODE)}" = oidc ] && [ -n "$oidc_ontbreekt" ]; then
-    die "AUTH_MODE=oidc also needs$oidc_ontbreekt (see https://docs.jbogaert.be/cssthema/configuration/#authentik-optional); nothing was changed"
+    die "AUTH_MODE=oidc also needs$oidc_ontbreekt (see https://docs.jbogaert.be/lookforge/configuration/#authentik-optional); nothing was changed"
 fi
 if [ "$oidc_ingevuld" -gt 0 ] && [ -n "$oidc_ontbreekt" ]; then
     echo "Note: Authentik stays off until$oidc_ontbreekt is filled in too; local sign-in works as usual."
@@ -452,7 +452,7 @@ sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/deploy/debian/cssthema-backup.sh" >/us
 chmod 0755 /usr/local/sbin/cssthema-backup
 install -m 0644 "$APP_DIR/deploy/debian/cssthema-backup.service" "$APP_DIR/deploy/debian/cssthema-backup.timer" \
     /etc/systemd/system/
-# Zelfupdate vanuit Beheer > Over & updates (https://docs.jbogaert.be/cssthema/updating/): de api legt een
+# Zelfupdate vanuit Beheer > Over & updates (https://docs.jbogaert.be/lookforge/updating/): de api legt een
 # aanvraag in $DATA_DIR/update, cssthema-update.path start cssthema-update.service (root).
 # Via een tijdelijk bestand: draait dit script vanuit cssthema-update, dan blijft dat werken.
 sed -e "s|@APP_DIR@|$APP_DIR|g" "$APP_DIR/deploy/debian/cssthema-update.py" >/usr/local/sbin/.cssthema-update.nieuw
@@ -736,7 +736,7 @@ if [ -n "$slecht_adres" ]; then
 fi
 
 # Zabbix-agent op deze container: items voor werking, versie en back-ups (cssthema.gezond,
-# cssthema.versie, cssthema.backup.*; https://docs.jbogaert.be/cssthema/configuration/).
+# cssthema.versie, cssthema.backup.*; https://docs.jbogaert.be/lookforge/configuration/).
 for zabbix_dir in /etc/zabbix/zabbix_agent2.d /etc/zabbix/zabbix_agentd.d; do
     [ -d "$zabbix_dir" ] || continue
     if ! cmp -s "$APP_DIR/deploy/debian/zabbix-cssthema-beheer.conf" "$zabbix_dir/cssthema-beheer.conf"; then

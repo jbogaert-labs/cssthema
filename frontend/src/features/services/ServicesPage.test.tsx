@@ -538,7 +538,7 @@ describe("ServicesPage", () => {
     // Het script zit niet in de images: zonder deze link weet een nieuwe gebruiker niet waar het is.
     expect(screen.getByRole("link", { name: /vastleggen\.py downloaden/ })).toHaveAttribute(
       "href",
-      "https://github.com/jbogaert-labs/cssthema/tree/main/scripts/capture",
+      "https://github.com/jbogaert-labs/lookforge/tree/main/scripts/capture",
     );
     expect(help).toHaveTextContent("vastgelegd-deel1.zip");
     expect(screen.getByText("0 services")).toBeInTheDocument();

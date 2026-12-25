@@ -83,7 +83,7 @@ terug.
 naar `/opt/cssthema` en zet daarna die back-up terug.
 
 Een installatie van vóór dit script: voer het installatiecommando opnieuw uit, of download
-[`cssthema-backup.sh`](https://github.com/jbogaert-labs/cssthema/blob/main/deploy/docker/cssthema-backup.sh)
+[`cssthema-backup.sh`](https://github.com/jbogaert-labs/lookforge/blob/main/deploy/docker/cssthema-backup.sh)
 naar `/opt/cssthema`.
 
 ### Windows

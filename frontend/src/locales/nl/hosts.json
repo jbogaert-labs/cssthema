@@ -269,7 +269,7 @@
   "npmDisabled": "uit in NPM",
   "npmExcluded": "nooit (uitgesloten)",
   "npmHuisstijl": "Huisstijl-droge run met deze hosts",
-  "npmRegelHint": "De regel zet je in alle hosts met scripts/npm/regel.py (zie https://docs.jbogaert.be/cssthema/reverse-proxy/#many-hosts-at-once).",
+  "npmRegelHint": "De regel zet je in alle hosts met scripts/npm/regel.py (zie https://docs.jbogaert.be/lookforge/reverse-proxy/#many-hosts-at-once).",
   "npmOutdatedHint": "Sommige hosts hebben nog de regel van vóór de hostnaamcontrole ($host in plaats van $ct_host). Kopieer de regel opnieuw bij Hosts en vervang het oude blok, of draai scripts/npm/regel.py opnieuw.",
   "huisstijlRemoveTitle": "Huisstijl weghalen",
   "huisstijlRemoveDescription": "Haalt huisstijl en elk hs-thema weer uit alle koppelingen; de rest blijft staan. Eerst een droge run.",

@@ -3,7 +3,7 @@
 **Beheer › Over & updates** toont de versie die draait, nieuwe releases met hun releasenotities, en
 hoe deze installatie bijgewerkt wordt. Releases volgen [semantic versioning](https://semver.org);
 de wijzigingen staan in de
-[changelog](https://github.com/jbogaert-labs/cssthema/blob/main/CHANGELOG.md).
+[changelog](https://github.com/jbogaert-labs/lookforge/blob/main/CHANGELOG.md).
 
 
 ![About & updates](assets/screenshots/about-updates.png)
@@ -33,7 +33,7 @@ diensten, zoals nieuwe instellingen of een strenger afgeschermde container:
 ```bash
 cd /opt/cssthema
 # Vervang v1.2.3 door de release die je in CSSTHEMA_VERSION zette.
-curl -fsSL -o compose.yaml https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/compose.yaml
+curl -fsSL -o compose.yaml https://raw.githubusercontent.com/jbogaert-labs/lookforge/v1.2.3/compose.yaml
 docker compose pull && docker compose up -d
 ```
 
@@ -44,8 +44,11 @@ De images hebben een ondertekende verklaring van waar ze gebouwd zijn. Controler
 [GitHub CLI](https://cli.github.com):
 
 ```bash
-gh attestation verify oci://ghcr.io/jbogaert-labs/cssthema-api:v1.2.3 --repo jbogaert-labs/cssthema
+gh attestation verify oci://ghcr.io/jbogaert-labs/cssthema-api:v1.2.3 --repo jbogaert-labs/lookforge
 ```
+
+Images tot en met v0.15.0 zijn gebouwd toen de repository nog `cssthema` heette: controleer die
+met `--repo jbogaert-labs/cssthema`.
 
 ## ClusterForge
 

@@ -7,22 +7,22 @@
 <p align="center">
   <b>LookForge: one look for all your self-hosted apps</b><br>
   Manage themes and colour palettes in one place and apply them to every service behind your reverse proxy.<br>
-  <sub>The repository, images and commands are called <code>cssthema</code>.</sub><br>
+  <sub>The images and commands are called <code>cssthema</code>.</sub><br>
   English · <a href="README.nl.md">Nederlands</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jbogaert-labs/cssthema/releases"><img src="https://img.shields.io/github/v/release/jbogaert-labs/cssthema?include_prereleases" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/jbogaert-labs/cssthema" alt="License"></a>
+  <a href="https://github.com/jbogaert-labs/lookforge/releases"><img src="https://img.shields.io/github/v/release/jbogaert-labs/lookforge?include_prereleases" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/jbogaert-labs/lookforge" alt="License"></a>
   <!-- Activated after the security test round:
-  <a href="https://scorecard.dev/viewer/?uri=github.com/jbogaert-labs/cssthema"><img src="https://api.scorecard.dev/projects/github.com/jbogaert-labs/cssthema/badge" alt="OpenSSF Scorecard"></a>
-  <a href="https://github.com/jbogaert-labs/cssthema/actions/workflows/codeql.yml"><img src="https://github.com/jbogaert-labs/cssthema/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/jbogaert-labs/lookforge"><img src="https://api.scorecard.dev/projects/github.com/jbogaert-labs/lookforge/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://github.com/jbogaert-labs/lookforge/actions/workflows/codeql.yml"><img src="https://github.com/jbogaert-labs/lookforge/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://www.bestpractices.dev/projects/PROJECT_ID"><img src="https://www.bestpractices.dev/projects/PROJECT_ID/badge" alt="OpenSSF Best Practices"></a>
   -->
 </p>
 
 <p align="center">
-  <a href="https://docs.jbogaert.be/cssthema/"><b>📖 Documentation</b></a> ·
+  <a href="https://docs.jbogaert.be/lookforge/"><b>📖 Documentation</b></a> ·
   <a href="https://github.com/orgs/jbogaert-labs/discussions">💬 Questions &amp; ideas</a> ·
   <a href="https://github.com/sponsors/Jonasz1996">💖 Sponsor</a> ·
   <a href="https://buymeacoffee.com/jbogaertlabs">☕ Buy me a coffee</a>
@@ -59,19 +59,19 @@
 
 **Linux** (Debian, Ubuntu, Proxmox LXC, … with or without Docker installed):
 ```bash
-curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
+curl -fsSL https://docs.jbogaert.be/lookforge/install.sh | bash
 ```
 On a minimal Debian: apt install curl first; as root, leave out sudo.
 
 **Windows** (PowerShell, Docker Desktop):
 ```powershell
-irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
+irm https://docs.jbogaert.be/lookforge/install.ps1 | iex
 ```
 
 The script checks your system, offers to install Docker, creates a `.env` with random secrets and starts LookForge.
 Running the same command again updates it; your `.env` is never overwritten.
 Then open the URL it prints and sign in with the first admin account it shows (one-time password); you then choose your own password and set up MFA.
-Last step: put a host for your CSS domain in your reverse proxy and set that address as `PUBLIC_BASE_URL` in `/opt/cssthema/.env` (see [After the install](https://docs.jbogaert.be/cssthema/install/#after-the-install)).
+Last step: put a host for your CSS domain in your reverse proxy and set that address as `PUBLIC_BASE_URL` in `/opt/cssthema/.env` (see [After the install](https://docs.jbogaert.be/lookforge/install/#after-the-install)).
 
 ## Requirements
 
@@ -83,20 +83,20 @@ Last step: put a host for your CSS domain in your reverse proxy and set that add
 | Software | Docker with Compose 2.20+ | a reverse proxy, e.g. Nginx Proxy Manager |
 | Container | Proxmox LXC: unprivileged, with nesting and keyctl enabled. | |
 
-Without optional parts. With all plugins and real use, and on Windows (Docker Desktop needs 4 GB RAM), see [Installation](https://docs.jbogaert.be/cssthema/install/).
+Without optional parts. With all plugins and real use, and on Windows (Docker Desktop needs 4 GB RAM), see [Installation](https://docs.jbogaert.be/lookforge/install/).
 
 ## Other ways to install
 
-- **Docker Compose by hand**: download [`compose.yaml`](compose.yaml) and [`deploy/docker/env.example`](deploy/docker/env.example) (save it as `.env`), fill in the secrets, start it and create your account. The exact commands: [Docker Compose by hand](https://docs.jbogaert.be/cssthema/install/#docker-compose-by-hand).
+- **Docker Compose by hand**: download [`compose.yaml`](compose.yaml) and [`deploy/docker/env.example`](deploy/docker/env.example) (save it as `.env`), fill in the secrets, start it and create your account. The exact commands: [Docker Compose by hand](https://docs.jbogaert.be/lookforge/install/#docker-compose-by-hand).
 - **High availability with ClusterForge**: install LookForge as an app on a 3-node ClusterForge cluster. See [ClusterForge](https://github.com/jbogaert-labs/clusterforge).
 
 ## Documentation
 
-[Installation](https://docs.jbogaert.be/cssthema/install/) ·
-[Reverse proxy](https://docs.jbogaert.be/cssthema/reverse-proxy/) ·
-[Themes](https://docs.jbogaert.be/cssthema/themes/) ·
-[Updating](https://docs.jbogaert.be/cssthema/updating/) ·
-[Security](https://docs.jbogaert.be/cssthema/security/)
+[Installation](https://docs.jbogaert.be/lookforge/install/) ·
+[Reverse proxy](https://docs.jbogaert.be/lookforge/reverse-proxy/) ·
+[Themes](https://docs.jbogaert.be/lookforge/themes/) ·
+[Updating](https://docs.jbogaert.be/lookforge/updating/) ·
+[Security](https://docs.jbogaert.be/lookforge/security/)
 
 ## Security
 

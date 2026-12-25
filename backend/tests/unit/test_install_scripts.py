@@ -86,7 +86,7 @@ class Docker:
 
     def compose_from(self) -> str:
         [line] = [x for x in self.log.read_text().splitlines() if "compose.yaml" in x]
-        return line.split("/cssthema/")[1].split("/compose.yaml")[0]
+        return line.split("/lookforge/")[1].split("/compose.yaml")[0]
 
 
 @pytest.fixture

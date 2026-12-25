@@ -43,7 +43,7 @@ algemene huisstijl, dan het thema van die app. Hosts zonder eigen rij volgen `*`
 ## Kant-en-klare thema's, kleuren en effecten
 
 Een nieuwe installatie publiceert bij de eerste start de standaardset uit
-[`themes/`](https://github.com/jbogaert-labs/cssthema/tree/main/themes), zodat je meteen kan
+[`themes/`](https://github.com/jbogaert-labs/lookforge/tree/main/themes), zodat je meteen kan
 kiezen op **Hosts**:
 
 - **Algemeen thema**: `algemeen.css` en de lichtere modules (`alg-kern`, `alg-fw-*`,
@@ -63,14 +63,14 @@ kiezen op **Hosts**:
 
 Niet in de standaardset: app-thema's waarvan de kop zegt dat ze nog niet getest zijn, en de
 thema's in
-[`themes/not-bundled.txt`](https://github.com/jbogaert-labs/cssthema/blob/main/themes/not-bundled.txt)
+[`themes/not-bundled.txt`](https://github.com/jbogaert-labs/lookforge/blob/main/themes/not-bundled.txt)
 (pagina's en apps van het eigen netwerk van de auteur). Ze blijven in de repository: upload er
 een op **Import** als je hem wil. Een bestaande installatie houdt elk thema dat ze al heeft. Met
 `BUNDLED_THEMES=false` start je zonder.
 
 CSS en JS blijven gescheiden: op **Hosts** krijgt een host zijn thema's (vorm en kleuren) en
 zijn scripts (netwerk en effecten) los van elkaar, terwijl de regel in de proxy voor elke host
-dezelfde blijft. Meer in de [README van de themabibliotheek](https://github.com/jbogaert-labs/cssthema/blob/main/themes/README.nl.md).
+dezelfde blijft. Meer in de [README van de themabibliotheek](https://github.com/jbogaert-labs/lookforge/blob/main/themes/README.nl.md).
 
 ## Een thema starten
 

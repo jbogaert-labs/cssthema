@@ -432,7 +432,7 @@ terugzetten() {
         local map=
         [ "$APP_DIR" = /opt/cssthema ] || map="CSSTHEMA_DIR=$APP_DIR "
         echo "Later, to update to the newest release:"
-        echo "  curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | ${map}bash"
+        echo "  curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/lookforge/main/deploy/debian/install.sh | ${map}bash"
     else
         systemctl start cssthema-api cssthema-worker
         echo "Restored and started."

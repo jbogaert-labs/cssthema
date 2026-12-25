@@ -59,7 +59,7 @@ minimum and recommended it warns and goes on. The Debian script without Docker o
 ## Linux with Docker (one line)
 
 ```bash
-curl -fsSL https://docs.jbogaert.be/cssthema/install.sh | bash
+curl -fsSL https://docs.jbogaert.be/lookforge/install.sh | bash
 ```
 
 On a minimal Debian: apt install curl first; as root, leave out sudo.
@@ -87,12 +87,12 @@ the first run go in front of `bash`, for example
 ## Docker Compose by hand
 
 The same as the script, step by step. Replace `v1.2.3` with the
-[newest release](https://github.com/jbogaert-labs/cssthema/releases):
+[newest release](https://github.com/jbogaert-labs/lookforge/releases):
 
 ```bash
 sudo mkdir -p /opt/cssthema/css-files && cd /opt/cssthema
-sudo curl -fsSLO https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/compose.yaml
-sudo curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/v1.2.3/deploy/docker/env.example -o .env
+sudo curl -fsSLO https://raw.githubusercontent.com/jbogaert-labs/lookforge/v1.2.3/compose.yaml
+sudo curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/lookforge/v1.2.3/deploy/docker/env.example -o .env
 sudo chown 10001 css-files && sudo chmod 600 .env
 for key in POSTGRES_PASSWORD SECRET_KEY ENCRYPTION_KEY REDIS_PASSWORD; do
     sudo sed -i "s/^$key=.*/$key=$(openssl rand -hex 32)/" .env
@@ -115,7 +115,7 @@ Otherwise the dashboard only shows which address is not allowed yet.
 In PowerShell:
 
 ```powershell
-irm https://docs.jbogaert.be/cssthema/install.ps1 | iex
+irm https://docs.jbogaert.be/lookforge/install.ps1 | iex
 ```
 
 The script checks RAM and free disk space, offers to install Docker Desktop with
@@ -134,7 +134,7 @@ line again to update. `CSSTHEMA_VERSION=v1.2.3` in front of `bash` picks a relea
 `CSSTHEMA_BRANCH=main` follows the development branch.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/cssthema/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
+curl -fsSL https://raw.githubusercontent.com/jbogaert-labs/lookforge/main/deploy/debian/install.sh | TRUSTED_PROXIES=192.0.2.0/24 PUBLIC_BASE_URL=https://css.example.com bash
 ```
 
 On a minimal Debian: apt install curl first; as root, leave out sudo.
